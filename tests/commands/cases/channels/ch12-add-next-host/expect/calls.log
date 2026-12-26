@@ -1,0 +1,12 @@
+args
+env_all
+tty
+read_files $HOME/.config/talon/config.toml
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/Karakatiza666/roc-pg
+http_get https://api.github.com/repos/Karakatiza666/roc-pg/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer tok123

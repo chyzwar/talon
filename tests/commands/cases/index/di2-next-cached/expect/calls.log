@@ -1,0 +1,13 @@
+env_all
+list_dirs $HOME/.cache/roc/talon/index/github/acme/young
+read_files $HOME/.cache/roc/talon/index/github/acme/young/1.meta $HOME/.cache/roc/talon/index/github/acme/young/1.json
+http_get https://api.github.com/repos/acme/young/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer tok123
+write_atomic $HOME/.cache/roc/talon/index/github/acme/young/1.json $HOME/.cache/roc/talon/index/github/acme/young/1.meta
+list_dirs $HOME/.cache/roc/talon/index/github/acme/old
+read_files $HOME/.cache/roc/talon/index/github/acme/old/1.meta $HOME/.cache/roc/talon/index/github/acme/old/1.json
+http_get https://api.github.com/repos/acme/old/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer tok123
+write_atomic $HOME/.cache/roc/talon/index/github/acme/old/1.json $HOME/.cache/roc/talon/index/github/acme/old/1.meta

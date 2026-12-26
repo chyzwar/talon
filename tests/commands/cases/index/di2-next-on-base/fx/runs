@@ -1,0 +1,2 @@
+releases acme/two env:GITHUB_TOKEN=tok123
+releases acme/hook env:TALON_GITHUB_API=http://127.0.0.1:41234/api/

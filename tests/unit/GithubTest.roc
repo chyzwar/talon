@@ -265,3 +265,30 @@ expect {
 	failure = Github.bad_repo({ owner: "..", repo: "x" })
 	bad == [] and failure == Fail.new(Usage, "'../x' is not a GitHub repository name") and failure.kind.code() == 2
 }
+
+# Slice 355, R-DI2 R-RG3 R-CM14: a URL is on the API base when it is the base, or the base and then `/`. A host that only starts with the text of
+# the base (`api.github.com.example.org`), a name before `@`, another scheme and a path that only starts with the last word of the base are not.
+# A `/` at the end of the base does not count.
+expect {
+	gh = "https://api.github.com"
+	fake = "http://127.0.0.1:41234/api"
+	rows = [
+		("a next page of GitHub", gh, "https://api.github.com/repositories/1/releases?per_page=100&page=2", Bool.True),
+		("the base itself", gh, "https://api.github.com", Bool.True),
+		("a path on the test base", fake, "http://127.0.0.1:41234/api/repos/o/r/releases?per_page=100&page=2", Bool.True),
+		("a base with a / at the end", "${fake}/", "http://127.0.0.1:41234/api/repos/o/r/releases", Bool.True),
+		("another host", gh, "https://evil.example/repos/o/r/releases", Bool.False),
+		("the base as a text prefix of the host", gh, "https://api.github.com.example.org/repos/o/r/releases", Bool.False),
+		("the base as a name before @", gh, "https://api.github.com@evil.example/repos/o/r/releases", Bool.False),
+		("another port", gh, "https://api.github.com:8443/repos/o/r/releases", Bool.False),
+		("http", gh, "http://api.github.com/repos/o/r/releases", Bool.False),
+		("the base only in the query", gh, "https://evil.example/?u=https://api.github.com/", Bool.False),
+		("the base as a text prefix of the path", fake, "http://127.0.0.1:41234/apix/repos", Bool.False),
+		("a path outside the base", fake, "http://127.0.0.1:41234/repos", Bool.False),
+		("a relative URL", gh, "/repositories/1/releases?page=2", Bool.False),
+		("empty", gh, "", Bool.False),
+	]
+	bad = rows.keep_if(|(_, base, url, want)| Github.on_base({ base, url }) != want).map(|(label, base, url, _)| (label, base, url))
+	dbg bad
+	bad == []
+}

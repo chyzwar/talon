@@ -1,0 +1,2 @@
+etag "v1"
+next https://api.github.com.example.org/repositories/8/releases?per_page=100&page=2

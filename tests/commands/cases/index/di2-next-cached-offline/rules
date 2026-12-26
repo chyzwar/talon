@@ -1,0 +1,1 @@
+R-DI2 R-DI12 (slice 355, question Q355-1): `--offline` and a cached page 1 whose `next` is not on the API base: the page is not cached, so the source is missing. No request, no write.

@@ -1,0 +1,3 @@
+R-DI2 R-RG3 (slice 355): a cached page whose `next` is not on the API base is a damaged page: it is not cached (as a page with no body).
+acme/young: the page is 10 s old and names evil.example. acme/old: the page is old, has an ETag and names api.github.com.example.org.
+Each run: one request to the list URL with no `If-None-Match`, and the answer replaces the two files. No request goes to the host of the cached `next`.

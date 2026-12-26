@@ -1,0 +1,15 @@
+env_all
+list_dirs $HOME/.cache/roc/talon/index/github/acme/two
+http_get https://api.github.com/repos/acme/two/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer tok123
+http_get https://api.github.com/repositories/9/releases?per_page=100&page=2
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer tok123
+write_atomic $HOME/.cache/roc/talon/index/github/acme/two/1.json $HOME/.cache/roc/talon/index/github/acme/two/1.meta $HOME/.cache/roc/talon/index/github/acme/two/2.json $HOME/.cache/roc/talon/index/github/acme/two/2.meta
+list_dirs $HOME/.cache/roc/talon/index/github/acme/hook
+http_get http://127.0.0.1:41234/api//repos/acme/hook/releases?per_page=100
+  User-Agent: tln/<tln-version>
+http_get http://127.0.0.1:41234/api/repositories/9/releases?per_page=100&page=2
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/hook/1.json $HOME/.cache/roc/talon/index/github/acme/hook/1.meta $HOME/.cache/roc/talon/index/github/acme/hook/2.json $HOME/.cache/roc/talon/index/github/acme/hook/2.meta

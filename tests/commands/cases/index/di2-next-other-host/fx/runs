@@ -1,0 +1,3 @@
+releases acme/evil env:GITHUB_TOKEN=tok123
+releases acme/alike env:GITHUB_TOKEN=tok123
+releases acme/evil

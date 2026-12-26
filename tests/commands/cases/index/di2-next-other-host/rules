@@ -1,0 +1,4 @@
+R-DI2 R-RG3 R-DI13 (slice 355): the `Link` next of an answer that is not on the API base (tests/commands/main.roc, entry index).
+acme/evil: page 1 names a next page on evil.example. acme/alike: on api.github.com.example.org (the base is a text prefix of the host). The third run has no token (AskGh, no gh).
+Each run: one request only (to the base), exit 15, the text names the host and not the token, nothing is written (not page 1). Both other hosts have an answer in fx/http, so a follow also changes stdout and the tree.
+calls.log is compared line for line: it shows that no request with `Authorization`, and no request at all, goes to another host.

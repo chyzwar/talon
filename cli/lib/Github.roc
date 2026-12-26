@@ -122,6 +122,16 @@ Github :: [].{
 		}
 	}
 
+	## Slice 355: is `url` on the API base `base` (`Settings.api` of `Net`)? Talon sends a request of the release list, with its token, only to such a URL:
+	## the `next` of a page (from an answer or from a cache file) and the `Location` of a moved repository.
+	## True when `url` is equal to `base`, or starts with `base` followed by `/`. A `/` at the end of `base` does not count (`TALON_GITHUB_API` can have it).
+	## The compare is byte for byte: no case folding, no default port.
+	on_base : { base : Str, url : Str } -> Bool
+	on_base = |facts| {
+		base = facts.base.drop_suffix("/")
+		facts.url == base or facts.url.starts_with("${base}/")
+	}
+
 	## What to do for a page (R-DI2, R-DI12). `now` is the real clock and `mtime` is the time of the last answer (seconds). A time in the future counts as age 0.
 	##
 	## | Cache | `offline` | Result |
@@ -200,6 +210,23 @@ Github :: [].{
 	## The failure for an answer that is not 200, 304 or a rate limit (question Q2): kind `Network` (exit 15), `GitHub answered <status> for <url>`.
 	status_failure : { url : Str, status : U16 } -> Fail
 	status_failure = |facts| Fail.new(Network, "GitHub answered ${facts.status.to_str()} for ${facts.url}")
+
+	## Slice 355: the failure for a `next` URL of an answer that is not on the API base (`on_base`): kind `Network` (exit 15),
+	## `GitHub gave a next page outside <base> (host <host>) for <url>`. `url` is the URL of the request whose answer had the link.
+	## `<host>` is the host and port of `next`, with no name before `@`, no path and no query (empty for a `next` with no `://`).
+	foreign_next_failure : { base : Str, next : Str, url : Str } -> Fail
+	foreign_next_failure = |facts| {
+		host = match facts.next.split_first("://") {
+			Ok(parts) => {
+				path_cut = parts.after.split_on("/").first() ?? ""
+				query_cut = path_cut.split_on("?").first() ?? ""
+				authority = query_cut.split_on("#").first() ?? ""
+				authority.split_on("@").last() ?? ""
+			}
+			Err(NotFound) => ""
+		}
+		Fail.new(Network, "GitHub gave a next page outside ${facts.base} (host ${host}) for ${facts.url}")
+	}
 
 	## The line that a command prints once when it works offline (R-DI12): `index: cached at <time>`, with `<time>` from `Clock.format_utc`.
 	offline_line : U64 -> Str
@@ -378,7 +405,8 @@ next_target = |part| {
 	}
 }
 
-# Page `n` from the cache: its meta and its body. A page with no meta entry, or with no body, is not cached.
+# Page `n` from the cache: its meta and its body. A page with no meta entry, with no body, or with a `next` that is not on the API base
+# (slice 355) is not cached.
 cached_page! : Fx, Run, U64 => Try(CachedPage, [Missing])
 cached_page! = |fx, run, n| {
 	files = Github.page_files({ dir: run.dir, n })
@@ -387,7 +415,11 @@ cached_page! = |fx, run, n| {
 		Ok(entry) => match fx.read_files!([files.meta, files.body]) {
 			[Ok(meta_text), Ok(body)] => {
 				meta = Github.parse_meta(meta_text)
-				Ok({ etag: meta.etag, next: meta.next, mtime: entry.mtime, body })
+				damaged = match meta.next {
+					Ok(there) => !Github.on_base({ base: run.net.api, url: there })
+					Err(None) => Bool.False
+				}
+				if (damaged) Err(Missing) else Ok({ etag: meta.etag, next: meta.next, mtime: entry.mtime, body })
 			}
 			_ => Err(Missing)
 		}
@@ -441,6 +473,11 @@ pages_from! = |fx, run, state, n, url| {
 					(200, _) => {
 						new_etag = header_value(answer.headers, "etag").map_err(|_| None)
 						next = Github.next_link(answer.headers)
+						# Slice 355: before a write and before `limit` stops the paging (`next_page!`).
+						match next {
+							Ok(there) if !Github.on_base({ base: run.net.api, url: there }) => return Err(Github.foreign_next_failure({ base: run.net.api, next: there, url }))
+							_ => {}
+						}
 						# G3: a body that is not a JSON array is not cached, so the next call asks again.
 						writes = if (is_list(answer.body) and !state.moved) [{ path: files.body, content: answer.body }, { path: files.meta, content: Github.meta_text({ etag: new_etag, next }) }] else []
 						next_page!(fx, run, { ..asked, pages: asked.pages.append(answer.body), writes: asked.writes.concat(writes) }, n, next)
@@ -451,7 +488,7 @@ pages_from! = |fx, run, state, n, url| {
 					}
 					(404, _) if run.audit and n == 1 => Ok({ ..asked, gone: Bool.True })
 					(status, _) if run.audit and n == 1 and !state.moved and [301, 302, 307, 308].contains(status) => match header_value(answer.headers, "location") {
-						Ok(there) if there.starts_with(run.net.api) => pages_from!(fx, { ..run, listing: [] }, { ..asked, moved: Bool.True }, 1, there)
+						Ok(there) if Github.on_base({ base: run.net.api, url: there }) => pages_from!(fx, { ..run, listing: [] }, { ..asked, moved: Bool.True }, 1, there)
 						_ => Err(Github.status_failure({ url, status }))
 					}
 					(404, _) => Err(Github.missing_repo({ owner: run.owner, repo: run.repo }))

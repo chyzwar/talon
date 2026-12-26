@@ -1,0 +1,1 @@
+R-CM14 R-DI2 R-RG3 (slice 355): a `Location` on a host that only starts with the text of the API base is not followed, and the token does not go there. See fx/commands. The guard for another host is ad10, the guard for a move on the base is ad1.

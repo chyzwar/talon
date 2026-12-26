@@ -1,0 +1,24 @@
+--- home/.cache/roc/talon/index/github/acme/old/1.json
++++ home/.cache/roc/talon/index/github/acme/old/1.json
+@@ -1 +1 @@
+-[{"tag_name":"0.9.0"}]
+\ No newline at end of file
++[{"tag_name":"2.0.0"}]
+\ No newline at end of file
+--- home/.cache/roc/talon/index/github/acme/old/1.meta
++++ home/.cache/roc/talon/index/github/acme/old/1.meta
+@@ -1,2 +1 @@
+ etag "v1"
+-next https://api.github.com.example.org/repositories/8/releases?per_page=100&page=2
+--- home/.cache/roc/talon/index/github/acme/young/1.json
++++ home/.cache/roc/talon/index/github/acme/young/1.json
+@@ -1 +1 @@
+-[{"tag_name":"0.9.0"}]
+\ No newline at end of file
++[{"tag_name":"2.0.0"}]
+\ No newline at end of file
+--- home/.cache/roc/talon/index/github/acme/young/1.meta
++++ home/.cache/roc/talon/index/github/acme/young/1.meta
+@@ -1,2 +1 @@
+ etag "v1"
+-next https://evil.example/repositories/7/releases?per_page=100&page=2

@@ -1,0 +1,2 @@
+R-DI2 R-RG3 R-EV19 (slice 355), GUARD: a `next` on the API base is followed, with the token when there is one.
+acme/two: api.github.com with a token from the environment. acme/hook: `TALON_GITHUB_API` with a `/` at the end, and a `next` with one `/` after the base (no token: R-EV19).

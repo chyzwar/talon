@@ -1,0 +1,2 @@
+R-CH12 R-DI2 R-RG3 R-DI13 (slice 355, Q355-2): `add` reads page 1 only, and a `Link` next of that answer on another host still stops it: exit 15, the text names the host and not the token.
+One request, to the API base. No request goes to evil.example, and nothing is written (no cache page, no config.toml).

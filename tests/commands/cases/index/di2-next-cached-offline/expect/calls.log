@@ -1,0 +1,3 @@
+env_all
+list_dirs $HOME/.cache/roc/talon/index/github/acme/off
+read_files $HOME/.cache/roc/talon/index/github/acme/off/1.meta $HOME/.cache/roc/talon/index/github/acme/off/1.json

@@ -1,0 +1,13 @@
+env_all
+list_dirs $HOME/.cache/roc/talon/index/github/acme/evil
+http_get https://api.github.com/repos/acme/evil/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer tok123
+list_dirs $HOME/.cache/roc/talon/index/github/acme/alike
+http_get https://api.github.com/repos/acme/alike/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer tok123
+list_dirs $HOME/.cache/roc/talon/index/github/acme/evil
+programs gh
+http_get https://api.github.com/repos/acme/evil/releases?per_page=100
+  User-Agent: tln/<tln-version>

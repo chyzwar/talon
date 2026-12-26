@@ -1,0 +1,3 @@
+tln: error[network]: GitHub gave a next page outside https://api.github.com (host evil.example) for https://api.github.com/repos/acme/evil/releases?per_page=100
+tln: error[network]: GitHub gave a next page outside https://api.github.com (host api.github.com.example.org) for https://api.github.com/repos/acme/alike/releases?per_page=100
+tln: error[network]: GitHub gave a next page outside https://api.github.com (host evil.example) for https://api.github.com/repos/acme/evil/releases?per_page=100

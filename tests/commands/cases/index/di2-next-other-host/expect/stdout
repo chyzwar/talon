@@ -1,0 +1,6 @@
+== releases acme/evil env:GITHUB_TOKEN=tok123
+exit 15
+== releases acme/alike env:GITHUB_TOKEN=tok123
+exit 15
+== releases acme/evil
+exit 15
