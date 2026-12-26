@@ -85,6 +85,16 @@ groups_text = |n, group| {
 groups_bad_series : U64 -> Str
 groups_bad_series = |n| "[${Str.join_with(List.repeat("{\"group\":\"${g1}\",\"series\":\"0\"}", n), ",")}]"
 
+# `n` items, each with its own group text (R-AP62 row 5: a group text is in `groups` at most once).
+unique_groups : U64 -> Str
+unique_groups = |n| {
+	var $items = []
+	for i in 0..<n {
+		$items = $items.append("{\"group\":\"github.com/o/r${i.to_str()}/releases/download/{v}/\"}")
+	}
+	"[${Str.join_with($items, ",")}]"
+}
+
 hashes_text : U64 -> Str
 hashes_text = |n| "[${Str.join_with(List.repeat("\"${b1}\"", n), ",")}]"
 
@@ -110,7 +120,7 @@ expect {
 
 # R-AP46, R-AP62: 300 groups and 1000 hashes are allowed; 301 groups or 1001 hashes give 413 with the field and the limit. Groups are checked first.
 expect {
-	g300 = groups_text(300, g1)
+	g300 = unique_groups(300)
 	g301 = groups_text(301, g1)
 	ClosureQuery.group_limit == 300
 		and ClosureQuery.hash_limit == 1_000
@@ -497,4 +507,145 @@ expect {
 	named = ask([b1], [])
 	by_group = ask([], [{ group: "github.com/o/app/releases/download/{v}/app-", series: Err(None), range: Err(None) }])
 	named == Ok({ releases: [], apps: [url] }) and by_group == Ok({ releases: [], apps: [] })
+}
+
+# ---- slice 349: one group text two times is refused (R-AP62 row 5, R-AP63, Design Q750; docs/slices/349-duplicate-groups.md) ----
+# The `detail` text is a proposal (TW24).
+
+# One item of `groups`: the group and the other members as text, "" for none.
+item_text : Str, Str -> Str
+item_text = |group, more| "{\"group\":\"${group}\"${more}}"
+
+request_of : List(Str) -> Str
+request_of = |items| body("[${Str.join_with(items, ",")}]", "[]")
+
+series1 : Str
+series1 = ",\"series\":\"1\""
+
+series3 : Str
+series3 = ",\"series\":\"3\""
+
+range1 : Str
+range1 = ",\"range\":\"^1.0.0\""
+
+range3 : Str
+range3 = ",\"range\":\"^3.0.0\""
+
+duplicate_json : Str -> Str
+duplicate_json = |group| Problem.new(BadRequest, "the group ${group} is in groups more than once: send each group once (tln: update to 0.0.8 or later)").to_json()
+
+# `parse` and `windows_json` both give the 400 of R-AP62 row 5 that names `group`.
+refuses_duplicate : List(Str), Str -> Bool
+refuses_duplicate = |items, group| {
+	text = request_of(items)
+	by_parse = match parse_text(text) {
+		Ok(_) => Bool.False
+		Err(r) => reject_status(r) == 400 and reject_json(r) == duplicate_json(group)
+	}
+	by_windows = match windows_of(text) {
+		Ok(_) => Bool.False
+		Err(r) => reject_status(r) == 400 and reject_json(r) == duplicate_json(group)
+	}
+	by_parse and by_windows
+}
+
+# R-AP62 row 5, Q750: 2 equal items, on `github.com` and on another host, with and with no filter.
+expect refuses_duplicate([item_text(g1, ""), item_text(g1, "")], g1)
+
+expect refuses_duplicate([item_text(g1, series1), item_text(g1, series1)], g1)
+
+expect refuses_duplicate([item_text(g3, range1), item_text(g3, range1)], g3)
+
+# R-AP62 row 5, R-AP63: the same text with 2 ranges, with 2 series, and with a range in one item and none in the other.
+expect refuses_duplicate([item_text(g1, range1), item_text(g1, range3)], g1)
+
+expect refuses_duplicate([item_text(g1, series1), item_text(g1, series3)], g1)
+
+expect refuses_duplicate([item_text(g1, range1), item_text(g1, "")], g1) and refuses_duplicate([item_text(g1, ""), item_text(g1, range1)], g1)
+
+# R-AP62 row 5: A, B, B, A names B: the first item, in the order of the request, whose text an earlier item has.
+expect refuses_duplicate([item_text(g1, ""), item_text(g2, ""), item_text(g2, ""), item_text(g1, "")], g2)
+
+# R-AP62 row 5: the 2 items are not adjacent.
+expect refuses_duplicate([item_text(g1, ""), item_text(g2, ""), item_text(g3, ""), item_text(g1, "")], g1)
+
+# R-AP62 row 5: a duplicate as the last of 300 items.
+expect {
+	open_list = unique_groups(299).drop_suffix("]")
+	text = body("${open_list},${item_text("github.com/o/r0/releases/download/{v}/", "")}]", "[]")
+	match parse_text(text) {
+		Ok(_) => Bool.False
+		Err(r) => reject_json(r) == duplicate_json("github.com/o/r0/releases/download/{v}/")
+	}
+}
+
+# R-AP16, R-AP62 row 5 (guard): the texts are compared byte by byte. 2 spellings in another letter case are 2 asks, and 2 tag forms or 2 file prefixes are 2 groups.
+expect {
+	texts = [
+		g1,
+		"github.com/O/A/releases/download/{v}/",
+		"github.com/o/A/releases/download/{v}/",
+		"github.com/o/a/releases/download/v{v}/",
+		"github.com/o/a/releases/download/{v}/engine-",
+	]
+	text = request_of(texts.map(|g| item_text(g, series1)))
+	parse_text(text).map_ok(|q| q.filters.map(|f| f.group)) == Ok(texts) and windows_of(text).is_ok()
+}
+
+# R-AP62 row 5 (guard): each group once is accepted, also no group.
+expect {
+	[request_of([]), request_of([item_text(g1, range1), item_text(g2, series1), item_text(g3, "")]), body(unique_groups(300), "[]")].all(
+		|text| parse_text(text).is_ok() and windows_of(text).is_ok(),
+	)
+}
+
+# R-AP62 rows 4 and 5 (guard): the check of the duplicate is the last one. A bad `range` or `series` gives its own answer, also when it is in the second copy
+# or in an item after the duplicate.
+expect {
+	bad_range = ",\"range\":\"abc\""
+	bad_series = ",\"series\":\"0\""
+	cases = [
+		([item_text(g1, ""), item_text(g1, bad_range)], "the range abc of the group ${g1} is not a version range"),
+		([item_text(g1, bad_range), item_text(g1, "")], "the range abc of the group ${g1} is not a version range"),
+		([item_text(g1, ""), item_text(g1, ""), item_text(g2, bad_range)], "the range abc of the group ${g2} is not a version range"),
+		([item_text(g1, ""), item_text(g1, ""), item_text(g2, bad_series)], "the series 0 of the group ${g2} is not a series (M or 0.m)"),
+	]
+	cases.all(
+		|(items, detail)| {
+			want = Problem.new(BadRequest, detail).to_json()
+			text = request_of(items)
+			by_parse = match parse_text(text) {
+				Ok(_) => Bool.False
+				Err(r) => reject_json(r) == want
+			}
+			by_windows = match windows_of(text) {
+				Ok(_) => Bool.False
+				Err(r) => reject_json(r) == want
+			}
+			by_parse and by_windows
+		},
+	)
+}
+
+# R-AP46, R-AP62 rows 3 and 5 (guard): more than 300 `groups` or more than 1000 `hashes` with a duplicate group is 413. R-AP62 row 2 (guard): an empty `compilers` list is its own 400.
+expect {
+	two = "[${item_text(g1, "")},${item_text(g1, "")}]"
+	too_many = |text, field| {
+		by_parse = match parse_text(text) {
+			Ok(_) => Bool.False
+			Err(r) => reject_status(r) == 413 and reject_json(r).contains("\"field\":\"${field}\"")
+		}
+		by_windows = match windows_of(text) {
+			Ok(_) => Bool.False
+			Err(r) => reject_status(r) == 413 and reject_json(r).contains("\"field\":\"${field}\"")
+		}
+		by_parse and by_windows
+	}
+	empty_list = "{\"groups\":${two},\"hashes\":[],\"compilers\":[]}"
+	too_many(body(groups_text(301, g1), "[]"), "groups")
+		and too_many(body(two, hashes_text(1001)), "hashes")
+		and match parse_text(empty_list) {
+			Ok(_) => Bool.False
+			Err(r) => reject_json(r).contains("compilers is an empty list")
+		}
 }

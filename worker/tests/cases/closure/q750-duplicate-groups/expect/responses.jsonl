@@ -1,0 +1,5 @@
+{"status":400,"problem":{"type":"/errors/bad-request","title":"Bad request","status":400,"detail":"the group github.com/o/a/releases/download/{v}/ is in groups more than once: send each group once (tln: update to 0.0.8 or later)"}}
+{"status":400,"problem":{"type":"/errors/bad-request","title":"Bad request","status":400,"detail":"the group github.com/o/a/releases/download/{v}/ is in groups more than once: send each group once (tln: update to 0.0.8 or later)"}}
+{"status":400,"problem":{"type":"/errors/bad-request","title":"Bad request","status":400,"detail":"the group github.com/o/b/releases/download/{v}/ is in groups more than once: send each group once (tln: update to 0.0.8 or later)"}}
+{"status":200,"headers":{"content-type":"application/json"},"json_len":{"releases":0}}
+{"status":400,"problem":{"type":"/errors/bad-request","title":"Bad request","status":400,"detail":"the range abc of the group github.com/o/a/releases/download/{v}/ is not a version range"}}

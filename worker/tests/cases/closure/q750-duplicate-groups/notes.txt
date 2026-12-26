@@ -1,0 +1,6 @@
+One group text is in `groups` at most once (slice 349, Design Q750).
+1: 2 equal items: 400 that names the group, no D1 call
+2: 2 ranges of one group: 400 (before: one ask with both filters, and no release)
+3: A, B, B, A: the detail names B
+4: 2 spellings in another letter case: 2 asks, 200, one D1 call (guard)
+5: a duplicate and a bad range: the answer of the range, as before (guard)

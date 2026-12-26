@@ -73,13 +73,14 @@ ClosureQuery :: [].{
 	##    `window_limit` windows (slice 283, Q283-1, Q283-5): 400 `bad-request`.
 	## 3. More than `group_limit` groups: 413, field `groups`, limit 300. Then more than `hash_limit` hashes: 413, field `hashes`, limit 1000.
 	## 4. A `series` that `Version.series_bounds` refuses, or a `range` that `VersionReq.parse` refuses: 400 (R-AP62).
+	## 5. A `group` text that an earlier item of `groups` has, also when the 2 items are equal (`groups_items`): 400 `bad-request` (R-AP62 row 5, Design Q750).
 	## A tag of `compilers` that `Id.nightly_id` refuses is a missing end, `Err(None)`, not an error (R-AP60). A member of `compilers` that is not text is 400 (step 2).
 	## A text of `hashes` that is not base58 of exactly 32 bytes is not an error: it goes to `unknown` (R-AP59).
 	## A 413 is `TooLarge` (with `field` and `limit`), a 400 is `Bad`.
 	parse : List(U8) -> Try(ClosureQuery.Query, ClosureQuery.Reject)
 	parse = |body| {
 		req = checked(body)?
-		items = req.groups.map_try(group_item)?
+		items = groups_items(req.groups)?
 		ids = req.hashes.keep_oks(Reads.artifact_id)
 		window = (req.compilers ?? []).first() ?? open_window
 		Ok({
@@ -98,7 +99,7 @@ ClosureQuery :: [].{
 	windows_json : List(U8) -> Try(Str, ClosureQuery.Reject)
 	windows_json = |body| {
 		req = checked(body)?
-		_items = req.groups.map_try(group_item)?
+		_items = groups_items(req.groups)?
 		windows = req.compilers ?? [open_window]
 		Ok("[${Str.join_with(windows.map(window_item), ",")}]")
 	}
@@ -110,9 +111,9 @@ ClosureQuery :: [].{
 		asked == stored_group
 			or (asked.starts_with("github.com/") and asked.caseless_ascii_equals(stored_group) and Ingest.same_group(asked, stored_group))
 
-	## R-AP16, R-AP41 row 4, R-AP63: the filters whose `group` names the group of the release (`names_group`) decide. No such filter: the release stays. Else it stays when, for at least one
-	## text of `group`, it fits each filter with that text: its `series` is the `series` of the filter (when the filter has one), and `VersionReq.matches` of the `range` (when it has one).
-	## So 2 spellings of one group are 2 asks, and one text two times is one ask with both filters.
+	## R-AP16, R-AP41 row 4, R-AP63: the filters whose `group` names the group of the release (`names_group`) decide. No such filter: the release stays. Else it stays when it fits at least
+	## one of them: its `series` is the `series` of the filter (when the filter has one), and `VersionReq.matches` of the `range` (when it has one).
+	## Each `group` text is in `filters` once (`parse` checked it), so 2 spellings of one group are 2 asks.
 	## A release whose `hash` is a text of `hash_texts` always stays (a header value stays in its domain, Resolution R-C9).
 	keep_release : ClosureQuery.Query, Release.Row -> Bool
 	keep_release = |query, release|
@@ -120,8 +121,7 @@ ClosureQuery :: [].{
 			Bool.True
 		} else {
 			named = query.filters.keep_if(|f| names_group(f.group, release.group))
-			refused = named.keep_if(|f| !fits(f, release)).map(|f| f.group)
-			named.is_empty() or named.any(|f| !refused.contains(f.group))
+			named.is_empty() or named.any(|f| fits(f, release))
 		}
 
 	## R-AP17 `unknown`: the texts of `hash_texts` that are not a hash, and the texts whose position in `hashes_json` is in `idx` (the `idx` column of
@@ -270,6 +270,21 @@ ClosureQuery :: [].{
 	id_text = |id| match id {
 		Ok(n) => n.to_str()
 		Err(None) => "null"
+	}
+
+	## Steps 4 and 5 of `parse`: the items of `groups_json`. All items are checked (step 4) before the texts are compared (step 5).
+	## The texts are compared byte by byte. The refusal names the first item, in the order of the request, whose text an earlier item has.
+	groups_items : List(ClosureQuery.Filter) -> Try(List(Str), ClosureQuery.Reject)
+	groups_items = |groups| {
+		items = groups.map_try(group_item)?
+		var $seen = []
+		for g in groups {
+			if $seen.contains(g.group) {
+				return Err(bad("the group ${g.group} is in groups more than once: send each group once (tln: update to 0.0.8 or later)"))
+			}
+			$seen = $seen.append(g.group)
+		}
+		Ok(items)
 	}
 
 	## Step 4 of `parse`: one item of `groups_json`. The bounds of the series and of the range meet: the larger `lo`, the smaller `hi`.

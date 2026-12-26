@@ -5,5 +5,6 @@ The filter of series and range works on the stored group. Two spellings of one g
 4: acme/json, series 2, and the hash of 1.0.0: the hash stays (R-AP63)
 5: Acme/Json series 1 and acme/json series 2: the releases of both
 6: acme/json series 1 and ACME/JSON series 2: the releases of both, each one time
-7: one text two times, with series 1 and the range ^1.1.0: a release fits both (guard: as today)
+7: one text two times, with series 1 and the range ^1.1.0: 400 with no D1 call (slice 349, Q750)
 8: the same with acme/json
+9: series 1 and the range ^1.1.0 in one item: a release fits both

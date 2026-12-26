@@ -140,10 +140,14 @@ expect {
 	[query([a, b]), query([b, a])].all(|q| ClosureQuery.keep_release(q, one) and ClosureQuery.keep_release(q, two) and !ClosureQuery.keep_release(q, three))
 }
 
-# RC3: one text two times: a release must fit both filters, as today (guard).
+# R-AP62 row 5, R-AP63 (slice 349, Design Q750; was RC3: one text two times is one ask): a request with one text two times is refused.
+# The full answer is checked in ClosureQueryTest.
+expect groups_json([stored, stored]) == "refused"
+
+# RC3: a release must fit the series and the range of one filter (guard).
 expect {
-	q = query([series_of("Acme/Json", "1"), { group: stored, series: Err(None), range: Ok("^1.1.0") }])
-	!ClosureQuery.keep_release(q, one) and ClosureQuery.keep_release(q, release(stored, "1", "1.1.0"))
+	q = query([{ group: stored, series: Ok("1"), range: Ok("^1.1.0") }])
+	!ClosureQuery.keep_release(q, one) and ClosureQuery.keep_release(q, release(stored, "1", "1.1.0")) and !ClosureQuery.keep_release(q, two)
 }
 
 # RC4: a filter of another repository, tag form or host does not touch the release (guard).
