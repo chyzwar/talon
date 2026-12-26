@@ -266,6 +266,6 @@ expect {
 # R-OUT4, CLI 3 catalog row `yank`: the `data` members and their order: `name`, `tag`, `version`, `log_index`, `yanked`, `reason` (`null` for none), `changed`.
 expect {
 	done = |yanked, reason, changed| { name: "acme/json", tag: "2.1.0", version: "2.1.0", log_index: 41, yanked, reason, changed }
-	YankCheck.data(done(Bool.True, Ok("parse bug"), Bool.True)).render() == js("{'name':'acme/json','tag':'2.1.0','version':'2.1.0','log_index':41,'yanked':true,'reason':'parse bug','changed':true}")
-		and YankCheck.data(done(Bool.False, Err(None), Bool.False)).render() == js("{'name':'acme/json','tag':'2.1.0','version':'2.1.0','log_index':41,'yanked':false,'reason':null,'changed':false}")
+	YankCheck.data(done(Bool.True, Ok("parse bug"), Bool.True)).render() == js("{'name':'github:acme/json','tag':'2.1.0','version':'2.1.0','log_index':41,'yanked':true,'reason':'parse bug','changed':true}")
+		and YankCheck.data(done(Bool.False, Err(None), Bool.False)).render() == js("{'name':'github:acme/json','tag':'2.1.0','version':'2.1.0','log_index':41,'yanked':false,'reason':null,'changed':false}")
 }

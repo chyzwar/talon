@@ -1,3 +1,4 @@
+import Host
 import JsonDoc
 
 ## The facts of one `install` run for `--json` and for the line of R-DT5 (CLI 3 "Output catalog", R-OUT4, Resolution 11). Part A (pure).
@@ -128,8 +129,8 @@ Report :: [].{
 				o.moved.map(
 					|m| Obj([
 						("alias", Text(m.alias)),
-						("from", Obj([("name", Text(m.from.name)), ("version", Text(m.from.version))])),
-						("to", Obj([("name", Text(m.to.name)), ("version", Text(m.to.version))])),
+						("from", Obj([("name", Text(Host.with_default_host(m.from.name))), ("version", Text(m.from.version))])),
+						("to", Obj([("name", Text(Host.with_default_host(m.to.name))), ("version", Text(m.to.version))])),
 					]),
 				),
 			),
@@ -222,7 +223,7 @@ step_doc = |step| match step {
 }
 
 entry_doc : Report.Entry -> JsonDoc
-entry_doc = |e| Obj([("alias", Text(e.alias)), ("name", Text(e.name)), ("version", Text(e.version))])
+entry_doc = |e| Obj([("alias", Text(e.alias)), ("name", Text(Host.with_default_host(e.name))), ("version", Text(e.version))])
 
 removed_doc : Report.Removed -> JsonDoc
 removed_doc = |r| {
@@ -235,7 +236,7 @@ removed_doc = |r| {
 		Ok(v) => Text(v)
 		Err(None) => Null
 	}
-	Obj([("alias", Text(r.alias)), ("kind", Text(kind)), ("name", Text(r.name)), ("version", version)])
+	Obj([("alias", Text(r.alias)), ("kind", Text(kind)), ("name", Text(if (r.kind == Release) Host.with_default_host(r.name) else r.name)), ("version", version)])
 }
 
 # The version of an exact pin: `=<v>` or `<owner/repo>@=<v>` (R-VA5).
@@ -251,6 +252,6 @@ pin_of = |value| {
 # Slice 352 (CLI R-AD40): one item of `toml`. A key of `[overrides]` has the member `table` after `path`. No field, or `Dependencies`, gives no member `table`.
 toml_doc : Report.TomlKey -> JsonDoc
 toml_doc = |t| match t.?table {
-	Ok(Overrides) => Obj([("path", Text(t.path)), ("table", Text("overrides")), ("key", Text(t.key)), ("value", Text(t.value))])
-	_ => Obj([("path", Text(t.path)), ("key", Text(t.key)), ("value", Text(t.value))])
+	Ok(Overrides) => Obj([("path", Text(t.path)), ("table", Text("overrides")), ("key", Text(t.key)), ("value", Text(Host.with_default_host(t.value)))])
+	_ => Obj([("path", Text(t.path)), ("key", Text(t.key)), ("value", Text(Host.with_default_host(t.value)))])
 }

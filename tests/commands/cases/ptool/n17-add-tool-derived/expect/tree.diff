@@ -34,4 +34,4 @@
 +++ project/p1/talon.toml
 @@ -0,0 +1,2 @@
 +[tools]
-+joy = { ref = "niclas-ahden/joy/joy@^0.35.0", url = "https://github.com/niclas-ahden/joy/releases/download/0.35.0/AEVCB1CEes94BPmRU1bhqgPThmYHVZ1HUziniyVwbXLU.tar.zst", bin = {} }
++joy = { ref = "github:niclas-ahden/joy/joy@^0.35.0", url = "https://github.com/niclas-ahden/joy/releases/download/0.35.0/AEVCB1CEes94BPmRU1bhqgPThmYHVZ1HUziniyVwbXLU.tar.zst", bin = {} }

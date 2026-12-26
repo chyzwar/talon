@@ -1,5 +1,6 @@
 import AppName
 import Fail
+import Host
 import Ident
 import Index
 import JsonDoc
@@ -197,7 +198,7 @@ ToolsPlan :: [].{
 	## R-PT3, R-OUT2 (a proposal): the line of the file that changed, like the other writes of `talon.toml` (`<path>: <key> = "<value>"`): `<path>: tools.<key> = { ref = "<ref>", url = "<url>" }`, or `<path>: tools.<key> removed`.
 	file_line : { path : Str, key : Str, entry : Try({ ref : Str, url : Str }, [Removed]) } -> Str
 	file_line = |facts| match facts.entry {
-		Ok(e) => "${facts.path}: tools.${facts.key} = { ref = \"${e.ref}\", url = \"${e.url}\" }"
+		Ok(e) => "${facts.path}: tools.${facts.key} = { ref = \"${Host.with_default_host(e.ref)}\", url = \"${e.url}\" }"
 		Err(Removed) => "${facts.path}: tools.${facts.key} removed"
 	}
 
@@ -209,7 +210,7 @@ ToolsPlan :: [].{
 			Ok(value) => Text(value)
 			Err(None) => Null
 		}
-		Obj([("tools", Arr(rows.map(|r| Obj([("key", Text(r.key)), ("name", Text(r.name)), ("action", Text(r.action)), ("ref", text(r.ref)), ("url", text(r.url)), ("version", text(r.version)), ("previous", text(r.previous)), ("file", Text(r.file)), ("built", Flag(r.built)), ("would_build", Flag(r.would_build))]))))])
+		Obj([("tools", Arr(rows.map(|r| Obj([("key", Text(r.key)), ("name", Text(Host.with_default_host(r.name))), ("action", Text(r.action)), ("ref", text(r.ref.map_ok(Host.with_default_host))), ("url", text(r.url)), ("version", text(r.version)), ("previous", text(r.previous)), ("file", Text(r.file)), ("built", Flag(r.built)), ("would_build", Flag(r.would_build))]))))])
 	}
 
 	## Slice 073, R-PT5, R-OUT4, R-J3 (a proposal, TW24): the `data` of `--json` of `install`, `update` and `upgrade` when the tools step handled at least one entry of `[tools]`. `base` is `Report.data(outcome)` (an object). The result is `base` with one more key at its end, `tools`: the array of the rows of `data`, one for each entry that the step handled

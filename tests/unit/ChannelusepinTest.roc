@@ -28,6 +28,11 @@ reify_text = "[channels.reify]\nshape = \"github-release\"\nsource = \"Karakatiz
 
 mine_text = "[channels.mine]\nshape = \"github-release\"\nsource = \"Karakatiza666/roc-mine\"\ntag-prefix = \"fork-\"\n"
 
+# Slice 353a (proposed R-HO2): the table that Talon adds. `reify_text` and `mine_text` are tables that are in the file already: they do not change.
+reify_new = "[channels.reify]\nshape = \"github-release\"\nsource = \"github:Karakatiza666/roc-reify-nightlies\"\ntag-prefix = \"nightly-reify-\"\n"
+
+mine_new = "[channels.mine]\nshape = \"github-release\"\nsource = \"github:Karakatiza666/roc-mine\"\ntag-prefix = \"fork-\"\n"
+
 pin_line = |id| "roc = \"=${id}\"\n"
 
 # R-U1 R-CH14 R-R4 R-LK3: a user-channel id is a pin for `roc use` (it goes to `[toolchain] roc`, never to the header). A `git-`, `link-` or `copy-` id and a `debug-` id are refused as before (exit 2).
@@ -101,19 +106,20 @@ expect {
 	mine = { name: "mine", source: "Karakatiza666/roc-mine", tag_prefix: "fork-" }
 	acme_text = "[channels.acme]\nshape = \"github-release\"\nsource = \"acme/roc\"\ntag-prefix = \"a-\"\n"
 	blocks = "[toolchain]\n${pin_line(r_old)}\n${reify_text}"
+	blocks_new = "[toolchain]\n${pin_line(r_old)}\n${reify_new}"
 	rows = [
-		("empty file", use(""), Ok(blocks)),
-		("a comment", use("# project\n"), Ok("# project\n\n${blocks}")),
-		("[toolchain] with a key: roc goes after the last entry", use("[toolchain]\nnightly = true\n\n[dependencies]\nx = \"1\"\n"), Ok("[toolchain]\nnightly = true\n${pin_line(r_old)}\n[dependencies]\nx = \"1\"\n\n${reify_text}")),
+		("empty file", use(""), Ok(blocks_new)),
+		("a comment", use("# project\n"), Ok("# project\n\n${blocks_new}")),
+		("[toolchain] with a key: roc goes after the last entry", use("[toolchain]\nnightly = true\n\n[dependencies]\nx = \"1\"\n"), Ok("[toolchain]\nnightly = true\n${pin_line(r_old)}\n[dependencies]\nx = \"1\"\n\n${reify_new}")),
 		("an older user pin is replaced, its comment stays", use("[toolchain]\nroc = \"=${r_mid}\" # pinned\n\n${reify_text}"), Ok("[toolchain]\nroc = \"=${r_old}\" # pinned\n\n${reify_text}")),
 		("the pin and the table are there: no change", use(blocks), Ok(blocks)),
 		("the table is there, no [toolchain]", use(reify_text), Ok("${reify_text}\n[toolchain]\n${pin_line(r_old)}")),
-		("another channel table is there", use(mine_text), Ok("${mine_text}\n[toolchain]\n${pin_line(r_old)}\n${reify_text}")),
-		("no line end at the end", use("[dependencies]\nx = \"1\""), Ok("[dependencies]\nx = \"1\"\n\n${blocks}")),
+		("another channel table is there", use(mine_text), Ok("${mine_text}\n[toolchain]\n${pin_line(r_old)}\n${reify_new}")),
+		("no line end at the end", use("[dependencies]\nx = \"1\""), Ok("[dependencies]\nx = \"1\"\n\n${blocks_new}")),
 		("C1: an at-least user pin is replaced by the exact pin", use("[toolchain]\nroc = \">=${r_mid}\"\n\n${reify_text}"), Ok(blocks)),
-		("C3: a pin that moves to another channel: only the old table goes, the new table is added, other tables stay", use_to("[toolchain]\nroc = \"=${r_old}\"\n\n${reify_text}\n${acme_text}", mine_id, mine), Ok("[toolchain]\nroc = \"=${mine_id}\"\n\n${acme_text}\n${mine_text}")),
+		("C3: a pin that moves to another channel: only the old table goes, the new table is added, other tables stay", use_to("[toolchain]\nroc = \"=${r_old}\"\n\n${reify_text}\n${acme_text}", mine_id, mine), Ok("[toolchain]\nroc = \"=${mine_id}\"\n\n${acme_text}\n${mine_new}")),
 		("C3: the new table is there already", use_to("[toolchain]\nroc = \"=${r_old}\"\n\n${reify_text}\n${mine_text}", mine_id, mine), Ok("[toolchain]\nroc = \"=${mine_id}\"\n\n${mine_text}")),
-		("C3: a nightly pin has no table to remove", use_to("[toolchain]\nroc = \"=${n_old}\"\n\n${acme_text}", r_old, reify), Ok("[toolchain]\nroc = \"=${r_old}\"\n\n${acme_text}\n${reify_text}")),
+		("C3: a nightly pin has no table to remove", use_to("[toolchain]\nroc = \"=${n_old}\"\n\n${acme_text}", r_old, reify), Ok("[toolchain]\nroc = \"=${r_old}\"\n\n${acme_text}\n${reify_new}")),
 	]
 	bad = rows.keep_if(|(_, got, want)| got != want).map(|(label, got, want)| (label, want, got))
 	dbg bad

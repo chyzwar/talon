@@ -12,7 +12,7 @@
 @@ -1,5 +1,4 @@
  [dependencies]
 -kn = "acme/known@^1.0"
-+known = "acme/known@^1.0"
++known = "github:acme/known@^1.0"
  
  [overrides]
 -known = "^1.0"   # the old raise

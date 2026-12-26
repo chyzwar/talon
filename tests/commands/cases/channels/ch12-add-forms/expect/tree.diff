@@ -23,15 +23,15 @@
 +
 +[channels.one]
 +shape = "github-release"
-+source = "Karakatiza666/roc-one"
++source = "github:Karakatiza666/roc-one"
 +tag-prefix = "fork-"
 +
 +[channels.two]
 +shape = "github-release"
-+source = "Karakatiza666/roc-two"
++source = "github:Karakatiza666/roc-two"
 +tag-prefix = "two-"
 +
 +[channels.three]
 +shape = "github-release"
-+source = "Karakatiza666/roc-three"
++source = "github:Karakatiza666/roc-three"
 +tag-prefix = "three-"

@@ -32,4 +32,4 @@
 @@ -1,2 +1,2 @@
  [tools]
 -foo = { ref = "acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.0.0/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst" }
-+foo = { ref = "acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst", bin = { arm64mac = "4c312d7655a95c10d6419304e256a8a56390294042fc39c95bd87ac56ba3f897", x64musl = "7125e547ae305ff476a89009d3b2b9643f2d5da34c55c2914ca15262b686a238" } }
++foo = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst", bin = { arm64mac = "4c312d7655a95c10d6419304e256a8a56390294042fc39c95bd87ac56ba3f897", x64musl = "7125e547ae305ff476a89009d3b2b9643f2d5da34c55c2914ca15262b686a238" } }

@@ -1,0 +1,36 @@
+== install --no-check --dry-run --registry direct --file u1/main.roc codeberg.org/acme/other
+exit 2
+== install --no-check --dry-run --file u1/main.roc codeberg:acme/other
+exit 2
+== install --no-check --dry-run --file u1/main.roc codeberg.org/acme/other
+exit 2
+== install --no-check --dry-run --registry direct --file u1/main.roc codeberg:acme/other
+exit 2
+== install --no-check --dry-run --file u1/main.roc foo:acme/other
+exit 2
+== install --no-check --dry-run --file u1/main.roc codeberg:lib
+exit 2
+== tool install codeberg:acme/other
+exit 2
+== tool install --registry direct codeberg.org/acme/other
+exit 2
+== x codeberg:acme/other
+exit 2
+== x --registry direct codeberg.org/acme/other
+exit 2
+== tool install --git codeberg:acme/other@main
+exit 2
+== roc install --git codeberg:acme/roc@main
+exit 2
+== install --no-check --dry-run --file p2/main.roc
+exit 2
+== install --no-check --dry-run --file p4/main.roc
+exit 19
+== install --no-check --dry-run --registry direct --file p5/main.roc
+exit 2
+== install --no-check --dry-run --file p5/main.roc
+exit 2
+== install --no-check --dry-run --file p6/main.roc
+exit 19
+== install --no-check --dry-run --file p7/main.roc
+exit 19

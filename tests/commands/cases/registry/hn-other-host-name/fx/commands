@@ -1,0 +1,7 @@
+list --file u1/main.roc
+why --file u1/main.roc parser
+why --file u1/main.roc codeberg:acme/parser
+why --file u1/main.roc codeberg.org/acme/parser
+install --no-check --dry-run --file u1/main.roc codeberg:acme/parser
+install --no-check --dry-run --file u1/main.roc codeberg.org/acme/parser
+install --no-check --dry-run --registry direct --file u1/main.roc codeberg:acme/parser

@@ -324,10 +324,10 @@ expect {
 # R-OUT4, CLI 3 catalog row `move`: the `data` members and their order: `name`, `result`, `successor` (`null` for none), `offer` (`null` for none), `state`.
 expect {
 	done = |result, successor, offer, state| { name: "olddev/json", result, successor, offer, state }
-	MoveCheck.data(done(Moved, Ok("acme/roc-json"), Err(None), Moved)).render() == js("{'name':'olddev/json','result':'moved','successor':'acme/roc-json','offer':null,'state':'moved'}")
-		and MoveCheck.data(done(Offered, Err(None), Ok("acme/roc-json"), Active)).render() == js("{'name':'olddev/json','result':'offered','successor':null,'offer':'acme/roc-json','state':'active'}")
-		and MoveCheck.data(done(Removed, Err(None), Err(None), Active)).render() == js("{'name':'olddev/json','result':'removed','successor':null,'offer':null,'state':'active'}")
-		and MoveCheck.data(done(Unchanged, Err(None), Err(None), Missing)).render() == js("{'name':'olddev/json','result':'unchanged','successor':null,'offer':null,'state':'missing'}")
+	MoveCheck.data(done(Moved, Ok("acme/roc-json"), Err(None), Moved)).render() == js("{'name':'github:olddev/json','result':'moved','successor':'github:acme/roc-json','offer':null,'state':'moved'}")
+		and MoveCheck.data(done(Offered, Err(None), Ok("acme/roc-json"), Active)).render() == js("{'name':'github:olddev/json','result':'offered','successor':null,'offer':'github:acme/roc-json','state':'active'}")
+		and MoveCheck.data(done(Removed, Err(None), Err(None), Active)).render() == js("{'name':'github:olddev/json','result':'removed','successor':null,'offer':null,'state':'active'}")
+		and MoveCheck.data(done(Unchanged, Err(None), Err(None), Missing)).render() == js("{'name':'github:olddev/json','result':'unchanged','successor':null,'offer':null,'state':'missing'}")
 }
 
 # R-AP31, R-OUT2 (G1, G2 of the mutation check): the status is part of the rule. `Unchanged` of a `Set` needs the status 200 (a 201 is a creation, so `Moved` even when the item has the successor of the read). `Unchanged` of a `Remove` with no successor before needs the status 200 (`Removed` for another 2xx).
@@ -350,4 +350,18 @@ expect {
 	got = MoveCheck.failure({ origin, version: "0.0.1", tries: 1, renewed: Bool.False, plan: Set("acme/roc-json"), reply: Ok({ status: 403, headers: [], body }) })
 	got.message == "D (/errors/forbidden). Fix the names or the workflow, then run the command again."
 		and got.kind.code() == 20
+}
+
+# R-MV1 R-MV2 R-HO1 R-HO3 (slice 353a): the old name and `--to` take `github:`. A `github.com/` spelling and a name of another host are refused with the present text (exit 2).
+expect {
+	of = |what, text| MoveCheck.name({ what, text })
+	old = "the old name"
+	to = "the value of --to"
+	refused = |what| of(what, "codeberg:olddev/json").map_err(|f| (f.kind.code(), f.message))
+	of(old, "github:OldDev/json") == Ok(nm("olddev", "json"))
+		and of(to, "github:olddev/json") == Ok(nm("olddev", "json"))
+		and of(old, "github.com/olddev/json").map_err(|f| (f.kind.code(), f.message)) == Err((2, "the old name 'github.com/olddev/json' is not a full github.com name (owner/repo)"))
+		and of(to, "github.com/OldDev/Json").map_err(|f| (f.kind.code(), f.message)) == Err((2, "the value of --to 'github.com/OldDev/Json' is not a full github.com name (owner/repo)"))
+		and refused(old) == Err((2, "the old name 'codeberg:olddev/json' is not a full github.com name (owner/repo)"))
+		and refused(to) == Err((2, "the value of --to 'codeberg:olddev/json' is not a full github.com name (owner/repo)"))
 }

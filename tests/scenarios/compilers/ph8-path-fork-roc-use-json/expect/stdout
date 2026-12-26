@@ -6,5 +6,5 @@ app [main!] { roc: "nightly-reify-2026-11-30-dcc7c46" }
 == app/talon.toml
 [channels.reify-nightly]
 shape = "github-release"
-source = "Karakatiza666/roc-reify-nightlies"
+source = "github:Karakatiza666/roc-reify-nightlies"
 tag-prefix = "nightly-reify-"

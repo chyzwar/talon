@@ -97,10 +97,10 @@ expect OwnerNote.text(note("json", "someone/roc-json", Transfer, 1767100000000, 
 expect OwnerNote.text(note("json", "someone/roc-json", Transfer, 1767100000000, Err(None))) == "json: transferred to another GitHub account on 2025-12-30"
 
 # T4, T7: the item of `data.owner_changes` (members in this order; `owner` is null for none).
-expect OwnerNote.doc(note("json", "someone/roc-json", Recreate, 1767200000000, Err(None))).render() == "{\"alias\":\"json\",\"name\":\"someone/roc-json\",\"action\":\"recreate\",\"at\":1767200000000,\"owner\":null,\"text\":\"json: the repository was made again by the same owner on 2025-12-31\"}"
+expect OwnerNote.doc(note("json", "someone/roc-json", Recreate, 1767200000000, Err(None))).render() == "{\"alias\":\"json\",\"name\":\"github:someone/roc-json\",\"action\":\"recreate\",\"at\":1767200000000,\"owner\":null,\"text\":\"json: the repository was made again by the same owner on 2025-12-31\"}"
 
 # T5, T7: a transfer has the owner text.
-expect OwnerNote.doc(note("json", "someone/roc-json", Transfer, 1767100000000, Ok("acme"))).render() == "{\"alias\":\"json\",\"name\":\"someone/roc-json\",\"action\":\"transfer\",\"at\":1767100000000,\"owner\":\"acme\",\"text\":\"json: transferred to acme on 2025-12-30\"}"
+expect OwnerNote.doc(note("json", "someone/roc-json", Transfer, 1767100000000, Ok("acme"))).render() == "{\"alias\":\"json\",\"name\":\"github:someone/roc-json\",\"action\":\"transfer\",\"at\":1767100000000,\"owner\":\"acme\",\"text\":\"json: transferred to acme on 2025-12-30\"}"
 
 # Q254-3 (a), mutation gap of slice 254 (m7): a recreate has no owner, also when the item is `moved` with a successor (a rename after the recreate, R-TP10). Only a transfer takes the owner of the successor.
 expect OwnerNote.find({ entries: [entry("json", "someone/roc-json", hash_a)], repos: [item("someone/roc-json", Moved, Ok("acme/roc-json"), Ok({ action: Recreate, at: 1767200000000 }))], releases: [release(hash_a, published)] }) == [note("json", "someone/roc-json", Recreate, 1767200000000, Err(None))]

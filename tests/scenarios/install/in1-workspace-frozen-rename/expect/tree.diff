@@ -18,4 +18,4 @@
  
  [dependencies]
 -js = "acme/json@^2"   # an old name
-+json = "acme/json@^2"   # an old name
++json = "github:acme/json@^2"   # an old name

@@ -1,4 +1,5 @@
 import Fail
+import Host
 import JsonDoc
 import Publish
 import Registry
@@ -47,7 +48,8 @@ MoveCheck :: [].{
 	name : { what : Str, text : Str } -> Try(MoveCheck.Name, Fail)
 	name = |input| {
 		bad = Fail.new(Usage, "${input.what} '${input.text}' is not a full github.com name (owner/repo)")
-		match input.text.split_on("/") {
+		# Slice 353a (R-HO1, R-HO3): `github:owner/repo` is that name. A name of another host has a `:`, and `github.com/owner/repo` has 3 parts: both are refused.
+		match (Host.read_name(input.text) ?? input.text).split_on("/") {
 			[owner, repo] => if Publish.safe_name(owner, "._-") and Publish.safe_name(repo, "._-") {
 				Ok({ owner: owner.with_ascii_lowercased(), repo: repo.with_ascii_lowercased() })
 			} else {
@@ -341,7 +343,7 @@ MoveCheck :: [].{
 			Missing => "missing"
 			Moved => "moved"
 		}
-		Obj([("name", Text(done.name)), ("result", Text(result)), ("successor", MoveCheck.text_or_null(done.successor)), ("offer", MoveCheck.text_or_null(done.offer)), ("state", Text(state))])
+		Obj([("name", Text(Host.with_default_host(done.name))), ("result", Text(result)), ("successor", MoveCheck.text_or_null(done.successor.map_ok(Host.with_default_host))), ("offer", MoveCheck.text_or_null(done.offer.map_ok(Host.with_default_host))), ("state", Text(state))])
 	}
 
 	text : MoveCheck.Name -> Str

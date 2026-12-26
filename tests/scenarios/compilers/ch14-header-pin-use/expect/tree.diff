@@ -56,7 +56,7 @@
 @@ -0,0 +1,4 @@
 +[channels.reify-nightly]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "nightly-reify-"
 --- project/fork/talon.toml
 +++ project/fork/talon.toml
@@ -66,7 +66,7 @@
 +
 +[channels.mine]
 +shape = "github-release"
-+source = "Karakatiza666/roc-mine"
++source = "github:Karakatiza666/roc-mine"
 +tag-prefix = "fork-"
 --- project/old/main.roc
 +++ project/old/main.roc
@@ -92,5 +92,5 @@
 +
 +[channels.reify-nightly]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "nightly-reify-"

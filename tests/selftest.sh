@@ -976,6 +976,24 @@ else bad "oracle: cli/lib/PickLoop.roc calls Oracle.step_probed and not Pick.ste
 }
 sec oracle s_oracle
 
+# Slice 353a (proposed rule R-HO1): scripts/check-default-host.sh, a part of the `check` step. A string of cli/ with `github:` outside cli/lib/Host.roc fails, with its file and line. Host.roc, a comment,
+# a record field and the other words with `github` pass. The real tree passes.
+s_default_host() {
+D=$T/default-host
+rm -rf "$D"
+mkdir -p "$D/good/cli/lib" "$D/bad/cli/lib"
+printf 'x = "github:"\n' > "$D/good/cli/lib/Host.roc"
+printf '# "github:a/b" in a comment\ny = { github: Bool.False, a: "github-release", b: "github.com/a/b", c: "GitHub: a/b" }\n' > "$D/good/cli/lib/Other.roc"
+printf 'a = "ok"\nb = "github:${name}"\n' > "$D/bad/cli/lib/A.roc"
+printf 'c =\n\t\\\\The prefixes are github:, codeberg:.\n' > "$D/bad/cli/main.roc"
+good=$("$ROOT/scripts/check-default-host.sh" "$D/good" 2>&1); rc_good=$?
+bad_out=$("$ROOT/scripts/check-default-host.sh" "$D/bad" 2>&1); rc_bad=$?
+real=$("$ROOT/scripts/check-default-host.sh" 2>&1); rc_real=$?
+if [ $rc_good = 0 ] && [ $rc_bad = 1 ] && [ $rc_real = 0 ] && echo "$bad_out" | grep -q '^cli/lib/A.roc:2: ' && echo "$bad_out" | grep -q '^cli/main.roc:2: ' && [ "$(echo "$bad_out" | grep -c '^cli/')" = 2 ]; then ok
+else bad "default host: a string with github: outside cli/lib/Host.roc fails with its line (rc $rc_good, $rc_bad, $rc_real)"; echo "$good"; echo "$bad_out"; echo "$real"; fi
+}
+sec default_host s_default_host
+
 # Slice 052 (docs/slices/052-release-install.md): the release workflow and the install scripts.
 # The release workflow cannot run here (no remote, no runner, and a release is never made from a test): ciscan.py `release` reads .github/workflows/release.yml (R-IS1, R-IS2, R-S1, R-HF10, R-SE13).
 # The control rows keep the scanner true: the fixture tests/fixtures/ci/release-good.yml passes, and each of 7 edits of it fails with its own message.

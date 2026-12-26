@@ -19,5 +19,5 @@
 +
 +[channels.nb2]
 +shape = "github-release"
-+source = "Karakatiza666/roc-nb2"
++source = "github:Karakatiza666/roc-nb2"
 +tag-prefix = "fork-"

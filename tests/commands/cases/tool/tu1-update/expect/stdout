@@ -10,7 +10,7 @@ gs git stable@aaaaaaaa is up to date
 gp: pinned to commit dd03c09e
 exit 0
 == tool update --json
-{"schema":1,"command":"tool update","ok":true,"data":{"tools":[{"tool":"foo","name":"acme/foo/foo","how":"up_to_date","from":null,"to":"1.2.0"},{"tool":"bar","name":"acme/bar","how":"up_to_date","from":null,"to":"1.0.0"},{"tool":"gm","name":"acme/gm","how":"up_to_date","from":null,"to":"git main@bbbbbbbb"},{"tool":"gs","name":"acme/gs","how":"up_to_date","from":null,"to":"git stable@aaaaaaaa"},{"tool":"gp","name":"acme/gp","how":"pinned","from":null,"to":"git dd03c09e@dd03c09e"}]},"error":null}
+{"schema":1,"command":"tool update","ok":true,"data":{"tools":[{"tool":"foo","name":"github:acme/foo/foo","how":"up_to_date","from":null,"to":"1.2.0"},{"tool":"bar","name":"github:acme/bar","how":"up_to_date","from":null,"to":"1.0.0"},{"tool":"gm","name":"github:acme/gm","how":"up_to_date","from":null,"to":"git main@bbbbbbbb"},{"tool":"gs","name":"github:acme/gs","how":"up_to_date","from":null,"to":"git stable@aaaaaaaa"},{"tool":"gp","name":"github:acme/gp","how":"pinned","from":null,"to":"git dd03c09e@dd03c09e"}]},"error":null}
 exit 0
 == tool update foo
 foo 1.2.0 is up to date

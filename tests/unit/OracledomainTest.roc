@@ -186,8 +186,8 @@ expect {
 	b_slot = slot("b", [], u("b", "1.0.0"), Held, [])
 	dep = detail(Oracle.step_probed(input([a_slot, b_slot], [fact(u("a", "1.0.0"), [u("b", "1.5.0")]), fact(u("b", "1.0.0"), [])]), compat([], Allowed, Ok(d5))))
 	rows = [
-		("the cause, its interval and the hint", run([exact], rows3), "{\"compiler\":\"${held}\",\"causes\":[{\"release\":\"acme/json 3.0.0\",\"kind\":\"fail\",\"modules\":[],\"from\":\"${n2}\",\"to\":\"${n4}\",\"inferred\":[]}],\"hint\":\"${n1}\"}"),
-		("no hint", run([exact], [hard("3.0.0", held)]), "{\"compiler\":\"${held}\",\"causes\":[{\"release\":\"acme/json 3.0.0\",\"kind\":\"fail\",\"modules\":[],\"from\":\"${held}\",\"to\":\"${held}\",\"inferred\":[]}],\"hint\":null}"),
+		("the cause, its interval and the hint", run([exact], rows3), "{\"compiler\":\"${held}\",\"causes\":[{\"release\":\"github:acme/json 3.0.0\",\"kind\":\"fail\",\"modules\":[],\"from\":\"${n2}\",\"to\":\"${n4}\",\"inferred\":[]}],\"hint\":\"${n1}\"}"),
+		("no hint", run([exact], [hard("3.0.0", held)]), "{\"compiler\":\"${held}\",\"causes\":[{\"release\":\"github:acme/json 3.0.0\",\"kind\":\"fail\",\"modules\":[],\"from\":\"${held}\",\"to\":\"${held}\",\"inferred\":[]}],\"hint\":null}"),
 		("no probe cause: no details", dep, "no details"),
 	]
 	bad = rows.keep_if(|(_, got, want)| got != want).map(|(label, got, want)| (label, want, got))

@@ -38,7 +38,7 @@
 +
 +[channels.reify]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "reify-"
 --- project/p2/main.roc
 +++ project/p2/main.roc
@@ -59,7 +59,7 @@
 +
 +[channels.reify]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "reify-"
 --- project/p3/main.roc
 +++ project/p3/main.roc
@@ -111,7 +111,7 @@
 +
 +[channels.reify]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "reify-"
 --- project/p6/main.roc
 +++ project/p6/main.roc
@@ -131,5 +131,5 @@
 +
 +[channels.reify]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "reify-"

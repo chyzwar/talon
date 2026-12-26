@@ -424,7 +424,7 @@ expect {
 	url = "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/${h3}.tar.zst"
 	built = Ok({ url: "https://github.com/acme/foo/releases/download/1.1.0/${h2}.tar.zst", nightly: "nightly-2026-10-14-38a3029", target: "x64musl", sha256: "aa", entry: HardLink })
 	data = |how, b| JsonDoc.render(ToolInstall.data({ how, key: "foo", name: "acme/foo", version: "1.1.0", bin: "/h/.local/bin/foo", built: b }))
-	head = "\"tool\":\"foo\",\"name\":\"acme/foo\",\"version\":\"1.1.0\""
+	head = "\"tool\":\"foo\",\"name\":\"github:acme/foo\",\"version\":\"1.1.0\""
 	rows = [
 		(Str.join_with(ToolInstall.header_lines({ name: "acme/foo", version: "1.1.0", id: "nightly-x", pf: Ok(url), hash: Ok(h3) }), "|"), "platform ${url} (hash ${h3})|building acme/foo 1.1.0 with nightly-x"),
 		(Str.join_with(ToolInstall.header_lines({ name: "acme/foo", version: "1.1.0", id: "nightly-x", pf: Ok("../pf/main.roc"), hash: Err(None) }), "|"), "platform ../pf/main.roc|building acme/foo 1.1.0 with nightly-x"),

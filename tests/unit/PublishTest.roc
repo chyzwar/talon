@@ -418,8 +418,8 @@ expect {
 		and Publish.lines({ ..run, facts: 1 }) == ["published acme/json 2.1.0: ${h1}, 1 fact sent\n"]
 		and Publish.lines({ ..run, facts: 0 }) == ["published acme/json 2.1.0: ${h1}, no facts sent\n"]
 		and Publish.lines({ ..run, created: Bool.False }) == ["acme/json 2.1.0 is published already: ${h1}, 2 facts sent\n"]
-		and Publish.data(run).render() == js("{'publish':{'repository':'acme/json','tag':'2.1.0','hash':'${h1}','created':true,'facts':2}}")
-		and Publish.data({ ..run, created: Bool.False, facts: 0 }).render() == js("{'publish':{'repository':'acme/json','tag':'2.1.0','hash':'${h1}','created':false,'facts':0}}")
+		and Publish.data(run).render() == js("{'publish':{'repository':'github:acme/json','tag':'2.1.0','hash':'${h1}','created':true,'facts':2}}")
+		and Publish.data({ ..run, created: Bool.False, facts: 0 }).render() == js("{'publish':{'repository':'github:acme/json','tag':'2.1.0','hash':'${h1}','created':false,'facts':0}}")
 }
 
 # Q32, R-EC2: the `direct` registry is exit 2 (`Usage`).
@@ -546,7 +546,7 @@ expect {
 # Slice 279c (decision 3, R-PUB2 R-J5 R-OUT2, TW24 P11): `Publish.with_published` puts the packages that are published already in `error.details.published`, the last member (after `status` and `type` of a registry refusal). Each is the object of `data.publish`. Kind and message do not change. No package: the failure as it is.
 expect {
 	run = { owner: "acme", repo: "json/engine", tag: "2.1.0", hash: h1, created: Bool.True, facts: 4 }
-	obj = JsonDoc.Obj([("repository", JsonDoc.Text("acme/json/engine")), ("tag", JsonDoc.Text("2.1.0")), ("hash", JsonDoc.Text(h1)), ("created", JsonDoc.Flag(Bool.True)), ("facts", JsonDoc.Num(4))])
+	obj = JsonDoc.Obj([("repository", JsonDoc.Text("github:acme/json/engine")), ("tag", JsonDoc.Text("2.1.0")), ("hash", JsonDoc.Text(h1)), ("created", JsonDoc.Flag(Bool.True)), ("facts", JsonDoc.Num(4))])
 	plain = Fail.new(Usage, "x")
 	refused = fail_of(422, "not-a-candidate", "d", 1)
 	got_plain = Publish.with_published(plain, [run])

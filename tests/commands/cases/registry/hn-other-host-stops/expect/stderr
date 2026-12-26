@@ -1,0 +1,21 @@
+tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
+tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
+tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
+tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
+tln: error[usage]: 'foo:acme/other' has the unknown prefix 'foo:'. The prefixes are github:, codeberg:, pubsolar: and codefloe:.
+tln: error[usage]: 'codeberg:lib' is not a package name: use a short name, owner/repo or host/path
+tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln installs tools from github.com only.
+tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
+tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln installs tools from github.com only.
+tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
+tln: error[usage]: --git takes a GitHub repository as owner/repo, not 'codeberg:acme/other'
+tln: error[usage]: --git takes a GitHub repository as owner/repo, not 'codeberg:acme/roc'
+tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
+tln: error[input]: $PROJECT/p4/talon.toml:2: dependencies.lib: 'codeberg:lib' is not a package name: use a short name, owner/repo or host/path
+A newer tln may know this value. Update tln: tln tool update talon
+tln: error[usage]: 'codeberg:acme/app' is not on github.com: tln installs tools from github.com only.
+tln: error[usage]: 'codeberg:acme/app' is not on github.com: tln installs tools from github.com only.
+tln: error[input]: $PROJECT/p6/talon.toml:2: tools.app.ref: 'foo:acme/app' has the unknown prefix 'foo:'. The prefixes are github:, codeberg:, pubsolar: and codefloe:.
+A newer tln may know this value. Update tln: tln tool update talon
+tln: error[input]: $PROJECT/p7/talon.toml:2: resolution.min-release-age-exclude: 'gitlab:acme/*' must be owner/repo or owner/*
+A newer tln may know this value. Update tln: tln tool update talon

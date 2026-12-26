@@ -182,7 +182,7 @@ expect {
 		(Str.inspect(ToolManage.ls_report_items(only)), Str.inspect({ stdout: ["TOOL  NAME      SOURCE                               COMPILER  TARGET  INSTALLED\n", "zed   acme/zed  needs a newer tln (source kind zzz)  -         -       -\n"], stderr: [] })),
 		(Str.inspect(ToolManage.ls_report_items(none)), Str.inspect({ stdout: ["no tool is installed. Run: tln tool install owner/app\n"], stderr: [] })),
 		(Str.inspect(ToolManage.ls_report_items([Known(t_foo)])), Str.inspect(ToolManage.ls_report([t_foo]))),
-		(render(both), "{\"tools\":[${JsonDoc.render(tools_first(ToolManage.ls_data([t_foo])))},{\"tool\":\"zed\",\"name\":\"acme/zed\",\"source\":{\"kind\":\"zzz\"},\"needs_newer_tln\":true}]}"),
+		(render(both), "{\"tools\":[${JsonDoc.render(tools_first(ToolManage.ls_data([t_foo])))},{\"tool\":\"zed\",\"name\":\"github:acme/zed\",\"source\":{\"kind\":\"zzz\"},\"needs_newer_tln\":true}]}"),
 		(render(none), "{\"tools\":[]}"),
 	]
 	bad = rows.keep_if(|(got, want)| got != want).map(|(got, want)| (want, got))

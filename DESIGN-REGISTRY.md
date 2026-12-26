@@ -766,7 +766,7 @@ R-SN2: An indexed package is an `owner/repo` name that has at least one release 
 
 R-AP33: In the match set of R-SN1, the Worker replaces a name in the state `moved` with the end of its successor chain (R-TP14). The item then has `moved_from`, the old name. When the end is already in the set, the set has it once. Each item also has `state` (R-AP32). So a moved package does not tie with itself, and a `missing` package still ties with a new name. `tln add` prints `matched "json": acme/roc-json (moved from olduser/roc-json)` (CLI 2, R-AD3). The text is a proposal (CLI 3, R-OUT2).
 
-R-SN3: A package on a host other than `github.com` never matches a short name. It has no `owner/repo` name (Design 4.1, R-ID3). The user types its full name `host/path` (CLI 2, R-SC7).
+R-SN3: A package on a host other than `github.com` never matches a short name. It has no `owner/repo` name with no prefix (Design 4.1, R-ID3). The user types its full name: `<prefix>:owner/repo` for a host of the host table (Design R-HO1), else `host/path` (CLI 2, R-SC7).
 
 R-SN4: `first_log_index` is the smallest log index of the releases of that name. With `--snapshot log:N`, the client hides each match with `first_log_index` greater than N. So `tln install` of a short key (Design 4.3, R-I8, Q753) gives the same match set at the same snapshot (Design G3). The value of a replaced item is in R-SN9.
 

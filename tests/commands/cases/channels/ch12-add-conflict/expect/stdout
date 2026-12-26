@@ -5,7 +5,7 @@ read 1 release of github.com/Karakatiza666/roc-mine
 added channel mine to $HOME/.config/talon/config.toml:
   [channels.mine]
   shape = "github-release"
-  source = "Karakatiza666/roc-mine"
+  source = "github:Karakatiza666/roc-mine"
   tag-prefix = "fork-"
 newest: fork-2026-11-03-1111111 (has linux_x86_64). Install: tln roc install mine
 exit 0

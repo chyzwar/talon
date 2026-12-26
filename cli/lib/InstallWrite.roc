@@ -3,6 +3,7 @@ import Closure
 import Consent
 import Fail
 import Fx
+import Host
 import IntentEdit
 import Ladder
 import Lags
@@ -60,7 +61,7 @@ InstallWrite :: [].{
 		}
 		for p in pairs {
 			if touched.contains(p.path) {
-				fx.out!("${p.path}: ${table_prefix(p)}${p.key} = \"${p.value}\"${was_text(loaded, p)}\n")
+				fx.out!("${p.path}: ${table_prefix(p)}${p.key} = \"${Host.with_default_host(p.value)}\"${was_text(loaded, p)}\n")
 			}
 		}
 		# Slice 262b (B9, R2): the anchor notes follow the `talon.toml` lines.
@@ -177,7 +178,7 @@ was_text = |loaded, p| {
 		_ => Lags.was({ members: loaded.members, path: p.path, key: p.key })
 	}
 	match old_value {
-		Ok(old) => if (old == p.value) "" else " (was \"${old}\")"
+		Ok(old) => if (old == Host.with_default_host(p.value)) "" else " (was \"${old}\")"
 		Err(None) => ""
 	}
 }
@@ -186,12 +187,7 @@ was_text = |loaded, p| {
 override_was : Loaded, Pair -> Try(Str, [None])
 override_was = |loaded, p| match loaded.members.keep_oks(|m| m.toml).find_first(|t| t.path == p.path) {
 	Ok(t) => match t.intent.overrides.find_first(|d| d.key == p.key) {
-		Ok(d) => Ok(
-			match d.name {
-				Ok(name) => "${name}@${d.range}"
-				Err(None) => d.range
-			},
-		)
+		Ok(d) => Ok(d.text)
 		Err(_) => Err(None)
 	}
 	Err(_) => Err(None)

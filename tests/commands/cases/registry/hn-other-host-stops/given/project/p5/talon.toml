@@ -1,0 +1,2 @@
+[tools]
+app = { ref = "codeberg:acme/app@^1" }

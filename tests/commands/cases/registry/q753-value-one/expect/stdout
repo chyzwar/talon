@@ -3,7 +3,7 @@ matched "known": acme/known
 check: skipped
 $PROJECT/p1/main.roc
   + foo: acme/known 1.1.0
-$PROJECT/p1/talon.toml: foo = "acme/known@^1.1" (was "known@^1.1")
+$PROJECT/p1/talon.toml: foo = "github:acme/known@^1.1" (was "known@^1.1")
 resolved at log:50, 0 probes
 dry run: nothing was written
 exit 0
@@ -12,7 +12,7 @@ matched "known": acme/known
 check: skipped
 $PROJECT/p1/main.roc
   + foo: acme/known 1.1.0
-$PROJECT/p1/talon.toml: foo = "acme/known@^1.1" (was "known@^1.1")
+$PROJECT/p1/talon.toml: foo = "github:acme/known@^1.1" (was "known@^1.1")
 resolved at log:50, 0 probes
 exit 0
 == install --no-check --dry-run --file p1/main.roc

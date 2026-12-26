@@ -20,9 +20,14 @@ mine_text = "[channels.mine]\nshape = \"github-release\"\nsource = \"Karakatiza6
 
 reify2_text = "[channels.reify2]\nshape = \"github-release\"\nsource = \"acme/roc-reify2\"\ntag-prefix = \"r2-\"\n"
 
-# R-CH12 R-CH10: the table as the command writes and prints it: the keys in the order of the design example, `shape` always `github-release`.
+# The tables as Talon writes them (slice 353a, proposed R-HO2): `source` has the prefix `github:`. An `Entry` holds `owner/repo`. `reify_text` and `mine_text` are a file of an older tln: Talon reads them and does not change them.
+reify_new = "[channels.reify]\nshape = \"github-release\"\nsource = \"github:Karakatiza666/roc-reify-nightlies\"\ntag-prefix = \"nightly-reify-\"\n"
+
+mine_new = "[channels.mine]\nshape = \"github-release\"\nsource = \"github:Karakatiza666/roc-mine\"\ntag-prefix = \"fork-\"\n"
+
+# R-CH12 R-CH10 R-HO2: the table as the command writes and prints it: the keys in the order of the design example, `shape` always `github-release`.
 expect {
-	Channel.table_text(reify) == reify_text and Channel.table_text(mine) == mine_text
+	Channel.table_text(reify) == reify_new and Channel.table_text(mine) == mine_new
 }
 
 # R-CH12 R-CC6: the edit of config.toml that adds a table. The table goes at the end of the file. A blank line is before it, unless the text is empty. The file ends with a line end. Every other byte stays.
@@ -31,13 +36,13 @@ expect {
 	add_full = |text| Channel.add_edit({ path: "/c/config.toml", text, table: reify })
 	add = |text| add_full(text).map_err(|f| f.message)
 	rows = [
-		("empty file", add(""), Ok(reify_text)),
-		("a key", add("nightly = true\n"), Ok("nightly = true\n\n${reify_text}")),
-		("no line end at the end", add("nightly = true"), Ok("nightly = true\n\n${reify_text}")),
-		("a blank line at the end", add("nightly = true\n\n"), Ok("nightly = true\n\n${reify_text}")),
-		("a comment", add("# mine\n"), Ok("# mine\n\n${reify_text}")),
-		("another table", add("[probe]\nslots = 12\n"), Ok("[probe]\nslots = 12\n\n${reify_text}")),
-		("another channel", add("nightly = true\n\n${mine_text}"), Ok("nightly = true\n\n${mine_text}\n${reify_text}")),
+		("empty file", add(""), Ok(reify_new)),
+		("a key", add("nightly = true\n"), Ok("nightly = true\n\n${reify_new}")),
+		("no line end at the end", add("nightly = true"), Ok("nightly = true\n\n${reify_new}")),
+		("a blank line at the end", add("nightly = true\n\n"), Ok("nightly = true\n\n${reify_new}")),
+		("a comment", add("# mine\n"), Ok("# mine\n\n${reify_new}")),
+		("another table", add("[probe]\nslots = 12\n"), Ok("[probe]\nslots = 12\n\n${reify_new}")),
+		("another channel", add("nightly = true\n\n${mine_text}"), Ok("nightly = true\n\n${mine_text}\n${reify_new}")),
 	]
 	bad = rows.keep_if(|(_, got, want)| got != want).map(|(label, got, want)| (label, want, got))
 	dbg bad
@@ -92,7 +97,7 @@ expect {
 	got = Channel.list_data({ config: [reify], project: [mine] }).render()
 	dbg got
 	got
-		== "{\"channels\":[{\"name\":\"nightly\",\"shape\":\"github-release\",\"source\":\"roc-lang/nightlies\",\"tag_prefix\":\"nightly-\",\"origin\":\"built-in\",\"added\":true},{\"name\":\"reify\",\"shape\":\"github-release\",\"source\":\"Karakatiza666/roc-reify-nightlies\",\"tag_prefix\":\"nightly-reify-\",\"origin\":\"config\",\"added\":true},{\"name\":\"mine\",\"shape\":\"github-release\",\"source\":\"Karakatiza666/roc-mine\",\"tag_prefix\":\"fork-\",\"origin\":\"project\",\"added\":false}]}"
+		== "{\"channels\":[{\"name\":\"nightly\",\"shape\":\"github-release\",\"source\":\"github:roc-lang/nightlies\",\"tag_prefix\":\"nightly-\",\"origin\":\"built-in\",\"added\":true},{\"name\":\"reify\",\"shape\":\"github-release\",\"source\":\"github:Karakatiza666/roc-reify-nightlies\",\"tag_prefix\":\"nightly-reify-\",\"origin\":\"config\",\"added\":true},{\"name\":\"mine\",\"shape\":\"github-release\",\"source\":\"github:Karakatiza666/roc-mine\",\"tag_prefix\":\"fork-\",\"origin\":\"project\",\"added\":false}]}"
 }
 
 # Slice 305 (Design Q712 (B); R-CH10 (4), (11)): the check of the 2 files (`Channel.compare`) compares the key (tag-prefix, source) too. A project table and a config.toml table of 2 names with one tag-prefix

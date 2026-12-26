@@ -3,9 +3,11 @@ import Add
 import Closure
 import ClosureIndex
 import Fail
+import FullName
 import Fx
 import Github
 import Help
+import Host
 import Ident
 import Index
 import PickLoop
@@ -75,6 +77,7 @@ PickIndex :: [].{
 				Direct => {
 					(owner, repo) = match Ident.github_repo(name) {
 						Ok(r) => (r.owner, r.repo)
+						Err(NotGithub) if Host.other_host(name) => return Err(FullName.not_on_github(name))
 						Err(NotGithub) => return Err(Fail.new(Usage, "'${name}' is not on github.com: an index of other hosts needs a registry (--registry)"))
 					}
 					key = "${owner}/${repo}"

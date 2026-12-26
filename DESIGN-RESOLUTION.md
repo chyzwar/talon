@@ -83,13 +83,16 @@ R-C12: A pattern is a text of one of these forms:
 | --- | --- | --- |
 | `owner/repo` | That repository | `acme/platform` |
 | `owner/*` | Each repository of that owner | `acme/*` |
+| `<prefix>:owner/repo`, `<prefix>:owner/*` | The same, on the host of that prefix (Design 4.1, R-HO1) | `codeberg:acme/*` |
+
+A pattern with no prefix and a pattern with `github:` match `github.com` only. A pattern with another prefix matches that host only.
 
 | # | Point | Rule |
 | --- | --- | --- |
 | 1 | Compare | ASCII case-insensitive, on both parts. Reason: GitHub names are case-insensitive, and the registry keeps names in lower case (Registry R-SN1, R-TP5). A pattern compares the name `owner/repo` of the release (Design 4.1, R-ID3). It does not compare the group key of R-ID2: that key is a byte compare of the URL and does not change. |
-| 2 | No name | A release that has no name (R-ID3: a host other than `github.com`, or a part that is not safe, Design 8, R-SE18) matches no pattern. |
+| 2 | No name | A release that has no `owner/repo` name (R-ID3: a host that is not in the host table, or a part that is not safe, Design 8, R-SE18) matches no pattern. |
 | 3 | Characters | Each part is not empty and has only ASCII letters, digits, `-`, `_` and `.`, and it is not `.` or `..`. The part `*` is allowed as the whole repo part only. |
-| 4 | Bad patterns | `*`, `*/repo`, `*/*`, `ow*/repo`, `owner/re*`, `owner/repo@1.0.0`, `github.com/owner/repo`, an empty text, a text with a space. To skip the age for everything, use `min-release-age = "0d"`. |
+| 4 | Bad patterns | `*`, `*/repo`, `*/*`, `ow*/repo`, `owner/re*`, `owner/repo@1.0.0`, `github.com/owner/repo` (use `github:owner/repo`), an unknown prefix (`foo:owner/repo`), an empty text, a text with a space. To skip the age for everything, use `min-release-age = "0d"`. |
 
 R-C13: A bad pattern, or a value that is not a list of texts, is a value of the wrong form: exit code 19 (R-TF4, R-EC19), on the line of the key, before Talon reads any package or release list. The message names the file, the line, the key and the pattern. The text is a proposal (R-OUT2): `<path>:<line>: <key>: '<pattern>' must be owner/repo or owner/*`, with `<key>` as the other keys of the file name it: `min-release-age-exclude` in `config.toml`, `resolution.min-release-age-exclude` in `talon.toml`. The same check runs on both files.
 
@@ -532,7 +535,7 @@ R-OV1: To raise a transitive dependency (for example, a security fix), the app n
 
 ```toml
 [overrides]
-parser = "lukewilliamboswell/roc-parser@^2.0.3"   # the value form of Design 4.3, R-I2
+parser = "github:lukewilliamboswell/roc-parser@^2.0.3"   # the value form of Design 4.3, R-I2
 ```
 
 R-OV2: The raise can break a package that was not written for the new version (the `http 1.9.0` test in Design 2). So the solver treats an override as a free variable, and the whole-app probe (section 5 step 6) covers it.

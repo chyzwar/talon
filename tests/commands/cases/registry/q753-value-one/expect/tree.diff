@@ -44,4 +44,4 @@
 @@ -1,2 +1,2 @@
  [dependencies]
 -foo = "known@^1.1"
-+foo = "acme/known@^1.1"
++foo = "github:acme/known@^1.1"

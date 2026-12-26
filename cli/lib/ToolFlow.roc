@@ -14,6 +14,7 @@ import Fx
 import FullName
 import Github
 import Help
+import Host
 import Ident
 import Index
 import IndexQuery
@@ -356,9 +357,18 @@ full_name! = |fx, plan, entries| match Lookup.find(Scope.Tool, plan.ref, ToolsJs
 	}
 }
 
+# Slice 353a (R-HO3, TW24): the stop for a tool name of another host of the host table, before any request.
+on_github : Str -> Try({}, Fail)
+on_github = |name| if Host.other_host(name) {
+	Err(Fail.new(Usage, "'${name}' is not on github.com: tln installs tools from github.com only."))
+} else {
+	Ok({})
+}
+
 # Step 6 (R-DI2, R-DI12, R-T10): the candidates of the repo. No candidate is the failure of R-T10.
 release_list! : Fx, Args, ToolBuild.Facts => Try({ list : List(Index.Candidate), pages : List(Str) }, Fail)
 release_list! = |fx, args, facts| {
+	on_github(facts.name)?
 	# Slice 279c (R-SC8, Q279b-5): `owner/repo/<shown>` reads the list of the repo `owner/repo` and keeps the candidates of its own name (Q279-5).
 	(owner, repo) = match Ident.github_repo(facts.name) {
 		Ok(r) => (r.owner, r.repo)
@@ -409,7 +419,13 @@ default_branch! = |fx, args, facts| if args.offline {
 # Slice 206f (R-SC3, R-SC4, R-AD35, R-AD36, R-AD37, Design Q430, Q547): step 6 with a registry. `direct` is `release_list!`. With a registry the list is the answer of R-AP1 (`FullName.read!`: the guard, the ingest of a 404, `--offline` with the kept copy).
 # The kind of a candidate comes from the archive header (R-T10), so there is no closure query. A selector that keeps no release is an empty list: `ToolInstall.pick` gives the text of the command (`<name> has no release <v>`). A list with no release: R-T10 as `release_list!`.
 release_list_with! : Fx, Args, ToolBuild.Facts, { selector : Try(Selector, [None]), registry : Try({ text : Str, at : Str }, [Unset]) } => Try({ list : List(Index.Candidate), pages : List(Str), rows : List(Release.Row), apps : List(Release.Row) }, Fail)
-release_list_with! = |fx, args, facts, via| match IndexQuery.setting({ flag: args.registry, env: facts.net.registry, config: via.registry })? {
+release_list_with! = |fx, args, facts, via| {
+	on_github(facts.name)?
+	list_from!(fx, args, facts, via)
+}
+
+list_from! : Fx, Args, ToolBuild.Facts, { selector : Try(Selector, [None]), registry : Try({ text : Str, at : Str }, [Unset]) } => Try({ list : List(Index.Candidate), pages : List(Str), rows : List(Release.Row), apps : List(Release.Row) }, Fail)
+list_from! = |fx, args, facts, via| match IndexQuery.setting({ flag: args.registry, env: facts.net.registry, config: via.registry })? {
 	Direct => release_list!(fx, args, facts).map_ok(|got| { list: got.list, pages: got.pages, rows: [], apps: [] })
 	Registry(origin) => {
 		typed = match via.selector {

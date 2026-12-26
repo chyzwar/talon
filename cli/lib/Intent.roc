@@ -4,11 +4,13 @@ import Clock
 import ConfigToml
 import Age
 import Fail
+import Host
 import Ident
 import IntentEdit
 import Pin
 import Probe
 import Ranges
+import Ref
 import Text
 import TlnGate
 import ToolBin
@@ -38,7 +40,7 @@ import toml.Value
 ## | `[build]` | `target` | One Roc target name (`BuildTarget.is_name`, R-TG3). Slice 054. The code agent reads it. Any role may have the table (R-WS5, R-TG5). Another value: exit 19 for an app, with no effect for a package or a platform (`build_check`, rows below) | `build.target` |
 ## | `[audit]` | any | P3: a known table, the content is not read | |
 ##
-## `Dep`: `key` is the alias. `name` is the part before the `@` of the value (`Err(None)` when the value is a range only). `range` is the
+## `Dep`: `key` is the alias. `name` is the part before the `@` of the value as Talon holds it (`Ref.stored_name`, R-HO1; `Err(None)` when the value is a range only). `text` is the value as written. `range` is the
 ## part after it. `line` is the 1-based line of the key. A value that has no `@` is the range text. A `@` splits at its first place.
 Intent := {
 	toolchain : { roc : Try(Pin.Req, [Unset]), roc_text : Try(Str, [Unset]), nightly : Try(Bool, [Unset]) },
@@ -65,7 +67,7 @@ Intent := {
 }.{
 	is_eq : _
 
-	Dep : { key : Str, name : Try(Str, [None]), range : Str, line : U64 }
+	Dep : { key : Str, name : Try(Str, [None]), range : Str, text : Str, line : U64 }
 
 	## One entry of `[patch]` (R-PA12, slice 042): the alias, the `path` of the main file of the copy as written, and the `base` hash. The entries are in the order of their lines. An entry that is not an inline table with a string `path` and a string `base` is not read (no entry, no warning, no failure: the same as before slice 042, question Q5).
 	PatchEntry : { key : Str, path : Str, base : Str }
@@ -111,8 +113,8 @@ Intent := {
 			match scan.issues.sort_with(|a, b| TomlKeys.compare_lines(a.line, b.line)) {
 				[first, ..] => {
 					fail = Fail.new(Input, "${facts.path}:${first.line.to_str()}: ${first.message}")
-					# R-TF8: a table that the role does not allow is no value of a known key.
-					if (first.message.starts_with("the table [") or first.message.contains("names a -safe build") or first.message.ends_with(one_table) or Channel.hintless(first.message)) Err(fail) else Err(Fail.with_hint(fail))
+					# R-TF8: a table that the role does not allow is no value of a known key. A `<host>/<path>` name (R-HO1, Q757) is refused by a newer tln too.
+					if (first.message.starts_with("the table [") or first.message.contains("names a -safe build") or first.message.ends_with(one_table) or Channel.hintless(first.message) or Host.hintless(first.message)) Err(fail) else Err(Fail.with_hint(fail))
 				}
 				[] => Ok({ intent: scan.intent, warnings: by_line(scan.warnings).map(|w| "${facts.path}:${w.line.to_str()}: ${w.message}") })
 			}
@@ -441,19 +443,20 @@ read_resolution = |doc| {
 	}
 }
 
-# R-I2: `<range>` or `<name>@<range>`, split at the first `@`.
+# R-I2: `<range>` or `<name>@<range>`, split at the first `@`. Slice 353a (R-HO1): `name` is the name as Talon holds it (`Ref.stored_name`), `text` is the value as written.
 read_deps : Toml, Str -> { value : List(Intent.Dep), issues : List(Note) }
 read_deps = |doc, table| {
 	rows = keys_of(doc, table).map(
 		|k| match k.value {
 			Value.String(text) => {
 				(name, range) = match text.split_first("@") {
-					Ok({ before, after }) => (Ok(before), after)
-					Err(NotFound) => (Err(None), text)
+					Ok({ before, after }) => (Ref.stored_name(before).map_ok(|held| Ok(held)), after)
+					Err(NotFound) => (Ok(Err(None)), text)
 				}
-				match Ranges.check(range) {
-					Ok({}) => Ok({ key: k.key, name, range, line: k.line })
-					Err(BadRange) => Err({ line: k.line, message: "${table}.${k.key}: '${range}' is not a version range" })
+				match (name, Ranges.check(range)) {
+					(Err(why), _) => Err({ line: k.line, message: "${table}.${k.key}: ${why}" })
+					(Ok(held), Ok({})) => Ok({ key: k.key, name: held, range, text, line: k.line })
+					(Ok(_), Err(BadRange)) => Err({ line: k.line, message: "${table}.${k.key}: '${range}' is not a version range" })
 				}
 			}
 			_ => Err({ line: k.line, message: "${table}.${k.key}: must be a string" })

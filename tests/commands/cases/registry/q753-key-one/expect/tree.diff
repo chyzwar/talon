@@ -44,7 +44,7 @@
 @@ -1,2 +1,2 @@
  [dependencies]
 -known = "^1.1"
-+known = "acme/known@^1.1"
++known = "github:acme/known@^1.1"
 --- project/p2/main.roc
 +++ project/p2/main.roc
 @@ -2,6 +2,7 @@
@@ -60,4 +60,4 @@
 @@ -1,2 +1,2 @@
  [dependencies]
 -known = "^1.1"
-+known = "acme/known@^1.1"
++known = "github:acme/known@^1.1"

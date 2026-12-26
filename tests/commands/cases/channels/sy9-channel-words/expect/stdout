@@ -10,7 +10,7 @@ NAME     SHAPE           SOURCE              FROM
 nightly  github-release  roc-lang/nightlies  built-in
 exit 0
 == roc channel roost --json
-{"schema":1,"command":"roc channel roost","ok":true,"data":{"channels":[{"name":"nightly","shape":"github-release","source":"roc-lang/nightlies","tag_prefix":"nightly-","origin":"built-in","added":true}]},"error":null}
+{"schema":1,"command":"roc channel roost","ok":true,"data":{"channels":[{"name":"nightly","shape":"github-release","source":"github:roc-lang/nightlies","tag_prefix":"nightly-","origin":"built-in","added":true}]},"error":null}
 exit 0
 == roc channel snatch mine
 exit 2

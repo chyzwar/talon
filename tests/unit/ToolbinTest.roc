@@ -85,22 +85,22 @@ expect {
 	put = |text, key, bin| ToolsToml.put_bin({ path: "talon.toml", text, key, bin })
 	drop = |text, key| ToolsToml.drop_bin({ path: "talon.toml", text, key })
 	set = put(base, "a", two)
-	line_a = "a = { ref = \"acme/a\", url = \"${foo10}\", bin = { x64musl = \"${h1}\", x64win = \"${h2}\" } }  # keep"
+	line_a = "a = { ref = \"github:acme/a\", url = \"${foo10}\", bin = { x64musl = \"${h1}\", x64win = \"${h2}\" } }  # keep"
 	empty = put(base, "b", [])
 	again = put(set ?? "", "a", [{ target: "x64musl", sha256: h3 }])
 	missing = match put(base, "z", two) {
 		Ok(_) => "ok"
 		Err(e) => "${e.kind.code().to_str()} ${e.message}"
 	}
-	set == Ok(lines(["[tools]", line_a, "b = { ref = \"acme/b\" }"])) and empty == Ok(lines(["[tools]", "a = { ref = \"acme/a\", url = \"${foo10}\" }  # keep", "b = { ref = \"acme/b\", bin = {} }"])) and again == Ok(lines(["[tools]", "a = { ref = \"acme/a\", url = \"${foo10}\", bin = { x64musl = \"${h3}\" } }  # keep", "b = { ref = \"acme/b\" }"])) and drop(set ?? "", "a") == Ok(base) and drop(base, "a") == Ok(base) and missing == "1 talon.toml: the key 'z' is not there"
+	set == Ok(lines(["[tools]", line_a, "b = { ref = \"acme/b\" }"])) and empty == Ok(lines(["[tools]", "a = { ref = \"acme/a\", url = \"${foo10}\" }  # keep", "b = { ref = \"github:acme/b\", bin = {} }"])) and again == Ok(lines(["[tools]", "a = { ref = \"github:acme/a\", url = \"${foo10}\", bin = { x64musl = \"${h3}\" } }  # keep", "b = { ref = \"acme/b\" }"])) and drop(set ?? "", "a") == Ok(base.replace_each("a = { ref = \"acme/a\"", "a = { ref = \"github:acme/a\"")) and drop(base, "a") == Ok(base) and missing == "1 talon.toml: the key 'z' is not there"
 }
 
 # R-PT19, R-PT25: `put` (the write of a new `url`) keeps `bin = false` of the entry that it replaces (no command changes it), and drops a `bin` table (it belongs to the old `url`).
 expect {
 	text = lines(["[tools]", "a = { ref = \"acme/a\", url = \"${foo10}\", bin = false }", "b = { ref = \"acme/b\", url = \"${foo10}\", bin = { x64musl = \"${h1}\" } }"])
 	put = |key| ToolsToml.put({ path: "talon.toml", text, key, ref: "acme/foo@^1.1.0", url: foo11 })
-	new_a = "a = { ref = \"acme/foo@^1.1.0\", url = \"${foo11}\", bin = false }"
-	new_b = "b = { ref = \"acme/foo@^1.1.0\", url = \"${foo11}\" }"
+	new_a = "a = { ref = \"github:acme/foo@^1.1.0\", url = \"${foo11}\", bin = false }"
+	new_b = "b = { ref = \"github:acme/foo@^1.1.0\", url = \"${foo11}\" }"
 	put("a") == Ok(lines(["[tools]", new_a, "b = { ref = \"acme/b\", url = \"${foo10}\", bin = { x64musl = \"${h1}\" } }"])) and put("b") == Ok(lines(["[tools]", "a = { ref = \"acme/a\", url = \"${foo10}\", bin = false }", new_b]))
 }
 
@@ -223,7 +223,7 @@ expect {
 # R-PT3, R-TF8: `put` (the write of an entry at a new `url`) keeps each key that Talon does not know, with its value, in the order of the file, after `ref` and `url`. `ref` and `url` take the new values. Three rows: one unknown key; two unknown keys of other types around a `bin = false` (it stays where it is, R-PT25); the entry with `ref` only.
 expect {
 	put = |text, key| ToolsToml.put({ path: "talon.toml", text, key, ref: "acme/foo@^1.1.0", url: foo11 })
-	new = "ref = \"acme/foo@^1.1.0\", url = \"${foo11}\""
+	new = "ref = \"github:acme/foo@^1.1.0\", url = \"${foo11}\""
 	text = lines([
 		"[tools]",
 		"a = { ref = \"acme/a\", url = \"${foo10}\", note = \"keep\" }  # c1",
@@ -241,13 +241,13 @@ expect {
 		Ok(t) => ToolsToml.put_bin({ path: "talon.toml", text: t, key: "a", bin: [{ target: "x64win", sha256: h3 }] })
 		Err(e) => Err(e)
 	}
-	put == Ok(lines(["[tools]", "a = { ref = \"acme/foo@^1.1.0\", url = \"${foo11}\", note = \"keep\" }"])) and both == Ok(lines(["[tools]", "a = { ref = \"acme/foo@^1.1.0\", url = \"${foo11}\", note = \"keep\", bin = { x64win = \"${h3}\" } }"]))
+	put == Ok(lines(["[tools]", "a = { ref = \"github:acme/foo@^1.1.0\", url = \"${foo11}\", note = \"keep\" }"])) and both == Ok(lines(["[tools]", "a = { ref = \"github:acme/foo@^1.1.0\", url = \"${foo11}\", note = \"keep\", bin = { x64win = \"${h3}\" } }"]))
 }
 
 # R-PT18, R-PT19, R-TF8: `put_bin` (a `url` that stays gains values) keeps a `bin` key that is not a target, with its value as written (a string that is no sha256, a number). The known targets come first, in the order of the list, then the unknown keys in the order of the old table. An empty list with an unknown key gives a table with that key. The unknown subkeys of the entry stay. `drop_bin` (a new `url` and no check) removes the whole table.
 expect {
 	base = lines(["[tools]", "a = { ref = \"acme/a\", url = \"${foo10}\", note = \"keep\", bin = { x64glibc = \"${h2}\", x64musl = \"${h1}\", wasm32 = 7 } }"])
 	put = |bin| ToolsToml.put_bin({ path: "talon.toml", text: base, key: "a", bin })
-	head = "a = { ref = \"acme/a\", url = \"${foo10}\", note = \"keep\", bin = "
-	put([{ target: "x64musl", sha256: h3 }, { target: "x64win", sha256: h2 }]) == Ok(lines(["[tools]", "${head}{ x64musl = \"${h3}\", x64win = \"${h2}\", x64glibc = \"${h2}\", wasm32 = 7 } }"])) and put([]) == Ok(lines(["[tools]", "${head}{ x64glibc = \"${h2}\", wasm32 = 7 } }"])) and ToolsToml.drop_bin({ path: "talon.toml", text: base, key: "a" }) == Ok(lines(["[tools]", "a = { ref = \"acme/a\", url = \"${foo10}\", note = \"keep\" }"]))
+	head = "a = { ref = \"github:acme/a\", url = \"${foo10}\", note = \"keep\", bin = "
+	put([{ target: "x64musl", sha256: h3 }, { target: "x64win", sha256: h2 }]) == Ok(lines(["[tools]", "${head}{ x64musl = \"${h3}\", x64win = \"${h2}\", x64glibc = \"${h2}\", wasm32 = 7 } }"])) and put([]) == Ok(lines(["[tools]", "${head}{ x64glibc = \"${h2}\", wasm32 = 7 } }"])) and ToolsToml.drop_bin({ path: "talon.toml", text: base, key: "a" }) == Ok(lines(["[tools]", "a = { ref = \"github:acme/a\", url = \"${foo10}\", note = \"keep\" }"]))
 }

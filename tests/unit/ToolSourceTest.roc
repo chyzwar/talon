@@ -177,7 +177,7 @@ expect {
 expect {
 	built = Ok({ nightly: "nightly-2026-10-14-38a3029", target: "x64musl", sha256: "aa", entry: HardLink })
 	data = |how, path, b| JsonDoc.render(ToolGit.data({ how, key: "foo", name: "acme/foo", ref: "main", commit, path, bin: "/h/.local/bin/foo", built: b }))
-	head = "\"tool\":\"foo\",\"name\":\"acme/foo\",\"source\":\"git\",\"commit\":\"${commit}\",\"ref\":\"main\""
+	head = "\"tool\":\"foo\",\"name\":\"github:acme/foo\",\"source\":\"git\",\"commit\":\"${commit}\",\"ref\":\"main\""
 	rows = [
 		(data(Installed, Err(None), built), "{${head},\"how\":\"installed\",\"previous\":null,\"bin\":\"/h/.local/bin/foo\",\"nightly\":\"nightly-2026-10-14-38a3029\",\"target\":\"x64musl\",\"sha256\":\"aa\",\"entry\":\"hard_link\"}"),
 		(data(Replaced("1.0.0"), Ok("apps/cli"), built), "{${head},\"path\":\"apps/cli\",\"how\":\"replaced\",\"previous\":\"1.0.0\",\"bin\":\"/h/.local/bin/foo\",\"nightly\":\"nightly-2026-10-14-38a3029\",\"target\":\"x64musl\",\"sha256\":\"aa\",\"entry\":\"hard_link\"}"),
@@ -230,7 +230,7 @@ expect {
 		(ToolUpdate.rebuilt_text({ tool: t_foo }), "rebuilt foo 1.1.0 (acme/foo) with nightly-2026-10-14-38a3029"),
 		(ToolUpdate.rebuilt_text({ tool: t_g }), "rebuilt g git main@dd03c09e (acme/g) with nightly-2026-09-01-abcdef0"),
 		(JsonDoc.render(ToolUpdate.data([])), "{\"tools\":[]}"),
-		(JsonDoc.render(ToolUpdate.data(outcomes)), "{\"tools\":[{\"tool\":\"foo\",\"name\":\"acme/foo\",\"how\":\"updated\",\"from\":\"1.1.0\",\"to\":\"1.2.0\"},{\"tool\":\"g\",\"name\":\"acme/g\",\"how\":\"pinned\",\"from\":null,\"to\":\"git main@dd03c09e\"},{\"tool\":\"h\",\"name\":\"acme/h\",\"how\":\"up_to_date\",\"from\":null,\"to\":\"0.3.0\"},{\"tool\":\"foo\",\"name\":\"acme/foo\",\"how\":\"rebuilt\",\"from\":null,\"to\":\"1.1.0\"}]}"),
+		(JsonDoc.render(ToolUpdate.data(outcomes)), "{\"tools\":[{\"tool\":\"foo\",\"name\":\"github:acme/foo\",\"how\":\"updated\",\"from\":\"1.1.0\",\"to\":\"1.2.0\"},{\"tool\":\"g\",\"name\":\"github:acme/g\",\"how\":\"pinned\",\"from\":null,\"to\":\"git main@dd03c09e\"},{\"tool\":\"h\",\"name\":\"github:acme/h\",\"how\":\"up_to_date\",\"from\":null,\"to\":\"0.3.0\"},{\"tool\":\"foo\",\"name\":\"github:acme/foo\",\"how\":\"rebuilt\",\"from\":null,\"to\":\"1.1.0\"}]}"),
 	]
 	bad = rows.keep_if(|(got, want)| got != want)
 	dbg bad
@@ -330,4 +330,19 @@ expect {
 	bad = rows.keep_if(|(got, want)| got != want)
 	dbg bad
 	bad == []
+}
+
+# R-T23 R-SL10 R-HO1 (slice 353a): `tool install --git` takes `github:owner/repo@ref`, and a sha needs no `--git`.
+expect {
+	read = |words| match Args.parse(words) {
+		Ok(args) => match ToolGit.read(args) {
+			Ok(Ok(plan)) => "${plan.source.owner}/${plan.source.repo}@${plan.source.ref}"
+			Ok(Err(NotGit)) => "not git"
+			Err(fail) => fail.line()
+		}
+		Err(stop) => "parse: ${stop.fail.line()}"
+	}
+	got = [read(["tool", "install", "--git", "github:acme/foo@main"]), read(["tool", "install", "github:acme/foo@dd03c09e"])]
+	dbg got
+	got == ["acme/foo@main", "acme/foo@dd03c09e"]
 }

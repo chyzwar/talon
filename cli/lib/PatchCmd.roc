@@ -1,6 +1,7 @@
 import Args
 import Diff
 import Fail
+import Host
 import JsonDoc
 import Locked
 import Lookup
@@ -100,7 +101,7 @@ PatchCmd :: [].{
 		text = "copied: ${x.dir} (${x.target.name} ${x.target.version})\n${x.toml}: + [patch] ${x.target.alias}${new_file}\nedit the copy, then commit it and talon.toml. Review it with: tln patch ${x.target.alias} --diff\n"
 		data = JsonDoc.Obj([
 			("alias", Text(x.target.alias)),
-			("name", Text(x.target.name)),
+			("name", Text(Host.with_default_host(x.target.name))),
 			("version", Text(x.target.version)),
 			("base", Text(x.target.hash)),
 			("dir", Text(x.dir)),

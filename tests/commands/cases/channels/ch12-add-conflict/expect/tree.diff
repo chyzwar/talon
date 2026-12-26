@@ -17,5 +17,5 @@
 +
 +[channels.mine]
 +shape = "github-release"
-+source = "Karakatiza666/roc-mine"
++source = "github:Karakatiza666/roc-mine"
 +tag-prefix = "fork-"

@@ -7,6 +7,7 @@ import Exit
 import Fail
 import Fx
 import Github
+import Host
 import Item
 import JsonDoc
 import Net
@@ -166,7 +167,7 @@ add_data = |facts| {
 	base = [
 		("name", JsonDoc.Text(facts.table.name)),
 		("shape", JsonDoc.Text("github-release")),
-		("source", JsonDoc.Text(facts.table.source)),
+		("source", JsonDoc.Text(Host.with_default_host(facts.table.source))),
 		("tag_prefix", JsonDoc.Text(facts.table.tag_prefix)),
 		("path", JsonDoc.Text(facts.path)),
 		("changed", JsonDoc.Flag(facts.changed)),

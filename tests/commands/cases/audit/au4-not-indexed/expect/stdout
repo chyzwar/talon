@@ -4,7 +4,7 @@ audit: 2 packages checked (registry)
 note: not checked: acme/web 1.0.0: the registry has no release of it
 exit 0
 == audit --json --file p7/main.roc
-{"schema":1,"command":"audit","ok":true,"data":{"index":"registry","checked":2,"notes":[{"kind":"not-indexed","name":"acme/web","version":"1.0.0","hash":"9mKnj9JQLeVnum5RynRS4MjBWVi6SRBEuzbFrJ7PpJuW"}],"findings":[]},"error":null}
+{"schema":1,"command":"audit","ok":true,"data":{"index":"registry","checked":2,"notes":[{"kind":"not-indexed","name":"github:acme/web","version":"1.0.0","hash":"9mKnj9JQLeVnum5RynRS4MjBWVi6SRBEuzbFrJ7PpJuW"}],"findings":[]},"error":null}
 exit 0
 == audit --offline --file p7/main.roc
 exit 2

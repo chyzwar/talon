@@ -89,10 +89,10 @@ Lags :: [].{
 		},
 	)
 
-	## Q6 (a) of slice 038: the value that a key of `[dependencies]` has now, in the form of `Lags.rewrites` (`<name>@<range>` or `<range>`), for `(was "<old>")` on the line of the key. `Err(None)` when the file has no such key.
+	## Q6 (a) of slice 038: the value that a key of `[dependencies]` has now, as written in the file (slice 353a: a prefix of the name stays), for `(was "<old>")` on the line of the key. `Err(None)` when the file has no such key.
 	was : { members : List(Vars.Member), path : Str, key : Str } -> Try(Str, [None])
 	was = |facts| match facts.members.join_map(|m| deps_under(m, facts.path)).find_first(|d| d.key == facts.key) {
-		Ok(d) => Ok(with_name(d, d.range))
+		Ok(d) => Ok(d.text)
 		Err(_) => Err(None)
 	}
 }

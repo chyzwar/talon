@@ -10,7 +10,7 @@ check: passed
 build: passed
 exit 0
 == tln probe --json json
-{"schema":1,"command":"probe","ok":true,"data":{"kind":"unit","hash":"7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","label":"acme/json 2.0.0","compiler":"nightly-2026-10-14-38a3029","outcome":"pass","modules":[],"probes":1},"error":null}
+{"schema":1,"command":"probe","ok":true,"data":{"kind":"unit","hash":"7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","label":"github:acme/json 2.0.0","compiler":"nightly-2026-10-14-38a3029","outcome":"pass","modules":[],"probes":1},"error":null}
 exit 0
 == tln probe yaml
 exit 2

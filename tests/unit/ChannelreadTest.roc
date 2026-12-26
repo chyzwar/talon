@@ -1,6 +1,8 @@
 import lib.Help
 import lib.Intent
 
+import lib.Channel
+
 ChannelreadTest :: [].{}
 
 # Slice 238 (docs/slices/238-channel-tables.md), R-CH1 R-CH2 R-CH3 R-CH10 R-CH17 R-TF4 R-TF8 R-WS5, Design Q612 (G-C242).
@@ -223,4 +225,17 @@ expect {
 	text = lines(["[channels.reify]", "shape = \"github-release\"", "source = \"owner\"", "tag-prefix = \"nightly\""])
 	dbg project(Standalone, text)
 	project(Standalone, text) == Err((19, "/p/talon.toml:3: channels.reify.source: 'owner' is not owner/repo"))
+}
+
+# R-CH4 R-CH10 R-HO2 (slice 353a): `source` with and without `github:` is one form, in talon.toml and config.toml, and the 2 files are equal. Another prefix, a `host/path` spelling and a bad name after `github:` are the present fault.
+expect {
+	mk = |source| lines(["[channels.reify]", "shape = \"github-release\"", "source = \"${source}\"", "tag-prefix = \"nightly-reify-\""])
+	plain = mk("Karakatiza666/roc-reify-nightlies")
+	pre = mk("github:Karakatiza666/roc-reify-nightlies")
+	read = [project(Standalone, pre), config(pre)]
+	cmp = |talon, user| Channel.compare({ talon: { path: "/p/talon.toml", text: talon }, config: { path: "/c/config.toml", text: user } }).map_err(|f| f.message)
+	both = [cmp(pre, plain), cmp(plain, pre), cmp(pre, pre)]
+	bad = ["codeberg:a/b", "github:a", "github:a/b/c", "github:github:a/b", "GitHub:a/b", "github.com/a/b", "codeberg.org/a/b"].keep_if(|v| config(mk(v)) != Err((19, "/c/config.toml:3: channels.reify.source: '${v}' is not owner/repo")))
+	dbg (read, both, bad)
+	read == [Ok([]), Ok([])] and both == [Ok({}), Ok({}), Ok({})] and bad == []
 }

@@ -164,9 +164,9 @@ expect {
 # R-J3 R-J4 R-OUT4 (the `data` is a proposal, TW24): the `data` of `tool list --json`: `tools`, one object for each tool in the order of the file. The `source` object has the `kind` (`release`: version and url; `git`: commit, ref and, with `--path`, path). No tool: an empty array.
 expect {
 	render = |tools| JsonDoc.render(ToolManage.ls_data(tools))
-	foo_json = "{\"tool\":\"foo\",\"name\":\"acme/foo\",\"source\":{\"kind\":\"release\",\"version\":\"1.1.0\",\"url\":\"${foo_url}\"},\"nightly\":\"nightly-2026-10-14-38a3029\",\"target\":\"x64musl\",\"sha256\":\"S1\",\"libs\":[],\"installed_at\":\"2026-10-15T12:00:00Z\"}"
-	g_json = "{\"tool\":\"g\",\"name\":\"acme/g\",\"source\":{\"kind\":\"git\",\"commit\":\"${commit}\",\"ref\":\"main\",\"path\":\"apps/cli\"},\"nightly\":\"nightly-2026-09-01-abcdef0\",\"target\":\"x64musl\",\"sha256\":\"S2\",\"libs\":[],\"installed_at\":\"2026-09-02T08:00:00Z\"}"
-	no_path = "{\"tool\":\"g\",\"name\":\"acme/g\",\"source\":{\"kind\":\"git\",\"commit\":\"${commit}\",\"ref\":\"main\"},\"nightly\":\"nightly-2026-09-01-abcdef0\",\"target\":\"x64musl\",\"sha256\":\"S2\",\"libs\":[\"libm.so.6\"],\"installed_at\":\"2026-09-02T08:00:00Z\"}"
+	foo_json = "{\"tool\":\"foo\",\"name\":\"github:acme/foo\",\"source\":{\"kind\":\"release\",\"version\":\"1.1.0\",\"url\":\"${foo_url}\"},\"nightly\":\"nightly-2026-10-14-38a3029\",\"target\":\"x64musl\",\"sha256\":\"S1\",\"libs\":[],\"installed_at\":\"2026-10-15T12:00:00Z\"}"
+	g_json = "{\"tool\":\"g\",\"name\":\"github:acme/g\",\"source\":{\"kind\":\"git\",\"commit\":\"${commit}\",\"ref\":\"main\",\"path\":\"apps/cli\"},\"nightly\":\"nightly-2026-09-01-abcdef0\",\"target\":\"x64musl\",\"sha256\":\"S2\",\"libs\":[],\"installed_at\":\"2026-09-02T08:00:00Z\"}"
+	no_path = "{\"tool\":\"g\",\"name\":\"github:acme/g\",\"source\":{\"kind\":\"git\",\"commit\":\"${commit}\",\"ref\":\"main\"},\"nightly\":\"nightly-2026-09-01-abcdef0\",\"target\":\"x64musl\",\"sha256\":\"S2\",\"libs\":[\"libm.so.6\"],\"installed_at\":\"2026-09-02T08:00:00Z\"}"
 	rows = [
 		(render([]), "{\"tools\":[]}"),
 		(render([t_foo, t_g]), "{\"tools\":[${foo_json},${g_json}]}"),
@@ -201,8 +201,8 @@ expect {
 		(ToolManage.remove_report(t_foo), "removed foo 1.1.0 (acme/foo)\n"),
 		(ToolManage.remove_report(t_g), "removed g git main@dd03c09e (acme/g)\n"),
 		(ToolManage.kept_warning("/h/.local/bin/foo"), "warning: /h/.local/bin/foo is not a file that tln wrote, so tln keeps it"),
-		(data({ tool: t_foo, removed: ["/h/.local/bin/foo", "/d/talon/bin/foo"], kept: [] }), "{\"tool\":\"foo\",\"name\":\"acme/foo\",\"source\":\"release\",\"version\":\"1.1.0\",\"removed\":[\"/h/.local/bin/foo\",\"/d/talon/bin/foo\"],\"kept\":[]}"),
-		(data({ tool: t_g, removed: ["/d/talon/bin/g"], kept: ["/h/.local/bin/g"] }), "{\"tool\":\"g\",\"name\":\"acme/g\",\"source\":\"git\",\"version\":null,\"removed\":[\"/d/talon/bin/g\"],\"kept\":[\"/h/.local/bin/g\"]}"),
+		(data({ tool: t_foo, removed: ["/h/.local/bin/foo", "/d/talon/bin/foo"], kept: [] }), "{\"tool\":\"foo\",\"name\":\"github:acme/foo\",\"source\":\"release\",\"version\":\"1.1.0\",\"removed\":[\"/h/.local/bin/foo\",\"/d/talon/bin/foo\"],\"kept\":[]}"),
+		(data({ tool: t_g, removed: ["/d/talon/bin/g"], kept: ["/h/.local/bin/g"] }), "{\"tool\":\"g\",\"name\":\"github:acme/g\",\"source\":\"git\",\"version\":null,\"removed\":[\"/d/talon/bin/g\"],\"kept\":[\"/h/.local/bin/g\"]}"),
 	]
 	bad = rows.keep_if(|(got, want)| got != want)
 	dbg bad
@@ -279,4 +279,21 @@ expect {
 	bad = rows.keep_if(|(got, want)| got != want)
 	dbg bad
 	bad == []
+}
+
+# R-CM16 R-T25 R-HO1 (slice 353a): the operand of `tool update`, `tool rebuild` and `tool remove` can have `github:`. It is the name that `tools.json` holds.
+expect {
+	name = |words| match Args.parse(words) {
+		Ok(args) => match ToolManage.read(args) {
+			Ok(found) => match found.ref {
+				Ok(ref) => ref.name
+				Err(None) => "-"
+			}
+			Err(fail) => fail.line()
+		}
+		Err(stop) => "parse: ${stop.fail.line()}"
+	}
+	got = [name(["tool", "update", "github:acme/foo"]), name(["tool", "rebuild", "github:acme/foo"]), name(["tool", "remove", "github:acme/foo"]), name(["tool", "rm", "github:acme/foo"]), name(["tool", "rm", "github.com/acme/foo"])]
+	dbg got
+	got == ["acme/foo", "acme/foo", "acme/foo", "acme/foo", "tln: error[usage]: 'github.com/acme/foo' is not a package name. Write github:acme/foo."]
 }

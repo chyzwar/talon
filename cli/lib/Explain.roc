@@ -1,3 +1,4 @@
+import Host
 import JsonDoc
 
 ## The words that explain a failure of the oracle loop (slice 036c, R-RP2, R-EP9, R-EP14, 035 Q1, R-J5; TESTING.md 2.2 part A). Pure. `Oracle.step_probed` gives the first line of the message (the text of `Units.judge`, R-PH13),
@@ -110,9 +111,16 @@ kind_name = |c| match c.kind {
 	Crash => "crash"
 }
 
+# Slice 353a (R-HO2): the label of a release (`<name> <version>`, `the platform <name> <version>`: `OracleCause.label_of`) with the host of the name.
+json_label : Str -> Str
+json_label = |label| match label.split_first("the platform ") {
+	Ok({ before: "", after }) => "the platform ${Host.with_default_host(after)}"
+	_ => Host.with_default_host(label)
+}
+
 cause_doc : Explain.Cause -> JsonDoc
 cause_doc = |c| JsonDoc.Obj([
-	("release", JsonDoc.Text(c.label)),
+	("release", JsonDoc.Text(json_label(c.label))),
 	("kind", JsonDoc.Text(kind_name(c))),
 	("modules", JsonDoc.Arr(c.modules.map(|m| JsonDoc.Text(m)))),
 	("from", JsonDoc.Text(c.from)),

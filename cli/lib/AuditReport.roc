@@ -1,6 +1,7 @@
 import AuditTypes
 import Clock
 import Fail
+import Host
 import JsonDoc
 
 ## The words of `tln audit` (slice 244, R-AU2, R-AU3, R-AU8, R-AU10, R-AU11, R-AU5, R-OUT2): the text of a reason, the fix, the human report, the `--json` data and the failure of exit 21.
@@ -94,8 +95,8 @@ AuditReport :: [].{
 	data = |report| {
 		yank_note = if (report.no_yank_data and report.index == Direct) [JsonDoc.Obj([("kind", Text("no-yank-data"))])] else []
 		unused = report.unused.map(|item| JsonDoc.Obj([("kind", Text("unused-ignore")), ("item", Text(item))]))
-		not_indexed = report.unindexed.map(|u| JsonDoc.Obj([("kind", Text("not-indexed")), ("name", Text(u.name)), ("version", Text(u.version)), ("hash", Text(u.hash))]))
-		deps_gone = report.gone.map(|g| JsonDoc.Obj([("kind", Text("deps-not-checked")), ("name", Text(g.name)), ("version", Text(g.version)), ("hash", Text(g.hash))]))
+		not_indexed = report.unindexed.map(|u| JsonDoc.Obj([("kind", Text("not-indexed")), ("name", Text(Host.with_default_host(u.name))), ("version", Text(u.version)), ("hash", Text(u.hash))]))
+		deps_gone = report.gone.map(|g| JsonDoc.Obj([("kind", Text("deps-not-checked")), ("name", Text(Host.with_default_host(g.name))), ("version", Text(g.version)), ("hash", Text(g.hash))]))
 		JsonDoc.Obj([
 			(
 				"index",
@@ -138,14 +139,14 @@ AuditReport :: [].{
 			Err(None) => JsonDoc.Null
 		}
 		JsonDoc.Obj([
-			("name", Text(e.name)),
+			("name", Text(Host.with_default_host(e.name))),
 			("group", Text(e.group)),
 			("version", Text(e.version)),
 			("hash", Text(e.hash)),
 			("alias", opt(e.alias)),
 			("via", Arr(e.via.map(|v| JsonDoc.Text(v)))),
 			("reason", Text(AuditReport.reason_text(f.reason))),
-			("successor", opt(f.successor)),
+			("successor", opt(f.successor.map_ok(Host.with_default_host))),
 			("text", Text(AuditReport.resolve_line(f))),
 		])
 	}
@@ -278,7 +279,7 @@ finding_doc = |f| {
 	}
 	yank = if (f.reason == Yanked) JsonDoc.Obj([("reason", text_or_null(f.yank_reason))]) else JsonDoc.Null
 	JsonDoc.Obj([
-		("name", Text(e.name)),
+		("name", Text(Host.with_default_host(e.name))),
 		("group", Text(e.group)),
 		("version", Text(e.version)),
 		("hash", Text(e.hash)),
@@ -292,7 +293,7 @@ finding_doc = |f| {
 		("since", since),
 		("yank", yank),
 		("new_hash", text_or_null(f.new_hash)),
-		("successor", text_or_null(f.successor)),
+		("successor", text_or_null(f.successor.map_ok(Host.with_default_host))),
 		("fix", if (AuditReport.fix(f) == "") JsonDoc.Null else JsonDoc.Text(AuditReport.fix(f))),
 	])
 }

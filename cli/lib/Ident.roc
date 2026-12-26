@@ -3,6 +3,7 @@ import records.DerivedName
 import records.VersionPrefix
 import semver.Semver
 import base58.Base58
+import Host
 
 ## The identity of a package release, from its URL (Design 4.1, R-ID1 to R-ID5).
 ## The URL rules (version, group, hash) are in the generic package `roc-app-header` (`PackageUrl`).
@@ -11,7 +12,7 @@ import base58.Base58
 ## | Field | Holds | Rule |
 ## | --- | --- | --- |
 ## | `url` | The URL text, as given | |
-## | `name` | `owner/repo` for `https://github.com/<owner>/<repo>/releases/download/<tag>/<hash>.tar.zst`. A prefixed asset (`<prefix><hash>.tar.zst`): `owner/repo/<shown>` (`shown`, slice 279b, Q664). Other URLs: `Err(NoName)` until question Q6 of the slice file is answered. | R-ID3 |
+## | `name` | `owner/repo` for `https://github.com/<owner>/<repo>/releases/download/<tag>/<hash>.tar.zst`. A prefixed asset (`<prefix><hash>.tar.zst`): `owner/repo/<shown>` (`shown`, slice 279b, Q664). The same URL form on another host of the host table has the prefix of the host: `codeberg:owner/repo` (R-HO1, slice 353a). Other URLs: `Err(NoName)`. | R-ID3 |
 ## | `version` | The `X.Y.Z` run of the URL, as `X.Y.Z`. With a semver pre-release after the run (`0.26.0-rc1`): `X.Y.Z-<pre>` (slice 281a, Q662) | R-ID4 |
 ## | `series` | The major, or `0.minor` below 1.0 | R-ID1 |
 ## | `group` | The URL form (the URL with no scheme, `{v}` in place of the version, no hash; it ends with the stable file prefix, slice 279b, slice 329b) and the series. A semver pre-release after the run is not in the form (slice 281a, Q662). A version segment at the end of the file prefix is not in the form (`stable_form`, Design Q735 V2). The closure walk keeps the roc rule (`PackageUrl.group`, Q281-1 (a), R-DI16) | R-ID2 |
@@ -69,10 +70,13 @@ Ident := {
 	}
 
 	## R-ID3: the full name of a URL form `github.com/<owner>/<repo>/releases/download/<tag>/<prefix>`: `owner/repo` with no file prefix, else `owner/repo/<shown prefix>` (slice 279b). The `group` of a registry row (Registry R-AP15) has this form too. `NoName`: another form.
+	## Slice 353a (R-HO1): the same form of another host of the host table has its prefix (`codeberg:owner/repo`). The host text must be the exact text of the table, because a group is compared as text (`same_form`).
 	form_name : Str -> Try(Str, [NoName])
 	form_name = |form| match form.split_on("/") {
-		["github.com", owner, repo, "releases", "download", tag, prefix] if Ident.safe_part(owner) and Ident.safe_part(repo) and !tag.is_empty() =>
-			Ok(if (prefix.is_empty()) "${owner}/${repo}" else "${owner}/${repo}/${Ident.shown(prefix)}")
+		[first, owner, repo, "releases", "download", tag, prefix] if Ident.safe_part(owner) and Ident.safe_part(repo) and !tag.is_empty() => match Host.of_url("https://${form}") {
+			Ok(got) if got.host.host == first => Ok(Host.name_of({ host: got.host, repo: got.repo, shown: if (prefix.is_empty()) Err(None) else Ok(Ident.shown(prefix)) }))
+			_ => Err(NoName)
+		}
 		_ => Err(NoName)
 	}
 
@@ -119,9 +123,13 @@ Ident := {
 	}
 
 	## Slice 279b (R-ID3, R-DI2): the GitHub repository of a name: `owner/repo`, or `owner/repo/<shown>` of a prefixed package. Other texts: `Err(NotGithub)`.
+	## Slice 353a (R-HO3): a name of another host (`codeberg:owner/repo`) is `NotGithub`, so no command asks GitHub or a registry for it.
 	github_repo : Str -> Try({ owner : Str, repo : Str }, [NotGithub])
-	github_repo = |name| match name.split_on("/") {
-		[owner, repo] | [owner, repo, _] if !owner.is_empty() and !repo.is_empty() and !owner.contains(".") => Ok({ owner, repo })
+	github_repo = |name| match Host.of_name(name) {
+		Ok(got) if got.host.kind == Github => match got.repo.split_on("/") {
+			[owner, repo] => Ok({ owner, repo })
+			_ => Err(NotGithub)
+		}
 		_ => Err(NotGithub)
 	}
 

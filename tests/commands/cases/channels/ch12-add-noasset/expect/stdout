@@ -3,7 +3,7 @@ read 4 releases of github.com/Karakatiza666/roc-win
 added channel win to $HOME/.config/talon/config.toml:
   [channels.win]
   shape = "github-release"
-  source = "Karakatiza666/roc-win"
+  source = "github:Karakatiza666/roc-win"
   tag-prefix = "fork-"
 newest: fork-2026-11-09-7777777 (no asset for linux_x86_64)
 exit 0

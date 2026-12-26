@@ -220,7 +220,7 @@ expect {
 	made = PatchCmd.created({ target, dir: "/p/.talon/patches/json/", toml: "/p/talon.toml", toml_created: Bool.False })
 	made_new = PatchCmd.created({ target, dir: "/p/.talon/patches/json/", toml: "/p/talon.toml", toml_created: Bool.True })
 	text_of = |toml_line| "copied: /p/.talon/patches/json/ (someone/roc-json 2.1.0)\n${toml_line}\nedit the copy, then commit it and talon.toml. Review it with: tln patch json --diff\n"
-	data_of = |created| "{\"alias\":\"json\",\"name\":\"someone/roc-json\",\"version\":\"2.1.0\",\"base\":\"${h_json1}\",\"dir\":\"/p/.talon/patches/json/\",\"toml\":\"/p/talon.toml\",\"toml_created\":${created}}"
+	data_of = |created| "{\"alias\":\"json\",\"name\":\"github:someone/roc-json\",\"version\":\"2.1.0\",\"base\":\"${h_json1}\",\"dir\":\"/p/.talon/patches/json/\",\"toml\":\"/p/talon.toml\",\"toml_created\":${created}}"
 	changes = Diff.make({
 		base: [{ path: "a.txt", content: Utf8("x\n") }, { path: "b.bin", content: Binary("h1") }, { path: "gone.txt", content: Utf8("g\n") }, { path: "same", content: Utf8("s\n") }],
 		copy: [{ path: "a.txt", content: Utf8("y\n") }, { path: "b.bin", content: Binary("h2") }, { path: "new.txt", content: Utf8("n\n") }, { path: "same", content: Utf8("s\n") }],

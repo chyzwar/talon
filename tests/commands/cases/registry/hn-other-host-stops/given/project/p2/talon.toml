@@ -1,0 +1,2 @@
+[dependencies]
+other = "codeberg:acme/other@^1"

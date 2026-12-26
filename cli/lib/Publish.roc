@@ -6,6 +6,7 @@ import Db
 import Fail
 import Github
 import AppName
+import Host
 import Ident
 import Index
 import Release as Header
@@ -544,7 +545,7 @@ Publish :: [].{
 
 	## R-OUT2, R-OUT4 (proposal): the `--json` `data`: `{"publish":{"repository","tag","hash","created","facts"}}`, `repository` is `owner/repo`, `facts` the number of facts sent.
 	data : { owner : Str, repo : Str, tag : Str, hash : Str, created : Bool, facts : U64 } -> JsonDoc
-	data = |run| Obj([("publish", Obj([("repository", Text("${run.owner}/${run.repo}")), ("tag", Text(run.tag)), ("hash", Text(run.hash)), ("created", Flag(run.created)), ("facts", Num(run.facts.to_i64_wrap()))]))])
+	data = |run| Obj([("publish", Obj([("repository", Text(Host.with_default_host("${run.owner}/${run.repo}"))), ("tag", Text(run.tag)), ("hash", Text(run.hash)), ("created", Flag(run.created)), ("facts", Num(run.facts.to_i64_wrap()))]))])
 
 	## Slice 279b (R-PUB2, Q279-8, `--json` proposal, TW24): `data` of one package is `data` as before. Several packages: `{"publish": [<the object of each>]}`, in asset order.
 	data_all : List({ owner : Str, repo : Str, tag : Str, hash : Str, created : Bool, facts : U64 }) -> JsonDoc

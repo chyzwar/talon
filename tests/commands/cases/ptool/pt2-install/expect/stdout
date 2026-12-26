@@ -1,7 +1,7 @@
 == install --file p1/main.roc
 locked tool a 1.1.0 (acme/foo)
 built tool b 1.0.0 (acme/bar)
-$PROJECT/p1/talon.toml: tools.a = { ref = "acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+$PROJECT/p1/talon.toml: tools.a = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
 exit 0
 == install --file p1/main.roc
 nothing to change
@@ -39,12 +39,12 @@ exit 13
 == install --dry-run --file p11/main.roc
 locked tool d 1.0.0 (acme/foo)
 would build tool d 1.0.0 (acme/foo)
-$PROJECT/p11/talon.toml: tools.d = { ref = "acme/foo@1.0.0", url = "https://github.com/acme/foo/releases/download/1.0.0/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst" }
+$PROJECT/p11/talon.toml: tools.d = { ref = "github:acme/foo@1.0.0", url = "https://github.com/acme/foo/releases/download/1.0.0/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst" }
 dry run: nothing was written
 exit 0
 == install --frozen --allow-downloads --file p10/main.roc
 the header satisfies talon.toml
 exit 2
 == install --json --file p11/main.roc
-{"schema":1,"command":"install","ok":true,"data":{"snapshot":"2026-10-15T12:00:00Z","probes":0,"downloads":0,"dry_run":false,"header_added":false,"check":null,"build":null,"added":[],"moved":[],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":[],"written":[],"tools":[{"key":"d","name":"acme/foo","action":"locked","ref":"acme/foo@1.0.0","url":"https://github.com/acme/foo/releases/download/1.0.0/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst","version":"1.0.0","previous":null,"file":"$PROJECT/p11/talon.toml","built":true,"would_build":false,"bin":[],"binary":"built","bin_skip":null,"would_check":[]}]},"error":null}
+{"schema":1,"command":"install","ok":true,"data":{"snapshot":"2026-10-15T12:00:00Z","probes":0,"downloads":0,"dry_run":false,"header_added":false,"check":null,"build":null,"added":[],"moved":[],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":[],"written":[],"tools":[{"key":"d","name":"github:acme/foo","action":"locked","ref":"github:acme/foo@1.0.0","url":"https://github.com/acme/foo/releases/download/1.0.0/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst","version":"1.0.0","previous":null,"file":"$PROJECT/p11/talon.toml","built":true,"would_build":false,"bin":[],"binary":"built","bin_skip":null,"would_check":[]}]},"error":null}
 exit 0

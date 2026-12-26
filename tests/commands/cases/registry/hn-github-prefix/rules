@@ -1,0 +1,2 @@
+R-HO1 R-SC7 R-AD20 R-AD22 (slice 353a): the world of registry/al2-install-query. `github:acme/json` and `acme/json` are one package, and `github:acme/parser@^1` is `acme/parser@^1`. The expected output and calls of those runs are those of the runs with the bare names. `github.com/acme/json` is no name: exit 2, the text gives `github:acme/json`, and no call follows the arguments.
+RED before the slice: GitHub is asked for the owner `github:acme`, and `github.com/acme/json` is not on github.com.

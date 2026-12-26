@@ -247,10 +247,10 @@ member = |file, toml| {
 	{ file, locked, toml: parsed }
 }
 
-# R-UP5 R-SP25 R-WS1 R-I2 R-OV1 (slice 038): the keys of `talon.toml` that move with a version. One pair for each (file, key), in the order of the moves, with the value that `Ranges.rewrite` gives. The value keeps the `<name>@` of the form `name@range` (R-I2).
+# R-UP5 R-SP25 R-WS1 R-I2 R-OV1 (slice 038): the keys of `talon.toml` that move with a version. One pair for each (file, key), in the order of the moves, with the value that `Ranges.rewrite` gives. The value keeps the `<name>@` of the form `name@range` (R-I2); the writer of the file adds `github:` (slice 353a, `Host.with_default_host`).
 # No key means no pair: Talon adds no key and creates no file. A range that admits the new version, a range with no rule (`>=1.2, <1.5`, question Q1) and a member with no `talon.toml` give no pair. Two members under one `talon.toml` with the same alias give one pair.
 expect {
-	text_a = "[dependencies]\njson = \"^2.1\"\npf = \"0.25.*\"\nparser = \"=2.0.0\"\nfull = \"acme/full@^1\"\nwide = \">=1.2, <1.5\"\nsame = \"^1\"\n"
+	text_a = "[dependencies]\njson = \"^2.1\"\npf = \"0.25.*\"\nparser = \"=2.0.0\"\nfull = \"acme/full@^1\"\nwide = \">=1.2, <1.5\"\nsame = \"^1\"\npre = \"github:acme/pre@^1\"\nberg = \"codeberg:acme/berg@^1\"\n"
 	a = member("/p/apps/a/main.roc", Ok({ path: "/p/talon.toml", text: text_a }))
 	c = member("/p/apps/c/main.roc", Ok({ path: "/p/talon.toml", text: text_a }))
 	b = member("/p/apps/b/main.roc", Err(NoToml))
@@ -264,6 +264,11 @@ expect {
 			"wildcard, anchor and name forms keep their form, in the order of the moves",
 			rewrites([mv(f_a, "pf", "0.26.1"), mv(f_a, "parser", "3.0.0"), mv(f_a, "full", "2.0.0")]),
 			[{ path: "/p/talon.toml", key: "pf", value: "0.26.*" }, { path: "/p/talon.toml", key: "parser", value: "=3.0.0" }, { path: "/p/talon.toml", key: "full", value: "acme/full@^2" }],
+		),
+		(
+			"a pair holds the name as Talon holds it: no `github:`, another prefix stays (slice 353a, R-HO1)",
+			rewrites([mv(f_a, "pre", "2.0.0"), mv(f_a, "berg", "2.0.0")]),
+			[{ path: "/p/talon.toml", key: "pre", value: "acme/pre@^2" }, { path: "/p/talon.toml", key: "berg", value: "codeberg:acme/berg@^2" }],
 		),
 		("a range that admits the version stays: no pair", rewrites([mv(f_a, "json", "2.5.0")]), []),
 		("a key that is not there: no pair, no key is added", rewrites([mv(f_a, "nokey", "3.0.0")]), []),
@@ -282,7 +287,7 @@ expect {
 # The text is `talon.toml: <key>: the range does not admit <version>, change it by hand`. A range that admits the version (a rewrite that changes nothing), a rewritable range, a key that is not there and a member with no file give no note.
 # One note for each key. `Lags.was` is the old value of a key in the form of `Lags.rewrites` (`<name>@<range>` or `<range>`), `Err(None)` for a key that is not there.
 expect {
-	text = "[dependencies]\nwide = \">=1.2, <1.5\"\nwider = \"acme/wider@>=1, <3\"\nfine = \"^2.1\"\nmoved = \"^2.1\"\nnamed = \"acme/named@^1\"\n"
+	text = "[dependencies]\nwide = \">=1.2, <1.5\"\nwider = \"acme/wider@>=1, <3\"\nfine = \"^2.1\"\nmoved = \"^2.1\"\nnamed = \"acme/named@^1\"\npre = \"github:acme/pre@^1\"\n"
 	a = member("/p/apps/a/main.roc", Ok({ path: "/p/talon.toml", text }))
 	b = member("/p/apps/b/main.roc", Err(NoToml))
 	members = [a, b]
@@ -303,6 +308,7 @@ expect {
 	was_rows = [
 		("a range", was("/p/talon.toml", "fine"), Ok("^2.1")),
 		("the name form", was("/p/talon.toml", "named"), Ok("acme/named@^1")),
+		("the old value is the text of the file: a prefix stays (slice 353a)", was("/p/talon.toml", "pre"), Ok("github:acme/pre@^1")),
 		("a key that is not there", was("/p/talon.toml", "nokey"), Err(None)),
 		("another file", was("/p/other/talon.toml", "fine"), Err(None)),
 	]

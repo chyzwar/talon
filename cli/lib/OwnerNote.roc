@@ -1,4 +1,5 @@
 import records.Closure as Wire
+import Host
 import JsonDoc
 import Text
 
@@ -76,7 +77,7 @@ OwnerNote :: [].{
 	doc : OwnerNote.Note -> JsonDoc
 	doc = |n| Obj([
 		("alias", Text(n.alias)),
-		("name", Text(n.name)),
+		("name", Text(Host.with_default_host(n.name))),
 		("action", Text(if (n.action == Transfer) "transfer" else "recreate")),
 		("at", Num(n.at.to_i64_wrap())),
 		(

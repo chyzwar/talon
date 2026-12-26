@@ -113,9 +113,9 @@ expect {
 	three = Channel.added_text({ path, table, read: 3, newest: { id: "nightly-reify-2026-11-04-3333333", has_asset: Bool.False }, target: "linux_x86_64" })
 	dbg [one, three]
 	one
-		== "read 1 release of github.com/Karakatiza666/roc-reify-nightlies\nadded channel reify to /h/.config/talon/config.toml:\n  [channels.reify]\n  shape = \"github-release\"\n  source = \"Karakatiza666/roc-reify-nightlies\"\n  tag-prefix = \"nightly-reify-\"\nnewest: nightly-reify-2026-11-03-1708298 (has linux_x86_64). Install: tln roc install reify"
+		== "read 1 release of github.com/Karakatiza666/roc-reify-nightlies\nadded channel reify to /h/.config/talon/config.toml:\n  [channels.reify]\n  shape = \"github-release\"\n  source = \"github:Karakatiza666/roc-reify-nightlies\"\n  tag-prefix = \"nightly-reify-\"\nnewest: nightly-reify-2026-11-03-1708298 (has linux_x86_64). Install: tln roc install reify"
 		and three
-			== "read 3 releases of github.com/Karakatiza666/roc-reify-nightlies\nadded channel reify to /h/.config/talon/config.toml:\n  [channels.reify]\n  shape = \"github-release\"\n  source = \"Karakatiza666/roc-reify-nightlies\"\n  tag-prefix = \"nightly-reify-\"\nnewest: nightly-reify-2026-11-04-3333333 (no asset for linux_x86_64)"
+			== "read 3 releases of github.com/Karakatiza666/roc-reify-nightlies\nadded channel reify to /h/.config/talon/config.toml:\n  [channels.reify]\n  shape = \"github-release\"\n  source = \"github:Karakatiza666/roc-reify-nightlies\"\n  tag-prefix = \"nightly-reify-\"\nnewest: nightly-reify-2026-11-04-3333333 (no asset for linux_x86_64)"
 }
 
 # R-CH13: the print of `add <name>` (a copy from the project) and of `rm`.
@@ -125,7 +125,7 @@ expect {
 	removed = Channel.removed_text({ path: "/h/.config/talon/config.toml", name: "reify" })
 	dbg [copied, removed]
 	copied
-		== "copied channel reify from /p/talon.toml to /h/.config/talon/config.toml:\n  [channels.reify]\n  shape = \"github-release\"\n  source = \"Karakatiza666/roc-reify-nightlies\"\n  tag-prefix = \"nightly-reify-\""
+		== "copied channel reify from /p/talon.toml to /h/.config/talon/config.toml:\n  [channels.reify]\n  shape = \"github-release\"\n  source = \"github:Karakatiza666/roc-reify-nightlies\"\n  tag-prefix = \"nightly-reify-\""
 		and removed
 			== "removed channel reify from /h/.config/talon/config.toml"
 }
@@ -242,4 +242,12 @@ expect {
 	got = Channel.no_build_text("Karakatiza666/roc-nb")
 	dbg got
 	got == "github.com/Karakatiza666/roc-nb has no build on page 1 (drafts and prereleases do not count)"
+}
+
+# R-CH12 R-HO1 (slice 353a): the source of `roc channel add <name> <URL>` can have `github:`. It is held as `owner/repo`. Another prefix is no form.
+expect {
+	got = Channel.source_of_url("github:Karakatiza666/roc-mine")
+	bad = ["codeberg:a/b", "github:a", "github:a/b/c"].keep_if(|text| Channel.source_of_url(text) != Err(BadUrl))
+	dbg (got, bad)
+	got == Ok("Karakatiza666/roc-mine") and bad == []
 }

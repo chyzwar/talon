@@ -3,6 +3,7 @@ import Args
 import Db
 import Epochs
 import Fail
+import Host
 import Ident
 import Index
 import JsonDoc
@@ -221,13 +222,13 @@ row_doc = |row, pin, moved| {
 		Err(None) => []
 	}
 	successor = match Outdated.successor_of(row, moved) {
-		Ok(name) => [("successor", JsonDoc.Text(name))]
+		Ok(name) => [("successor", JsonDoc.Text(Host.with_default_host(name)))]
 		Err(None) => []
 	}
 	JsonDoc.Obj(
 		[
 			("alias", JsonDoc.Text(row.alias)),
-			("name", Text(row.name)),
+			("name", Text(Host.with_default_host(row.name))),
 			("current", Text(row.current)),
 			("wanted", Text(row.wanted)),
 			("latest", Text(row.latest)),

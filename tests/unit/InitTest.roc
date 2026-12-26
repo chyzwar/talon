@@ -503,3 +503,17 @@ expect {
 	dbg bad
 	bad == []
 }
+
+# R-IN1 R-IN9 R-HO1 (slice 353a): `--platform` takes `github:`, also with `@<version>` and `/<package>`. The plan holds the name as Talon holds it. A `host/path` spelling is refused with the present text.
+expect {
+	rows = [
+		(["init", "--platform", "github:acme/pfx"], "app acme/pfx ci"),
+		(["init", "--platform", "github:acme/pfx@1.2.0"], "app acme/pfx ci"),
+		(["init", "--platform", "github:acme/pfx/engine"], "app acme/pfx/engine ci"),
+		(["init", "--platform", "github.com/acme/pfx"], "tln: error[usage]: 'github.com/acme/pfx' is not a platform name: use owner/repo, owner/repo/<package> or owner/repo@1.2.3"),
+		(["init", "--platform", "codeberg.org/acme/pfx"], "tln: error[usage]: 'codeberg.org/acme/pfx' is not a platform name: use owner/repo, owner/repo/<package> or owner/repo@1.2.3"),
+	]
+	bad = rows.keep_if(|(words, want)| read_view(words) != want).map(|(words, _)| read_view(words))
+	dbg bad
+	bad == []
+}

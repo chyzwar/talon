@@ -9,6 +9,7 @@ import Fallback
 import Fx
 import FullName
 import Help
+import Host
 import Ident
 import Index
 import IndexQuery
@@ -133,6 +134,11 @@ PickFlow :: [].{
 		# Slice 352 (CLI R-AD40): the full name of each short key with one match that stays a want, written with the other keys.
 		asked = { ..asked_fresh, keys: Vars.full_name_writes(built.wants, got.matches).keep_if(|k| wants.any(|w| w.key == k.key and w.from.starts_with("${k.path}:"))) }
 		stale = live_wants!(fx, request, wants)?
+		# Slice 353a (R-HO3, R-RG4): a new name or a live want of another host stops before the first request: its name goes to no registry and not to GitHub.
+		match asked.fresh.map(|f| f.name).concat(stale.live.keep_oks(|w| w.name.map_err(|_| None))).find_first(Host.other_host) {
+			Ok(name) => return Err(FullName.not_on_github(name))
+			Err(_) => {}
+		}
 		known = built.vars.join_map(|v| v.uses.map(|u| u.url))
 		# Slice 206f (R-AD35, R-AD36, R-AD37, Design Q545): a new full name is read from the registry (R-AP1) before the first closure query: the group of the query is known only after that read.
 		# Slice 347 (Design R-I8, Q748-1, Q748-5): with a registry each live want (a key of `[dependencies]` or `[overrides]` that no header has) takes the lookup of `tln add`: the R-AP1 read, the guard, the ingest on a 404,
@@ -153,7 +159,8 @@ PickFlow :: [].{
 		told_all = |fail| Fail.with_ingested(fail, queried.request.?told ?? [])
 		# Slice 206d2 (R-SP23, R-DI11): a fixed anchor of the closure answer is never movable.
 		held_anchors = IndexQuery.held_anchors({ scoped, anchors: queried.anchors })
-		free_names = scoped.keep_if(|s| s.free).keep_oks(|s| s.variable.name.map_err(|_| None))
+		# Slice 353a (R-HO3, R-DI11): an entry of another host is an anchor. Its name is not read from a registry or from GitHub.
+		free_names = scoped.keep_if(|s| s.free and s.variable.host == Indexed).keep_oks(|s| s.variable.name.map_err(|_| None))
 		want_names = stale.live.keep_oks(|w| w.name.map_err(|_| None))
 		repos = free_names.concat(want_names).concat(asked.fresh.map(|f| f.name)).fold(ResolveBase.no_names, |found, name| if (found.contains(name)) found else found.append(name))
 		counted = PickIndex.counted!(fx, queried.request, repos, known).map_err(told_all)?

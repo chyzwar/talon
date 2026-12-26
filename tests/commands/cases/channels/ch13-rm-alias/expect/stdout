@@ -7,5 +7,5 @@ nightly  github-release  roc-lang/nightlies      built-in
 mine     github-release  Karakatiza666/roc-mine  config.toml
 exit 0
 == roc channel ls --json
-{"schema":1,"command":"roc channel ls","ok":true,"data":{"channels":[{"name":"nightly","shape":"github-release","source":"roc-lang/nightlies","tag_prefix":"nightly-","origin":"built-in","added":true},{"name":"mine","shape":"github-release","source":"Karakatiza666/roc-mine","tag_prefix":"fork-","origin":"config","added":true}]},"error":null}
+{"schema":1,"command":"roc channel ls","ok":true,"data":{"channels":[{"name":"nightly","shape":"github-release","source":"github:roc-lang/nightlies","tag_prefix":"nightly-","origin":"built-in","added":true},{"name":"mine","shape":"github-release","source":"github:Karakatiza666/roc-mine","tag_prefix":"fork-","origin":"config","added":true}]},"error":null}
 exit 0

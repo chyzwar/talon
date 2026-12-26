@@ -72,8 +72,8 @@ expect {
 	never = IndexNotes.json_note({ now, item: never_item("someone/roc-json") }).map_ok(JsonDoc.render)
 	fresh = IndexNotes.json_note({ now, item: fresh_item("someone/roc-json", 100) }).map_ok(JsonDoc.render)
 	dbg (timed, never, fresh)
-	timed == Ok("{\"kind\":\"index-stale\",\"name\":\"someone/roc-json\",\"checked_at\":1799740700000,\"text\":\"index: someone/roc-json checked 3d ago\"}")
-		and never == Ok("{\"kind\":\"index-stale\",\"name\":\"someone/roc-json\",\"checked_at\":null,\"text\":\"index: someone/roc-json not checked since its first ingest\"}")
+	timed == Ok("{\"kind\":\"index-stale\",\"name\":\"github:someone/roc-json\",\"checked_at\":1799740700000,\"text\":\"index: someone/roc-json checked 3d ago\"}")
+		and never == Ok("{\"kind\":\"index-stale\",\"name\":\"github:someone/roc-json\",\"checked_at\":null,\"text\":\"index: someone/roc-json not checked since its first ingest\"}")
 		and fresh == Err(Fresh)
 }
 
@@ -125,5 +125,5 @@ expect {
 	none = IndexNotes.index_notes({ now, answers: [answer_of([fresh_item("acme/roc-b", 60)]), answer_of([])] }).map_ok(JsonDoc.render)
 	nothing = IndexNotes.index_notes({ now, answers: [] }).map_ok(JsonDoc.render)
 	dbg (member, none, nothing)
-	member == Ok("[{\"kind\":\"index-stale\",\"name\":\"acme/roc-a\",\"checked_at\":null,\"text\":\"index: acme/roc-a not checked since its first ingest\"}]") and none == Err(None) and nothing == Err(None)
+	member == Ok("[{\"kind\":\"index-stale\",\"name\":\"github:acme/roc-a\",\"checked_at\":null,\"text\":\"index: acme/roc-a not checked since its first ingest\"}]") and none == Err(None) and nothing == Err(None)
 }

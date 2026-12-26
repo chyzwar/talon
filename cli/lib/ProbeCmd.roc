@@ -1,3 +1,4 @@
+import Host
 import Ident
 import Args
 import Db
@@ -193,7 +194,7 @@ ProbeCmd :: [].{
 		Unit({ node, compiler, fact, probes }) => JsonDoc.Obj([
 			("kind", Text("unit")),
 			("hash", Text(node.hash)),
-			("label", Text(ProbeShow.label_of(node))),
+			("label", Text(ProbeShow.label_of({ ..node, name: Host.with_default_host(node.name) }))),
 			("compiler", Text(compiler)),
 			("outcome", Text(Db.outcome_word(fact.outcome))),
 			("modules", Arr(fact.modules.map(|m| Text(m)))),
@@ -216,7 +217,7 @@ ProbeCmd :: [].{
 		Range({ node, found, probes, downloads, facts }) => JsonDoc.Obj([
 			("kind", Text("range")),
 			("hash", Text(node.hash)),
-			("label", Text(ProbeShow.label_of(node))),
+			("label", Text(ProbeShow.label_of({ ..node, name: Host.with_default_host(node.name) }))),
 			(
 				"range",
 				match found {

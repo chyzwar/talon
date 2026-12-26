@@ -9,6 +9,7 @@ import Fetch
 import Fx
 import Github
 import Help
+import Host
 import Ident
 import Index
 import Ranges
@@ -457,13 +458,15 @@ platform_of = |text| {
 		_ => return Err(not_a_name(text))
 	}
 	# The `/` of the whole text are those of the name: `acme/pfx@1.2.0/x` is not a name (review of 2026-10-27, T2).
-	if !is_full_name(name) or text.split_on("/").len() != name.split_on("/").len() {
+	# Slice 353a (R-HO1): the name as Talon holds it. A name of another host is refused (`Ident.github_repo`).
+	held = Host.read_name(name) ?? name
+	if !is_full_name(held) or text.split_on("/").len() != name.split_on("/").len() {
 		return Err(not_a_name(text))
 	}
 	match version {
-		Err(Unset) => Ok({ name, version: Err(Unset) })
+		Err(Unset) => Ok({ name: held, version: Err(Unset) })
 		Ok(after) => match Selector.parse(after, Bool.False) {
-			Ok(Exact(v)) => Ok({ name, version: Ok(v) })
+			Ok(Exact(v)) => Ok({ name: held, version: Ok(v) })
 			_ => Err(Fail.new(Usage, "'${after}' is not an exact version: use owner/repo@1.2.3, or owner/repo for the newest release"))
 		}
 	}

@@ -396,3 +396,20 @@ expect {
 	GitRef.nightly_note({ sha, releases: both }) == Ok("abcdef01 is nightly-2026-12-06-abcdef0. tln roc install nightly-2026-12-06-abcdef0 downloads it.")
 		and GitRef.nightly_note({ sha, releases: [rel("0.1.0"), rel("0.1.1")] }) == Err(None)
 }
+
+# R-R11 R-HO1 (slice 353a): `--git` of `roc install` and `roc default` takes `github:owner/repo@ref`, and a sha needs no `--git`.
+expect {
+	read = |words, bare| match Args.parse(words) {
+		Ok(args) => GitRef.read({ args, bare_sha: bare }).map_err(|f| f.line())
+		Err(stop) => Err("parse: ${stop.fail.line()}")
+	}
+	mine = |ref| Ok(Ok({ owner: "Karakatiza666", repo: "roc", ref }))
+	rows = [
+		(read(["roc", "install", "--git", "github:Karakatiza666/roc@my-branch"], Bool.True), mine("my-branch")),
+		(read(["roc", "default", "--git", "github:Karakatiza666/roc@my-branch"], Bool.False), mine("my-branch")),
+		(read(["roc", "install", "github:Karakatiza666/roc@dd03c09e"], Bool.True), mine("dd03c09e")),
+	]
+	bad = rows.keep_if(|(got, want)| got != want)
+	dbg bad
+	bad == []
+}

@@ -1,6 +1,7 @@
 import Args
 import Fail
 import Github
+import Host
 import Net
 import Nightlies
 import Ref
@@ -172,7 +173,8 @@ is_commit_of = |tag, sha| match Nightlies.parts(tag) {
 git_source : Str -> Try(GitRef.Source, Fail)
 git_source = |text| {
 	parsed = Ref.parse(text, Scope.Roc, Bool.True)?
-	if parsed.form != Full {
+	# Slice 353a (R-HO3): the source of another host is not built.
+	if parsed.form != Full or Host.other_host(parsed.name) {
 		return Err(Fail.new(Usage, "--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
 	}
 	# A nightly tag with no `@` is an id for `tln roc install`, not a git ref (R-R14, Q624).
@@ -195,7 +197,7 @@ sha_source = |text| {
 		Err(fail) => return if (is_repo_or_short(text)) Err(fail) else Ok(Err(NotGit))
 	}
 	match (parsed.form, parsed.selector, parsed.name.split_first("/")) {
-		(Full, Ok(GitSha(ref)), Ok({ before, after })) => Ok(Ok({ owner: before, repo: after, ref }))
+		(Full, Ok(GitSha(ref)), Ok({ before, after })) if !Host.other_host(parsed.name) => Ok(Ok({ owner: before, repo: after, ref }))
 		_ => Ok(Err(NotGit))
 	}
 }

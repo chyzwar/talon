@@ -1,0 +1,1 @@
+R-HO3 R-RG4 R-AD2 (slice 353a): the world of registry/al2-install-query. `tln add acme/x codeberg:acme/y` stops with exit 2 for the second name before any request, with a registry and with `direct`: no request for `acme/x` or for `codeberg:acme/y`, and nothing is written.

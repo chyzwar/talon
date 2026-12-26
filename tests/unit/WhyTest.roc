@@ -229,7 +229,7 @@ expect {
 	pkg = |alias, name, version, kind, id, direct, via, raised, foreign, is_pf| "{\"alias\":\"${alias}\",\"name\":\"${name}\",\"version\":${version},\"kind\":\"${kind}\",\"id\":\"${id}\",\"direct\":${direct},\"via\":${via},\"raised\":${raised},\"foreign\":${foreign},\"platform\":${is_pf}}"
 	st = |alias, kind, id| "{\"alias\":\"${alias}\",\"kind\":\"${kind}\",\"id\":\"${id}\"}"
 	member = |f, pk, paths| "{\"file\":\"${f}\",\"package\":${pk},\"paths\":[${Str.join_with(paths.map(|p| "[${Str.join_with(p, ",")}]"), ",")}]}"
-	json_pkg = pkg("json", "acme/json", "\"2.1.0\"", "release", json, "true", "null", "\"2.0.0\"", "false", "false")
+	json_pkg = pkg("json", "github:acme/json", "\"2.1.0\"", "release", json, "true", "null", "\"2.0.0\"", "false", "false")
 	inner_pkg = pkg("inner", "./in/main.roc", "null", "path", inner, "false", "\"util\"", "null", "true", "false")
 	want_one = "{\"members\":[${member(file, json_pkg, [[st("json", "release", json)], [st("util", "path", util), st("j", "release", json)], [st("util", "path", util), st("k", "release", json)]])}]}"
 	want_two = "{\"members\":[${member(file, json_pkg, [[st("json", "release", json)], [st("util", "path", util), st("j", "release", json)], [st("util", "path", util), st("k", "release", json)]])},${member("/q/main.roc", inner_pkg, [[st("util", "path", util), st("inner", "path", inner)]])}]}"

@@ -23,4 +23,4 @@
 @@ -1,2 +1,2 @@
  [dependencies]
 -kn = "known@^1.0"
-+known = "acme/known@^1.0"
++known = "github:acme/known@^1.0"

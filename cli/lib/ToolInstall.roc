@@ -5,6 +5,7 @@ import Channel
 import Clock
 import Consent
 import Fail
+import Host
 import Index
 import JsonDoc
 import Probe
@@ -437,7 +438,7 @@ ToolInstall :: [].{
 		}
 		head = [
 			("tool", JsonDoc.Text(facts.key)),
-			("name", JsonDoc.Text(facts.name)),
+			("name", JsonDoc.Text(Host.with_default_host(facts.name))),
 			("version", JsonDoc.Text(facts.version)),
 			("how", JsonDoc.Text(how)),
 			("previous", previous),

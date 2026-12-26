@@ -146,7 +146,7 @@
 @@ -1,3 +1,3 @@
  [dependencies]
 -json = "acme/json@^2.1"
-+json = "acme/json@^3.0"
++json = "github:acme/json@^3.0"
  pf = "0.1.*"
 --- project/p5/main.roc
 +++ project/p5/main.roc

@@ -4,6 +4,7 @@ import records.Release as WireRelease
 import Fail
 import Fx
 import Github
+import Host
 import Ident
 import Index
 import Net
@@ -25,6 +26,10 @@ FullName :: [].{
 
 	## The selector of the command: `Err(None)` for none, else the parsed selector and the text that the user typed after `@` (for the messages).
 	Typed : Try({ selector : Selector, text : Str }, [None])
+
+	## Slice 353a (R-HO3, TW24): the stop for a package name of another host of the host table (`Host.other_host`), before any request.
+	not_on_github : Str -> Fail
+	not_on_github = |name| Fail.new(Usage, "'${name}' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.")
 
 	## R-AD35 step 1 (the selector of the command), step 3 (newest first by `published_at`): the candidates to ingest, in the order of the requests. `list` are the candidates that `Index.candidates` gives (R-DI3 to R-DI5).
 	##
@@ -220,6 +225,7 @@ FullName :: [].{
 		# Slice 279b (R-SC8, Q279-5): `owner/repo/<shown>` reads the repo `owner/repo`; `decoded` keeps the rows of its own name.
 		(owner, repo) = match Ident.github_repo(facts.name) {
 			Ok(r) => (r.owner, r.repo)
+			Err(NotGithub) if Host.other_host(facts.name) => return Err(FullName.not_on_github(facts.name))
 			Err(NotGithub) => return Err(Fail.new(Usage, "'${facts.name}' is not a full name owner/repo"))
 		}
 		PrivacyGuard.check!(fx, { net: facts.net, roots: facts.roots, sources: [Repo("${owner}/${repo}")], offline: facts.offline, frozen: Bool.False })?

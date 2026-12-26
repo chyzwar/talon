@@ -59,7 +59,7 @@ expect {
 	rows = [
 		(
 			render(full),
-			"{\"snapshot\":\"2026-10-15T12:00:00Z\",\"probes\":3,\"downloads\":1,\"dry_run\":false,\"check\":\"passed\",\"build\":\"passed\",\"added\":[{\"alias\":\"parser\",\"name\":\"acme/parser\",\"version\":\"1.2.0\"}],\"moved\":[{\"alias\":\"json\",\"from\":{\"name\":\"acme/json\",\"version\":\"2.0.0\"},\"to\":{\"name\":\"acme/json\",\"version\":\"2.1.0\"}}],\"kept\":[{\"alias\":\"util\",\"name\":\"acme/util\",\"version\":\"1.0.0\"}],\"pinned\":\"nightly-2026-10-14-38a3029\",\"toml\":[{\"path\":\"/p/talon.toml\",\"key\":\"json\",\"value\":\"=2.1.0\"}],\"renamed\":[{\"path\":\"/p/talon.toml\",\"from\":\"js\",\"to\":\"json\"}],\"notes\":[\"acme/json 2.1.0 is 1d old (min-release-age 2d)\"],\"written\":[\"/p/main.roc\",\"/p/talon.toml\"]}",
+			"{\"snapshot\":\"2026-10-15T12:00:00Z\",\"probes\":3,\"downloads\":1,\"dry_run\":false,\"check\":\"passed\",\"build\":\"passed\",\"added\":[{\"alias\":\"parser\",\"name\":\"github:acme/parser\",\"version\":\"1.2.0\"}],\"moved\":[{\"alias\":\"json\",\"from\":{\"name\":\"github:acme/json\",\"version\":\"2.0.0\"},\"to\":{\"name\":\"github:acme/json\",\"version\":\"2.1.0\"}}],\"kept\":[{\"alias\":\"util\",\"name\":\"github:acme/util\",\"version\":\"1.0.0\"}],\"pinned\":\"nightly-2026-10-14-38a3029\",\"toml\":[{\"path\":\"/p/talon.toml\",\"key\":\"json\",\"value\":\"=2.1.0\"}],\"renamed\":[{\"path\":\"/p/talon.toml\",\"from\":\"js\",\"to\":\"json\"}],\"notes\":[\"acme/json 2.1.0 is 1d old (min-release-age 2d)\"],\"written\":[\"/p/main.roc\",\"/p/talon.toml\"]}",
 		),
 		(
 			render(skipped),
@@ -113,15 +113,15 @@ expect {
 	rows = [
 		(
 			render(full),
-			"{\"probes\":3,\"dry_run\":false,\"check\":\"passed\",\"build\":\"passed\",\"removed\":[{\"alias\":\"json\",\"kind\":\"release\",\"name\":\"acme/json\",\"version\":\"2.0.0\"},{\"alias\":\"util\",\"kind\":\"path\",\"name\":\"../util/main.roc\",\"version\":null},{\"alias\":\"odd\",\"kind\":\"foreign\",\"name\":\"https://example.com/pkg/latest.tar.gz\",\"version\":null}],\"toml\":[{\"path\":\"/p/talon.toml\",\"table\":\"dependencies\",\"key\":\"json\"},{\"path\":\"/p/talon.toml\",\"table\":\"patch\",\"key\":\"json\"}],\"patches\":[{\"alias\":\"json\",\"dir\":\"/p/.talon/patches/json/\"}],\"pinned\":\"nightly-2026-10-14-38a3029\",\"notes\":[\"unchanged error: main.roc: type mismatch\"],\"written\":[\"/p/talon.toml\",\"/p/main.roc\"]}",
+			"{\"probes\":3,\"dry_run\":false,\"check\":\"passed\",\"build\":\"passed\",\"removed\":[{\"alias\":\"json\",\"kind\":\"release\",\"name\":\"github:acme/json\",\"version\":\"2.0.0\"},{\"alias\":\"util\",\"kind\":\"path\",\"name\":\"../util/main.roc\",\"version\":null},{\"alias\":\"odd\",\"kind\":\"foreign\",\"name\":\"https://example.com/pkg/latest.tar.gz\",\"version\":null}],\"toml\":[{\"path\":\"/p/talon.toml\",\"table\":\"dependencies\",\"key\":\"json\"},{\"path\":\"/p/talon.toml\",\"table\":\"patch\",\"key\":\"json\"}],\"patches\":[{\"alias\":\"json\",\"dir\":\"/p/.talon/patches/json/\"}],\"pinned\":\"nightly-2026-10-14-38a3029\",\"notes\":[\"unchanged error: main.roc: type mismatch\"],\"written\":[\"/p/talon.toml\",\"/p/main.roc\"]}",
 		),
 		(
 			render(skipped),
-			"{\"probes\":0,\"dry_run\":true,\"check\":\"skipped\",\"build\":\"skipped\",\"removed\":[{\"alias\":\"json\",\"kind\":\"release\",\"name\":\"acme/json\",\"version\":\"2.0.0\"}],\"toml\":[],\"patches\":[],\"pinned\":null,\"notes\":[],\"written\":[]}",
+			"{\"probes\":0,\"dry_run\":true,\"check\":\"skipped\",\"build\":\"skipped\",\"removed\":[{\"alias\":\"json\",\"kind\":\"release\",\"name\":\"github:acme/json\",\"version\":\"2.0.0\"}],\"toml\":[],\"patches\":[],\"pinned\":null,\"notes\":[],\"written\":[]}",
 		),
 		(
 			render(lib_member),
-			"{\"probes\":2,\"dry_run\":false,\"check\":\"passed\",\"build\":null,\"removed\":[{\"alias\":\"json\",\"kind\":\"release\",\"name\":\"acme/json\",\"version\":\"2.0.0\"}],\"toml\":[],\"patches\":[],\"pinned\":null,\"notes\":[],\"written\":[]}",
+			"{\"probes\":2,\"dry_run\":false,\"check\":\"passed\",\"build\":null,\"removed\":[{\"alias\":\"json\",\"kind\":\"release\",\"name\":\"github:acme/json\",\"version\":\"2.0.0\"}],\"toml\":[],\"patches\":[],\"pinned\":null,\"notes\":[],\"written\":[]}",
 		),
 	]
 	bad = rows.keep_if(|(got, want)| got != want).map(|(got, _)| got)

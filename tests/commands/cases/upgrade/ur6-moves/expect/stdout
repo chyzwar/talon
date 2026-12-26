@@ -35,7 +35,7 @@ resolved at 2026-10-15T12:00:00Z, 9 probes
 dry run: nothing was written
 exit 0
 == env:CI=true env:HOME={w}/home6 upgrade jb --json --file p6/main.roc
-{"schema":1,"command":"upgrade","ok":false,"data":null,"error":{"kind":"consent","code":13,"message":"moving the held variables core, roc needs consent. Pass --allow-moves or --yes.","details":{"moves":[{"alias":"core","name":"acme/core","from":"1.0.0","to":"1.2.0","why":"lib 1.0.0 needs core >= 1.2.0","members":["$PROJECT/p6/main.roc"]},{"alias":"roc","name":"roc","from":"nightly-2026-10-09-9d9d9d9","to":"nightly-2026-10-10-0e0e0e0","why":"core 1.2.0 fails the unit check on nightly-2026-10-09-9d9d9d9","members":["$PROJECT/p6/main.roc"]}]}}}
+{"schema":1,"command":"upgrade","ok":false,"data":null,"error":{"kind":"consent","code":13,"message":"moving the held variables core, roc needs consent. Pass --allow-moves or --yes.","details":{"moves":[{"alias":"core","name":"github:acme/core","from":"1.0.0","to":"1.2.0","why":"lib 1.0.0 needs core >= 1.2.0","members":["$PROJECT/p6/main.roc"]},{"alias":"roc","name":"roc","from":"nightly-2026-10-09-9d9d9d9","to":"nightly-2026-10-10-0e0e0e0","why":"core 1.2.0 fails the unit check on nightly-2026-10-09-9d9d9d9","members":["$PROJECT/p6/main.roc"]}]}}}
 exit 13
 == env:CI=true env:HOME={w}/home7 update jb --file p7/main.roc
 exit 10

@@ -65,6 +65,7 @@ package
 		Guard,
 		HeldRoc,
 		Help,
+		Host,
 		Ident,
 		Index,
 		IndexNotes,

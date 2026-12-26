@@ -3,7 +3,7 @@ matched "known": acme/known
 exit 13
 == install --rename-keys --no-check --file p1/main.roc
 matched "known": acme/known
-$PROJECT/p1/talon.toml: kn = "acme/known@^1.0" (was "known@^1.0")
+$PROJECT/p1/talon.toml: kn = "github:acme/known@^1.0" (was "known@^1.0")
 $PROJECT/p1/talon.toml: key kn -> known
 resolved at log:50, 0 probes
 exit 0

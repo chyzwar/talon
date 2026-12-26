@@ -6,5 +6,5 @@ exit 0
 acme/json 2.1.0 is published already: 4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq, 4 facts sent
 exit 0
 == land --json
-{"schema":1,"command":"land","ok":true,"data":{"publish":{"repository":"acme/json","tag":"2.1.0","hash":"4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq","created":true,"facts":4}},"error":null}
+{"schema":1,"command":"land","ok":true,"data":{"publish":{"repository":"github:acme/json","tag":"2.1.0","hash":"4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq","created":true,"facts":4}},"error":null}
 exit 0

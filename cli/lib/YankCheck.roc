@@ -2,6 +2,7 @@ import records.Index as WireIndex
 import records.Release
 import records.Yank as WireYank
 import AppName
+import Host
 import Registry
 import Fail
 import JsonDoc
@@ -260,7 +261,7 @@ YankCheck :: [].{
 			Ok(text) => Text(text)
 			Err(None) => Null
 		}
-		Obj([("name", Text(done.name)), ("tag", Text(done.tag)), ("version", Text(done.version)), ("log_index", Num(done.log_index.to_i64_wrap())), ("yanked", Flag(done.yanked)), ("reason", shown), ("changed", Flag(done.changed))])
+		Obj([("name", Text(Host.with_default_host(done.name))), ("tag", Text(done.tag)), ("version", Text(done.version)), ("log_index", Num(done.log_index.to_i64_wrap())), ("yanked", Flag(done.yanked)), ("reason", shown), ("changed", Flag(done.changed))])
 	}
 
 	no_oidc : Str -> Fail

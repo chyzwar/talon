@@ -16,5 +16,5 @@
 +
 +[channels.pg]
 +shape = "github-release"
-+source = "Karakatiza666/roc-pg"
++source = "github:Karakatiza666/roc-pg"
 +tag-prefix = "fork-"

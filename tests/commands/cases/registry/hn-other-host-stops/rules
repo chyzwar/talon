@@ -1,0 +1,6 @@
+R-HO1 R-HO3 R-RG4 R-SC7 R-AD2 R-T10 R-R1 R-TF4 R-TF8 (slice 353a): each command that cannot work with another host yet stops and sends no request to another host or to a registry, and none to GitHub for that name.
+On the command line the exit is 2. A bad prefixed name in `talon.toml` (a value, a `[tools]` ref, a pattern) is a bad file value: exit 19 with the line and the R-TF4 hint.
+A `codeberg.org/acme/other` spelling is no name: exit 2 with the text that gives `codeberg:acme/other`, before any call.
+New texts (proposals, TW24): `is not a package name. Write codeberg:acme/other.`, `is not on github.com: tln finds packages on github.com only. Put the release URL in the header.`, `is not on github.com: tln installs tools from github.com only.` and the unknown prefix `foo:`.
+Runs: `add` (direct, registry), `add codeberg:lib` (no short name: no `?short=`), `tool install`, `x`, `--git` of a tool and of a compiler, `talon.toml` of p2 (a value of another host), p4 (`codeberg:lib`), p5 (a `[tools]` ref, both modes), p6 (a `[tools]` ref with `foo:`), p7 (a pattern with `gitlab:`).
+RED before the slice: GitHub is asked for the owner `codeberg:acme` (or `foo:acme`), and the registry gets `?short=codeberg:lib`.

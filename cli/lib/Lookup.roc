@@ -1,4 +1,5 @@
 import Fail
+import Host
 import Ident
 import Ranges
 import Ref
@@ -321,10 +322,10 @@ alias_line = |all, selector| {
 	}
 }
 
-# R-SC8: the repo name, or the repo name with no leading `roc-`. The entity name has exactly one `/` (R-SN3). Q279b-3 (slice 279b): a prefixed package (`owner/repo/<shown>`) has no short name.
+# R-SC8: the repo name, or the repo name with no leading `roc-`. The entity name has exactly one `/` (R-SN3). Q279b-3 (slice 279b): a prefixed package (`owner/repo/<shown>`) has no short name. Slice 353a (R-HO3): a package of another host has none.
 short_matches : Str, Str -> Bool
 short_matches = |name, short| match name.split_on("/") {
-	[_, repo] => repo == short or repo.drop_prefix("roc-") == short
+	[_, repo] if !Host.other_host(name) => repo == short or repo.drop_prefix("roc-") == short
 	_ => Bool.False
 }
 

@@ -19,7 +19,7 @@ $PROJECT/u1/main.roc
 verified: the tuple passes. No project file was written.
 exit 0
 == verify --no-check --json --snapshot log:30 --file u1/main.roc
-{"schema":1,"command":"verify","ok":true,"data":{"snapshot":"log:30","log_size":30,"probes":0,"downloads":0,"dry_run":false,"check":"skipped","build":"skipped","added":[],"moved":[{"alias":"json","from":{"name":"acme/json","version":"2.0.0"},"to":{"name":"acme/json","version":"2.1.0"}}],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":[],"written":[]},"error":null}
+{"schema":1,"command":"verify","ok":true,"data":{"snapshot":"log:30","log_size":30,"probes":0,"downloads":0,"dry_run":false,"check":"skipped","build":"skipped","added":[],"moved":[{"alias":"json","from":{"name":"github:acme/json","version":"2.0.0"},"to":{"name":"github:acme/json","version":"2.1.0"}}],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":[],"written":[]},"error":null}
 exit 0
 == verify --no-check --offline --file u1/main.roc
 other: fixed: not in the registry index

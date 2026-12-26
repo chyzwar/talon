@@ -1,4 +1,5 @@
 import Fail
+import Host
 import toml.Toml
 import toml.Value
 
@@ -8,7 +9,7 @@ IntentEdit :: [].{
 	## The edit of `talon.toml` for the keys that Talon writes (R-AD23 to R-AD28, R-UP11, R-WS14): each `{ key, value }` sets `[dependencies] <key> = "<value>"`.
 	## A key that is there gets a new string value (`Toml.replace`), so the comment on its line stays. A key that is not there is added after the last
 	## entry of the table (`Toml.insert`), and the table is made when it is not there. The empty text gives a new file with the table. A key whose
-	## value is the text already: no change. Else all other bytes stay. A text that is not TOML is the failure of `read` (kind `Input`).
+	## value is the text already: no change (R-HO2, slice 353a: Talon writes a name with its host, `Host.with_default_host`; an old value that differs only in the implicit `github:` stays). Else all other bytes stay. A text that is not TOML is the failure of `read` (kind `Input`).
 	## The same key of `[overrides]` goes in the same edit, as with `remove` (R-OV3, slice 350): a key is in at most one of the 2 tables.
 	apply : { path : Str, text : Str, writes : List({ key : Str, value : Str }) } -> Try(Str, Fail)
 	apply = |facts| if facts.writes.is_empty() {
@@ -52,7 +53,7 @@ IntentEdit :: [].{
 		Err(_) => facts.keys.map(|_| "")
 	}
 
-	## R-NI1, R-I8 (slice 007): the edit of `talon.toml` that renames stale keys. Each `{ from, to }` renames the key `from` of `[dependencies]` to `to` (a stale key of `[overrides]` is out of scope in slice 007). Only the bytes of the key change: the value, the comment on the line, the order and all other bytes stay (R-H1 style).
+	## R-NI1, R-I8 (slice 007): the edit of `talon.toml` that renames stale keys. Each `{ from, to }` renames the key `from` of `[dependencies]` to `to` (a stale key of `[overrides]` is out of scope in slice 007). Only the bytes of the key change (and a value with no host gets `github:`, R-HO2, slice 353a): the value, the comment on the line, the order and all other bytes stay (R-H1 style).
 	## A key `to` of `[overrides]` goes in the same edit, as with `remove` (R-OV3, slice 350).
 	## The key may be bare or quoted: the new key has the form of the old one. `Guard` gets the spans of `spans({ text, keys: <the from keys> })` (R-CC7).
 	##
@@ -153,10 +154,14 @@ write_key = |path, doc, w| drop_override(path, set_key(path, doc, w)?, w.key)
 
 set_key : Str, Toml, { key : Str, value : Str } -> Try(Toml, Fail)
 set_key = |path, doc, w| match Toml.get(doc, ["dependencies", w.key]) {
-	Ok(Value.String(old)) if old == w.value => Ok(doc)
-	Ok(_) => Toml.replace(doc, ["dependencies", w.key], Value.String(w.value)).map_err(|_| cannot_write(path, w.key))
-	Err(NotFound) => Toml.insert(doc, ["dependencies", w.key], Value.String(w.value)).map_err(|_| cannot_write(path, w.key))
+	Ok(Value.String(old)) if same_value(old, w.value) => Ok(doc)
+	Ok(_) => Toml.replace(doc, ["dependencies", w.key], Value.String(Host.with_default_host(w.value))).map_err(|_| cannot_write(path, w.key))
+	Err(NotFound) => Toml.insert(doc, ["dependencies", w.key], Value.String(Host.with_default_host(w.value))).map_err(|_| cannot_write(path, w.key))
 }
+
+# Slice 353a (R-HO2): do two values say the same with the implicit host written out?
+same_value : Str, Str -> Bool
+same_value = |old, new| Host.with_default_host(old) == Host.with_default_host(new)
 
 # Slice 352 (CLI R-AD40): one key of its own table gets a new string value. The key must be there.
 set_value : Str, Toml, { table : [Dependencies, Overrides], key : Str, value : Str } -> Try(Toml, Fail)
@@ -166,18 +171,28 @@ set_value = |path, doc, w| {
 		Overrides => "overrides"
 	}
 	match Toml.get(doc, [name, w.key]) {
-		Ok(Value.String(old)) if old == w.value => Ok(doc)
-		Ok(_) => Toml.replace(doc, [name, w.key], Value.String(w.value)).map_err(|_| Fail.new(Input, "${path}: the key ${name}.${w.key} cannot be written"))
+		Ok(Value.String(old)) if same_value(old, w.value) => Ok(doc)
+		Ok(_) => Toml.replace(doc, [name, w.key], Value.String(Host.with_default_host(w.value))).map_err(|_| Fail.new(Input, "${path}: the key ${name}.${w.key} cannot be written"))
 		Err(NotFound) => Err(Fail.new(Internal, "${path}: the key '${w.key}' is not there"))
 	}
 }
 
-# One stale key of `[dependencies]` gets its new name (`Toml.rename` changes only the bytes of the key).
+# One stale key of `[dependencies]` gets its new name (`Toml.rename` changes only the bytes of the key). Slice 353a (R-HO2): Talon writes the entry, so a value with no host gets its host.
 rename_key : Str, Toml, { from : Str, to : Str } -> Try(Toml, Fail)
 rename_key = |path, doc, r| match Toml.rename(doc, ["dependencies", r.from], r.to) {
-	Ok(done) => drop_override(path, done, r.to)
+	Ok(done) => drop_override(path, host_value(path, done, r.to)?, r.to)
 	Err(NoEntry) => Err(Fail.new(Internal, "${path}: the key '${r.from}' is not there"))
 	Err(KeyExists) => Err(Fail.new(Usage, "${path}: the key '${r.to}' is already there"))
+}
+
+# R-HO2: the value of a key of `[dependencies]` with its host. No change when it has one, or names none (a range).
+host_value : Str, Toml, Str -> Try(Toml, Fail)
+host_value = |path, doc, key| match Toml.get(doc, ["dependencies", key]) {
+	Ok(Value.String(old)) => {
+		full = Host.with_default_host(old)
+		if (full == old) Ok(doc) else Toml.replace(doc, ["dependencies", key], Value.String(full)).map_err(|_| cannot_write(path, key))
+	}
+	_ => Ok(doc)
 }
 
 # One key of one table goes (`Toml.remove` takes the lines of the entry).

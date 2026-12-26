@@ -2,6 +2,7 @@ import Args
 import Channel
 import Clock
 import Fail
+import Host
 import JsonDoc
 import TalonFile
 import Locked
@@ -473,7 +474,7 @@ row_doc = |row, origins, users| {
 	]
 	if users.any(|u| u.id == row.id) {
 		own = match users.find_first(|u| u.id == row.id) {
-			Ok(u) => [("channel", JsonDoc.Text(u.name)), ("source", text_or_null(u.source)), ("channel_removed", JsonDoc.Flag(u.removed))]
+			Ok(u) => [("channel", JsonDoc.Text(u.name)), ("source", text_or_null(u.source.map_ok(Host.with_default_host))), ("channel_removed", JsonDoc.Flag(u.removed))]
 			Err(_) => []
 		}
 		JsonDoc.Obj(base.concat(own))

@@ -1,4 +1,5 @@
 import Fail
+import Host
 import JsonDoc
 import Selector
 import Text
@@ -38,6 +39,13 @@ Channel :: [].{
 	source_check = |text| match text.split_on("/") {
 		[owner, repo] if good_part(owner) and good_part(repo) and !repo.ends_with(".git") => Ok({})
 		_ => Err(BadSource)
+	}
+
+	## Slice 353a (R-CH4, R-HO1): a `source` as Talon holds it, `owner/repo`: `github:owner/repo` is that name too. A name of another host is `BadSource`.
+	held_source : Str -> Try(Str, [BadSource])
+	held_source = |text| {
+		held = Host.read_name(text) ?? text
+		source_check(held).map_ok(|{}| held)
 	}
 
 	## R-CH4, Design Q614 item 2: the form of `tag-prefix`: 1 to 40 characters of `a-z 0-9 . _ -`, and the last one is `-`.
@@ -354,32 +362,23 @@ Channel :: [].{
 	## Slice 242 (R-CH12, R-CH13): a table as the commands read and print it. `shape` is always `github-release`.
 	Entry : { name : Str, source : Str, tag_prefix : Str }
 
-	## Slice 242 (R-CH12): the source of the URL of `tln roc channel add <name> <URL>`. The forms: `https://github.com/<owner>/<repo>` with `/`, `/releases` or `/releases/tag/<tag>` at the end, and `<owner>/<repo>`.
+	## Slice 242 (R-CH12): the source of the URL of `tln roc channel add <name> <URL>`. The forms: `https://github.com/<owner>/<repo>` with `/`, `/releases` or `/releases/tag/<tag>` at the end, and `<owner>/<repo>` (also with `github:`, slice 353a).
 	## The source keeps its case and follows R-CH4 (`source_check`). Any other text is `BadUrl`.
 	source_of_url : Str -> Try(Str, [BadUrl])
 	source_of_url = |url| {
 		github = "https://github.com/"
-		parts = if url.starts_with(github) {
+		source = if url.starts_with(github) {
 			match url.drop_prefix(github).split_on("/") {
-				[owner, repo] => Ok((owner, repo))
-				[owner, repo, ""] => Ok((owner, repo))
-				[owner, repo, "releases"] => Ok((owner, repo))
-				[owner, repo, "releases", "tag", tag] if !tag.is_empty() => Ok((owner, repo))
-				_ => Err(BadUrl)
+				[owner, repo] => "${owner}/${repo}"
+				[owner, repo, ""] => "${owner}/${repo}"
+				[owner, repo, "releases"] => "${owner}/${repo}"
+				[owner, repo, "releases", "tag", tag] if !tag.is_empty() => "${owner}/${repo}"
+				_ => return Err(BadUrl)
 			}
 		} else {
-			match url.split_on("/") {
-				[owner, repo] => Ok((owner, repo))
-				_ => Err(BadUrl)
-			}
+			url
 		}
-		match parts {
-			Ok((owner, repo)) => {
-				source = "${owner}/${repo}"
-				if (source_check(source).is_ok()) Ok(source) else Err(BadUrl)
-			}
-			Err(_) => Err(BadUrl)
-		}
+		held_source(source).map_err(|BadSource| BadUrl)
 	}
 
 	## Slice 242 (R-CH12): the exit 2 text for a URL that is not a form. The hint is the text of the design.
@@ -548,7 +547,7 @@ Channel :: [].{
 
 	## Slice 242 (R-CH12, R-CH10): the table as the commands write it: 4 lines, each with a line end.
 	table_text : Channel.Entry -> Str
-	table_text = |t| "[channels.${t.name}]\nshape = \"github-release\"\nsource = \"${t.source}\"\ntag-prefix = \"${t.tag_prefix}\"\n"
+	table_text = |t| "[channels.${t.name}]\nshape = \"github-release\"\nsource = \"${Host.with_default_host(t.source)}\"\ntag-prefix = \"${t.tag_prefix}\"\n"
 
 	## Slice 242 (R-CH12, R-CC6): the new text of `config.toml` with the table added. The table goes at the end, after a blank line (none for an empty file). Every other byte stays. A text that is not TOML is a failure of kind `Input`.
 	add_edit : { path : Str, text : Str, table : Channel.Entry } -> Try(Str, Fail)
@@ -602,7 +601,7 @@ Channel :: [].{
 		doc = |r| JsonDoc.Obj([
 			("name", JsonDoc.Text(r.entry.name)),
 			("shape", JsonDoc.Text("github-release")),
-			("source", JsonDoc.Text(r.entry.source)),
+			("source", JsonDoc.Text(Host.with_default_host(r.entry.source))),
 			("tag_prefix", JsonDoc.Text(r.entry.tag_prefix)),
 			("origin", JsonDoc.Text(r.origin)),
 			("added", JsonDoc.Flag(r.origin != "project")),
@@ -1151,7 +1150,7 @@ read_one = |doc, text, name| {
 		Ok({}) => {
 			shape = text_key(doc, name, "shape", |word| if (Channel.shapes.contains(word)) Ok(word) else Err("'${word}' is not a channel shape"))
 			# Design Q614 item 3: the shape `github-release` checks the forms of `source` and `tag-prefix`.
-			source = text_key(doc, name, "source", |word| if (Channel.source_check(word).is_ok()) Ok(word) else Err("'${word}' is not owner/repo"))
+			source = text_key(doc, name, "source", |word| Channel.held_source(word).map_err(|BadSource| "'${word}' is not owner/repo"))
 			prefix = text_key(
 				doc,
 				name,

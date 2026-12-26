@@ -3,7 +3,7 @@ read 1 release of github.com/Karakatiza666/roc-one
 added channel one to $HOME/.config/talon/config.toml:
   [channels.one]
   shape = "github-release"
-  source = "Karakatiza666/roc-one"
+  source = "github:Karakatiza666/roc-one"
   tag-prefix = "fork-"
 newest: fork-2026-11-03-1111111 (has linux_x86_64). Install: tln roc install one
 exit 0
@@ -12,7 +12,7 @@ read 1 release of github.com/Karakatiza666/roc-two
 added channel two to $HOME/.config/talon/config.toml:
   [channels.two]
   shape = "github-release"
-  source = "Karakatiza666/roc-two"
+  source = "github:Karakatiza666/roc-two"
   tag-prefix = "two-"
 newest: two-2026-11-03-2222222 (has linux_x86_64). Install: tln roc install two
 exit 0
@@ -21,7 +21,7 @@ read 1 release of github.com/Karakatiza666/roc-three
 added channel three to $HOME/.config/talon/config.toml:
   [channels.three]
   shape = "github-release"
-  source = "Karakatiza666/roc-three"
+  source = "github:Karakatiza666/roc-three"
   tag-prefix = "three-"
 newest: three-2026-11-03-3333333 (has linux_x86_64). Install: tln roc install three
 exit 0

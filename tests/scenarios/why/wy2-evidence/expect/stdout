@@ -22,7 +22,7 @@ $PROJECT/main.roc
         3 pin: pass
 exit 0
 == tln why parser --json
-{"schema":1,"command":"why","ok":true,"data":{"members":[{"file":"$PROJECT/main.roc","package":{"alias":"parser","name":"acme/parser","version":"1.0.0","kind":"release","id":"https://github.com/acme/parser/releases/download/1.0.0/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst","direct":true,"via":null,"raised":null,"foreign":false,"platform":false},"paths":[[{"alias":"parser","kind":"release","id":"https://github.com/acme/parser/releases/download/1.0.0/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst"}]],"compiler":"nightly-2026-10-14-38a3029","evidence":[{"rank":1,"source":"local","result":"pass","modules":[],"winner":true},{"rank":3,"source":"pin","result":"pass","modules":[],"winner":false}],"notes":[]}]},"error":null}
+{"schema":1,"command":"why","ok":true,"data":{"members":[{"file":"$PROJECT/main.roc","package":{"alias":"parser","name":"github:acme/parser","version":"1.0.0","kind":"release","id":"https://github.com/acme/parser/releases/download/1.0.0/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst","direct":true,"via":null,"raised":null,"foreign":false,"platform":false},"paths":[[{"alias":"parser","kind":"release","id":"https://github.com/acme/parser/releases/download/1.0.0/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst"}]],"compiler":"nightly-2026-10-14-38a3029","evidence":[{"rank":1,"source":"local","result":"pass","modules":[],"winner":true},{"rank":3,"source":"pin","result":"pass","modules":[],"winner":false}],"notes":[]}]},"error":null}
 exit 0
 == tln why pf
 $PROJECT/main.roc
@@ -37,5 +37,5 @@ $PROJECT/main.roc
     json
 exit 0
 == tln why json --json
-{"schema":1,"command":"why","ok":true,"data":{"members":[{"file":"$PROJECT/main.roc","package":{"alias":"json","name":"acme/json","version":"2.0.0","kind":"release","id":"https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst","direct":true,"via":null,"raised":null,"foreign":false,"platform":false},"paths":[[{"alias":"json","kind":"release","id":"https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst"}]],"compiler":"nightly-2026-10-14-38a3029","evidence":[],"notes":[]}]},"error":null}
+{"schema":1,"command":"why","ok":true,"data":{"members":[{"file":"$PROJECT/main.roc","package":{"alias":"json","name":"github:acme/json","version":"2.0.0","kind":"release","id":"https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst","direct":true,"via":null,"raised":null,"foreign":false,"platform":false},"paths":[[{"alias":"json","kind":"release","id":"https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst"}]],"compiler":"nightly-2026-10-14-38a3029","evidence":[],"notes":[]}]},"error":null}
 exit 0

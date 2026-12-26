@@ -85,6 +85,8 @@ step_check() {
         echo "^^^ roc check $f (exit $(cat "$dir/$n.rc"))"
         rc=1
     done
+    # Slice 353a: the implicit default host of a name is in cli/lib/Host.roc only.
+    scripts/check-default-host.sh || rc=1
     return $rc
 }
 # The files under `given/` and `tests/fixtures/` are fixtures: some are not valid Roc on purpose (a bad header, slice 002; a syntax error, slice 006), and their line numbers are in the expected outputs.

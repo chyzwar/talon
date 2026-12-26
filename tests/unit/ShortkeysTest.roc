@@ -103,6 +103,22 @@ expect {
 	got == want and Vars.full_name_writes(wants, []) == []
 }
 
+# R-HO2 R-I9 R-I8 R-AD39 (slice 353a): a name with and without `github:` in `talon.toml` is one package. The key of a new name goes out (no "names another package"), another key with that
+# package is the second entry of one group (the present stop), and a header entry makes the key stale.
+expect {
+	text = "[dependencies]\nknown = \"github:acme/known@^1.1\"\n"
+	wants = wants_of([member("/p/main.roc", plain_header, text)])
+	new = |key| Vars.wants_of_add(wants, [{ name: "acme/known", key, range: "^1.1" }], "/p/main.roc").map_ok(|left| left.len()).map_err(|f| f.message)
+	one = member("/p/main.roc", known_header, "[dependencies]\nkn = \"github:acme/known@^1.0\"\n")
+	stale = Vars.with_matches([one], wants_of([one]), []).map(|w| (w.name, w.stale))
+	same = new("known")
+	other = new("other")
+	dbg (same, other, stale)
+	same == Ok(0)
+		and other == Err("/p/talon.toml:2: the key 'known' already names acme/known, and a header has one entry for each group. Use --as known, or take the key out.")
+		and stale == [(Ok("acme/known"), Ok("known"))]
+}
+
 # R-AD40 R-OV3 R-CC7 Q753 (1): `IntentEdit.set_values` gives a key a new string value in its own table. A key of `[overrides]` stays there (no move, unlike
 # `IntentEdit.apply`). The comment on the line, the order and all other bytes stay. The spans of the guard are `IntentEdit.table_spans` of the same keys.
 expect {
@@ -113,9 +129,9 @@ expect {
 		Err(e) => e.line()
 	}
 	rows = [
-		("a key of [dependencies]", edit([{ table: Dependencies, key: "known", value: "acme/known@^1.1" }]), "# deps\n[dependencies]\nknown = \"acme/known@^1.1\" # pin\nx = \"^1\"\n\n[overrides]\nov = \"^2\"\n"),
-		("a key of [overrides] stays in [overrides]", edit([{ table: Overrides, key: "ov", value: "acme/ov@^2" }]), "# deps\n[dependencies]\nknown = \"^1.1\" # pin\nx = \"^1\"\n\n[overrides]\nov = \"acme/ov@^2\"\n"),
-		("2 keys in one edit", edit([{ table: Dependencies, key: "known", value: "acme/known@^1.1" }, { table: Overrides, key: "ov", value: "acme/ov@^2" }]), "# deps\n[dependencies]\nknown = \"acme/known@^1.1\" # pin\nx = \"^1\"\n\n[overrides]\nov = \"acme/ov@^2\"\n"),
+		("a key of [dependencies]", edit([{ table: Dependencies, key: "known", value: "acme/known@^1.1" }]), "# deps\n[dependencies]\nknown = \"github:acme/known@^1.1\" # pin\nx = \"^1\"\n\n[overrides]\nov = \"^2\"\n"),
+		("a key of [overrides] stays in [overrides]", edit([{ table: Overrides, key: "ov", value: "acme/ov@^2" }]), "# deps\n[dependencies]\nknown = \"^1.1\" # pin\nx = \"^1\"\n\n[overrides]\nov = \"github:acme/ov@^2\"\n"),
+		("2 keys in one edit", edit([{ table: Dependencies, key: "known", value: "acme/known@^1.1" }, { table: Overrides, key: "ov", value: "acme/ov@^2" }]), "# deps\n[dependencies]\nknown = \"github:acme/known@^1.1\" # pin\nx = \"^1\"\n\n[overrides]\nov = \"github:acme/ov@^2\"\n"),
 		("no edit: the text as it is", edit([]), text),
 		("a key that is not in its table", edit([{ table: Dependencies, key: "ov", value: "acme/ov@^2" }]), "tln: error[internal]: /p/talon.toml: the key 'ov' is not there"),
 	]
@@ -156,7 +172,7 @@ expect {
 		written: [],
 	}
 	got = Report.data(out).render()
-	want = "\"toml\":[{\"path\":\"/p/talon.toml\",\"key\":\"known\",\"value\":\"acme/known@^1.1\"},{\"path\":\"/p/talon.toml\",\"table\":\"overrides\",\"key\":\"ov\",\"value\":\"acme/ov@^2\"},{\"path\":\"/p/talon.toml\",\"key\":\"x\",\"value\":\"acme/x@^1\"}]"
+	want = "\"toml\":[{\"path\":\"/p/talon.toml\",\"key\":\"known\",\"value\":\"github:acme/known@^1.1\"},{\"path\":\"/p/talon.toml\",\"table\":\"overrides\",\"key\":\"ov\",\"value\":\"github:acme/ov@^2\"},{\"path\":\"/p/talon.toml\",\"key\":\"x\",\"value\":\"github:acme/x@^1\"}]"
 	notes = Report.anchor_notes([{ path: "/p/talon.toml", table: Overrides, key: "ov", value: "acme/ov@=2.0.0" }])
 	dbg got
 	got.contains(want) and notes == ["ov is pinned to =2.0.0: tln update keeps it there, and tln upgrade ov moves it. To start at 2.0.0 with no pin, add --no-pin."]

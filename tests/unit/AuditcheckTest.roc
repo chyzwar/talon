@@ -637,7 +637,7 @@ expect {
 expect {
 	r = { ..report, findings: [f_json, parser_one, f_xml], unused: ["someone/roc-old@1.0.0:yanked"], checked: 5, no_yank_data: Bool.True }
 	got = AuditCheck.data(r).render()
-	want = "{\"index\":\"registry\",\"checked\":5,\"notes\":[{\"kind\":\"unused-ignore\",\"item\":\"someone/roc-old@1.0.0:yanked\"}],\"findings\":[{\"name\":\"acme/json\",\"group\":\"github.com/acme/json/releases/download/{v}/\",\"version\":\"2.1.0\",\"hash\":\"${h_json}\",\"alias\":\"json\",\"via\":[],\"tool\":null,\"members\":[\"/p/main.roc\"],\"reason\":\"yanked\",\"fails\":true,\"ignored\":false,\"since\":null,\"yank\":{\"reason\":\"parse bug, use 2.1.1\"},\"new_hash\":null,\"successor\":null,\"fix\":\"tln update json\"},{\"name\":\"acme/parser\",\"group\":\"github.com/acme/parser/releases/download/{v}/\",\"version\":\"1.0.2\",\"hash\":\"${h_parser}\",\"alias\":null,\"via\":[\"json\"],\"tool\":null,\"members\":[\"/p/main.roc\"],\"reason\":\"asset-replaced\",\"fails\":true,\"ignored\":false,\"since\":null,\"yank\":null,\"new_hash\":null,\"successor\":null,\"fix\":\"tln update json (tln why acme/parser), or use [overrides]; ask the author to release a new version\"},{\"name\":\"someone/roc-xml\",\"group\":\"github.com/someone/roc-xml/releases/download/{v}/\",\"version\":\"0.4.0\",\"hash\":\"${h_xml}\",\"alias\":\"xml\",\"via\":[],\"tool\":null,\"members\":[\"/p/main.roc\"],\"reason\":\"moved\",\"fails\":false,\"ignored\":false,\"since\":\"2023-11-14T22:13:20Z\",\"yank\":null,\"new_hash\":null,\"successor\":\"acme/roc-xml\",\"fix\":\"tln update xml\"}]}"
+	want = "{\"index\":\"registry\",\"checked\":5,\"notes\":[{\"kind\":\"unused-ignore\",\"item\":\"someone/roc-old@1.0.0:yanked\"}],\"findings\":[{\"name\":\"github:acme/json\",\"group\":\"github.com/acme/json/releases/download/{v}/\",\"version\":\"2.1.0\",\"hash\":\"${h_json}\",\"alias\":\"json\",\"via\":[],\"tool\":null,\"members\":[\"/p/main.roc\"],\"reason\":\"yanked\",\"fails\":true,\"ignored\":false,\"since\":null,\"yank\":{\"reason\":\"parse bug, use 2.1.1\"},\"new_hash\":null,\"successor\":null,\"fix\":\"tln update json\"},{\"name\":\"github:acme/parser\",\"group\":\"github.com/acme/parser/releases/download/{v}/\",\"version\":\"1.0.2\",\"hash\":\"${h_parser}\",\"alias\":null,\"via\":[\"json\"],\"tool\":null,\"members\":[\"/p/main.roc\"],\"reason\":\"asset-replaced\",\"fails\":true,\"ignored\":false,\"since\":null,\"yank\":null,\"new_hash\":null,\"successor\":null,\"fix\":\"tln update json (tln why acme/parser), or use [overrides]; ask the author to release a new version\"},{\"name\":\"github:someone/roc-xml\",\"group\":\"github.com/someone/roc-xml/releases/download/{v}/\",\"version\":\"0.4.0\",\"hash\":\"${h_xml}\",\"alias\":\"xml\",\"via\":[],\"tool\":null,\"members\":[\"/p/main.roc\"],\"reason\":\"moved\",\"fails\":false,\"ignored\":false,\"since\":\"2023-11-14T22:13:20Z\",\"yank\":null,\"new_hash\":null,\"successor\":\"github:acme/roc-xml\",\"fix\":\"tln update xml\"}]}"
 	ignored = AuditCheck.data({ ..r, findings: [{ ..f_old, ignored: Ok("someone/roc-old@1.0.0:yanked") }], unused: [], no_yank_data: Bool.False }).render()
 	dbg got
 	got == want and ignored.contains("\"ignored\":true,") and ignored.contains("\"notes\":[],") and ignored.contains("\"yank\":{\"reason\":null}")
@@ -670,7 +670,7 @@ expect {
 		],
 		"\n",
 	)
-	notes = "\"notes\":[{\"kind\":\"unused-ignore\",\"item\":\"someone/roc-old@1.0.0:yanked\"},{\"kind\":\"not-indexed\",\"name\":\"acme/fmt\",\"version\":\"1.0.0\",\"hash\":\"${h_fmt}\"},{\"kind\":\"not-indexed\",\"name\":\"acme/web\",\"version\":\"1.0.0\",\"hash\":\"${h_web}\"}],"
+	notes = "\"notes\":[{\"kind\":\"unused-ignore\",\"item\":\"someone/roc-old@1.0.0:yanked\"},{\"kind\":\"not-indexed\",\"name\":\"github:acme/fmt\",\"version\":\"1.0.0\",\"hash\":\"${h_fmt}\"},{\"kind\":\"not-indexed\",\"name\":\"github:acme/web\",\"version\":\"1.0.0\",\"hash\":\"${h_web}\"}],"
 	data = AuditCheck.data(r).render()
 	dbg got
 	dbg data
@@ -881,7 +881,7 @@ expect {
 # R-OUT4 R-J6 (TW24): one element of `data.audit_warnings`: name, group, version, hash, alias (null for a transitive entry), via, reason (the text of R-AU2), successor, and the text of the line.
 expect {
 	got = AuditCheck.resolve_doc(f_util).render()
-	want = "{\"name\":\"someone/roc-util\",\"group\":\"github.com/someone/roc-util/releases/download/{v}/\",\"version\":\"0.3.0\",\"hash\":\"${h_util}\",\"alias\":null,\"via\":[\"json\"],\"reason\":\"release-missing\",\"successor\":null,\"text\":\"util via json: someone/roc-util 0.3.0 has a deleted release. Fix: tln update json (tln why someone/roc-util), or use [overrides].\"}"
+	want = "{\"name\":\"github:someone/roc-util\",\"group\":\"github.com/someone/roc-util/releases/download/{v}/\",\"version\":\"0.3.0\",\"hash\":\"${h_util}\",\"alias\":null,\"via\":[\"json\"],\"reason\":\"release-missing\",\"successor\":null,\"text\":\"util via json: someone/roc-util 0.3.0 has a deleted release. Fix: tln update json (tln why someone/roc-util), or use [overrides].\"}"
 	dbg got
 	got == want
 }
@@ -928,7 +928,7 @@ expect {
 	text = AuditCheck.text(r)
 	want = "audit: 2 packages checked (direct)\n0 findings, 0 warnings, 0 ignored.\nnote: not checked: 127.0.0.1:9/x/1.0.0 1.0.0: no index without a registry\nnote: not checked: the deps of acme/json 2.1.0: its archive is gone\nnote: not checked: the deps of acme/web 1.0.0: its archive is gone\nnote: no yank and advisory data without a registry\n"
 	data = AuditCheck.data(r).render()
-	notes = "\"notes\":[{\"kind\":\"no-yank-data\"},{\"kind\":\"not-indexed\",\"name\":\"127.0.0.1:9/x/1.0.0\",\"version\":\"1.0.0\",\"hash\":\"${h_old}\"},{\"kind\":\"deps-not-checked\",\"name\":\"acme/json\",\"version\":\"2.1.0\",\"hash\":\"${h_json}\"},{\"kind\":\"deps-not-checked\",\"name\":\"acme/web\",\"version\":\"1.0.0\",\"hash\":\"${h_web}\"}]"
+	notes = "\"notes\":[{\"kind\":\"no-yank-data\"},{\"kind\":\"not-indexed\",\"name\":\"127.0.0.1:9/x/1.0.0\",\"version\":\"1.0.0\",\"hash\":\"${h_old}\"},{\"kind\":\"deps-not-checked\",\"name\":\"github:acme/json\",\"version\":\"2.1.0\",\"hash\":\"${h_json}\"},{\"kind\":\"deps-not-checked\",\"name\":\"github:acme/web\",\"version\":\"1.0.0\",\"hash\":\"${h_web}\"}]"
 	dbg text
 	dbg data
 	text == want and data.contains(notes) and AuditCheck.code(r.findings) == 0
@@ -958,4 +958,40 @@ expect {
 	got = AuditCheck.entries({ members: [{ file: "/p/main.roc", walked: { rows: no_alias, links: p1_links } }], tools: [] }).keep_if(|e| e.hash == h_util).map(|e| (e.edge, e.via))
 	dbg got
 	got == [("util", ["json"])]
+}
+
+# R-AU9 R-AU12 R-HO1 R-HO2 (slice 353a): `--json` shows `github:owner/repo`, so an ignore item can have it. `github:` ignores the finding of `owner/repo`. The item stays as written. The reason is after the `:` that follows the version.
+expect {
+	items = ["github:acme/json@2.1.0:yanked", "github:ACME/Parser@1.0.2:asset-replaced"]
+	got = AuditCheck.ignore({ findings: [f_json, f_parser, f_csv], items })
+	read = AuditCheck.toml_items({ path: "/p/talon.toml", text: "[audit]\nignore = [\"github:acme/json@2.1.0:yanked\"]\n" }).map_err(|f| f.message)
+	parsed = AuditCheck.parse_item("github:acme/json@2.1.0:yanked").map_ok(|i| (i.version, i.reason))
+	dbg got.unused
+	got.findings == [{ ..f_json, ignored: Ok("github:acme/json@2.1.0:yanked") }, { ..f_parser, ignored: Ok("github:ACME/Parser@1.0.2:asset-replaced") }, f_csv]
+		and got.unused == [] and read == Ok(["github:acme/json@2.1.0:yanked"]) and parsed == Ok(("2.1.0", "yanked"))
+}
+
+# R-AU9 R-AU12 R-HO1 (slice 353a): a `host/path` item of a host of the table is refused: no item, exit 19 in `talon.toml`, exit 2 as `--ignore` (`parse_item`).
+expect {
+	items = ["github.com/acme/json@2.1.0:yanked", "codeberg.org/acme/json@2.1.0:yanked", "GitHub.com/acme/json@2.1.0:yanked"]
+	parsed = items.keep_if(|item| AuditCheck.parse_item(item).is_ok())
+	read = items.keep_if(
+		|item| match AuditCheck.toml_items({ path: "/p/talon.toml", text: "[audit]\nignore = [\"${item}\"]\n" }) {
+			Ok(_) => Bool.True
+			Err(f) => f.kind.code() != 19
+		},
+	)
+	dbg (parsed, read)
+	parsed == [] and read == []
+}
+
+# R-AU9 R-HO1 R-HO3 (slice 353a): an item with another prefix matches a finding of that host only, and an item of GitHub does not match it.
+expect {
+	berg = { ..f_json, entry: { ..f_json.entry, name: "codeberg:acme/json", group: "codeberg.org/acme/json/releases/download/{v}/" } }
+	item = "codeberg:acme/json@2.1.0:yanked"
+	own = AuditCheck.ignore({ findings: [berg, f_json], items: [item] })
+	other = AuditCheck.ignore({ findings: [berg], items: ["acme/json@2.1.0:yanked", "github:acme/json@2.1.0:yanked"] })
+	dbg own.unused
+	own.findings == [{ ..berg, ignored: Ok(item) }, f_json] and own.unused == []
+		and other.findings == [berg] and other.unused == ["acme/json@2.1.0:yanked", "github:acme/json@2.1.0:yanked"]
 }

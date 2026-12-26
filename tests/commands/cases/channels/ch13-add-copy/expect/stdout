@@ -2,7 +2,7 @@
 copied channel reify from $PROJECT/talon.toml to $HOME/.config/talon/config.toml:
   [channels.reify]
   shape = "github-release"
-  source = "Karakatiza666/roc-reify-nightlies"
+  source = "github:Karakatiza666/roc-reify-nightlies"
   tag-prefix = "nightly-reify-"
 exit 0
 == roc channel list

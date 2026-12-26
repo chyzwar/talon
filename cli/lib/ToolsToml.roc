@@ -1,4 +1,5 @@
 import Fail
+import Host
 import Ident
 import Ref
 import Scope
@@ -15,7 +16,7 @@ import toml.Value
 ##
 ## ```toml
 ## [tools]
-## roc-cfw = { ref = "Karakatiza666/roc-cloudflare-workers-cli@^1", url = "https://github.com/.../releases/download/1.0.3/<hash>.tar.zst" }
+## roc-cfw = { ref = "github:Karakatiza666/roc-cloudflare-workers-cli@^1", url = "https://github.com/.../releases/download/1.0.3/<hash>.tar.zst" }
 ## ```
 ToolsToml :: [].{
 
@@ -65,6 +66,7 @@ ToolsToml :: [].{
 
 	## Slice 091, R-PT19, R-PT25: `put` also keeps `bin = false` of the entry that it replaces (no command changes or removes it), and drops a `bin` table of that entry (it belongs to the old `url`).
 	## Slice 233, R-PT19, R-TF8: `put` keeps each other key of the entry (also a key that Talon does not know) after `ref` and `url`, in the order of the file.
+	## Slice 353a, R-HO2: Talon writes the `ref` with its host (`Host.with_default_host`), here and in `put_bin` and `drop_bin`.
 	## R-PT3, R-PT5: the text with the entry `<key> = { ref = "<ref>", url = "<url>" }` (the key `ref` first). The entry of `key` that is there is replaced where it is (the comment on its line stays). A new key goes after the last entry of `[tools]`. With no table, a new `[tools]` table goes
 	## at the end of the text, after a blank line. The empty text gives `[tools]`, the entry, and the line end (not the form `[tools.<key>]`). A text with no line end at its end gets one first. All other bytes stay.
 	##
@@ -74,7 +76,7 @@ ToolsToml :: [].{
 	## | The entry cannot be written (`tools` is a value that is not a table) | Failure of kind `Input`: `<path>: the key tools.<key> cannot be written` |
 	put : { path : Str, text : Str, key : Str, ref : Str, url : Str } -> Try(Str, Fail)
 	put = |facts| {
-		new_fields = [("ref", Value.String(facts.ref)), ("url", Value.String(facts.url))]
+		new_fields = [("ref", Value.String(Host.with_default_host(facts.ref))), ("url", Value.String(facts.url))]
 		if facts.text == "" {
 			return Ok("[tools]\n${key_text(facts.key)} = ${Value.print(Value.Table(Dict.from_list(new_fields)))}\n")
 		}
@@ -110,11 +112,14 @@ ToolsToml :: [].{
 		}
 	}
 
-	## R-PT1: the full name `owner/app` of a `ref` (the text before the first `@`).
+	## R-PT1: the full name `owner/app` of a `ref` (the text before the first `@`), as Talon holds it (`Host.read_name`, R-HO1): `github:owner/app` gives `owner/app`.
 	app_of : Str -> Str
-	app_of = |ref| match ref.split_first("@") {
-		Ok({ before, .. }) => before
-		Err(_) => ref
+	app_of = |ref| {
+		name = match ref.split_first("@") {
+			Ok({ before, .. }) => before
+			Err(_) => ref
+		}
+		Host.read_name(name) ?? name
 	}
 
 	## R-CC7: the text of the value of each key in `[tools]` (the text that `Toml.get` gives, printed with `Value.print`), `""` for a key that is not there, in the order of `keys`. They are the span texts for `Guard.check_all`.
@@ -249,12 +254,21 @@ edit_bin = |path, text, key, change| match Toml.parse(text) {
 	Err(TomlErr(e)) => Err(Fail.new(Input, "${path}:${e.line.to_str()}: not valid TOML"))
 	Ok(doc) => match Toml.get(doc, ["tools", key]) {
 		Ok(Value.Table(t)) => {
-			kept = t.to_list().keep_if(|(name, _)| name != "bin")
+			kept = t.to_list().keep_if(|(name, _)| name != "bin").map(
+				|(name, v)| match v {
+					Value.String(ref) if name == "ref" => (name, Value.String(Host.with_default_host(ref)))
+					_ => (name, v)
+				},
+			)
 			old_bin = match t.get("bin") {
 				Ok(Value.Table(bt)) => bt.to_list().keep_if(|(name, _)| !ToolBin.all_targets.contains(name))
 				_ => []
 			}
 			fields = change(kept, old_bin)
+			# Nothing to remove and nothing to add: no write, so the entry stays as it is (also a `ref` with no host).
+			if t.get("bin").is_err() and fields.len() == kept.len() {
+				return Ok(text)
+			}
 			Toml.replace(doc, ["tools", key], Value.Table(Dict.from_list(fields))).map_ok(|done| done.to_str()).map_err(|_| Fail.new(Internal, "${path}: the key '${key}' is not there"))
 		}
 		_ => Err(Fail.new(Internal, "${path}: the key '${key}' is not there"))

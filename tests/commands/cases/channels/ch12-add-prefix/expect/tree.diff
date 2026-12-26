@@ -26,5 +26,5 @@
 @@ -0,0 +1,4 @@
 +[channels.pick]
 +shape = "github-release"
-+source = "someone/two-prefixes-b"
++source = "github:someone/two-prefixes-b"
 +tag-prefix = "fork-b-"

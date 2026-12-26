@@ -1,0 +1,4 @@
+== add --no-check --file u1/main.roc acme/x codeberg:acme/y
+exit 2
+== add --no-check --registry direct --file u1/main.roc acme/x codeberg:acme/y
+exit 2

@@ -1,4 +1,5 @@
 import records.Closure as Wire
+import Host
 import JsonDoc
 import Text
 
@@ -40,7 +41,7 @@ IndexNotes :: [].{
 			Ok(ms) => JsonDoc.Num(ms.to_i64_wrap())
 			Err(None) => JsonDoc.Null
 		}
-		Ok(JsonDoc.Obj([("kind", JsonDoc.Text("index-stale")), ("name", JsonDoc.Text(item.name)), ("checked_at", at), ("text", JsonDoc.Text(text))]))
+		Ok(JsonDoc.Obj([("kind", JsonDoc.Text("index-stale")), ("name", JsonDoc.Text(Host.with_default_host(item.name))), ("checked_at", at), ("text", JsonDoc.Text(text))]))
 	}
 
 	## R-AP30, Design Q408: the notes of the answers of one command (1 answer, or 2 for a held move, R-AP16), one for each repository, sorted by `name` (bytes). Per repository (the same `name` in `checked` of both answers) the item that counts is the stale one; with 2 stale items, the one with the older `checked_at`, and null is older than any time. A repository with no stale item gives no note. No item: none.

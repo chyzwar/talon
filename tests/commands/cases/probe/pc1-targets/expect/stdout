@@ -12,7 +12,7 @@ exit 2
 == probe local --file p1/main.roc
 exit 2
 == probe json --json --file p1/main.roc
-{"schema":1,"command":"probe","ok":true,"data":{"kind":"unit","hash":"4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq","label":"acme/json 2.1.0","compiler":"nightly-2026-10-14-38a3029","outcome":"pass","modules":[],"probes":1},"error":null}
+{"schema":1,"command":"probe","ok":true,"data":{"kind":"unit","hash":"4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq","label":"github:acme/json 2.1.0","compiler":"nightly-2026-10-14-38a3029","outcome":"pass","modules":[],"probes":1},"error":null}
 exit 0
 == probe --file p1/main.roc
 $PROJECT/p1/main.roc on nightly-2026-10-14-38a3029

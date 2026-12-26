@@ -65,6 +65,8 @@ IndexQuery :: [].{
 	## R-AP16, R-DI1, R-AP74 row 3: the `groups` of the first closure query. One group for each scoped variable that is `free` and has a `name` (the variables whose releases `direct` lists in the first search, `PickFlow.prepare!`), in the order of `scoped` (the order of the variables, R-VA6).
 	## A held variable and a movable variable give no group: the first query does not hold the groups of the movable variables (R-SP23, R-AP16; the second query is slice 206d).
 	##
+	## Slice 353a (R-HO3): a variable with a `Fixed` host (`codeberg:owner/repo`) gives no group: a registry gets no name of another host.
+	##
 	## | Member | Value |
 	## | --- | --- |
 	## | `group` | `variable.group.form` (the URL form, R-AP15) |
@@ -72,8 +74,8 @@ IndexQuery :: [].{
 	## | `range` | `ClosureRequest.join_ranges` of the `range` texts of `variable.ranges`, in order |
 	groups : List(Vars.Scoped) -> List(ClosureRequest.Group)
 	groups = |scoped| scoped.keep_oks(
-		|s| match s.variable.name {
-			Ok(_) if s.free => Ok({
+		|s| match (s.variable.host, s.variable.name) {
+			(Indexed, Ok(_)) if s.free => Ok({
 				group: s.variable.group.form,
 				series: if (s.any_series) Err(None) else Ok(s.variable.group.series),
 				range: ClosureRequest.join_ranges(s.variable.ranges.map(|r| r.range)),

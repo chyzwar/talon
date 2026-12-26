@@ -1,5 +1,6 @@
 import Answer
 import Fail
+import Host
 import JsonDoc
 import Mode
 import Pin
@@ -497,7 +498,7 @@ details_of = |moves| JsonDoc.Obj([
 			moves.map(
 				|m| JsonDoc.Obj([
 					("alias", JsonDoc.Text(m.alias)),
-					("name", JsonDoc.Text(m.name)),
+					("name", JsonDoc.Text(Host.with_default_host(m.name))),
 					("from", JsonDoc.Text(m.from)),
 					("to", JsonDoc.Text(m.to)),
 					("why", JsonDoc.Text(m.why)),

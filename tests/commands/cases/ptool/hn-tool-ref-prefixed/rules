@@ -1,0 +1,2 @@
+R-PT3 R-PT5 R-PT19 R-HO1 R-HO2 (slice 353a): `tln update --tool` reads a `[tools]` ref `github:acme/foo@^1` as the ref of `acme/foo`: the output, the calls and the written entry are those of pt14-bin-none, whose given ref has no prefix.
+RED before the slice: the ref does not agree with the URL of the entry.

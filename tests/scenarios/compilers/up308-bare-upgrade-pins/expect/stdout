@@ -84,7 +84,7 @@ $PROJECT/a7/main.roc
 resolved at 2026-12-05T12:00:00Z, <n> probes
 exit 0
 == tln upgrade --json --file a9/main.roc
-{"schema":1,"command":"upgrade","ok":true,"data":{"compiler":{"id":"nightly-reify-2026-11-30-dcc7c46","files":[{"path":"$PROJECT/a9/main.roc","previous":"nightly-reify-2026-11-24-5e1f0a2"}],"header_added":false,"probes":3,"downloads":0,"check":"passed","build":"passed","notes":[]},"packages":{"snapshot":"2026-12-05T12:00:00Z","probes":4,"downloads":0,"dry_run":false,"header_added":false,"check":"passed","build":"passed","added":[],"moved":[{"alias":"jb","from":{"name":"acme/jb","version":"1.0.0"},"to":{"name":"acme/jb","version":"1.1.0"}}],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":[],"written":["$PROJECT/a9/main.roc"]}},"error":null}
+{"schema":1,"command":"upgrade","ok":true,"data":{"compiler":{"id":"nightly-reify-2026-11-30-dcc7c46","files":[{"path":"$PROJECT/a9/main.roc","previous":"nightly-reify-2026-11-24-5e1f0a2"}],"header_added":false,"probes":3,"downloads":0,"check":"passed","build":"passed","notes":[]},"packages":{"snapshot":"2026-12-05T12:00:00Z","probes":4,"downloads":0,"dry_run":false,"header_added":false,"check":"passed","build":"passed","added":[],"moved":[{"alias":"jb","from":{"name":"github:acme/jb","version":"1.0.0"},"to":{"name":"github:acme/jb","version":"1.1.0"}}],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":[],"written":["$PROJECT/a9/main.roc"]}},"error":null}
 exit 0
 == tln upgrade roc --json --file b1/main.roc
 {"schema":1,"command":"upgrade","ok":true,"data":{"id":"nightly-reify-2026-11-30-dcc7c46","files":[{"path":"$PROJECT/b1/main.roc","previous":"nightly-reify-2026-11-24-5e1f0a2"}],"header_added":false,"probes":3,"downloads":0,"check":"passed","build":"passed","notes":[]},"error":null}

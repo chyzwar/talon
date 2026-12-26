@@ -1,0 +1,169 @@
+## The host table of code hosts and the names on them (slice 353a; docs/slices/353a-host-names.md, rules R-HO1 to R-HO3; docs/slices/353-more-hosts.md sections 3 and 4). Pure.
+## One closed record for each host, with no function in it. The request functions (`releases_url`, `auth_header` and so on) are of later slices.
+##
+## | Prefix | Host | Kind |
+## | --- | --- | --- |
+## | `github` | `github.com` | `Github` |
+## | `codeberg` | `codeberg.org` | `Forgejo` |
+## | `pubsolar` | `git.pub.solar` | `Forgejo` |
+## | `codefloe` | `codefloe.com` | `Forgejo` |
+##
+## A host name is compared as a whole, with no letter case. A prefix is lower case only. The other prefixes (`gitlab`, `sourcehut`, `tangled`) come with the slices of their hosts: until then they are unknown. The words `roc`, `talon`, `http`, `https`, `file` and the channel words of R-CH3 are never a prefix.
+Host := {
+	prefix : Try(Str, [None]),
+	host : Str,
+	kind : [Github, Forgejo],
+	api : Str,
+}.{
+
+	## R-HO1: the host and the repository of a name with no selector: `owner/repo` (GitHub) or `<prefix>:owner/repo` of a host of the table, each with an optional `/<shown>`. `<host>/owner/repo` is not a name, also for a host of the table (`refused_text`).
+	## `repo` is `owner/repo`. `UnknownPrefix(p)`: the text before the first `:` of the name is no prefix of the table (`p` has no `:`). `NoHost`: any other text (a short name, a `host/path`, also with a port).
+	of_name : Str -> Try({ host : Host, repo : Str, shown : Try(Str, [None]) }, [NoHost, UnknownPrefix(Str)])
+	of_name = |name| match prefix_of(Host.with_default_host(name)) {
+		Ok({ prefix, path }) => match table.find_first(|h| h.prefix == Ok(prefix)) {
+			Ok(host) => parts_of(host, path)
+			Err(_) => Err(UnknownPrefix(prefix))
+		}
+		Err(None) => Err(NoHost)
+	}
+
+	## The host and the repository (`owner/repo`) of an `https://` URL of a host of the table. `NoHost`: another host.
+	of_url : Str -> Try({ host : Host, repo : Str }, [NoHost])
+	of_url = |url| if !url.starts_with("https://") {
+		Err(NoHost)
+	} else {
+		match url.drop_prefix("https://").split_on("/") {
+			[first, owner, repo, ..] if !owner.is_empty() and !repo.is_empty() => host_of(first).map_ok(|host| { host, repo: "${owner}/${repo}" })
+			_ => Err(NoHost)
+		}
+	}
+
+	## R-HO1: the name as Talon holds it and prints it: `owner/repo[/<shown>]` for GitHub, `<prefix>:owner/repo[/<shown>]` for another host of the table.
+	name_of : { host : Host, repo : Str, shown : Try(Str, [None]) } -> Str
+	name_of = |parts| {
+		path = match parts.shown {
+			Ok(shown) => "${parts.repo}/${shown}"
+			Err(None) => parts.repo
+		}
+		match parts.host.kind {
+			Github => path
+			Forgejo => "${prefix_text(parts.host)}${path}"
+		}
+	}
+
+	## The opposite of `with_default_host`: a name of a file or of the command line (with no selector), as Talon holds it in memory and in its own files and prints it (`name_of`): `github:acme/x` gives `acme/x`.
+	## Each reader of a name uses it, so the names of one package are equal texts after the read.
+	read_name : Str -> Try(Str, [NoHost, UnknownPrefix(Str)])
+	read_name = |name| Host.of_name(name).map_ok(|got| Host.name_of(got))
+
+	## Does the name start with a prefix or with a host of the table (`codeberg:lib`, `codeberg.org/lib`, `codeberg.org`)? With `NoHost` of `of_name` it is a bad name of that host, and no short name (R-HO1, R-RG4).
+	names_host : Str -> Bool
+	names_host = |name| match prefix_of(name) {
+		Ok(_) => Bool.True
+		Err(None) => host_of(name.split_on("/").first() ?? "").is_ok()
+	}
+
+	## R-HO1 (TW24): the text for a `<host>/owner/repo[/<shown>]` of a host of the table: it is not a name, and the text gives the form with the prefix.
+	## `None`: any other text, also a host of the table with another rest (`github.com/x`).
+	refused_text : Str -> Try(Str, [None])
+	refused_text = |name| match name.split_first("/") {
+		Ok({ before, after }) => match host_of(before) {
+			Ok(host) if parts_of(host, after).is_ok() => Ok("'${name}'${write_text}${prefix_text(host)}${after}.")
+			_ => Err(None)
+		}
+		Err(_) => Err(None)
+	}
+
+	## R-TF8 (Design Q757): is it a message with the text of `refused_text`? A newer tln refuses such a name too, so the message gets no hint line.
+	hintless : Str -> Bool
+	hintless = |message| message.contains("'${write_text}")
+
+	## R-HO3: is it a name on a host of the table that is not GitHub (`codeberg:acme/x`)? No command asks GitHub or a registry for such a name.
+	other_host : Str -> Bool
+	other_host = |name| match Host.of_name(name) {
+		Ok(got) => got.host.kind != Github
+		Err(_) => Bool.False
+	}
+
+	## R-HO1 (TW24): the text for a name with an unknown prefix (`UnknownPrefix` of `of_name`).
+	unknown_text : { name : Str, prefix : Str } -> Str
+	unknown_text = |facts| {
+		all = table.map(prefix_text)
+		front = Str.join_with(all.drop_last(1), ", ")
+		"'${facts.name}' has the unknown prefix '${facts.prefix}:'. The prefixes are ${front} and ${all.last() ?? ""}."
+	}
+
+	## The only place of the implicit default host of a name (R-HO1, R-HO2): a name with no prefix and no host is a `github.com` name and gets `github:`.
+	## A name with a prefix and a `host/path` text (its first part has a `.`), also `github.com/<path>`, stay. A selector `@...` stays. A text with no `/` (a range, a short name) stays: it names no host.
+	##
+	## Callers:
+	##
+	## | Group | Where |
+	## | --- | --- |
+	## | Read a name | `Host.of_name`, and with it `read_name` and `other_host`. No other reader adds the default |
+	## | Write `talon.toml` | `IntentEdit` (`set_key`, `set_value`, `host_value`, and the compare `same_value`), `ToolsToml` (`put`, `edit_bin`) |
+	## | Write `config.toml`, and `[channels]` of `talon.toml` | `Channel.table_text` |
+	## | Print a line of such a file | `InstallWrite` (`report!`, `was_text`), `ToolsPlan.file_line` |
+	## | `--json` of packages | `AuditReport`, `Consent`, `Explain`, `IndexNotes`, `Listing`, `MoveCheck`, `Outdated`, `OwnerNote`, `PatchCmd`, `ProbeCmd`, `Publish`, `Report`, `YankCheck` |
+	## | `--json` of tools | `ToolGit`, `ToolInstall`, `ToolManage`, `ToolUpdate`, `ToolsPlan` |
+	## | `--json` of compiler channels | `Channel.list_data`, `ChannelCmd`, `Manage` |
+	##
+	## When Talon gets a native artifact host: change the default here and find each caller. A stored name with no prefix stays a GitHub name for ever (R-HO2): the reading of files
+	## must not use the new default. A new default changes only what a typed name means, and Talon writes the prefix from then on.
+	with_default_host : Str -> Str
+	with_default_host = |name| match name.split_first("/") {
+		Ok({ before, .. }) => if before.is_empty() {
+			name
+		} else if before.contains(":") or before.contains(".") {
+			name
+		} else {
+			"${prefix_text(default_host)}${name}"
+		}
+		Err(_) => name
+	}
+}
+
+default_host : Host
+default_host = { prefix: Ok("github"), host: "github.com", kind: Github, api: "https://api.github.com" }
+
+table : List(Host)
+table = [
+	default_host,
+	{ prefix: Ok("codeberg"), host: "codeberg.org", kind: Forgejo, api: "https://codeberg.org/api/v1" },
+	{ prefix: Ok("pubsolar"), host: "git.pub.solar", kind: Forgejo, api: "https://git.pub.solar/api/v1" },
+	{ prefix: Ok("codefloe"), host: "codefloe.com", kind: Forgejo, api: "https://codefloe.com/api/v1" },
+]
+
+# The middle of the text of `refused_text`, between the name and the form to write.
+write_text : Str
+write_text = " is not a package name. Write "
+
+prefix_text : Host -> Str
+prefix_text = |host| match host.prefix {
+	Ok(prefix) => "${prefix}:"
+	Err(None) => "${host.host}/"
+}
+
+# The host of the table with this host name: the whole name, with no letter case.
+host_of : Str -> Try(Host, [NoHost])
+host_of = |text| table.find_first(|h| h.host.caseless_ascii_equals(text)).map_err(|_| NoHost)
+
+# The text before the first `:`, when it can be a prefix: with no `/` (`acme/x:y`) and no `.` (a host with a port).
+prefix_of : Str -> Try({ prefix : Str, path : Str }, [None])
+prefix_of = |name| match name.split_first(":") {
+	Ok({ before, after }) if !before.contains("/") and !before.contains(".") => Ok({ prefix: before, path: after })
+	_ => Err(None)
+}
+
+# `owner/repo[/<shown>]`. A GitHub owner has no `.`: such a text is a host name.
+parts_of : Host, Str -> Try({ host : Host, repo : Str, shown : Try(Str, [None]) }, [NoHost, UnknownPrefix(Str)])
+parts_of = |host, path| {
+	good = |owner| !owner.contains(":") and !(host.kind == Github and owner.contains("."))
+	parts = path.split_on("/")
+	match parts {
+		_ if parts.any(|p| p.is_empty()) => Err(NoHost)
+		[owner, repo] if good(owner) => Ok({ host, repo: "${owner}/${repo}", shown: Err(None) })
+		[owner, repo, shown] if good(owner) => Ok({ host, repo: "${owner}/${repo}", shown: Ok(shown) })
+		_ => Err(NoHost)
+	}
+}

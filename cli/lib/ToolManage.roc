@@ -1,5 +1,6 @@
 import Args
 import Fail
+import Host
 import JsonDoc
 import Lookup
 import Ref
@@ -127,7 +128,7 @@ ToolManage :: [].{
 				items.map(
 					|item| match item {
 						Known(t) => tool_doc(t)
-						Newer(n) => JsonDoc.Obj([("tool", JsonDoc.Text(n.key)), ("name", JsonDoc.Text(n.name)), ("source", JsonDoc.Obj([("kind", JsonDoc.Text(n.kind))])), ("needs_newer_tln", JsonDoc.Flag(Bool.True))])
+						Newer(n) => JsonDoc.Obj([("tool", JsonDoc.Text(n.key)), ("name", JsonDoc.Text(Host.with_default_host(n.name))), ("source", JsonDoc.Obj([("kind", JsonDoc.Text(n.kind))])), ("needs_newer_tln", JsonDoc.Flag(Bool.True))])
 					},
 				),
 			),
@@ -179,7 +180,7 @@ ToolManage :: [].{
 		}
 		JsonDoc.Obj([
 			("tool", JsonDoc.Text(facts.tool.key)),
-			("name", JsonDoc.Text(facts.tool.name)),
+			("name", JsonDoc.Text(Host.with_default_host(facts.tool.name))),
 			("source", JsonDoc.Text(kind)),
 			("version", version),
 			("removed", JsonDoc.Arr(facts.removed.map(|p| JsonDoc.Text(p)))),
@@ -224,7 +225,7 @@ is_talon = |ref| match ref {
 operand_ref : Str, Str -> Try(Ref, Fail)
 operand_ref = |name, operand| {
 	base = operand.split_on("@").first() ?? operand
-	talon_named = name == "update" and operand != base and (base == "talon" or base == "roc-talon/talon")
+	talon_named = name == "update" and operand != base and (base == "talon" or Host.read_name(base) == Ok("roc-talon/talon"))
 	ref = Ref.parse(if (talon_named) base else operand, Scope.Tool, Bool.False)?
 	match ref.selector {
 		Ok(_) => return Err(usage("tln tool ${name} takes a tool name, not a version: '${operand}'${hint(name, operand)}"))
@@ -308,7 +309,7 @@ tool_doc = |tool| {
 	}
 	JsonDoc.Obj([
 		("tool", JsonDoc.Text(tool.key)),
-		("name", JsonDoc.Text(tool.name)),
+		("name", JsonDoc.Text(Host.with_default_host(tool.name))),
 		("source", source),
 		("nightly", JsonDoc.Text(tool.nightly)),
 		("target", JsonDoc.Text(tool.target)),

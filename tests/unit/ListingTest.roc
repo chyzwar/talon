@@ -99,11 +99,11 @@ expect {
 expect {
 	pkg = |alias, name, version, kind, id, direct, via, raised, foreign, is_pf| "{\"alias\":\"${alias}\",\"name\":\"${name}\",\"version\":${version},\"kind\":\"${kind}\",\"id\":\"${id}\",\"direct\":${direct},\"via\":${via},\"raised\":${raised},\"foreign\":${foreign},\"platform\":${is_pf},\"patched\":false}"
 	pkgs = [
-		pkg("pf", "acme/pfx", "\"0.1.1\"", "release", pfx, "true", "null", "null", "false", "true"),
-		pkg("json", "acme/json", "\"2.1.0\"", "release", json, "true", "null", "\"2.0.0\"", "false", "false"),
+		pkg("pf", "github:acme/pfx", "\"0.1.1\"", "release", pfx, "true", "null", "null", "false", "true"),
+		pkg("json", "github:acme/json", "\"2.1.0\"", "release", json, "true", "null", "\"2.0.0\"", "false", "false"),
 		pkg("util", "../util/main.roc", "null", "path", "/p/util/main.roc", "true", "null", "null", "true", "false"),
 		pkg("ext", ext, "null", "foreign", ext, "true", "null", "null", "true", "false"),
-		pkg("lex", "acme/lex", "\"1.0.0\"", "release", lex, "false", "\"json\"", "null", "false", "false"),
+		pkg("lex", "github:acme/lex", "\"1.0.0\"", "release", lex, "false", "\"json\"", "null", "false", "false"),
 		pkg("inner", "./in/main.roc", "null", "path", "/p/util/in/main.roc", "false", "\"util\"", "null", "true", "false"),
 	]
 	lnk = |from, alias, to| "{\"from\":${from},\"alias\":\"${alias}\",\"to\":\"${to}\"}"
@@ -127,7 +127,7 @@ expect {
 	}
 	two = Listing.data([{ file: "/a.roc", walked: { rows: [], links: [] }, patched: [] }, { file: "/b.roc", walked: clash, patched: [] }]).render()
 	want_two_prefix = "{\"members\":[{\"file\":\"/a.roc\",\"packages\":[],\"links\":[],\"series\":[]},{\"file\":\"/b.roc\",\"packages\":["
-	want_two_suffix = "],\"links\":[],\"series\":[{\"name\":\"acme/json\",\"series\":[{\"series\":\"2\",\"via\":\"json\"},{\"series\":\"1\",\"via\":\"parser\"}]}]}]}"
+	want_two_suffix = "],\"links\":[],\"series\":[{\"name\":\"github:acme/json\",\"series\":[{\"series\":\"2\",\"via\":\"json\"},{\"series\":\"1\",\"via\":\"parser\"}]}]}]}"
 	dbg got
 	dbg two
 	got == want and two.starts_with(want_two_prefix) and two.ends_with(want_two_suffix)
@@ -143,7 +143,7 @@ expect {
 	tree = Listing.tree({ file, walked, patched })
 	want_tree = "/p/main.roc\n  pf: acme/pfx 0.1.1 (direct)\n  json: acme/json 2.1.0 (direct; raised from 2.0.0; patched)\n    lex: acme/lex 1.0.0\n  util: ../util/main.roc (direct; foreign)\n    j: acme/json 2.1.0 (shown above)\n    inner: ./in/main.roc (foreign)\n  ext: https://x.org/e.zst (direct; foreign)\n"
 	data = Listing.data([{ file, walked, patched }]).render()
-	json_row = "{\"alias\":\"json\",\"name\":\"acme/json\",\"version\":\"2.1.0\",\"kind\":\"release\",\"id\":\"${json}\",\"direct\":true,\"via\":null,\"raised\":\"2.0.0\",\"foreign\":false,\"platform\":false,\"patched\":true}"
+	json_row = "{\"alias\":\"json\",\"name\":\"github:acme/json\",\"version\":\"2.1.0\",\"kind\":\"release\",\"id\":\"${json}\",\"direct\":true,\"via\":null,\"raised\":\"2.0.0\",\"foreign\":false,\"platform\":false,\"patched\":true}"
 	lex_end = "\"via\":\"json\",\"raised\":null,\"foreign\":false,\"platform\":false,\"patched\":false}"
 	one_member = Listing.data([{ file, walked, patched: [] }]).render()
 	dbg text

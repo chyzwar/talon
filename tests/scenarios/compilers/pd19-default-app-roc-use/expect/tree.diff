@@ -27,7 +27,7 @@
 @@ -0,0 +1,4 @@
 +[channels.reify]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "nightly-reify-"
 --- project/nightly/main.roc
 +++ project/nightly/main.roc

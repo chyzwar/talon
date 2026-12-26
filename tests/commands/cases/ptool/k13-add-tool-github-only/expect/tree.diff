@@ -33,4 +33,4 @@
 +++ project/p1/talon.toml
 @@ -0,0 +1,2 @@
 +[tools]
-+qux = { ref = "acme/qux@^2.0.0", url = "https://github.com/acme/qux/releases/download/2.0.0/engine-AEVCB1CEes94BPmRU1bhqgPThmYHVZ1HUziniyVwbXLU.tar.zst", bin = {} }
++qux = { ref = "github:acme/qux@^2.0.0", url = "https://github.com/acme/qux/releases/download/2.0.0/engine-AEVCB1CEes94BPmRU1bhqgPThmYHVZ1HUziniyVwbXLU.tar.zst", bin = {} }

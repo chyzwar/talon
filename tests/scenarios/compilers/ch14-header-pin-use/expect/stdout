@@ -19,7 +19,7 @@ nightly = true
 
 [channels.reify-nightly]
 shape = "github-release"
-source = "Karakatiza666/roc-reify-nightlies"
+source = "github:Karakatiza666/roc-reify-nightlies"
 tag-prefix = "nightly-reify-"
 == tln roc use nightly-2026-10-14-38a3029 --file app/main.roc
 check: passed
@@ -79,7 +79,7 @@ roc = "=fork-2026-11-30-1234567"
 
 [channels.mine]
 shape = "github-release"
-source = "Karakatiza666/roc-mine"
+source = "github:Karakatiza666/roc-mine"
 tag-prefix = "fork-"
 == tln roc use nightly-reify-2026-11-30-dcc7c46 --file pkg/main.roc
 check: passed
@@ -99,7 +99,7 @@ roc = "=nightly-reify-2026-11-30-dcc7c46"
 
 [channels.reify-nightly]
 shape = "github-release"
-source = "Karakatiza666/roc-reify-nightlies"
+source = "github:Karakatiza666/roc-reify-nightlies"
 tag-prefix = "nightly-reify-"
 == tln roc use nightly-reify-2026-11-30-dcc7c46 --file dflt/main.roc
 check: passed
@@ -120,7 +120,7 @@ app [main!] { roc: "nightly-reify-2026-11-30-dcc7c46" }
 == dflt/talon.toml
 [channels.reify-nightly]
 shape = "github-release"
-source = "Karakatiza666/roc-reify-nightlies"
+source = "github:Karakatiza666/roc-reify-nightlies"
 tag-prefix = "nightly-reify-"
 == tln roc use nightly-2026-10-14-38a3029 --file bare/main.roc
 check: passed

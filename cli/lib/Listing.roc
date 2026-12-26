@@ -1,6 +1,7 @@
 import Args
 import Closure
 import Fail
+import Host
 import JsonDoc
 import Opts
 
@@ -152,7 +153,7 @@ member_doc = |file, walked, patched| JsonDoc.Obj([
 package_fields : Closure.Row -> List((Str, JsonDoc))
 package_fields = |row| [
 	("alias", Text(row.alias)),
-	("name", Text(row.name)),
+	("name", Text(if (row.kind == Release) Host.with_default_host(row.name) else row.name)),
 	("version", if (row.kind == Release) Text(row.version) else Null),
 	(
 		"kind",
@@ -193,6 +194,6 @@ link_doc = |link| JsonDoc.Obj([
 
 series_doc : { name : Str, series : List({ series : Str, via : Str }) } -> JsonDoc
 series_doc = |clash| JsonDoc.Obj([
-	("name", Text(clash.name)),
+	("name", Text(Host.with_default_host(clash.name))),
 	("series", Arr(clash.series.map(|s| JsonDoc.Obj([("series", Text(s.series)), ("via", Text(s.via))])))),
 ])

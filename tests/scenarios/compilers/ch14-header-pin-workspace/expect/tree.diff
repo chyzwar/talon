@@ -32,7 +32,7 @@
 +
 +[channels.reify-nightly]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "nightly-reify-"
 --- project/ws2/talon.toml
 +++ project/ws2/talon.toml
@@ -45,5 +45,5 @@
 +
 +[channels.reify-nightly]
 +shape = "github-release"
-+source = "Karakatiza666/roc-reify-nightlies"
++source = "github:Karakatiza666/roc-reify-nightlies"
 +tag-prefix = "nightly-reify-"

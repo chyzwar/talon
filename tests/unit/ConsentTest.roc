@@ -96,7 +96,7 @@ expect {
 		),
 		(
 			two.details.render(),
-			"{\"moves\":[{\"alias\":\"pf\",\"name\":\"roc-lang/basic-cli\",\"from\":\"0.25.0\",\"to\":\"0.26.0\",\"why\":\"json 2.2.0 needs pf >= 0.26.0\",\"members\":[\"/w/apps/a/main.roc\",\"/w/apps/b/main.roc\"]},{\"alias\":\"json\",\"name\":\"someone/roc-json\",\"from\":\"2.1.0\",\"to\":\"2.2.0\",\"why\":\"json 2.1.0 is outside =2.2.0\",\"members\":[\"/w/apps/a/main.roc\"]}]}",
+			"{\"moves\":[{\"alias\":\"pf\",\"name\":\"github:roc-lang/basic-cli\",\"from\":\"0.25.0\",\"to\":\"0.26.0\",\"why\":\"json 2.2.0 needs pf >= 0.26.0\",\"members\":[\"/w/apps/a/main.roc\",\"/w/apps/b/main.roc\"]},{\"alias\":\"json\",\"name\":\"github:someone/roc-json\",\"from\":\"2.1.0\",\"to\":\"2.2.0\",\"why\":\"json 2.1.0 is outside =2.2.0\",\"members\":[\"/w/apps/a/main.roc\"]}]}",
 		),
 		(Fail.line(Consent.declined(moves)), "tln: error[consent]: the held variables pf, json stay. Nothing was written."),
 		(Fail.line(Consent.declined(moves.take_first(1))), "tln: error[consent]: the held variable pf stays. Nothing was written."),

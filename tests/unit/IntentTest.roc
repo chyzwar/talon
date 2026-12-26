@@ -303,11 +303,11 @@ expect {
 		Err(e) => Err(e.line())
 	}
 	rows = [
-		("one key, the comment stays", rename([{ from: "js", to: "json" }]), Ok(text.replace_each("js = \"acme/json@^2\"   # keep me", "json = \"acme/json@^2\"   # keep me"))),
+		("one key, the comment stays", rename([{ from: "js", to: "json" }]), Ok(text.replace_each("js = \"acme/json@^2\"   # keep me", "json = \"github:acme/json@^2\"   # keep me"))),
 		(
 			"2 keys",
 			rename([{ from: "js", to: "json" }, { from: "json_old", to: "older" }]),
-			Ok(text.replace_each("js = ", "json = ").replace_each("json_old = ", "older = ")),
+			Ok(text.replace_each("js = \"acme/json@^2\"", "json = \"github:acme/json@^2\"").replace_each("json_old = ", "older = ")),
 		),
 		("no rename", rename([]), Ok(text)),
 		("a key that is not there", rename([{ from: "nosuch", to: "x" }]), Err("tln: error[internal]: /p/talon.toml: the key 'nosuch' is not there")),
@@ -367,7 +367,7 @@ expect {
 		(
 			"rename: the new name is a key of [overrides]",
 			rename(lines(["[dependencies]", "js = \"acme/json@^2\"   # keep me", "", "[overrides]", "json = \"^2\"", "other = \"^1\""]), [{ from: "js", to: "json" }]),
-			Ok(lines(["[dependencies]", "json = \"acme/json@^2\"   # keep me", "", "[overrides]", "other = \"^1\""])),
+			Ok(lines(["[dependencies]", "json = \"github:acme/json@^2\"   # keep me", "", "[overrides]", "other = \"^1\""])),
 		),
 		(
 			"rename: no key of [overrides] has the new name",

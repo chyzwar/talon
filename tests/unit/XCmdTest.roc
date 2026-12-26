@@ -116,3 +116,22 @@ expect {
 	dbg bad
 	bad == []
 }
+
+# R-CM12 R-X1 R-HO1 (slice 353a): `tln x github:owner/app` names the same app as `tln x owner/app`. A `host/path` spelling is refused.
+expect {
+	name = |words| match Args.parse(words) {
+		Ok(args) => match XCmd.read(args) {
+			Ok(plan) => plan.ref.name
+			Err(fail) => fail.line()
+		}
+		Err(stop) => "parse: ${stop.fail.line()}"
+	}
+	got = [name(["x", "github:acme/foo"]), name(["x", "github:acme/foo@1.3.0"]), name(["x", "github.com/acme/foo"]), name(["x", "codeberg.org/acme/foo@1.3.0"])]
+	dbg got
+	got == [
+		"acme/foo",
+		"acme/foo",
+		"tln: error[usage]: 'github.com/acme/foo' is not a package name. Write github:acme/foo.",
+		"tln: error[usage]: 'codeberg.org/acme/foo' is not a package name. Write codeberg:acme/foo.",
+	]
+}

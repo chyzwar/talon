@@ -1,6 +1,7 @@
 import Channel
 import Consent
 import Fail
+import Host
 import Ident
 import JsonDoc
 import Mode
@@ -204,7 +205,7 @@ outcome_doc = |o| {
 		Ok(text) => JsonDoc.Text(text)
 		Err(None) => JsonDoc.Null
 	}
-	JsonDoc.Obj([("tool", JsonDoc.Text(o.tool)), ("name", JsonDoc.Text(o.name)), ("how", JsonDoc.Text(how)), ("from", from), ("to", JsonDoc.Text(o.to))])
+	JsonDoc.Obj([("tool", JsonDoc.Text(o.tool)), ("name", JsonDoc.Text(Host.with_default_host(o.name))), ("how", JsonDoc.Text(how)), ("from", from), ("to", JsonDoc.Text(o.to))])
 }
 
 # R-SL10: a ref of 7 or more hex digits is a commit.

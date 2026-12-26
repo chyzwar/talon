@@ -1,0 +1,4 @@
+install --no-check --dry-run --file u1/main.roc github:acme/json
+install --no-check --dry-run --registry direct --file u1/main.roc github:acme/json
+install --no-check --dry-run --file u1/main.roc github.com/acme/json
+install --no-check --dry-run --file u1/main.roc github:acme/parser@^1

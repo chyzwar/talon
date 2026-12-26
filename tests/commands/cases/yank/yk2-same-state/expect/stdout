@@ -5,5 +5,5 @@ exit 0
 acme/json 2.1.0 (tag 2.1.0) is not yanked
 exit 0
 == yank 2.1.0 --json
-{"schema":1,"command":"yank","ok":true,"data":{"name":"acme/json","tag":"2.1.0","version":"2.1.0","log_index":41,"yanked":true,"reason":"old-reason","changed":false},"error":null}
+{"schema":1,"command":"yank","ok":true,"data":{"name":"github:acme/json","tag":"2.1.0","version":"2.1.0","log_index":41,"yanked":true,"reason":"old-reason","changed":false},"error":null}
 exit 0

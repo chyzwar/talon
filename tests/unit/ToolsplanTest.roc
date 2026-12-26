@@ -87,7 +87,7 @@ expect {
 # R-PT3, R-PT5: `ToolsToml.put` changes only its own bytes. A new key goes after the last entry, a key that is there is replaced where it is (the comment stays), a missing table goes at the end after a blank line, the empty text gets the table and the entry.
 expect {
 	entry = { ref: "acme/foo@^1.1.0", url: foo11 }
-	line = |key, e| "${key} = { ref = \"${e.ref}\", url = \"${e.url}\" }"
+	line = |key, e| "${key} = { ref = \"github:${e.ref}\", url = \"${e.url}\" }"
 	put = |text, key, e| ToolsToml.put({ path: "talon.toml", text, key, ref: e.ref, url: e.url })
 	base = lines(["# tools", "[tools]", "a = { ref = \"acme/a\", url = \"${foo10}\" }  # keep", "", "[dependencies]", "json = \"^1\""])
 	added = put(base, "b", entry)
@@ -212,13 +212,13 @@ expect {
 		ToolsPlan.line(Built(a)) == "built tool foo 1.1.0 (acme/foo)",
 		ToolsPlan.line(WouldBuild(a)) == "would build tool foo 1.1.0 (acme/foo)",
 		ToolsPlan.line(Removed({ key: "foo", name: "acme/foo" })) == "removed tool foo (acme/foo)",
-		ToolsPlan.file_line({ path: "/p/talon.toml", key: "foo", entry: Ok({ ref: "acme/foo@^1", url: foo11 }) }) == "/p/talon.toml: tools.foo = { ref = \"acme/foo@^1\", url = \"${foo11}\" }",
+		ToolsPlan.file_line({ path: "/p/talon.toml", key: "foo", entry: Ok({ ref: "acme/foo@^1", url: foo11 }) }) == "/p/talon.toml: tools.foo = { ref = \"github:acme/foo@^1\", url = \"${foo11}\" }",
 		ToolsPlan.file_line({ path: "/p/talon.toml", key: "foo", entry: Err(Removed) }) == "/p/talon.toml: tools.foo removed",
 	]
 	row = { key: "foo", name: "acme/foo", action: "moved", ref: Ok("acme/foo@^1"), url: Ok(foo11), version: Ok("1.1.0"), previous: Ok("1.0.0"), file: "/p/talon.toml", built: Bool.True, would_build: Bool.False }
 	gone = { key: "bar", name: "acme/bar", action: "removed", ref: Err(None), url: Err(None), version: Err(None), previous: Err(None), file: "/p/talon.toml", built: Bool.False, would_build: Bool.True }
 	json = ToolsPlan.data([row, gone]).render()
-	lines_ok.all(|ok| ok) and json == "{\"tools\":[{\"key\":\"foo\",\"name\":\"acme/foo\",\"action\":\"moved\",\"ref\":\"acme/foo@^1\",\"url\":\"${foo11}\",\"version\":\"1.1.0\",\"previous\":\"1.0.0\",\"file\":\"/p/talon.toml\",\"built\":true,\"would_build\":false},{\"key\":\"bar\",\"name\":\"acme/bar\",\"action\":\"removed\",\"ref\":null,\"url\":null,\"version\":null,\"previous\":null,\"file\":\"/p/talon.toml\",\"built\":false,\"would_build\":true}]}"
+	lines_ok.all(|ok| ok) and json == "{\"tools\":[{\"key\":\"foo\",\"name\":\"github:acme/foo\",\"action\":\"moved\",\"ref\":\"github:acme/foo@^1\",\"url\":\"${foo11}\",\"version\":\"1.1.0\",\"previous\":\"1.0.0\",\"file\":\"/p/talon.toml\",\"built\":true,\"would_build\":false},{\"key\":\"bar\",\"name\":\"github:acme/bar\",\"action\":\"removed\",\"ref\":null,\"url\":null,\"version\":null,\"previous\":null,\"file\":\"/p/talon.toml\",\"built\":false,\"would_build\":true}]}"
 }
 
 # R-FL7, R-FL12, R-PT3, R-PT5: the line with `--tool`. The flags that the command allows besides `--snapshot`, `--dry-run` and `--allow-downloads` are exit code 2. `add` takes one `owner/app` with no git ref. The operands of the other commands are keys of `[tools]`.
@@ -332,8 +332,8 @@ expect {
 	rows = ToolsPlan.with_tools({ base, rows: [moved, kept] }).render()
 	one = ToolsPlan.with_tools({ base, rows: [kept] }).render()
 	none = ToolsPlan.with_tools({ base, rows: [] }).render()
-	rows == "${head},\"tools\":[{\"key\":\"foo\",\"name\":\"acme/foo\",\"action\":\"moved\",\"ref\":\"acme/foo@^2\",\"url\":\"${foo20}\",\"version\":\"2.0.0\",\"previous\":\"1.1.0\",\"file\":\"/p/talon.toml\",\"built\":false,\"would_build\":false},{\"key\":\"bar\",\"name\":\"acme/bar\",\"action\":\"kept\",\"ref\":\"acme/bar@1.0.0\",\"url\":\"${foo10}\",\"version\":\"1.0.0\",\"previous\":null,\"file\":\"/p/talon.toml\",\"built\":false,\"would_build\":false}]}"
-		and one == "${head},\"tools\":[{\"key\":\"bar\",\"name\":\"acme/bar\",\"action\":\"kept\",\"ref\":\"acme/bar@1.0.0\",\"url\":\"${foo10}\",\"version\":\"1.0.0\",\"previous\":null,\"file\":\"/p/talon.toml\",\"built\":false,\"would_build\":false}]}"
+	rows == "${head},\"tools\":[{\"key\":\"foo\",\"name\":\"github:acme/foo\",\"action\":\"moved\",\"ref\":\"github:acme/foo@^2\",\"url\":\"${foo20}\",\"version\":\"2.0.0\",\"previous\":\"1.1.0\",\"file\":\"/p/talon.toml\",\"built\":false,\"would_build\":false},{\"key\":\"bar\",\"name\":\"github:acme/bar\",\"action\":\"kept\",\"ref\":\"github:acme/bar@1.0.0\",\"url\":\"${foo10}\",\"version\":\"1.0.0\",\"previous\":null,\"file\":\"/p/talon.toml\",\"built\":false,\"would_build\":false}]}"
+		and one == "${head},\"tools\":[{\"key\":\"bar\",\"name\":\"github:acme/bar\",\"action\":\"kept\",\"ref\":\"github:acme/bar@1.0.0\",\"url\":\"${foo10}\",\"version\":\"1.0.0\",\"previous\":null,\"file\":\"/p/talon.toml\",\"built\":false,\"would_build\":false}]}"
 		and none == "${head}}"
 }
 

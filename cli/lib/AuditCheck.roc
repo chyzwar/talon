@@ -7,6 +7,7 @@ import AuditTypes
 import AppName
 import Closure
 import Fail
+import Host
 import Ident
 import JsonDoc
 import Opts
@@ -237,12 +238,18 @@ AuditCheck :: [].{
 		},
 	)
 
-	## R-AU9, R-AU12, Q-244-3: an item is `<full name>@<version>:<reason>`. The name has a `/` and no empty part. The version is `X.Y.Z`. The reason is `a-z`, `0-9` and `-`, and starts with a letter. The name is kept as written.
+	## R-AU9, R-AU12, Q-244-3: an item is `<full name>@<version>:<reason>`. The name has a `/` and no empty part. The version is `X.Y.Z`. The reason is `a-z`, `0-9` and `-`, and starts with a letter. `name` is the name as Talon holds it (slice 353a, `Host.name_of`): `github:acme/json` is `acme/json`. `github.com/acme/json` is no name (R-HO1): `BadItem`.
 	parse_item : Str -> Try({ name : Str, version : Str, reason : Str }, [BadItem])
 	parse_item = |item| {
 		{ before: name, after: rest } = item.split_first("@").map_err(|_| BadItem)?
 		{ before: version, after: reason } = rest.split_first(":").map_err(|_| BadItem)?
-		parts = name.split_on("/")
+		# Slice 353a (R-HO1): a name with a prefix of the table is held in the form of a finding. Its prefix is the only `:` of the name.
+		if (Host.refused_text(name).is_ok()) return Err(BadItem)
+		(held, plain) = match Host.of_name(name) {
+			Ok(got) => (Host.name_of(got), Host.name_of(got).split_first(":").map_ok(|cut| cut.after) ?? Host.name_of(got))
+			Err(_) => (name, name)
+		}
+		parts = plain.split_on("/")
 		name_ok = parts.len() >= 2 and parts.all(|p| !p.is_empty() and p.to_utf8().all(|b| b > 32 and b < 127 and b != '@' and b != ':'))
 		numbers = version.split_on(".")
 		version_ok = numbers.len() == 3 and numbers.all(|n| !n.is_empty() and n.to_utf8().all(|b| b >= '0' and b <= '9'))
@@ -250,7 +257,7 @@ AuditCheck :: [].{
 			[first, .. as tail] => is_lower(first) and tail.all(|b| is_lower(b) or (b >= '0' and b <= '9') or b == '-')
 			[] => Bool.False
 		}
-		if (name_ok and version_ok and reason_ok) Ok({ name, version, reason }) else Err(BadItem)
+		if (name_ok and version_ok and reason_ok) Ok({ name: held, version, reason }) else Err(BadItem)
 	}
 
 	## R-CM14, R-AU12: the line of `tln audit`. No operand. The `--ignore` items in the order of the line; an item that does not parse is exit 2. The flags of `Opts.read` are checked first.

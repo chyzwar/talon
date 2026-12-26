@@ -1,6 +1,7 @@
 import Args
 import Fail
 import GitRef
+import Host
 import JsonDoc
 import Ref
 import Roots
@@ -136,7 +137,7 @@ ToolGit :: [].{
 		}
 		head = [
 			("tool", JsonDoc.Text(facts.key)),
-			("name", JsonDoc.Text(facts.name)),
+			("name", JsonDoc.Text(Host.with_default_host(facts.name))),
 			("source", JsonDoc.Text("git")),
 			("commit", JsonDoc.Text(facts.commit)),
 			("ref", JsonDoc.Text(facts.ref)),
@@ -185,7 +186,8 @@ resolve_check = |args| if (has_flag(args, "--resolve")) Err(usage("tln tool inst
 # Rows 5 and 6: the repo of the operand (`owner/repo` only) and the typed ref.
 git_source : Str, Ref -> Try(GitRef.Source, Fail)
 git_source = |operand, parsed| {
-	if parsed.form != Full {
+	# Slice 353a (R-HO3): the source of another host is not built.
+	if parsed.form != Full or Host.other_host(parsed.name) {
 		return Err(usage("--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
 	}
 	ref = match parsed.selector {
@@ -205,7 +207,7 @@ bare_sha = |args| {
 	found = match args.operands {
 		[one] => match Ref.parse(one, Scope.Tool, Bool.False) {
 			Ok(parsed) => match (parsed.form, parsed.selector, parsed.name.split_first("/")) {
-				(Full, Ok(GitSha(ref)), Ok({ before, after })) => Ok((parsed, { owner: before, repo: after, ref }))
+				(Full, Ok(GitSha(ref)), Ok({ before, after })) if !Host.other_host(parsed.name) => Ok((parsed, { owner: before, repo: after, ref }))
 				_ => Err(NotGit)
 			}
 			Err(_) => Err(NotGit)

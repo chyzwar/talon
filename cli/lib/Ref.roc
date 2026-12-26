@@ -1,4 +1,5 @@
 import Fail
+import Host
 import Scope
 import Selector
 
@@ -6,8 +7,8 @@ import Selector
 ##
 ## | Field | Holds |
 ## | --- | --- |
-## | `form` | `Bare`: an alias or a short name (no `/`). `Full`: `owner/repo` (R-SC7), or `owner/repo/<shown>` of a prefixed package in each scope but `Roc` (slices 279b, 279c, R-SC8). `HostPath`: `host/path` with 2 or more `/` and a `.` in the first part (Design 4.1, R-ID3). |
-## | `name` | The name text. For the short forms of `tln roc` (R-SL2): `roc-lang/roc`, with form `Full`. |
+## | `form` | `Bare`: an alias or a short name (no `/`). `Full`: `owner/repo` (R-SC7), or `owner/repo/<shown>` of a prefixed package in each scope but `Roc` (slices 279b, 279c, R-SC8). `HostPath`: `host/path` with 2 or more `/` and a `.` in the first part, of a host that is not in the host table (Design 4.1, R-ID3). A name with a prefix of the table (`codeberg:owner/repo`) is `Full` (R-HO1). |
+## | `name` | The name text as Talon holds it (`Host.read_name`, R-HO1): `github:acme/x` gives `acme/x`, `codeberg:acme/x` stays. For the short forms of `tln roc` (R-SL2): `roc-lang/roc`, with form `Full`. |
 ## | `selector` | `Err(None)` when the text has no `@`. Else the parsed selector (`Selector.parse`). |
 ##
 ## The short forms (R-SL2) are valid only in the scope `Roc`:
@@ -26,7 +27,9 @@ import Selector
 ## | `Selector.parse` gives `Unknown` | `bad selector '<sel>' in '<text>': use --git for a branch or tag` |
 ## | Compiler selector, scope is not `Roc` | `selector '<sel>' in '<text>' is for a compiler: use it with 'tln roc'` |
 ## | `GitSha` or `GitRef`, scope is `Install` or `Project` (Q3) | `git ref '<sel>' in '<text>' is not for this command: use it with 'tln tool install', 'tln x' or 'tln roc'` |
-## | Name is not one of the 3 forms (`a/b/c`, `/x`, `a/`) | `'<text>' is not a package name: use a short name, owner/repo or host/path` |
+## | Unknown prefix (`foo:a/b`, R-HO1) | `Host.unknown_text` |
+## | `<host>/owner/repo` of a host of the table (`github.com/acme/x`, R-HO1) | `Host.refused_text`. With `--git`: `--git takes a GitHub repository as owner/repo, not '<name>'` |
+## | Name is not one of the 3 forms (`a/b/c`, `/x`, `a/`), or a bad name of a host (`codeberg:lib`, R-HO1) | `'<text>' is not a package name: use a short name, owner/repo or host/path` |
 ##
 ## `<sel>` is the text after `@`, as typed.
 Ref := {
@@ -41,6 +44,18 @@ Ref := {
 	parse = |text, scope, git| match scope {
 		Roc => parse_roc(text, git)
 		_ => parse_in(text, scope, git)
+	}
+
+	## R-HO1: the name of a value of `talon.toml` (the text before the `@`) as Talon holds it. A text of no host of the table stays as written (R-I2).
+	## `Err(<why>)`: an unknown prefix, a `<host>/owner/repo` of the table, or a bad name of a host of the table.
+	stored_name : Str -> Try(Str, Str)
+	stored_name = |name| match Host.read_name(name) {
+		Ok(held) => Ok(held)
+		Err(UnknownPrefix(prefix)) => Err(Host.unknown_text({ name, prefix }))
+		Err(NoHost) => match Host.refused_text(name) {
+			Ok(why) => Err(why)
+			Err(None) => if (Host.names_host(name)) Err(not_a_name(name)) else Ok(name)
+		}
 	}
 }
 
@@ -67,9 +82,9 @@ parse_in = |text, scope, git| {
 		Ok({ before, after }) => (before, Ok(after))
 		Err(NotFound) => (text, Err(None))
 	}
-	form = form_of(name, scope)?
+	form = form_of(name, scope, git)?
 	match sel {
-		Err(None) => Ok({ form, name, selector: Err(None) })
+		Err(None) => Ok({ form, name: Host.read_name(name) ?? name, selector: Err(None) })
 		Ok(sel_text) => with_selector(text, name, sel_text, scope, git)
 	}
 }
@@ -77,14 +92,14 @@ parse_in = |text, scope, git| {
 # A full ref: the selector text is read and checked for the scope.
 with_selector : Str, Str, Str, Scope, Bool -> Try(Ref, Fail)
 with_selector = |text, name, sel_text, scope, git| {
-	form = form_of(name, scope)?
+	form = form_of(name, scope, git)?
 	selector = match Selector.parse(sel_text, git) {
 		Ok(sel) => sel
 		Err(Empty) => return Err(usage("'${text}' has an empty selector after '@'"))
 		Err(Unknown) => return Err(usage("bad selector '${sel_text}' in '${text}': use --git for a branch or tag"))
 	}
 	check_scope(selector, scope, text, sel_text)?
-	Ok({ form, name, selector: Ok(selector) })
+	Ok({ form, name: Host.read_name(name) ?? name, selector: Ok(selector) })
 }
 
 # R-SL6, R-SL7: a compiler selector is for `tln roc`. Q3: a git ref is for `tool`, `x` and `roc`.
@@ -110,23 +125,31 @@ check_scope = |selector, scope, text, sel_text| {
 
 # D6: `Bare` has no `/`. `Full` has one, with 2 parts. `HostPath` has 2 or more, and a `.` in the first part.
 # Slice 279b, 279c (R-SC8, R-ID3, Q664 (4), Q279-5, Q279b-5): in each scope but `Roc`, `owner/repo/<shown>` (3 parts, no `.` in the first part) is `Full`: the name of a prefixed package.
-form_of : Str, Scope -> Try([Bare, Full, HostPath], Fail)
-form_of = |name, scope| {
+# Slice 353a (R-HO1): a name with a prefix of the table is `Full`. `<host>/owner/repo` of the table is refused; with `--git` (`git`) the text is the one of a name that is not `owner/repo` (R-R14). A bad name of such a host is no short name, so it never goes to a registry (R-RG4).
+form_of : Str, Scope, Bool -> Try([Bare, Full, HostPath], Fail)
+form_of = |name, scope, git| {
 	parts = name.split_on("/")
-	bad = Err(usage("'${name}' is not a package name: use a short name, owner/repo or host/path"))
+	bad = Err(usage(not_a_name(name)))
 	if parts.any(|part| part.is_empty()) {
-		bad
-	} else {
-		match parts {
-			[_] => Ok(Bare)
-			[_, _] => Ok(Full)
-			[first, ..] if first.contains(".") => Ok(HostPath)
-			[_, _, _] if scope != Scope.Roc => Ok(Full)
-			[_, ..] => bad
-			[] => bad
+		return bad
+	}
+	match Host.of_name(name) {
+		Ok({ shown: Ok(_), .. }) if scope == Scope.Roc => bad
+		Ok(_) => Ok(Full)
+		Err(UnknownPrefix(prefix)) => Err(usage(Host.unknown_text({ name, prefix })))
+		Err(NoHost) => match (Host.refused_text(name), parts) {
+			(Ok(why), _) => Err(usage(if (git) "--git takes a GitHub repository as owner/repo, not '${name}'" else why))
+			_ if Host.names_host(name) => bad
+			(_, [_]) => Ok(Bare)
+			(_, [_, _]) => Ok(Full)
+			(_, [first, ..]) if first.contains(".") => Ok(HostPath)
+			_ => bad
 		}
 	}
 }
+
+not_a_name : Str -> Str
+not_a_name = |name| "'${name}' is not a package name: use a short name, owner/repo or host/path"
 
 usage : Str -> Fail
 usage = |message| Fail.new(Usage, message)
