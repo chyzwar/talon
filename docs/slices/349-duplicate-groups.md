@@ -1,5 +1,7 @@
 # Slice 349: the registry refuses a closure request with one group text two times (Q750)
 
+Status: done and live since 2026-12-26 (Worker d1e36f24, after tln 0.0.8). Checked live: a repeated group gets 400, 2 spellings get 200, and with 2 series of one package `tln update` 0.0.8 works and 0.0.5 stops with the text of this slice.
+
 Decided by the user, 2026-12-26 (relayed by the CLI session; start confirmed by the user the same day).
 
 ## 1. Problem
