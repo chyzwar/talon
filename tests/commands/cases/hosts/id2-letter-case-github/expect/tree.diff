@@ -1,0 +1,9 @@
+--- home/.cache/roc/talon/index/github/Acme/JSON/1.json
++++ home/.cache/roc/talon/index/github/Acme/JSON/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"2.1.0","draft":false,"prerelease":false,"published_at":"2026-09-01T12:00:00Z","assets":[{"name":"5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst","size":1000,"browser_download_url":"https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst"}]},{"tag_name":"2.0.0","draft":false,"prerelease":false,"published_at":"2026-07-01T12:00:00Z","assets":[{"name":"7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst","size":1000,"browser_download_url":"https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst"}]}]
+\ No newline at end of file
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/p1/main.roc","last_use":1792065600}]}

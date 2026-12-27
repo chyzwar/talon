@@ -1,0 +1,8 @@
+== add Acme/JSON@2.1.0 --no-check --registry direct --dry-run --file p1/main.roc
+json: acme/json 2.0.0 is in the header
+Run tln update json to move it.
+$PROJECT/p1/talon.toml: json = "=2.1.0"
+note: json is pinned to =2.1.0: tln update keeps it there, and tln upgrade json moves it. To start at 2.1.0 with no pin, add --no-pin.
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0

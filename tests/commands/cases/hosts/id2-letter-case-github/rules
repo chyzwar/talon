@@ -1,0 +1,2 @@
+R-ID2 R-AD20 (slice 353d, Q760-2, Q761): the compare for hosts/id2-letter-case with github.com and `direct`. The header has `acme/json`. `add Acme/JSON@2.1.0`: it is the same repository, not a second package.
+Only the spelling `Acme/JSON` is in the cache dir of the index, so the result is the same on a file system that ignores the letter case (macOS).

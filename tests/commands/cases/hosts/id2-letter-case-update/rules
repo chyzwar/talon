@@ -1,0 +1,3 @@
+R-ID2 R-HO4 R-SP2 (slice 353d, Q760-2, Q761): `update` with a registry and the 2 spellings of a repository of codeberg.org. Run 1 (p1): the entry `acme/text` moves and keeps its spelling. Run 2 (p2): 2 entries in 2 spellings (`acme/text`, `Acme/Text`) both move, and each keeps its spelling.
+Run 2 reads the list of the 2 spellings. The kept pages of both are in `given/` with the same content and are 10 s old (`fx/mtimes`), and there is no HTTP answer for them. So no run writes them or sends a request to codeberg.org, and the result is the same on a file system that ignores the letter case (macOS).
+GUARD: it stays green when the letter case is not ignored. hosts/id2-letter-case stops that mistake.

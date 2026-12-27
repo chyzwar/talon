@@ -1,0 +1,1 @@
+add Acme/JSON@2.1.0 --no-check --registry direct --dry-run --file p1/main.roc

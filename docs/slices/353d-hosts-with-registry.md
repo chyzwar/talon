@@ -165,7 +165,9 @@ L2, new:
 | `hosts/id3-same-repo-registry` | `acme/x` on 3 hosts: 3 packages. Only the GitHub group is sent, one time, and its range is not wider because of the Forgejo entry |
 | `hosts/ad34-short-key-two-hosts` | A short key matches `github.com` only, and does not take the entry of codeberg.org. A key that names a host stops before a request |
 | `hosts/ho4-add-registry` | `add`, and when the line T1 is printed |
-| `hosts/id2-letter-case` | `codeberg:Acme/Text` is the entry `acme/text` |
+| `hosts/id2-letter-case` | `add codeberg:Acme/Text` is the entry `acme/text`, with a registry and with `direct` |
+| `hosts/id2-letter-case-github` | The same for github.com, for the compare |
+| `hosts/id2-letter-case-update` | `update`: an entry keeps its spelling, also when a project has 2 entries in 2 spellings (GUARD) |
 | `hosts/rg9-fell-reads-hosts` | After the fall back the hosts are read |
 | `hosts/rg9-down-in-the-middle` | The registry stops in the middle: exit 15, no header is written, no request to the host |
 | `hosts/ho14-limit-registry` | 429 from the host while the registry works: exit 15. Only the wait file is written. Not the header, also not the GitHub entry |
