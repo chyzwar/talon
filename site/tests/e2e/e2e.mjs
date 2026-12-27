@@ -101,7 +101,7 @@ const tests = {
   async hydrate() {
     // S-118, S-122: with a cold README the browser asks /api/readme, so these pages are warm first.
     await warm(PKG, '/packages/roc-lang/basic-cli', '/packages/Karakatiza666/roc-boink/boink', '/packages/lukewilliamboswell/roc-fuzz');
-    for (const u of ['/', '/about', '/search', '/search?q=roc', '/search?q=zzzznothing', '/search?kind=tools&q=unicode', '/search?page=99', PKG, '/packages/roc-lang/basic-cli', '/packages/Karakatiza666/roc-boink/boink', '/packages/lukewilliamboswell/roc-fuzz', '/packages/no/such', '/a/b/c']) {
+    for (const u of ['/', '/about', '/publish', '/search', '/search?q=roc', '/search?q=zzzznothing', '/search?kind=tools&q=unicode', '/search?page=99', PKG, '/packages/roc-lang/basic-cli', '/packages/Karakatiza666/roc-boink/boink', '/packages/lukewilliamboswell/roc-fuzz', '/packages/no/such', '/a/b/c']) {
       const p = await chrome.page();
       const up = await p.open(u);
       await sleep(250);
@@ -308,15 +308,19 @@ const tests = {
     }
     let p = await chrome.page({ width: 1280 });
     await p.open('/'); await sleep(250);
-    await p.ev("window.mark = 1; document.querySelector('#register a[href=\"/about#publish\"]').click()");
-    ok('the link of the home section opens /about at the publish section', await p.until(`location.pathname === '/about' && location.hash === '#publish' && document.querySelector('#publish') && ${inView}`), await p.ev('location.href + " " + scrollY'));
+    // Slice 360 (S-132): no link of the site goes to /about#publish now. The test gives the About link this address, to keep the check of a link to a section of another page.
+    const toSection = "const a = document.querySelector('header nav a[href=\"/about\"]'); a.setAttribute('href', '/about#publish'); a.click()";
+    await p.ev(`window.mark = 1; ${toSection}`);
+    ok('a link to /about#publish on the home page opens /about at the publish section', await p.until(`location.pathname === '/about' && location.hash === '#publish' && document.querySelector('#publish') && ${inView}`), await p.ev('location.href + " " + scrollY'));
     ok('one document, the title is About Talon', (await p.ev('mark')) === 1 && (await p.ev('document.title')) === 'About Talon');
     await frames(p);
     ok('it stays at the section', await p.ev(inView));
     await p.ev('history.back()');
     ok('back: the home page, the section of the link', await p.until("location.pathname === '/' && document.querySelector('#register')"));
     await frames(p);
-    ok('back: the hero link and the section are there', await p.ev("!!document.querySelector('#register a[href=\"/about#publish\"]')"));
+    ok('S-132 back: the section and its link to /publish are there', await p.ev("!!document.querySelector('#register a[href=\"/publish\"]')"));
+    // A new load: the test changed the About link of the old document.
+    await p.goto('/'); await p.until("document.querySelector('header nav a[href=\"/about\"]')"); await sleep(250);
     // the About link of the header, and of the footer
     await p.ev("document.querySelector('header nav a[href=\"/about\"]').click()");
     ok('the About link of the home header', await p.until(`location.pathname === '/about' && ${heads} === '${want}'`));
@@ -332,8 +336,119 @@ const tests = {
       const n = await chrome.page({ width: 1280, ...o });
       if (o.js !== false) await n.send('Page.addScriptToEvaluateOnNewDocument', { source: 'delete WebAssembly.Suspending; delete WebAssembly.promising;' });
       await n.goto('/'); await n.until("document.readyState === 'complete' && document.querySelector('#register')"); await sleep(300);
-      await n.ev("document.querySelector('#register a[href=\"/about#publish\"]').click()");
+      await n.ev(`(() => { ${toSection}; })()`);
       ok(`${name}: the link opens /about at the publish section`, await n.until(`location.pathname === '/about' && document.readyState === 'complete' && ${inView}`), await n.ev('location.href + " " + scrollY'));
+      await n.close();
+    }
+  },
+  // Slice 360 (S-126 to S-132, docs/slices/360-publish-page.md): the page /publish, its links in the header, and the link of /about. It needs no registry, but the sitemap and the home page need a catalogue.
+  async publish() {
+    const get = (u, o = {}) => fetch(base + u, { redirect: 'manual', ...o });
+    const HOSTS = ['github', 'codeberg', 'gitlab', 'sourcehut', 'other'];
+    const heads = "[...document.querySelectorAll('main h1, main h2')].map((h) => h.textContent).join('|')";
+    const want = 'Publish|The short path|Rules for the file|What each host needs|GitHub|Codeberg, git.pub.solar and Codefloe|GitLab|SourceHut|Tangled and other git servers';
+    const inView = (id) => `(() => { const t = document.getElementById('${id}')?.getBoundingClientRect().top; return t >= -2 && t < innerHeight / 2; })()`;
+    // S-126: the server answer.
+    let r = await get('/publish');
+    const html = await r.text();
+    const main = /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
+    const described = (h) => /<meta name="description" content="([^"]*)"/.exec(h)?.[1] ?? '';
+    ok('S-126 /publish is 200 html with its title and canonical', r.status === 200 && r.headers.get('content-type').startsWith('text/html') && html.includes('<title>Publish</title>') && html.includes('<link rel="canonical" href="https://roc-talon.org/publish">'), `${r.status} ${html.match(/<title>[^<]*/)?.[0]}`);
+    ok('S-126 /publish has its own description', described(html).startsWith('How to publish a Roc package'), described(html));
+    ok('S-126 the server HTML has the text: h1, and each host section one time', main.includes('>Publish</h1>') && HOSTS.every((id) => main.split(`id="${id}"`).length === 2), HOSTS.map((id) => main.split(`id="${id}"`).length - 1).join());
+    ok('S-126 the table links to each host section', HOSTS.every((id) => (/<table[\s\S]*<\/table>/.exec(main)?.[0] ?? '').includes(`href="#${id}"`)));
+    r = await get('/publish', { method: 'HEAD' });
+    ok('S-126 HEAD is 200 with no body, POST is 405', r.status === 200 && (await r.text()) === '' && (await get('/publish', { method: 'POST' })).status === 405, r.status);
+    r = await get('/publish/');
+    ok('S-126 /publish/ goes to /publish, /publish.html is 404', r.status === 301 && new URL(r.headers.get('location'), base).pathname === '/publish' && (await get('/publish.html')).status === 404);
+    // S-130: the files for search engines and for language models.
+    ok('S-130 the sitemap has /publish', (await (await get('/sitemap.xml')).text()).includes('<loc>https://roc-talon.org/publish</loc>'));
+    ok('S-130 llms.txt links to /publish', (await (await get('/llms.txt')).text()).includes('](https://roc-talon.org/publish)'));
+    // S-129: /about keeps its text and refers to the page.
+    const publishing = /<section id="publish"[\s\S]*?<\/section>/.exec(await (await get('/about')).text())?.[0] ?? '';
+    ok('S-129 the publish section of /about links to /publish', publishing.includes('href="/publish"'));
+    // S-131: the page at each width.
+    for (const dark of [false, true]) for (const width of [360, 1280]) {
+      const p = await chrome.page({ width, dark });
+      await p.open('/publish'); await sleep(250);
+      ok(`S-131 publish ${width}${dark ? ' dark' : ''}: title and headings`, await p.ev(`document.title === 'Publish' && ${heads} === '${want}'`), await p.ev(heads));
+      ok(`S-131 publish ${width}${dark ? ' dark' : ''}: the page does not scroll to the side`, await p.ev(`!!document.querySelector('main table') && document.documentElement.scrollWidth <= ${width}`), await p.ev('document.documentElement.scrollWidth'));
+      ok(`S-131 publish ${width}${dark ? ' dark' : ''}: a part that scrolls to the side takes the focus`, await p.ev("(() => { const l = [...document.querySelectorAll('main pre, main div')].filter((e) => ['auto', 'scroll'].includes(getComputedStyle(e).overflowX)); return l.length > 0 && l.every((e) => e.tabIndex === 0); })()"));
+      clean(`publish ${width}`, p);
+      await p.close();
+    }
+    // S-127, S-128: the header links on each kind of page, wide and small. The footer keeps Guide.
+    const README = 'https://github.com/roc-talon/talon#readme';
+    const nav = "[...document.querySelectorAll('header nav[aria-label=Site] a')].filter((a) => a.checkVisibility())";
+    for (const width of [360, 1280]) for (const u of ['/', '/about', '/search?q=roc', '/publish', '/nope']) {
+      const p = await chrome.page({ width });
+      await p.open(u); await p.ev('document.fonts.ready.then(() => 1)');
+      const links = await p.ev(`${nav}.map((a) => a.textContent + ' ' + a.getAttribute('href'))`);
+      const right = [...(u === '/' ? ['About /about'] : width === 360 ? [] : ['Packages /search?kind=packages', 'Platforms /search?kind=platforms']), 'Publish /publish', `GitHub ${README}`];
+      ok(`S-127 header ${width} ${u}: the links`, links.join('|') === right.join('|'), links.join('|'));
+      ok(`S-127 header ${width} ${u}: each link is in the window and 44 px high`, await p.ev(`${nav}.length > 0 && ${nav}.every((a) => { const b = a.getBoundingClientRect(); return b.left >= 0 && b.right <= ${width} && b.height >= 44; }) && document.documentElement.scrollWidth <= ${width}`), await p.ev(`${nav}.map((a) => Math.round(a.getBoundingClientRect().right)).join()`));
+      ok(`S-128 footer ${width} ${u}: Guide stays`, await p.ev(`[...document.querySelectorAll('footer a')].some((a) => a.textContent === 'Guide' && a.getAttribute('href') === '${README}')`));
+      await p.close();
+    }
+    // S-126: in the browser, with no page load.
+    let p = await chrome.page();
+    await p.open('/'); await routed(p);
+    await p.ev("window.mark = 1; document.querySelector('header nav a[href=\"/publish\"]')?.click()");
+    ok('S-126 the header link opens the page at the top', await p.until(`location.pathname === '/publish' && ${heads} === '${want}'`) && (await p.ev('scrollY')) === 0);
+    ok('S-126 no page load, no request for data', (await p.ev('window.mark')) === 1 && p.requests('Document').length === 1 && !p.requests().some((x) => x.startsWith('/api/')), p.requests('Document').join());
+    await p.ev("document.querySelector('main table a[href=\"#sourcehut\"]')?.click()");
+    ok('S-126 a link of the table shows the section', await p.until(`location.hash === '#sourcehut' && ${inView('sourcehut')}`), await p.ev('location.href + " " + scrollY'));
+    // With no page, `back` leaves the site and the run stops: then only the result is false.
+    await p.ev("location.hash !== '' && history.back()");
+    ok('S-126 back: the top of the page', await p.until("location.pathname === '/publish' && location.hash === '' && scrollY < 50"));
+    const opened = await p.ev("location.pathname === '/publish' && (history.back(), true)");
+    ok('S-126 back again: the home page, still one document', opened && await p.until("location.pathname === '/' && document.querySelector('#recent')") && (await p.ev('window.mark')) === 1);
+    clean('publish', p);
+    await p.close();
+    p = await chrome.page();
+    await p.open('/about'); await routed(p);
+    await p.ev("window.mark = 1; document.querySelector('main a[href=\"/publish\"]')?.click()");
+    ok('S-129 the link of /about opens the page, with no page load', await p.until(`location.pathname === '/publish' && ${heads} === '${want}'`) && (await p.ev('window.mark')) === 1);
+    await p.close();
+    // S-132: the link of the home section, and the link of a search with no result.
+    p = await chrome.page();
+    await p.open('/'); await routed(p);
+    await p.ev("window.mark = 1; document.querySelector('#register a[href=\"/publish\"]')?.click()");
+    ok('S-132 "How publishing works" opens the page at the top, with no page load', await p.until(`location.pathname === '/publish' && ${heads} === '${want}'`) && (await p.ev('window.mark')) === 1 && (await p.ev('scrollY')) === 0);
+    await p.close();
+    const nothing = (await (await get('/search?q=zzzznothing')).text()).replace(/<!--[\s\S]*?-->/g, '');
+    ok('S-132 the server HTML of an empty search links to /publish', /Is it your package\? <a [^>]*href="\/publish"[^>]*>See how to publish it<\/a>\./.test(nothing), /Is it your package[\s\S]{0,200}/.exec(nothing)?.[0]);
+    p = await chrome.page();
+    await p.open('/search?q=zzzznothing'); await routed(p);
+    ok('S-132 an empty search: the text', await p.ev("[...document.querySelectorAll('main p')].some((e) => e.textContent.trim() === 'Is it your package? See how to publish it.')"), await p.ev("[...document.querySelectorAll('main p')].at(-1)?.textContent"));
+    await p.ev("window.mark = 1; document.querySelector('main p a[href=\"/publish\"]')?.click()");
+    ok('S-132 an empty search: the link opens the page, with no page load', await p.until(`location.pathname === '/publish' && ${heads} === '${want}'`) && (await p.ev('window.mark')) === 1);
+    await p.close();
+    for (const id of HOSTS) {
+      p = await chrome.page();
+      await p.open(`/publish#${id}`); await sleep(300);
+      // The last section can be too short to come to the top of the window.
+      ok(`S-126 a direct load of /publish#${id} shows the section`, await p.ev(id === 'other' ? `document.getElementById('other')?.getBoundingClientRect().top < innerHeight - 100` : inView(id)), await p.ev('scrollY'));
+      await p.close();
+    }
+    // S-131: the keyboard, as on the other pages.
+    p = await chrome.page();
+    await p.open('/publish');
+    await p.key('Tab');
+    ok('S-131 the first Tab is the skip link', await p.ev("document.activeElement.getAttribute('href') === '#main' && document.activeElement.getBoundingClientRect().height > 20"));
+    const seen = [];
+    for (let i = 0; i < 30; i++) { await p.key('Tab'); seen.push(await p.ev("document.activeElement.getAttribute('href') ?? document.activeElement.tagName")); if (seen.at(-1) === '#sourcehut') break; }
+    ok('S-131 Tab goes through the header to the links of the table', seen.includes('/publish') && seen.indexOf('#github') > seen.indexOf('/publish') && seen.at(-1) === '#sourcehut', seen.join(' > '));
+    ok('S-131 the focused link has an outline', (await p.ev('getComputedStyle(document.activeElement).outlineStyle')) === 'solid');
+    await p.key('Enter');
+    ok('S-131 Enter shows the section', await p.until(`location.hash === '#sourcehut' && ${inView('sourcehut')}`));
+    await p.close();
+    for (const [name, o] of [['JavaScript off', { js: false }], ['no JSPI', {}]]) {
+      const n = await chrome.page(o);
+      if (o.js !== false) await n.send('Page.addScriptToEvaluateOnNewDocument', { source: 'delete WebAssembly.Suspending; delete WebAssembly.promising;' });
+      await n.goto('/about'); await n.until("document.readyState === 'complete' && document.querySelector('main')"); await sleep(300);
+      await n.ev("document.querySelector('header nav a[href=\"/publish\"]')?.click()");
+      ok(`S-126 ${name}: the header link opens the page`, await n.until(`location.pathname === '/publish' && document.readyState === 'complete' && ${heads} === '${want}'`, 3000));
       await n.close();
     }
   },
@@ -344,7 +459,7 @@ const tests = {
     const link = "[...document.querySelectorAll('header a')].find((a) => a.textContent === 'Make your package discoverable')";
     ok('home: the link with the exact text, href #register', await p.ev(`!!(${link}) && ${link}.getAttribute('href') === '#register'`));
     ok('home: the link is below the counts, on its own line', await p.ev(`(() => { const l = ${link}.getBoundingClientRect(); const c = document.querySelector('a[href="/search?kind=tools"]').getBoundingClientRect(); return l.top >= c.bottom - 1 && l.height >= 44; })()`));
-    ok('home: the section has the heading, the text and the link to /about#publish', await p.ev("(() => { const s = document.querySelector('section#register'); return !!s && s.querySelector('h2').textContent === 'Make your package discoverable' && !s.querySelector('ol') && s.textContent.includes('tln add you/your-package') && s.querySelector('a[href=\"https://github.com/roc-lang/release-package\"]') && [...s.querySelectorAll('a')].some((a) => a.textContent === 'How publishing works' && a.getAttribute('href') === '/about#publish'); })()"));
+    ok('home: the section has the heading, the text and the link to /publish (S-132)', await p.ev("(() => { const s = document.querySelector('section#register'); return !!s && s.querySelector('h2').textContent === 'Make your package discoverable' && !s.querySelector('ol') && s.textContent.includes('tln add you/your-package') && s.querySelector('a[href=\"https://github.com/roc-lang/release-package\"]') && [...s.querySelectorAll('a')].some((a) => a.textContent === 'How publishing works' && a.getAttribute('href') === '/publish'); })()"));
     await p.ev(`${link}.click()`);
     ok('a click shows the section, the URL has the hash', await p.until("location.hash === '#register' && document.querySelector('#register').getBoundingClientRect().top < innerHeight && document.querySelector('#register').getBoundingClientRect().top >= -2"), await p.ev("[location.hash, scrollY, innerHeight, document.documentElement.scrollHeight, document.querySelector('#register').getBoundingClientRect().top].join()"));
     ok('no page load', p.requests('Document').length === 1);
@@ -352,7 +467,7 @@ const tests = {
     ok('back: no hash, the top of the page', await p.until("location.hash === '' && scrollY < 50"), await p.ev('location.hash + scrollY'));
     clean('register', p);
     await p.close();
-    for (const u of ['/about', '/search?q=roc', PKG, '/nope']) {
+    for (const u of ['/about', '/publish', '/search?q=roc', PKG, '/nope']) {
       const o = await chrome.page({ width: 1280 });
       await o.open(u);
       ok(`not on ${u}`, await o.ev("![...document.querySelectorAll('a')].some((a) => a.textContent === 'Make your package discoverable') && !document.querySelector('#register')"));
@@ -1044,7 +1159,7 @@ const tests = {
     }
   },
   async axe() {
-    for (const dark of [false, true]) for (const u of ['/', '/about', '/search?q=roc', '/search?q=zzzz', PKG, '/packages/roc-lang/basic-cli', '/nope']) {
+    for (const dark of [false, true]) for (const u of ['/', '/about', '/publish', '/search?q=roc', '/search?q=zzzz', PKG, '/packages/roc-lang/basic-cli', '/nope']) {
       const p = await chrome.page({ dark, width: dark ? 360 : 1280 });
       await p.open(u); await p.ev('document.fonts.ready.then(() => 1)');
       await p.ev(axe + ';1');

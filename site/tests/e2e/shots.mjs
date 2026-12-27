@@ -4,7 +4,7 @@ import { launch, sleep } from './browser.mjs';
 
 const [base = 'http://localhost:8799', out = 'shots', filter = ''] = process.argv.slice(2);
 const PAGES = {
-  home: '/', about: '/about', search: '/search?q=roc', 'search-empty': '/search?q=graphql',
+  home: '/', about: '/about', publish: '/publish', search: '/search?q=roc', 'search-empty': '/search?q=graphql',
   package: '/packages/lukewilliamboswell/roc-parser', platform: '/packages/roc-lang/basic-cli', tool: '/packages/Karakatiza666/roc-boink/boink',
   'package-withdrawn': '/packages/roc-lang/path', notfound: '/packages/no/such',
 };

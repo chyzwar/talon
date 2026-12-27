@@ -224,6 +224,7 @@ page! = |req, path, query, site| {
 			match Route.parse(url) {
 				Index => render(req, site, url, "home", home!(now))
 				About => render(req, site, url, "about", { part: NoPart, stamp: "", now, job: Err(NoJob) })
+				Publish => render(req, site, url, "publish", { part: NoPart, stamp: "", now, job: Err(NoJob) })
 				Search => render(req, site, url, RoutesLayout.key_of(RoutesLayout.query_of(url)), found!(query, now))
 				PackagesOwnerRepoShown(_) => {
 					d = pkg!(path, site, now)
@@ -250,7 +251,8 @@ render = |req, site, url, key, d| {
 	title = Html.title_of(Routes.view, model)
 	(status, info) = match d.part {
 		HomePart(_) => (200, { title, description: Head.site_text, path: "/", index: Bool.True })
-		NoPart => (200, { title, description: Head.about_text, path: "/about", index: Bool.True })
+		# The pages with no data: `key` tells them apart.
+		NoPart => if (key == "publish") (200, { title, description: Head.publish_text, path: "/publish", index: Bool.True }) else (200, { title, description: Head.about_text, path: "/about", index: Bool.True })
 		# The results of a search are not pages for a search engine: only the plain lists are.
 		FoundPart(_) => (200, { title, description: Head.site_text, path: Search.to_url(RoutesLayout.query_of(url)), index: RoutesLayout.query_of(url).q == "" })
 		PkgPart(p) => (200, { title, description: Head.pkg_text(p), path: p.card.path, index: Bool.True })

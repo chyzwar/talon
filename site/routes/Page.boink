@@ -40,6 +40,6 @@ import InstallRow
 	<section id="register" aria-labelledby="register-title" class="mt-16 scroll-mt-6 sm:mt-24">
 		<h2 id="register-title" class="font-title text-3xl font-bold">Make your package discoverable</h2>
 		<p class="mt-2 max-w-prose text-lg">Publish your package in a GitHub release, using <code class="font-mono text-base">roc bundle</code> or the <a class="link" href="https://github.com/roc-lang/release-package">release-package</a> action. Talon lists it after the first <code class="font-mono text-base">tln add you/your-package</code>.</p>
-		<a href="/about#publish" class="link mt-2 inline-flex min-h-11 items-center">How publishing works</a>
+		<a href="/publish" class="link mt-2 inline-flex min-h-11 items-center">How publishing works</a>
 	</section>
 </main>

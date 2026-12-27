@@ -13,6 +13,7 @@ import Api
 import Head
 import Look
 import Make
+import PublishChecks
 import Shell
 import FileChecks
 import tests/unit/ReadmeTest

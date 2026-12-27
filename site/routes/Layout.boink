@@ -107,16 +107,16 @@ init = |seed| {
 	<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4 focus:text-ink">Skip to content</a>
 	<header class={if (is_home(route)) "vt-field relative overflow-hidden bg-field" else "vt-field bg-field"}>
 		<div class={if (is_home(route)) "contents" else "mx-auto w-full max-w-7xl px-4 sm:px-8 flex flex-wrap items-center gap-x-6 gap-y-3 py-4"}>
-			<div class={if (is_home(route)) "mx-auto w-full max-w-7xl px-4 sm:px-8 relative z-10 flex items-center gap-6 py-4" else "contents"}>
+			<div class={if (is_home(route)) "mx-auto w-full max-w-7xl px-4 sm:px-8 relative z-10 flex items-center gap-1 sm:gap-6 py-4" else "contents"}>
 				<a href="/" class="focus-ring-field flex min-h-11 shrink-0 items-center gap-3 font-title text-2xl font-bold text-white">
 					<svg class="h-9 w-auto" viewBox="39 156 804 620" aria-hidden="true"><polygon class="fill-white" points="235.3,702.1 295.9,774.9 340.4,653.4" /><polygon class="fill-[#d3bfff]" points="235.3,702.1 366.4,518.2 483.2,587.2" /><polygon class="fill-white" points="267.4,157.4 40.4,325.6 483.2,587.2" /><polygon class="fill-[#d3bfff]" points="414.7,450.6 789.8,502.8 483.2,587.2" /><polygon class="fill-white" points="414.7,450.6 841.4,309.4 586.5,474.5" /><polygon class="fill-[#d3bfff]" points="414.7,450.6 697.5,195.2 589.5,392.7" /></svg>
 					<span>Talon</span>
 				</a>
 				{#if is_home(route)}
-					<nav aria-label="Site" class="flex">
+					<nav aria-label="Site" class="-mr-3 flex sm:mr-0">
 						<a href="/about" class={"inline-flex ${nav_link}"}>About</a>
-						<a href="https://github.com/roc-talon/talon#readme" class={"inline-flex ${nav_link}"}>Guide</a>
-						<a href="https://github.com/roc-talon/talon" class={"inline-flex ${nav_link}"}>GitHub</a>
+						<a href="/publish" class={"inline-flex ${nav_link}"}>Publish</a>
+						<a href="https://github.com/roc-talon/talon#readme" class={"inline-flex ${nav_link}"}>GitHub</a>
 					</nav>
 				{/if}
 			</div>
@@ -156,7 +156,8 @@ init = |seed| {
 				<nav aria-label="Site" class="-mr-3 ml-auto flex">
 					<a href="/search?kind=packages" class={"hidden lg:inline-flex ${nav_link}"}>Packages</a>
 					<a href="/search?kind=platforms" class={"hidden lg:inline-flex ${nav_link}"}>Platforms</a>
-					<a href="https://github.com/roc-talon/talon" class={"inline-flex ${nav_link}"}>GitHub</a>
+					<a href="/publish" class={"inline-flex ${nav_link}"}>Publish</a>
+					<a href="https://github.com/roc-talon/talon#readme" class={"inline-flex ${nav_link}"}>GitHub</a>
 				</nav>
 			{/if}
 		</div>

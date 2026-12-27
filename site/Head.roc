@@ -27,6 +27,9 @@ Head :: [].{
 	about_text : Str
 	about_text = "About Talon, the package manager and compiler manager for Roc: what its registry indexes and how to publish your package."
 
+	publish_text : Str
+	publish_text = "How to publish a Roc package, platform or app so that Talon can install it: the steps for GitHub, Codeberg, GitLab, SourceHut and other git hosts."
+
 	pkg_text : Api.Pkg -> Str
 	pkg_text = |p| {
 		c = p.card
@@ -44,17 +47,17 @@ Head :: [].{
 	sitemap_max : U64
 	sitemap_max = 50000
 
-	## S-106: the sitemap. The home page and /about first, then each listed package in the order of the catalogue, cut at `sitemap_max` URLs in all.
+	## S-106, S-130: the sitemap. The home page, /about and /publish first, then each listed package in the order of the catalogue, cut at `sitemap_max` URLs in all.
 	## `<lastmod>` is the publish date of the shown version. It is left out when the date is not known (0).
 	sitemap : Str, Catalog.Data, (U64 -> Str) -> Str
 	sitemap = |site, data, date| {
-		pages = data.entries.keep_if(Catalog.listed).take_first(Head.sitemap_max - 2).map(
+		pages = data.entries.keep_if(Catalog.listed).take_first(Head.sitemap_max - 3).map(
 			|p| {
 				mod = if (p.published_at == 0) "" else "<lastmod>${date(p.published_at)}</lastmod>"
 				"<url><loc>${Head.escape("${site}${Make.path_of(p)}")}</loc>${mod}</url>"
 			},
 		)
-		"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>${Head.escape(site)}/</loc></url>\n<url><loc>${Head.escape(site)}/about</loc></url>\n${Str.join_with(pages, "\n")}\n</urlset>\n"
+		"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>${Head.escape(site)}/</loc></url>\n<url><loc>${Head.escape(site)}/about</loc></url>\n<url><loc>${Head.escape(site)}/publish</loc></url>\n${Str.join_with(pages, "\n")}\n</urlset>\n"
 	}
 
 	## S-107: llms.txt (llmstxt.org): H1, a blockquote, then sections of links. The facts are those of the README and of /about.
@@ -75,6 +78,7 @@ Head :: [].{
 			"- [README](https://github.com/roc-talon/talon#readme): features, commands and install options.",
 			"- [package.toml](https://github.com/roc-talon/talon/blob/main/docs/package-metadata.md): the description, tags, licence and docs link of a package.",
 			"- [About](${o.site}/about): what the registry indexes and how to publish a package.",
+			"- [Publish](${o.site}/publish): what a release needs on each host: GitHub, Codeberg, GitLab, SourceHut and other git hosts.",
 			"",
 			"## Registry",
 			"",

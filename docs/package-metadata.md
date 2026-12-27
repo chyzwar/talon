@@ -35,6 +35,7 @@ All keys are optional. A key that is missing or not valid comes from GitHub (the
 Give the file to `roc bundle` after `main.roc`, so that it is at the root of the archive, next to `main.roc`:
 
 ```sh
+mkdir -p dist
 roc bundle core/main.roc core/package.toml --output-dir dist
 roc bundle adapters/basic-cli/main.roc adapters/basic-cli/package.toml --output-dir dist
 ```

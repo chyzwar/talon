@@ -125,7 +125,7 @@ is_empty = |s| match s {
 							<li class="bg-sheet"><a href="/search?kind=platforms" class="focus-ring flex h-full flex-col gap-1 p-6 hover:bg-hollow"><span class="font-title text-xl font-bold text-link">Browse platforms</span><span class="text-muted">All of them, newest first</span></a></li>
 							<li class="bg-sheet"><a href={"https://github.com/${Search.to_url({ ..Search.default_query, q: "${r.query.q} language:Roc" }).drop_prefix("/")}&type=repositories"} class="focus-ring flex h-full flex-col gap-1 p-6 hover:bg-hollow"><span class="font-title text-xl font-bold text-link">Search GitHub</span><span class="text-muted">For Roc code that is not in the registry</span></a></li>
 						</ul>
-						<p class="mt-8 max-w-prose text-muted">Is it your package? <a href="https://github.com/roc-talon/talon#for-package-authors-in-github-actions" class="link">Publish it with <code class="font-mono text-[0.9375rem]">tln publish</code></a>.</p>
+						<p class="mt-8 max-w-prose text-muted">Is it your package? <a href="/publish" class="link">See how to publish it</a>.</p>
 					</div>
 				{:else if r.found.items.is_empty()}
 					<p class="max-w-prose text-lg text-muted">{if (r.found.total == 0) "There are results of another kind." else "This page is after the last one."} <a href={if (r.found.total == 0) Look.with_kind(r.query, All) else Look.with_page(r.query, 1)} class="link">{if (r.found.total == 0) "Show all ${r.found.all.to_str()}" else "Go to the first page"}</a></p>
