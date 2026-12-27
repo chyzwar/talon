@@ -1,0 +1,2 @@
+tln: error[network]: codeberg.org gave a next page outside https://codeberg.org/api/v1 (host codeberg.org.evil.example) for https://codeberg.org/api/v1/repos/acme/text/releases?limit=50
+tln: error[network]: codeberg.org answered 301 for https://codeberg.org/api/v1/repos/acme/text/releases?limit=50

@@ -1,0 +1,6 @@
+HOME={w}/home
+TALON_NOW=2026-10-15T12:00:00Z
+TALON_REGISTRY=direct
+TALON_TOKEN_CODEBERG=test-token-cb-var
+GITHUB_TOKEN=test-token-gh-var
+GH_TOKEN=test-token-gh-var2

@@ -1,0 +1,8 @@
+== upgrade jb --file p1/main.roc
+exit 12
+== outdated --file p1/main.roc
+$PROJECT/p1/main.roc
+  package  current  wanted  latest  compiler range
+  cored    1.0.0    1.2.0   1.2.0   none known
+  jb       1.0.0    1.1.0   1.1.0   none known
+exit 0

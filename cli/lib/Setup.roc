@@ -1,6 +1,7 @@
 import Args
 import Db
 import Fail
+import HostsJson
 import JsonDoc
 import Projects
 import SetupText
@@ -30,7 +31,7 @@ Setup :: [].{
 	CheckRead : { path : Str, text : Try(Str, [NotFound, Denied, Other(Str)]) }
 
 	## R-IS6: what `tln setup --check` read. `db.version` is the result of `Fx.db_user_version!` (0 for a missing file).
-	CheckFacts : { tools : Setup.CheckRead, share : Setup.CheckRead, projects : Setup.CheckRead, db : { path : Str, version : Try(U64, Db.Err) } }
+	CheckFacts : { tools : Setup.CheckRead, share : Setup.CheckRead, hosts ?: Setup.CheckRead, projects : Setup.CheckRead, db : { path : Str, version : Try(U64, Db.Err) } }
 
 	## R-IS6: the state of one file. `Fine` is a file that was read, `Missing` a file that is not there (a `compat.db` of version 0 is `Missing`).
 	Finding : { file : Str, state : [Fine, Missing, Fault({ fail : Fail, problem : [NewerFormat(U64), NotParsed, Unreadable] })] }
@@ -61,8 +62,8 @@ Setup :: [].{
 		many => Err(Fail.new(Usage, "tln setup takes no operand, got ${many.len().to_str()}"))
 	}
 
-	## R-IS6, R-TF3, R-TF6 (slice 287, Design Q681, Q687, Q688 C2): the state of each file of `tln setup --check`, in the order `tools.json`, `share.json`, `projects.json`, `compat.db`.
-	## A JSON file is read with `TalonFile.open` only (no other member is looked at).
+	## R-IS6, R-TF3, R-TF6 (slice 287, Design Q681, Q687, Q688 C2): the state of each file of `tln setup --check`, in the order `tools.json`, `share.json`, `hosts.json` (slice 353f, R-HO8: only when `hosts` is there), `projects.json`, `compat.db`.
+	## A JSON file is read with `TalonFile.open` only (no other member is looked at). `hosts.json` is read with `HostsJson.read`, as each command that needs a token does.
 	##
 	## | Read | Result |
 	## | --- | --- |
@@ -88,12 +89,13 @@ Setup :: [].{
 			Err(TooNew(n)) => newer_db(n)
 			Err(_) => unreadable(db)
 		}
-		[
-			json_finding(facts.tools, ToolsJson.format),
-			json_finding(facts.share, ShareJson.format),
-			json_finding(facts.projects, Projects.format),
-			db_finding,
-		]
+		hosts = match facts.?hosts {
+			Ok(got) => [hosts_finding(got)]
+			Err(_) => []
+		}
+		[json_finding(facts.tools, ToolsJson.format), json_finding(facts.share, ShareJson.format)]
+			.concat(hosts)
+			.concat([json_finding(facts.projects, Projects.format), db_finding])
 	}
 
 	## R-IS6: the faults of `Setup.findings`, one `Fail` for each file with a fault, in the order of the files. No fault: the empty list.
@@ -509,6 +511,19 @@ json_finding = |read, newest| match read.text {
 			}
 			{ file: read.path, state: Fault({ fail, problem }) }
 		}
+	}
+}
+
+# Slice 353f (R-HO8): `json_finding`, and a file that `HostsJson.read` does not take is `NotParsed`.
+hosts_finding : Setup.CheckRead -> Setup.Finding
+hosts_finding = |read| {
+	found = json_finding(read, HostsJson.format)
+	match (found.state, read.text) {
+		(Fine, Ok(text)) => match HostsJson.read({ path: read.path, text }) {
+			Ok(_) => found
+			Err(fail) => { file: read.path, state: Fault({ fail, problem: NotParsed }) }
+		}
+		_ => found
 	}
 }
 

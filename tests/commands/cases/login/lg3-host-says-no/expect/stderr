@@ -1,0 +1,9 @@
+tln: error[network]: codeberg.org refused the token. No token was stored
+tln: error[network]: codeberg.org answered 500 for https://codeberg.org/api/v1/user. No token was stored
+tln: error[network]: cannot reach https://codeberg.org/api/v1/user: no answer in 20 s. No token was stored
+tln: error[network]: codeberg.org answered 302 for https://codeberg.org/api/v1/user. No token was stored
+tln: error[network]: codeberg.org limits requests. tln sends it no request until 2026-10-15T12:09:00Z. No token was stored
+tln: error[network]: git.pub.solar sent a web page in place of data (a bot check or a login page). tln does not solve it, and sends it no request until 2026-10-15T12:10:00Z. No token was stored
+tln: error[network]: git.pub.solar sent a web page in place of data (a bot check or a login page). tln does not solve it, and sends it no request until 2026-10-15T12:10:00Z
+tln: error[network]: github.com refused the token. No token was stored
+tln: error[network]: github.com answered 403 for https://api.github.com/rate_limit. No token was stored

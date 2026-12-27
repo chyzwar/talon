@@ -1,3 +1,4 @@
 R-HO14 R-HO13 R-T13 R-B7 R-B8 R-E6 R-LF4 (slice 353e, Q762-6): codeberg.org answers 429. The tool `foo` of codeberg.org and the tool `gfoo` of github.com are installed. Only the wait file of the host is written.
 Run 1: `tool update`: exit 15; the tool of github.com does not move also (all tools are planned before a build). Run 2: `tool update foo`: the same text, no request. Run 3: `tool update gfoo`: codeberg.org is not asked; the tool moves.
 Run 4: `x codeberg:acme/foo`: the installed tool runs, with the note of a check that was not made. Run 5: `x codeberg:acme/two`: no installed or cached build: exit 15. Run 6: `tool install codeberg:acme/two`: exit 15.
+The text of a limit has the login hint (slice 353f, Q763-3): no token was set.

@@ -3,9 +3,11 @@ import Fail
 import Fx
 import Github
 import Host
+import HostToken
 import Ident
 import Item
 import JsonDoc
+import Login
 import Net
 import Registry
 import Roots
@@ -139,11 +141,12 @@ HostApi :: [].{
 	list! : Fx, { net : Net.Settings, host : Host, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool } => Try({ pages : List(Str), source : [Live, Cached(U64), Missing] }, Fail)
 	list! = |fx, facts| match facts.host.kind {
 		Github => Github.releases!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })
-		Forgejo => HostApi.releases!(fx, { host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })
+		Forgejo => HostApi.releases!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })
 	}
 
 	## The release list of one repository. The arguments, the result and the steps are those of `Github.releases!`, with the changes of section 4 of the slice file. `now` is the real clock, for the age of a page.
-	releases! : Fx, { host : Host, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool, pages ?: U64 } => Try({ pages : List(Str), source : [Live, Cached(U64), Missing] }, Fail)
+	## Slice 353f: `net` has the variables for the token (`HostToken.find!`). With no `net` no token source is read, the requests have no token, and the text of a limit has no login hint. Each command calls `list!`, which always gives `net`.
+	releases! : Fx, { net ?: Net.Settings, host : Host, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool, pages ?: U64 } => Try({ pages : List(Str), source : [Live, Cached(U64), Missing] }, Fail)
 	releases! = |fx, facts| {
 		name = Host.name_of({ host: facts.host, repo: "${facts.owner}/${facts.repo}", shown: Err(None) })
 		dir = match HostApi.index_dir({ roots: facts.roots, host: facts.host, owner: facts.owner, repo: facts.repo }) {
@@ -154,7 +157,7 @@ HostApi :: [].{
 			[Ok(entries)] => entries
 			_ => []
 		}
-		run = { host: facts.host, roots: facts.roots, name, now: facts.now, offline: facts.offline, dir, listing, limit: facts.?pages ?? 0 }
+		run = { net: facts.?net.map_err(|_| None), host: facts.host, roots: facts.roots, name, now: facts.now, offline: facts.offline, dir, listing, limit: facts.?pages ?? 0 }
 		first = HostApi.list_url({ host: facts.host, owner: facts.owner, repo: facts.repo })
 		state = pages_from!(fx, run, { pages: [], writes: [], oldest: Err(None) }, 1, first)?
 		if !state.writes.is_empty() {
@@ -173,7 +176,7 @@ HostApi :: [].{
 
 	## Slice 353c (R-DI8, R-HO12 to R-HO16): the `.roc-version` hint of a tag. The steps, the cache file and the result are those of `Github.hint!`, with `hint_file` and `hint_url`. Before the request: `waits!`. A host that waits, and an answer that stops the host (`hint_stop`, with its wait file), are a failure of kind `Network`: nothing is kept.
 	## The caller (`PickLoop.hints!`) takes a failure as no hint, so it does not stop the command.
-	hint! : Fx, { host : Host, roots : Roots, owner : Str, repo : Str, tag : Str, offline : Bool } => Try(Try(Str, [NoHint]), Fail)
+	hint! : Fx, { net : Net.Settings, host : Host, roots : Roots, owner : Str, repo : Str, tag : Str, offline : Bool } => Try(Try(Str, [NoHint]), Fail)
 	hint! = |fx, facts| Github.hint_with!(
 		fx,
 		{
@@ -182,12 +185,12 @@ HostApi :: [].{
 			url: HostApi.hint_url({ host: facts.host, owner: facts.owner, repo: facts.repo, tag: facts.tag }),
 			offline: facts.offline,
 		},
-		|url| ask!(fx, { host: facts.host, roots: facts.roots }, { url, etag: Err(None), stop_of: HostApi.hint_stop }),
+		|url| ask!(fx, { net: Ok(facts.net), host: facts.host, roots: facts.roots }, { url, etag: Err(None), stop_of: HostApi.hint_stop }),
 	)
 
-	## Slice 353g (R-HO21, R-HO12 to R-HO16): the one request for the commit of a ref (`GitRef.commit_url`). The answer is for `GitRef.commit_of`.
-	commit! : Fx, { host : Host, roots : Roots, url : Str } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
-	commit! = |fx, facts| ask!(fx, { host: facts.host, roots: facts.roots }, { url: facts.url, etag: Err(None), stop_of: HostApi.stop })
+	## Slice 353g (R-HO21, R-HO12 to R-HO16): the one request for the commit of a ref (`GitRef.commit_url`). The answer is for `GitRef.commit_of`. Slice 353f: `net` has the variables for the token.
+	commit! : Fx, { net : Net.Settings, host : Host, roots : Roots, url : Str } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
+	commit! = |fx, facts| ask!(fx, { net: Ok(facts.net), host: facts.host, roots: facts.roots }, { url: facts.url, etag: Err(None), stop_of: HostApi.stop })
 }
 
 # An answer of a host and the time of the request.
@@ -265,7 +268,7 @@ empty_windows = |headers| headers
 		},
 	)
 
-Run : { host : Host, roots : Roots, name : Str, now : U64, offline : Bool, dir : Str, listing : List({ name : Str, is_dir : Bool, mtime : U64 }), limit : U64 }
+Run : { net : Try(Net.Settings, [None]), host : Host, roots : Roots, name : Str, now : U64, offline : Bool, dir : Str, listing : List({ name : Str, is_dir : Bool, mtime : U64 }), limit : U64 }
 
 State : { pages : List(Str), writes : List({ path : Str, content : Str }), oldest : Try(U64, [None]) }
 
@@ -283,7 +286,7 @@ pages_from! = |fx, run, state, n, url| {
 				Revalidate(e) => Ok(e)
 				_ => Err(None)
 			}
-			answer = ask!(fx, { host: run.host, roots: run.roots }, { url, etag, stop_of: HostApi.stop })?
+			answer = ask!(fx, { net: run.net, host: run.host, roots: run.roots }, { url, etag, stop_of: HostApi.stop })?
 			files = Github.page_files({ dir: run.dir, n })
 			match Github.page_answer({ base: run.host.api, files, cached, etag, answer }) {
 				Ok(got) => next_page!(fx, run, { ..state, pages: state.pages.append(got.body), writes: state.writes.concat(got.writes) }, n, got.next)
@@ -302,23 +305,34 @@ next_page! = |fx, run, state, n, next| match next {
 	Err(None) => Ok(state)
 }
 
-# One request, when the host does not wait (R-HO14). An answer that stops the host goes to the wait file. There is no token before slice 353f, and no second try.
+# One request, when the host does not wait (R-HO14). An answer that stops the host goes to the wait file. There is no second try.
+# Slice 353f (R-HO7, R-HO11): first the token of the host (`HostToken.find!`), then the wait file. A 401 to a request with a token comes before `stop_of`: the token is the problem, also when the body is a web page. The text of a limit has the login hint when there is no token.
 # `stop_of` is `HostApi.stop` for the release list, `HostApi.hint_stop` for a hint.
-ask! : Fx, { host : Host, roots : Roots }, { url : Str, etag : Try(Str, [None]), stop_of : (Answer -> Try(HostApi.Stop, [None])) } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
+ask! : Fx, { net : Try(Net.Settings, [None]), host : Host, roots : Roots }, { url : Str, etag : Try(Str, [None]), stop_of : (Answer -> Try(HostApi.Stop, [None])) } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
 ask! = |fx, at, asked| {
 	url = asked.url
 	stop_of = asked.stop_of
-	stopped = |stop| Fail.new(Network, HostApi.stop_text({ host: at.host, stop }))
+	used = match at.net {
+		Ok(net) => HostToken.find!(fx, { host: at.host, net, roots: at.roots })?
+		Err(None) => Err(None)
+	}
+	stopped = |stop| {
+		hint = if (stop.why == Limit and at.net.is_ok() and used.is_err()) Login.hint(at.host) else ""
+		Fail.new(Network, "${HostApi.stop_text({ host: at.host, stop })}${hint}")
+	}
 	waits = HostApi.waits!(fx, { roots: at.roots, hosts: [at.host] })
 	match waits.held {
 		[{ stop, .. }, ..] => Err(stopped(stop))
-		[] => match fx.http_get!({ url, headers: Net.headers({ token: Err(None), etag: asked.etag }) }) {
+		[] => match fx.http_get!({ url, headers: Net.headers({ token: HostToken.header(used), etag: asked.etag }) }) {
 			Err(why) => Err(Github.network_failure({ url, why }))
-			Ok(answer) => match stop_of({ status: answer.status, headers: answer.headers, body: answer.body, now: waits.now }) {
-				Err(None) => Ok(answer)
-				Ok(stop) => {
-					HostApi.keep_stops!(fx, { roots: at.roots, stops: [{ host: at.host, stop }] })
-					Err(stopped(stop))
+			Ok(answer) => {
+				HostToken.check_answer({ host: at.host, used, status: answer.status })?
+				match stop_of({ status: answer.status, headers: answer.headers, body: answer.body, now: waits.now }) {
+					Err(None) => Ok(answer)
+					Ok(stop) => {
+						HostApi.keep_stops!(fx, { roots: at.roots, stops: [{ host: at.host, stop }] })
+						Err(stopped(stop))
+					}
 				}
 			}
 		}

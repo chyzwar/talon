@@ -196,6 +196,8 @@ candidates = |prefix| match prefix {
 		("yank", []),
 		("move", []),
 		("share", []),
+		("login", []),
+		("logout", []),
 		("help", []),
 	]
 	["roc", "channel"] => [("add", []), ("remove", ["rm"]), ("list", ["ls"])]
@@ -458,7 +460,7 @@ top_level = |word| {
 		_ => level_form("", word)
 	}
 	# Slice 289 (R-CM28): `call` is a command. It is not in the hints (`candidates`, R-SY26).
-	known = ["call", "init", "install", "remove", "update", "upgrade", "outdated", "why", "probe", "list", "patch", "verify", "path", "run", "x", "publish", "audit", "roc", "tool", "cache", "setup", "yank", "move", "share"]
+	known = ["call", "init", "install", "remove", "update", "upgrade", "outdated", "why", "probe", "list", "patch", "verify", "path", "run", "x", "publish", "audit", "roc", "tool", "cache", "setup", "yank", "move", "share", "login", "logout"]
 	if (known.contains(long)) Ok(long) else Err(NotCommand)
 }
 
@@ -526,6 +528,7 @@ allows = |cmd, flag| {
 		"--ignore" => cmd == "audit"
 		"--tool" => one_of(["install", "remove", "update", "upgrade", "yank"])
 		"--each" | "--keep-going" => cmd == "run"
+		"--token-stdin" => cmd == "login"
 		_ => Bool.False
 	}
 }

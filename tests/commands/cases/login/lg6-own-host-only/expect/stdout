@@ -1,0 +1,26 @@
+== outdated --file u1/main.roc
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               none known
+  text     1.0.0    1.1.0   2.0.0 (new series)  none known
+  csv      0.2.0    0.2.3   0.2.3               none known
+exit 0
+== verify --no-check --file u1/main.roc env:TALON_REGISTRY=direct
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+  ~ csv: pubsolar:acme/csv 0.2.0 -> 0.2.3
+verified: the tuple passes. No project file was written.
+exit 0
+== outdated --file u1/main.roc env:TALON_REGISTRY=direct
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+exit 0
+== outdated --file u1/main.roc env:TALON_REGISTRY=direct
+exit 15
+== outdated --file u1/main.roc env:TALON_REGISTRY=direct
+exit 15

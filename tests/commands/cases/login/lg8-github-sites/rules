@@ -1,0 +1,2 @@
+R-HO7 R-HO11 R-RG3 R-RG4 R-R3 R-PUB2 (slice 353f): each place that sends a request to the GitHub API uses the token of hosts.json, and gh is not asked: the commit of `roc install --git`, the commit of `tool install --git`, the release list and the default branch of `tool install` (direct), the check for a private repository (with a registry), the release of `publish`.
+Runs 1 to 5: the repositories are not there. Runs 6 to 10: 401: exit 15 with the source.

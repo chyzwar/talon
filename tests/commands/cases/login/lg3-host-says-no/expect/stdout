@@ -1,0 +1,25 @@
+== login codeberg --token-stdin
+exit 15
+== login codeberg --token-stdin
+exit 15
+== login codeberg --token-stdin
+exit 15
+== login codeberg --token-stdin
+exit 15
+== login codeberg --token-stdin
+exit 15
+== login codeberg --token-stdin
+The token of codeberg.org is stored in $HOME/.local/share/talon/hosts.json
+exit 0
+== login pubsolar --token-stdin
+exit 15
+== login pubsolar --token-stdin
+exit 15
+== login codefloe --token-stdin
+The token of codefloe.com is stored in $HOME/.local/share/talon/hosts.json
+exit 0
+== login github --token-stdin
+exit 15
+== login github --token-stdin --json
+{"schema":1,"command":"login","ok":false,"data":null,"error":{"kind":"network","code":15,"message":"github.com answered 403 for https://api.github.com/rate_limit. No token was stored"}}
+exit 15

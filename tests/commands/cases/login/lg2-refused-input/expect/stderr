@@ -1,0 +1,14 @@
+tln: error[usage]: tln login codeberg needs a terminal to ask for the token. Or pass --token-stdin, and give the token on stdin
+tln: error[usage]: tln login codeberg needs a terminal to ask for the token. Or pass --token-stdin, and give the token on stdin
+tln: error[usage]: the token is empty
+tln: error[usage]: the token has a space, a line end or another character that no token has
+tln: error[usage]: the token has a space, a line end or another character that no token has
+tln: error[usage]: the token has a space, a line end or another character that no token has
+tln: error[usage]: the token has a space, a line end or another character that no token has
+tln: error[usage]: the host is not one that tln knows. The hosts are github, codeberg, pubsolar, codefloe
+tln: error[usage]: tln login takes one host at most. A token is never a word of the command: use the prompt or --token-stdin
+tln: error[usage]: flag '--token' takes no value
+tln: error[usage]: --token-stdin needs a host: tln login <host> --token-stdin
+tln: error[network]: tln login needs the network, and --offline is set
+tln: error[usage]: TALON_GITHUB_API is set, so tln reads and sends no token of github.com
+tln: error[usage]: tln logout takes one host: tln logout <host>

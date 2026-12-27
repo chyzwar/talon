@@ -65,7 +65,7 @@ SetupFlow :: [].{
 	}
 }
 
-# `tln setup --check` (slice 287, R-IS6, Design Q681, Q687, Q688): `env_all!`, `Roots.of_run!`, one `read_files!` of `tools.json`, `share.json` and `projects.json`, then `db_user_version!` of `compat.db`.
+# `tln setup --check` (slice 287, R-IS6, Design Q681, Q687, Q688): `env_all!`, `Roots.of_run!`, one `read_files!` of `tools.json`, `share.json`, `hosts.json` and `projects.json`, then `db_user_version!` of `compat.db`.
 # No lock, no write, no prompt. `Setup.findings` decides. Each fault is one stderr line `tln: error[<kind>]: <message>`, in the order of the files; the exit code is `Setup.check_exit`.
 # With `--json` (R-J2): the same stderr lines, and the envelope on stdout (`Setup.check_fail` or `Setup.check_data`).
 # A `compat.db` that exists with `user_version` 0 (no schema yet) is `missing` in the `--json` data: `db_user_version!` gives 0 for it and for a missing file alike (accepted, slice 287).
@@ -75,14 +75,14 @@ check! = |fx, args| {
 	match Roots.of_run!(fx, env) {
 		Err(fail) => Common.failed!(fx, args, fail)
 		Ok(roots) => {
-			paths = [Roots.item(roots, ToolsJson), Roots.item(roots, ShareJson), Roots.item(roots, ProjectsJson)]
+			paths = [Roots.item(roots, ToolsJson), Roots.item(roots, ShareJson), Roots.item(roots, HostsJson), Roots.item(roots, ProjectsJson)]
 			reads = fx.read_files!(paths)
 			read_of = |i| {
 				path = paths.get(i) ?? ""
 				{ path, text: reads.get(i) ?? Err(Other("no result")) }
 			}
 			db = Roots.item(roots, CompatDb)
-			found = Setup.findings({ tools: read_of(0), share: read_of(1), projects: read_of(2), db: { path: db, version: fx.db_user_version!(db) } })
+			found = Setup.findings({ tools: read_of(0), share: read_of(1), hosts: read_of(2), projects: read_of(3), db: { path: db, version: fx.db_user_version!(db) } })
 			faults = found.keep_oks(
 				|finding| match finding.state {
 					Fault(fault) => Ok(fault.fail)

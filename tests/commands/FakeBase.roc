@@ -7,6 +7,31 @@ FakeBase :: [].{
 	log! : Str, Str => {}
 	log! = |w, line| append!("${w}/out/calls.log", "${line}\n")
 
+	## Slice 353f (R-HO11): a header value for the log. The word that starts with `test-token-` is replaced by the name of its source (the doc of `FakeFx`). Another value stays.
+	shown! : Str, Str => Str
+	shown! = |w, value| match value.split_on(" ").find_first(|word| word.starts_with("test-token-")) {
+		Err(_) => value
+		Ok(token) => {
+			var_row = lines(read_or_empty!("${w}/fx/env")).find_first(|l| l.contains("=${token}") and l.ends_with(token))
+			var $stores = ""
+			for dir in [".local/share", "d2", "d3", "d4", "d5"] {
+				$stores = $stores.concat(read_or_empty!("${w}/home/${dir}/talon/hosts.json"))
+			}
+			stored = $stores.split_on("\"token\":\"${token}\"")
+			source = match var_row {
+				Ok(row) => "token from ${row.split_on("=").first() ?? ""}"
+				Err(_) => match stored {
+					[before, _, ..] => {
+						names = before.split_on("\":{")
+						"token of ${(names.get(names.len().minus_saturated(2)) ?? "").split_on("\"").last() ?? ""} from hosts.json"
+					}
+					_ => if (read_or_empty!("${w}/fx/jobs").contains(token)) "token from gh" else "token that was typed"
+				}
+			}
+			value.replace_each(token, "<${source}>")
+		}
+	}
+
 	## The text of a file, or the empty text when it cannot be read.
 	read_or_empty! : Str => Str
 	read_or_empty! = |path| match Path.read_utf8!(Path.utf8(path)) {

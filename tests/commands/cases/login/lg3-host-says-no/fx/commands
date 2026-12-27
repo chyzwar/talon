@@ -1,0 +1,15 @@
+# codeberg.org: 401, 500, no answer, a redirect, 429, then 200 while it waits.
+login codeberg --token-stdin
+login codeberg --token-stdin
+login codeberg --token-stdin
+login codeberg --token-stdin
+login codeberg --token-stdin
+login codeberg --token-stdin
+# git.pub.solar: a web page (403), then no request.
+login pubsolar --token-stdin
+login pubsolar --token-stdin
+# codefloe.com: 403 for the scope.
+login codefloe --token-stdin
+# github.com: 401, then the rate limit.
+login github --token-stdin
+login github --token-stdin --json

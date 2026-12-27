@@ -1,0 +1,4 @@
+# The source archive (`source.tar.gz`), `roc unbundle` of the platform, curl.
+unbundle CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst	0	-	-	dir:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA;copy:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc={w}/fx/src/platform.src
+source.tar.gz -C	0	-	-	copy:{dir}/main.roc={w}/fx/src/app.src;dir:{dir}/apps/cli;copy:{dir}/apps/cli/main.roc={w}/fx/src/app.src
+curl --fail	0	-	-	file:{out}

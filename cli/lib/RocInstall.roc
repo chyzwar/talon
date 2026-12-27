@@ -1102,7 +1102,7 @@ named_offer! = |fx, run| {
 		Ok(parts) => (parts.before, parts.after)
 		Err(_) => ("", "")
 	}
-	body = match Github.tag!(fx, { net, owner, repo, tag: run.id, now: run.real })? {
+	body = match Github.tag!(fx, { net, roots: run.roots, owner, repo, tag: run.id, now: run.real })? {
 		Ok(text) => text
 		Err(NotFound) => return Err(run.absent ?? Nightlies.failure(NoMatch(run.id)))
 	}

@@ -1,6 +1,8 @@
 import Clock
 import Fail
 import Fx
+import Host
+import HostToken
 import Ident
 import Item
 import JsonDoc
@@ -323,7 +325,7 @@ Github :: [].{
 	## | 3 | `Use`: the cached body. `Fetch` and `Revalidate`: one `http_get!` with `Net.headers` (the token is resolved before the first request, below) and the `ETag` of the cache for `Revalidate`. 200: the new body, `meta_text` with the new ETag (the header `ETag`, any case) and the `Link` next. 304 (only after `Revalidate`): the cached body and its `next`. A rate limit (`rate_limit`): `rate_limit_failure`. An error of the call: `network_failure`. Any other status: `status_failure`. |
 	## | 4 | After the last page (no `next`), with no failure: one `write_atomic!` for all pages that changed: for each page the body (200 only, and only when the body is a JSON array: G3) and then the meta (200 with such a body, and 304: the same text, to renew the time of the page). No call when no page changed. A failure at any step writes nothing (R-DI13). |
 	##
-	## The token (R-RG3): before the first `http_get!`, and only then, `Net.token`. For `AskGh`: one `programs!(["gh"])`, and when `gh` is there one `spawn_all!({ jobs: [{ argv: ["gh", "auth", "token"], cwd: Err(Inherit) }], limit: 1, watch: Err(None) })`, read by `Net.token_from_gh`. `Test` and `Env` make no call. The token is for the list requests only (R-DI9: not for `.roc-version`, not for an archive).
+	## The token (R-RG3, R-HO7): before the first `http_get!`, and only then, one `HostToken.find!` (its doc has the calls). A 401 to a request with it is `HostToken.check_answer`. The token is for the list requests only (R-DI9: not for `.roc-version`, not for an archive).
 	releases! : Fx, { net : Net.Settings, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool, pages ?: U64 } => Try({ pages : List(Str), source : [Live, Cached(U64), Missing] }, Fail)
 	releases! = |fx, facts| {
 		state = fetch!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, limit: facts.?pages ?? 0, audit: Bool.False })?
@@ -394,16 +396,17 @@ Github :: [].{
 		Err(_) => Err(NoHint)
 	}
 
-	## Slice 269b (RQ9 (a), Q647, B7): the answer of one named tag: `GET <api>/repos/<owner>/<repo>/releases/tags/<tag>`. No cache page, no ETag. The token is that of the list requests (R-RG3: `token_of!`).
+	## Slice 269b (RQ9 (a), Q647, B7): the answer of one named tag: `GET <api>/repos/<owner>/<repo>/releases/tags/<tag>`. No cache page, no ETag. The token is that of the list requests (R-RG3, R-HO7: `HostToken.find!`).
 	## 200 gives `Ok(Ok(body))`, 404 gives `Ok(Err(NotFound))`. A rate limit: `rate_limit_failure`. No answer: `network_failure`. Any other status: `status_failure`.
-	tag! : Fx, { net : Net.Settings, owner : Str, repo : Str, tag : Str, now : U64 } => Try(Try(Str, [NotFound]), Fail)
+	tag! : Fx, { net : Net.Settings, roots : Roots, owner : Str, repo : Str, tag : Str, now : U64 } => Try(Try(Str, [NotFound]), Fail)
 	tag! = |fx, facts| {
 		url = "${facts.net.api}/repos/${facts.owner}/${facts.repo}/releases/tags/${facts.tag}"
-		(token, _) = token_of!(fx, facts.net, Unresolved)
-		answer = match fx.http_get!({ url, headers: Net.headers({ token, etag: Err(None) }) }) {
+		used = HostToken.find!(fx, { host: Host.github, net: facts.net, roots: facts.roots })?
+		answer = match fx.http_get!({ url, headers: Net.headers({ token: HostToken.header(used), etag: Err(None) }) }) {
 			Ok(a) => a
 			Err(why) => return Err(Github.network_failure({ url, why }))
 		}
+		HostToken.check_answer({ host: Host.github, used, status: answer.status })?
 		match Github.rate_limit({ status: answer.status, headers: answer.headers, now: facts.now }) {
 			Ok({ reset }) => Err(Github.rate_limit_failure({ reset: reset }))
 			Err(NotLimited) => match answer.status {
@@ -414,16 +417,6 @@ Github :: [].{
 		}
 	}
 
-	## R-RG3 (slice 045: shared with the commit request of `GitInstall`): the token of `gh auth token`. One `programs!(["gh"])`, and when `gh` is there one `spawn_all!` of `gh auth token`.
-	ask_gh! : Fx => Try(Str, [None])
-	ask_gh! = |fx| match fx.programs!(["gh"]) {
-		[Bool.True] => match fx.spawn_all!({ jobs: [{ argv: ["gh", "auth", "token"], cwd: Err(Inherit) }], limit: 1, watch: Err(None) }) {
-			[result] => Net.token_from_gh({ code: result.ended, stdout: result.stdout })
-			_ => Err(None)
-		}
-		_ => Err(None)
-	}
-
 	## The failure for a 404 of the release list (question Q2): kind `Usage` (exit 2), `no GitHub repository <owner>/<repo> (a private repository needs a token)`.
 	missing_repo : { owner : Str, repo : Str } -> Fail
 	missing_repo = |facts| Fail.new(Usage, "no GitHub repository ${facts.owner}/${facts.repo} (a private repository needs a token)")
@@ -431,9 +424,9 @@ Github :: [].{
 
 Entry : { name : Str, is_dir : Bool, mtime : U64 }
 
-Run : { net : Net.Settings, owner : Str, repo : Str, now : U64, offline : Bool, dir : Str, listing : List(Entry), limit : U64, audit : Bool }
+Run : { net : Net.Settings, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool, dir : Str, listing : List(Entry), limit : U64, audit : Bool }
 
-Token : [Unresolved, Resolved(Try(Str, [None]))]
+Token : [Unresolved, Resolved(HostToken.Used)]
 
 State : { pages : List(Str), writes : List({ path : Str, content : Str }), oldest : Try(U64, [None]), token : Token, gone : Bool, moved : Bool }
 
@@ -448,7 +441,7 @@ fetch! = |fx, facts| {
 		[Ok(entries)] => entries
 		_ => []
 	}
-	run = { net: facts.net, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, dir, listing, limit: facts.limit, audit: facts.audit }
+	run = { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, dir, listing, limit: facts.limit, audit: facts.audit }
 	first = Github.list_url({ api: facts.net.api, owner: facts.owner, repo: facts.repo })
 	state = pages_from!(fx, run, { pages: [], writes: [], oldest: Err(None), token: Unresolved, gone: Bool.False, moved: Bool.False }, 1, first)?
 	if !state.writes.is_empty() {
@@ -477,18 +470,11 @@ next_target = |part| {
 	}
 }
 
-# The token of the list requests (R-RG3), asked for once, at the first request.
-token_of! : Fx, Net.Settings, Token => (Try(Str, [None]), Token)
-token_of! = |fx, net, state| match state {
-	Resolved(token) => (token, state)
-	Unresolved => {
-		gh = match net.token {
-			AskGh => Github.ask_gh!(fx)
-			_ => Err(None)
-		}
-		token = Net.token({ plan: net.token, gh })
-		(token, Resolved(token))
-	}
+# The token of the list requests (R-RG3, R-HO7), asked for once, at the first request.
+token_of! : Fx, Run, Token => Try(HostToken.Used, Fail)
+token_of! = |fx, run, state| match state {
+	Resolved(used) => Ok(used)
+	Unresolved => HostToken.find!(fx, { host: Host.github, net: run.net, roots: run.roots })
 }
 
 # The pages from page `n` (at `url`) to the last one.
@@ -507,13 +493,14 @@ pages_from! = |fx, run, state, n, url| {
 				Revalidate(e) => Ok(e)
 				_ => Err(None)
 			}
-			(token, token_state) = token_of!(fx, run.net, state.token)
-			asked = { ..state, token: token_state }
+			used = token_of!(fx, run, state.token)?
+			asked = { ..state, token: Resolved(used) }
 			files = Github.page_files({ dir: run.dir, n })
-			answer = match fx.http_get!({ url, headers: Net.headers({ token, etag }) }) {
+			answer = match fx.http_get!({ url, headers: Net.headers({ token: HostToken.header(used), etag }) }) {
 				Ok(a) => a
 				Err(why) => return Err(Github.network_failure({ url, why }))
 			}
+			HostToken.check_answer({ host: Host.github, used, status: answer.status })?
 			match Github.rate_limit({ status: answer.status, headers: answer.headers, now: run.now }) {
 				Ok({ reset }) => Err(Github.rate_limit_failure({ reset: reset }))
 				# Slice 355: a foreign next page stops before a write and before `limit` stops the paging (`next_page!`).

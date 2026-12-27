@@ -7,7 +7,7 @@ platform
 read_files C:/u1/AppData/Local\talon/tools.json
 list_dirs C:/u1/AppData/Local\roc/toolchains $HOME/u1\.local\bin
 read_files C:/u1/AppData/Local\roc/toolchains/git-ab12cd34/.talon.json C:/u1/AppData/Local\roc/toolchains/link-mine/.talon.json C:/u1/AppData/Local\roc/toolchains/nightly-2026-09-01-abcdef0/.talon.json C:/u1/AppData/Local\roc/toolchains/nightly-2026-10-14-38a3029/.talon.json
-tree_info C:/u1/AppData/Local\talon/bin/tln.exe C:/u1/AppData/Local\talon/bin/foo.exe C:/u1/AppData/Local\roc/toolchains/git-ab12cd34 C:/u1/AppData/Local\roc/toolchains/link-mine C:/u1/AppData/Local\roc/toolchains/nightly-2026-09-01-abcdef0 C:/u1/AppData/Local\roc/toolchains/nightly-2026-10-14-38a3029 C:/u1/AppData/Local\roc/compat-c2 C:/u1/AppData/Local\roc/compat-c1 C:/u1/AppData/Local\roc/toolchains/zig-0.17.0 C:/u1/AppData/Local\roc/talon C:/u1/AppData/Roaming\talon/config.toml C:/u1/AppData/Local\talon/share.json
+tree_info C:/u1/AppData/Local\talon/bin/tln.exe C:/u1/AppData/Local\talon/bin/foo.exe C:/u1/AppData/Local\roc/toolchains/git-ab12cd34 C:/u1/AppData/Local\roc/toolchains/link-mine C:/u1/AppData/Local\roc/toolchains/nightly-2026-09-01-abcdef0 C:/u1/AppData/Local\roc/toolchains/nightly-2026-10-14-38a3029 C:/u1/AppData/Local\roc/compat-c2 C:/u1/AppData/Local\roc/compat-c1 C:/u1/AppData/Local\roc/toolchains/zig-0.17.0 C:/u1/AppData/Local\roc/talon C:/u1/AppData/Roaming\talon/config.toml C:/u1/AppData/Local\talon/share.json C:/u1/AppData/Local\talon/hosts.json
 sha256_file C:/u1/AppData/Local\talon/bin/tln.exe
 sha256_file $HOME/u1\.local\bin/tln.exe
 sha256_file $HOME/u1\.local\bin/roc.exe
@@ -58,7 +58,7 @@ $result = [UIntPtr]::Zero
 [void][Talon.Win32]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
 
   env TALON_BIN_DIR=$HOME/u1\.local\bin
-delete C:/u1/AppData/Local\roc/talon C:/u1/AppData/Roaming\talon/config.toml C:/u1/AppData/Local\talon/share.json
+delete C:/u1/AppData/Local\roc/talon C:/u1/AppData/Roaming\talon/config.toml C:/u1/AppData/Local\talon/share.json C:/u1/AppData/Local\talon/hosts.json
 random
 rename $HOME/u1\.local\bin/roc.exe $HOME/u1\.local\bin/roc.0123456789abcdef.del
 rename $HOME/u1\.local\bin/tln.exe $HOME/u1\.local\bin/tln.0123456789abcdef.del
@@ -79,7 +79,7 @@ platform
 read_files C:/u2/AppData/Local\talon/tools.json
 list_dirs C:/u2/AppData/Local\roc/toolchains $HOME/u2\.local\bin
 read_files C:/u2/AppData/Local\roc/toolchains/git-ab12cd34/.talon.json C:/u2/AppData/Local\roc/toolchains/link-mine/.talon.json C:/u2/AppData/Local\roc/toolchains/nightly-2026-09-01-abcdef0/.talon.json C:/u2/AppData/Local\roc/toolchains/nightly-2026-10-14-38a3029/.talon.json
-tree_info C:/u2/AppData/Local\talon/bin/tln.exe C:/u2/AppData/Local\talon/bin/foo.exe C:/u2/AppData/Local\roc/toolchains/git-ab12cd34 C:/u2/AppData/Local\roc/toolchains/link-mine C:/u2/AppData/Local\roc/toolchains/nightly-2026-09-01-abcdef0 C:/u2/AppData/Local\roc/toolchains/nightly-2026-10-14-38a3029 C:/u2/AppData/Local\roc/compat-c2 C:/u2/AppData/Local\roc/compat-c1 C:/u2/AppData/Local\roc/toolchains/zig-0.17.0 C:/u2/AppData/Local\roc/talon C:/u2/AppData/Roaming\talon/config.toml C:/u2/AppData/Local\talon/share.json
+tree_info C:/u2/AppData/Local\talon/bin/tln.exe C:/u2/AppData/Local\talon/bin/foo.exe C:/u2/AppData/Local\roc/toolchains/git-ab12cd34 C:/u2/AppData/Local\roc/toolchains/link-mine C:/u2/AppData/Local\roc/toolchains/nightly-2026-09-01-abcdef0 C:/u2/AppData/Local\roc/toolchains/nightly-2026-10-14-38a3029 C:/u2/AppData/Local\roc/compat-c2 C:/u2/AppData/Local\roc/compat-c1 C:/u2/AppData/Local\roc/toolchains/zig-0.17.0 C:/u2/AppData/Local\roc/talon C:/u2/AppData/Roaming\talon/config.toml C:/u2/AppData/Local\talon/share.json C:/u2/AppData/Local\talon/hosts.json
 sha256_file C:/u2/AppData/Local\talon/bin/tln.exe
 sha256_file $HOME/u2\.local\bin/tln.exe
 sha256_file $HOME/u2\.local\bin/roc.exe

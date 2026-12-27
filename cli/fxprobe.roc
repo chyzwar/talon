@@ -130,6 +130,13 @@ import RealFx
 ## | --- | --- | --- |
 ## | `db-query <path> <busy_ms> smoke <hash:nightly:target>...` | `db_query!` with `Smoke(keys)` | the `Db.smoke_line` of each row, sorted by the line (no row: `none`), or `err <the error>` |
 ## | `db-write <path> <busy_ms> smoke <hash,nightly,target,outcome>...` | `db_write!` with `Smoke(rows)` (`outcome` is `pass`, `fail`, `hang` or `crash`) | `ok` or `err <the error>` |
+## Slice 353f adds 3 calls (R-HO8, R-HO11, docs/slices/353f-login.md):
+##
+## | Call | Does | Prints |
+## | --- | --- | --- |
+## | `ask-secret <prompt words>` | `ask_secret!` | `secret of <n> bytes`, with ` as typed` when the text is `test-token-1`. `stopped` or `no terminal`. Never the text |
+## | `read-stdin` | `read_stdin!` | `read <the text as a Roc string>`, `too long` or `failed` |
+## | `write-secret <path> <text>` | `write_secret!` | `written`, or `err` |
 main! = |args| {
 	fx = RealFx.make!(args.map(|a| a.display()))
 	match fx.args!() {
@@ -172,6 +179,20 @@ probe! = |fx, call, rest| match (call, rest) {
 	("ask", words) => match fx.ask!(Str.join_with(words, " ")) {
 		Ok(line) => say!(fx, "got ${line}")
 		Err(EndOfInput) => say!(fx, "end of input")
+	}
+	("ask-secret", words) => match fx.ask_secret!(Str.join_with(words, " ")) {
+		Ok(text) => say!(fx, "secret of ${text.count_utf8_bytes().to_str()} bytes${if (text == "test-token-1") " as typed" else ""}")
+		Err(Stopped) => say!(fx, "stopped")
+		Err(NoTerminal) => say!(fx, "no terminal")
+	}
+	("read-stdin", _) => match fx.read_stdin!() {
+		Ok(text) => say!(fx, "read ${Str.inspect(text)}")
+		Err(TooLong) => say!(fx, "too long")
+		Err(Failed(_)) => say!(fx, "failed")
+	}
+	("write-secret", [path, content]) => match fx.write_secret!({ path, content }) {
+		Ok(_) => say!(fx, "written")
+		Err(_) => say!(fx, "err")
 	}
 	("list", dirs) => {
 		results = fx.list_dirs!(dirs)

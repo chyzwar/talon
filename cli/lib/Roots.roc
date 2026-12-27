@@ -164,6 +164,7 @@ Roots := {
 		Bin => Text.join(roots.data, "bin")
 		ToolsJson => Text.join(roots.data, "tools.json")
 		ShareJson => Text.join(roots.data, "share.json")
+		HostsJson => Text.join(roots.data, "hosts.json")
 	}
 }
 

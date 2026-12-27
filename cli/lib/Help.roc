@@ -95,6 +95,8 @@ Help :: [].{
 			"  yank      Yank a release",
 			"  move      Set the successor of a package name",
 			"  share     Show or change the sharing of test results: on, off, login, logout, forget",
+			"  login     Store a token of a code host, or list the token sources",
+			"  logout    Remove the stored token of a code host",
 			"  help      Show this text, or the usage of one command",
 			"",
 			"To update tln itself, run: tln tool update talon",
@@ -142,6 +144,8 @@ spec = |key| {
 		"share login" => one([""], "Log in with GitHub", [])
 		"share logout" => one([""], "Log out", [])
 		"share forget" => one([""], "Remove the results of this machine (or account)", [])
+		"login" => one(["[<host>] FLAGS"], "Store a token of a code host, or list the token sources", ["<host>"])
+		"logout" => one(["<host>"], "Remove the stored token of a code host", ["<host>"])
 		"roc install" => one(["<id>|<ref> FLAGS", "--git <owner/repo@ref>|@<ref> FLAGS"], "Install a compiler: a nightly, a release or a git ref", ["<id>", "<ref>", "<owner/repo@ref>", "@<ref>"])
 		"roc link" => one(["<name> <path> FLAGS"], "Use a local roc build under a name", ["<name> <path>"])
 		"roc use" => one(["<ref> FLAGS"], "Check the project on a compiler and write the roc: pin of the header", ["<ref>"])
@@ -211,6 +215,7 @@ flag_order = [
 	"--tool",
 	"--each",
 	"--keep-going",
+	"--token-stdin",
 ]
 
 # UX16: the forms that are not built are not in the help.
@@ -284,6 +289,7 @@ flag_row = |key, flag| match flag {
 	}
 	"--each" => ("--each", "Run in each workspace directory")
 	"--keep-going" => ("--keep-going", "With --each, go on after a failure")
+	"--token-stdin" => ("--token-stdin", "Read the token from stdin, not from a prompt")
 	_ => (flag, "")
 }
 
@@ -314,6 +320,7 @@ arg_text = |key, label| match label {
 	"<tag>" => "A release tag of this repository"
 	"<old-name>" => "A full name owner/repo"
 	"<item>" => "owner/repo@version:reason"
+	"<host>" => "github, codeberg, pubsolar or codefloe. A token is never a word of the command"
 	"[app|package]" => "The template (default: app)"
 	"[roc]" => "The word roc frees the compiler"
 	_ => ""

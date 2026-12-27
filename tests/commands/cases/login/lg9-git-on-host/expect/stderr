@@ -1,0 +1,4 @@
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building codeberg:acme/gapp git feat/ui@c0ffee12 with nightly-2026-10-14-38a3029
+tln: error[network]: codeberg.org refused the token from hosts.json. Run: tln login codeberg, or tln logout codeberg
+tln: error[network]: codeberg.org refused the token from TALON_TOKEN_CODEBERG. Set another token, or unset TALON_TOKEN_CODEBERG

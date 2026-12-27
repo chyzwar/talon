@@ -1,0 +1,1 @@
+tln: error[usage]: tln login codeberg needs a terminal to ask for the token. Or pass --token-stdin, and give the token on stdin

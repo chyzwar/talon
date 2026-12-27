@@ -1,0 +1,11 @@
+env_all
+list_dirs $HOME/u\.local\bin C:/AppData/Local\talon/bin
+args
+env_all
+read_files C:/AppData/Local\roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>

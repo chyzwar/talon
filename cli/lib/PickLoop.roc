@@ -258,24 +258,24 @@ PickLoop :: [].{
 					_ => {}
 				}
 			}
-			$hints.concat(host_hints!(fx, { roots: facts.roots, offline: facts.offline, hosts: facts.?hosts ?? Bool.False }, pairs))
+			$hints.concat(host_hints!(fx, { net: facts.net, roots: facts.roots, offline: facts.offline, hosts: facts.?hosts ?? Bool.False }, pairs))
 		}
 		Answer(a) => pairs
 			.map(|pair| pair.id)
 			.keep_if(|id| Ident.of_url(id).is_ok())
 			.fold([], |found, id| if (found.contains(id)) found else found.append(id))
 			.keep_oks(|id| ClosureIndex.hint(a.answer, id).map_ok(|compiler| { id, hint: Ok(compiler) }))
-			.concat(host_hints!(fx, { roots: facts.roots, offline: facts.offline, hosts: facts.?hosts ?? Bool.False }, pairs))
+			.concat(host_hints!(fx, { net: facts.net, roots: facts.roots, offline: facts.offline, hosts: facts.?hosts ?? Bool.False }, pairs))
 		Offline(_) => []
 	}
 }
 
 # Slice 353c, slice 353d (R-DI8, R-HO4): the `.roc-version` hints of the releases of the Forgejo hosts, from the hosts. `hosts` false: no call.
-host_hints! : Fx, { roots : Roots, offline : Bool, hosts : Bool }, List(OracleBase.Pair) => List({ id : Str, hint : Try(Str, [None]) })
+host_hints! : Fx, { net : Net.Settings, roots : Roots, offline : Bool, hosts : Bool }, List(OracleBase.Pair) => List({ id : Str, hint : Try(Str, [None]) })
 host_hints! = |fx, facts, pairs| {
 	var $hints = []
 	for ask in (if (facts.hosts) PairOrder.host_asks(pairs) else []) {
-		match HostApi.hint!(fx, { host: ask.host, roots: facts.roots, owner: ask.owner, repo: ask.repo, tag: ask.tag, offline: facts.offline }) {
+		match HostApi.hint!(fx, { net: facts.net, host: ask.host, roots: facts.roots, owner: ask.owner, repo: ask.repo, tag: ask.tag, offline: facts.offline }) {
 			Ok(Ok(compiler)) => {
 				$hints = $hints.append({ id: ask.id, hint: Ok(compiler) })
 			}

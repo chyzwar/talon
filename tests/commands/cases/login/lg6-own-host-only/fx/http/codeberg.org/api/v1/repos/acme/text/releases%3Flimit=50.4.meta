@@ -1,0 +1,3 @@
+status 200
+header content-type: application/json;charset=utf-8
+header Link: <https://codeberg.org.evil.example/api/v1/repos/acme/text/releases?limit=50&page=2>; rel="next"

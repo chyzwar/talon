@@ -8,7 +8,16 @@ FakeFiles :: [].{
 
 	read_files! : Str, List(Str) => List(Try(Str, [NotFound, Denied, Other(Str)]))
 	read_files! = |w, paths| {
-		FakeBase.log!(w, "read_files ${Str.join_with(paths, " ")}")
+		# Slice 353f: a `hosts.json` that does not exist is not in the log (the doc of `FakeFx`).
+		var $logged = []
+		for p in paths {
+			if !p.ends_with("talon/hosts.json") or FakeBase.exists!(p) {
+				$logged = $logged.append(p)
+			}
+		}
+		if paths.is_empty() or !$logged.is_empty() {
+			FakeBase.log!(w, "read_files ${Str.join_with($logged, " ")}")
+		}
 		var $results = []
 		for p in paths {
 			one = match Path.read_utf8!(Path.utf8(p)) {

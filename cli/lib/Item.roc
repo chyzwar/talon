@@ -22,6 +22,7 @@
 ## | `Bin` | `<data>/bin` |
 ## | `ToolsJson` | `<data>/tools.json` |
 ## | `ShareJson` | `<data>/share.json` |
+## | `HostsJson` | `<data>/hosts.json` (slice 353f, R-HO8) |
 Item := [
 	Package(Str),
 	PackageDeps(Str),
@@ -42,6 +43,7 @@ Item := [
 	Bin,
 	ToolsJson,
 	ShareJson,
+	HostsJson,
 ].{
 	is_eq : _
 }

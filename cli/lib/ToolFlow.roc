@@ -16,6 +16,7 @@ import Github
 import Help
 import Host
 import HostApi
+import HostToken
 import Ident
 import Index
 import IndexQuery
@@ -411,16 +412,16 @@ release_list! = |fx, args, facts| {
 	}
 	if listed.list.is_empty() {
 		# Slice 353e (R-T10): the failure for a Forgejo host names no branch, so no request asks for it.
-		branch = if (host.kind == Github) default_branch!(fx, args, facts) else Err(None)
+		branch = if (host.kind == Github) default_branch!(fx, args, facts)? else Err(None)
 		return Err(ToolInstall.no_candidate({ name: facts.name, newest: Err(None), branch }))
 	}
 	Ok({ list: listed.list, pages: fetched.pages })
 }
 
-# R-T10: the default branch of a repo with no release. One request, never with `--offline`, with the token of the other GitHub requests (R-RG3). Any problem is `Err(None)`.
-default_branch! : Fx, Args, ToolBuild.Facts => Try(Str, [None])
+# R-T10: the default branch of a repo with no release. One request, never with `--offline`, with the token of the other GitHub requests (R-RG3). Any problem is `Ok(Err(None))`, but a token that is no token or that the host refused stops the command (slice 353f, R-HO11).
+default_branch! : Fx, Args, ToolBuild.Facts => Try(Try(Str, [None]), Fail)
 default_branch! = |fx, args, facts| if args.offline {
-	Err(None)
+	Ok(Err(None))
 } else {
 	# Slice 279c: the repo of a prefixed name is `owner/repo`.
 	repo_name = match Ident.github_repo(facts.name) {
@@ -428,14 +429,13 @@ default_branch! = |fx, args, facts| if args.offline {
 		Err(NotGithub) => facts.name
 	}
 	url = "${facts.net.api}/repos/${repo_name}"
-	gh = match facts.net.token {
-		AskGh => Github.ask_gh!(fx)
-		_ => Err(None)
-	}
-	token = Net.token({ plan: facts.net.token, gh })
-	match fx.http_get!({ url, headers: Net.headers({ token, etag: Err(None) }) }) {
-		Ok(answer) => ToolInstall.branch_of({ status: answer.status, body: answer.body })
-		Err(_) => Err(None)
+	used = HostToken.find!(fx, { host: Host.github, net: facts.net, roots: facts.roots })?
+	match fx.http_get!({ url, headers: Net.headers({ token: HostToken.header(used), etag: Err(None) }) }) {
+		Ok(answer) => {
+			HostToken.check_answer({ host: Host.github, used, status: answer.status })?
+			Ok(ToolInstall.branch_of({ status: answer.status, body: answer.body }))
+		}
+		Err(_) => Ok(Err(None))
 	}
 }
 
@@ -460,7 +460,7 @@ release_list_with! = |fx, args, facts, via| match list_index(IndexQuery.setting(
 				live_apps = releases.apps.keep_if(|r| !r.yanked)
 				has_app = AppName.offline_names(facts.name).any(|name| !AppName.app_candidates({ apps: live_apps, name }).is_empty())
 				if list.is_empty() and !has_app {
-					Err(ToolInstall.no_candidate({ name: facts.name, newest: Err(None), branch: default_branch!(fx, args, facts) }))
+					Err(ToolInstall.no_candidate({ name: facts.name, newest: Err(None), branch: default_branch!(fx, args, facts)? }))
 				} else {
 					Ok({ list, pages: [], rows: releases.releases, apps: releases.apps })
 				}

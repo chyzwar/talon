@@ -31,7 +31,12 @@ expect {
 		("registry direct", [("TALON_REGISTRY", "direct")], { api, raw, token: AskGh, downloader: Auto, registry: Ok("direct") }),
 		("registry URL", [("TALON_REGISTRY", "https://r.example.com")], { api, raw, token: AskGh, downloader: Auto, registry: Ok("https://r.example.com") }),
 	]
-	bad = rows.keep_if(|(_, env, want)| Net.from_env(env) != want).map(|(label, env, want)| (label, want, Net.from_env(env)))
+	# Slice 353f: only these 5 fields, so a new field of `Net.Settings` does not change this test.
+	got = |env| {
+		set = Net.from_env(env)
+		{ api: set.api, raw: set.raw, token: set.token, downloader: set.downloader, registry: set.registry }
+	}
+	bad = rows.keep_if(|(_, env, want)| got(env) != want).map(|(label, env, want)| (label, want, got(env)))
 	dbg bad
 	bad == []
 }

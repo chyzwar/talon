@@ -1,0 +1,240 @@
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+platform
+read_files $HOME/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+http_get http://127.0.0.1:9/v1/toolchains?after=0
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+db_write $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+read_files $HOME/.cache/roc/talon/index/github/acme/json/repo.json $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"groups":[{"group":"github.com/acme/json/releases/download/{v}/"},{"group":"github.com/acme/pfx/releases/download/{v}/"}],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL","EiSZVhEG7h44iRLspsGTX5NRmJbz4fHktH4XcpRqFyjt"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/text/releases?limit=50
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of codeberg.org from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta
+list_dirs $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/csv/releases?limit=50
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of git.pub.solar from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.json $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.meta
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=3
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/acme/json
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/json/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/json/1.json $HOME/.cache/roc/talon/index/github/acme/json/1.meta
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/text/releases?limit=50
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of codeberg.org from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta
+list_dirs $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.meta $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.json
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/csv/releases?limit=50
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of git.pub.solar from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.json $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.meta
+list_dirs $HOME/.cache/roc/talon/index/github/acme/pfx
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/pfx/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/pfx/1.json $HOME/.cache/roc/talon/index/github/acme/pfx/1.meta
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.0123456789abcdef.tmp $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --retry 2 --connect-timeout 30 --output $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.0123456789abcdef.tmp/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.0123456789abcdef.tmp/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst https://codeberg.org/acme/text/releases/download/1.1.0/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst
+clock
+read_files $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.0123456789abcdef.tmp/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst
+list_dirs $HOME/.cache/roc/toolchains
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.0123456789abcdef.tmp /fake/bin/roc unbundle 5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst
+  job $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.0123456789abcdef.tmp /fake/bin/roc unbundle 4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst
+rename $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.0123456789abcdef.tmp/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV
+rename $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.0123456789abcdef.tmp/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq
+delete $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.0123456789abcdef.tmp $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV/main.roc $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq/main.roc $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc $HOME/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/acme/json
+read_files $HOME/.cache/roc/talon/index/github/acme/json/1.meta $HOME/.cache/roc/talon/index/github/acme/json/1.json
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/json/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/json/1.json $HOME/.cache/roc/talon/index/github/acme/json/1.meta
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/text/releases?limit=50
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of codeberg.org from hosts.json>
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/text/releases?limit=50&page=2
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of codeberg.org from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/text/2.json $HOME/.cache/roc/talon/index/codeberg.org/acme/text/2.meta
+list_dirs $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.meta $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.json
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/csv/releases?limit=50
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of git.pub.solar from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.json $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.meta
+list_dirs $HOME/.cache/roc/talon/index/github/acme/pfx
+read_files $HOME/.cache/roc/talon/index/github/acme/pfx/1.meta $HOME/.cache/roc/talon/index/github/acme/pfx/1.json
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/pfx/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/pfx/1.json $HOME/.cache/roc/talon/index/github/acme/pfx/1.meta
+platform
+list_dirs $HOME/.cache/roc/talon/index/github/roc-lang/nightlies
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/roc-lang/nightlies/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/acme/json
+read_files $HOME/.cache/roc/talon/index/github/acme/json/1.meta $HOME/.cache/roc/talon/index/github/acme/json/1.json
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/json/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/json/1.json $HOME/.cache/roc/talon/index/github/acme/json/1.meta
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/text/releases?limit=50
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of codeberg.org from hosts.json>
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/acme/json
+read_files $HOME/.cache/roc/talon/index/github/acme/json/1.meta $HOME/.cache/roc/talon/index/github/acme/json/1.json
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/json/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/json/1.json $HOME/.cache/roc/talon/index/github/acme/json/1.meta
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/text/releases?limit=50
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of codeberg.org from hosts.json>

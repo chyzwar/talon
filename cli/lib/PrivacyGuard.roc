@@ -1,6 +1,8 @@
 import Fail
 import Fx
 import Github
+import Host
+import HostToken
 import Ident
 import JsonDoc
 import Net
@@ -93,7 +95,7 @@ PrivacyGuard :: [].{
 	## | --- | --- |
 	## | 0 | `repos_to_check` is `Err(BadName(text))`: no call at all, `Err(Github.bad_repo)` (exit 2, R-EC2). It is empty: no call at all, `Ok({})` |
 	## | 1 | One `read_files!` of the `repo_file` of each repository (lower-case names), in order. A file that is there (any text) is a kept public answer: no request for that repository (R-RG5). |
-	## | 2 | The token (R-RG3), only when a repository has no file, before the first request, once: `Github.ask_gh!` for `AskGh` (`programs!`, then `gh auth token`), `Test` and `Env` make no call. Never sent to a registry. |
+	## | 2 | The token (R-RG3), only when a repository has no file, before the first request, once: `HostToken.find!` (R-HO7: a variable, `hosts.json`, `gh auth token`). Never sent to a registry. |
 	## | 3 | For each repository with no file, in order: one `http_get!` of `repo_url` with `Net.headers` (the token, no ETag). A transport error: `Github.network_failure`. A rate limit: `Github.rate_limit_failure` (R-DI13, exit 15). `Other`: `Github.status_failure`. `BadBody`: `Err(bad_body)` (exit 15), nothing is written for it. `Refused`: `Err(refusal)`, nothing is written for it, and no later repository is asked. |
 	## | 4 | `Public`: one `write_atomic!` of `[{ path: repo_file, content: body }]` (the body as it came, R-RG5), at once, so a later `Refused` keeps this answer (Design Q220). |
 	check! : Fx, { net : Net.Settings, roots : Roots, sources : List(Source), offline : Bool, frozen : Bool } => Try({}, Fail)
@@ -121,18 +123,15 @@ guard! = |fx, facts, collect| {
 	if todo.is_empty() {
 		return Ok([])
 	}
-	gh = match facts.net.token {
-		AskGh => Github.ask_gh!(fx)
-		_ => Err(None)
-	}
-	token = Net.token({ plan: facts.net.token, gh })
+	used = HostToken.find!(fx, { host: Host.github, net: facts.net, roots: facts.roots })?
 	var $refused = []
 	for repo in todo {
 		url = PrivacyGuard.repo_url({ api: facts.net.api, owner: repo.owner, repo: repo.repo })
-		reply = match fx.http_get!({ url, headers: Net.headers({ token, etag: Err(None) }) }) {
+		reply = match fx.http_get!({ url, headers: Net.headers({ token: HostToken.header(used), etag: Err(None) }) }) {
 			Ok(r) => r
 			Err(why) => return Err(Github.network_failure({ url, why }))
 		}
+		HostToken.check_answer({ host: Host.github, used, status: reply.status })?
 		# The clock is read only when the reset time can come from `retry-after` alone.
 		has_reset = reply.headers.any(|(name, _)| name.with_ascii_lowercased() == "x-ratelimit-reset")
 		now = if ((reply.status == 403 or reply.status == 429) and !has_reset) fx.clock!() else 0
@@ -148,7 +147,7 @@ guard! = |fx, facts, collect| {
 			Refused => if collect {
 				$refused = $refused.append("${repo.owner}/${repo.repo}")
 			} else {
-				return Err(PrivacyGuard.refusal({ owner: repo.owner, repo: repo.repo, token: token != Err(None) }))
+				return Err(PrivacyGuard.refusal({ owner: repo.owner, repo: repo.repo, token: used.is_ok() }))
 			}
 			BadBody => return Err(PrivacyGuard.bad_body({ url: url }))
 			Other => return Err(Github.status_failure({ url, status: reply.status }))

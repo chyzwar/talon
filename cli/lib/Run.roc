@@ -16,6 +16,7 @@ import Help
 import Init
 import Install
 import Kind
+import LoginFlow
 import Ls
 import Out
 import OutdatedFlow
@@ -203,6 +204,10 @@ dispatch! = |fx, args| if args.options.any(|(name, _)| name == "--tool") and arg
 	ShareAccountFlow.logout!(fx, args)
 } else if args.command == ["share", "forget"] {
 	ShareAccountFlow.forget!(fx, args)
+} else if args.command == ["login"] {
+	LoginFlow.login!(fx, args)
+} else if args.command == ["logout"] {
+	LoginFlow.logout!(fx, args)
 } else if args.command == ["setup"] {
 	SetupFlow.run!(fx, args)
 } else if args.command == ["x"] {

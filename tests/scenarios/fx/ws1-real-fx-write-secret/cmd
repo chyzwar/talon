@@ -1,0 +1,16 @@
+# R-HO8 R-CC1 (slice 353f): the real `write_secret!`. The umask is 000, so a file that gets no mode has 0666. A new file and a file that had 0644 have 0600 after the call. No temp file stays, also not after a failure (the target is a directory).
+umask 000
+mode() { ls -ld "$1" | cut -c1-10; }
+fxprobe write-secret a/b/new.json one
+mode a/b/new.json; cat a/b/new.json; echo
+echo old > old.json; chmod 644 old.json
+fxprobe write-secret old.json two
+mode old.json; cat old.json; echo
+mkdir dir.json dir.json/x
+fxprobe write-secret dir.json three
+ls -A . a/b
+# The temp file has its mode BEFORE the content (R-HO8). The size limit 0 lets the program make an empty file, and the first write of a byte ends it (SIGXFSZ, or an error). A temp file that stays shows the mode that it had at that time (Linux: it stays, checked with a mutant). No such file: the call had time to delete it.
+mkdir cut
+{ sh -c 'ulimit -c 0; ulimit -f 0; fxprobe write-secret cut/t.json four > /dev/null; true' || true; } 2> /dev/null
+for f in cut/*; do if [ -e "$f" ]; then [ "$(mode "$f")" = -rw------- ] || echo "a temp file with the mode $(mode "$f")"; rm -f "$f"; fi; done
+echo end

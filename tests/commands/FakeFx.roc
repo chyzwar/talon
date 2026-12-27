@@ -17,6 +17,7 @@ import FakeJobs
 ## | `env` | `NAME=value`, one for each line | no variables |
 ## | `tty` | The lines `stdin=true`, `stderr=true` (slice 294: `tty!` also gives the width, see `width`) | both false |
 ## | `clock` | Seconds since the epoch | 1792065600 |
+## | `stdin` | Slice 353f: the text of the n-th `read_stdin!`, one for each line; `\n`, `\r` and `\t` in a line are the control characters. No line: the empty text | the empty text |
 ## | `answers` | The reply of the n-th `ask!`, one for each line. An empty line is the reply Enter. | end of input |
 ## | `random` | The number of `random!` | 81985529216486895 (`0123456789abcdef` as a temp name) |
 ## | `programs` | The names of the programs that are on `PATH`, one for each line | none |
@@ -40,6 +41,13 @@ import FakeJobs
 ## | `width` | Slice 294 (R-DA13, Design R-HF13): the answer of the `stty size` part of `tty!` (one number of columns) | 80 |
 ## | `progress` | Slice 294 (R-DA6, R-DA13): the fake sizes and times of a watched `spawn_all!` or `probes!`, see below | no tick |
 ## | `height` | Slice 295 (R-DA17; the source of the height is a TW17 question, this is its proposal): the rows of the `stty size` part of `tty!` (one number). `LINES` of `fx/env` (a number above 0) comes first | 24 |
+##
+## Slice 353f (R-HO11): a test token is a text that starts with `test-token-`. No output of a case may have one (`run.sh` fails the case when `stdout`, `stderr`, `calls.log` or a file name has `test-token-`; `hosts.json` in `tree.diff` is the one place for it).
+## The log of a request header writes such a token as its source: `Authorization: Bearer <token of codeberg.org from hosts.json>`, `<token from GITHUB_TOKEN>` (a variable of `fx/env`), `<token from gh>` (`fx/jobs`) or `<token that was typed>`, in this order of search
+## (`FakeBase.shown`; the stores are `hosts.json` of `home/.local/share` and of `home/d2` to `home/d5`, for a run with `env:XDG_DATA_HOME={w}/home/d2`). So each source of a case has its own token text. A value with another start (`tok1`) is written as it is, as before.
+## `ask_secret!`: the log line `ask_secret "<prompt>"`, and the reply is the next line of `fx/answers` (one count with `ask!`). The line `^C` is `Stopped` (Ctrl-C), and so is the end of the file. The held lock check of `ask!` applies.
+## `read_stdin!`: the log line `read_stdin`. `write_secret!`: the log line `write_secret <path>`; the file gets the content (no mode: L3 checks it).
+## A `read_files!` of a `hosts.json` that does not exist is not in the log: `read_files` names the other paths, and a call with no other path has no line. So a run with no `hosts.json` has the log that it had before slice 353f.
 ##
 ## `http/` (slice 003): a route is the file `http/<host>/<path>` or, with a query, `http/<host>/<path>?<query>` (the query file first). File names in the repo: `?` is `%3F`, `:` is `%3A`, `\` is `%5C` and `%` is `%25` (Windows refuses `? :` and others in a name, so the file of `http/127.0.0.1:1/x?page=2` is `http/127.0.0.1%3A1/x%3Fpage=2`). The runner decodes the names when it copies the case (`decode_names` in `tests/lib.sh`, the one place of the rule), so this module sees the decoded names. The body is the
 ## file (slice 046: when the route is a directory, the file `<dir>/@`, for a URL that is also the parent of other routes). `<file>.meta` has the lines `status <n>`, `header <Name>: <value>`, `error timeout` and `error failed <text>` (a transport error). A route that has a
@@ -309,18 +317,40 @@ FakeFx :: [].{
 		exec_in!: |run| FakeJobs.exec_in!(w, run),
 		spawn_detached!: |run| FakeJobs.spawn_detached!(w, run),
 		sha256_file!: |path| FakeFiles.sha256_file!(w, path),
-		ask!: |prompt| {
-			asked = FakeBase.lines(FakeBase.read_or_empty!("${w}/out/calls.log")).keep_if(|l| l.starts_with("ask ")).len()
-			log_lines = FakeBase.lines(FakeBase.read_or_empty!("${w}/out/calls.log"))
-			held = log_lines.keep_if(|l| l.starts_with("lock ") and l.ends_with(": held")).len()
-			released = log_lines.keep_if(|l| l.starts_with("unlock ")).len()
-			if (held > released) FakeBase.log!(w, "VIOLATION ask while a lock is held")
-			FakeBase.log!(w, "ask ${Str.inspect(prompt)}")
-			match FakeBase.keep_empty(FakeBase.read_or_empty!("${w}/fx/answers")).get(asked) {
-				Ok(reply) => Ok(reply)
-				Err(_) => Err(EndOfInput)
+		read_stdin!: || {
+			asked = FakeBase.lines(FakeBase.read_or_empty!("${w}/out/calls.log")).keep_if(|l| l == "read_stdin").len()
+			FakeBase.log!(w, "read_stdin")
+			line = FakeBase.keep_empty(FakeBase.read_or_empty!("${w}/fx/stdin")).get(asked) ?? ""
+			Ok(line.replace_each("\\n", "\n").replace_each("\\r", "\r").replace_each("\\t", "\t"))
+		},
+		write_secret!: |file| {
+			FakeBase.log!(w, "write_secret ${file.path}")
+			match FakeBase.write_with_parents!(file.path, file.content) {
+				Ok(_) => Ok({})
+				Err(PathErr(PermissionDenied, _)) => Err(Denied)
+				Err(PathErr(other, _)) => Err(Other(Str.inspect(other)))
 			}
 		},
+		ask_secret!: |prompt| match next_answer!(w, "ask_secret", prompt) {
+			Ok("^C") | Err(EndOfInput) => Err(Stopped)
+			Ok(reply) => Ok(reply)
+		},
+		ask!: |prompt| next_answer!(w, "ask", prompt),
+	}
+}
+
+# The next line of `fx/answers`, for `ask!` and for `ask_secret!`.
+next_answer! : Str, Str, Str => Try(Str, [EndOfInput])
+next_answer! = |w, word, prompt| {
+	asked = FakeBase.lines(FakeBase.read_or_empty!("${w}/out/calls.log")).keep_if(|l| l.starts_with("ask ") or l.starts_with("ask_secret ")).len()
+	log_lines = FakeBase.lines(FakeBase.read_or_empty!("${w}/out/calls.log"))
+	held = log_lines.keep_if(|l| l.starts_with("lock ") and l.ends_with(": held")).len()
+	released = log_lines.keep_if(|l| l.starts_with("unlock ")).len()
+	if (held > released) FakeBase.log!(w, "VIOLATION ask while a lock is held")
+	FakeBase.log!(w, "${word} ${Str.inspect(prompt)}")
+	match FakeBase.keep_empty(FakeBase.read_or_empty!("${w}/fx/answers")).get(asked) {
+		Ok(reply) => Ok(reply)
+		Err(_) => Err(EndOfInput)
 	}
 }
 

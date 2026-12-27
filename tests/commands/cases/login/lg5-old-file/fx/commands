@@ -1,0 +1,11 @@
+login codeberg --token-stdin env:XDG_DATA_HOME={w}/home/d2
+outdated --file u1/main.roc env:XDG_DATA_HOME={w}/home/d2
+login env:XDG_DATA_HOME={w}/home/d2
+setup --check --json env:XDG_DATA_HOME={w}/home/d2
+login codeberg --token-stdin env:XDG_DATA_HOME={w}/home/d3
+logout codeberg env:XDG_DATA_HOME={w}/home/d3
+outdated --file u1/main.roc env:XDG_DATA_HOME={w}/home/d3 env:TALON_TOKEN_CODEBERG=abc env:TALON_TOKEN_PUBSOLAR=abc env:GH_TOKEN=abc
+login codeberg --token-stdin env:XDG_DATA_HOME={w}/home/d4
+logout github env:XDG_DATA_HOME={w}/home/d4
+outdated --file u1/main.roc env:XDG_DATA_HOME={w}/home/d5
+login codeberg --token-stdin env:XDG_DATA_HOME={w}/home/d5

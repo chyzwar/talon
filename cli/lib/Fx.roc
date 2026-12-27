@@ -65,6 +65,9 @@ Fx := {
 	out! : Str => {},
 	err! : Str => {},
 	ask! : Str => Try(Str, [EndOfInput]),
+	ask_secret! : Str => Try(Str, [Stopped, NoTerminal]),
+	read_stdin! : () => Try(Str, [TooLong, Failed(Str)]),
+	write_secret! : { path : Str, content : Str } => Try({}, [NotFound, Denied, Other(Str)]),
 	list_dirs! : List(Str) => List(Try(List({ name : Str, is_dir : Bool, mtime : U64 }), [NotFound, Denied, Other(Str)])),
 	delete! : List(Str) => List(Try({}, [NotFound, Denied, Other(Str)])),
 	canonical! : List(Str) => List(Try(Str, [NotFound, Denied, Other(Str)])),
@@ -127,6 +130,20 @@ Fx := {
 
 	ask! : Fx, Str => Try(Str, [EndOfInput])
 	ask! = |Fx.{ ask!: f, .. }, prompt| f(prompt)
+
+	## Slice 353f (R-HO11): as `ask!`, for a secret: the prompt goes to stderr, and what the person types does not show. `Stopped`: Ctrl-C, Ctrl-D or the end of the input. `NoTerminal`: stdin is no terminal, nothing was read.
+	## The terminal has its echo again before the function returns, in each case. The caller never puts the text in an output.
+	ask_secret! : Fx, Str => Try(Str, [Stopped, NoTerminal])
+	ask_secret! = |Fx.{ ask_secret!: f, .. }, prompt| f(prompt)
+
+	## Slice 353f (R-HO11): all of stdin as text, for `--token-stdin`. `TooLong`: more than 4096 bytes, or not UTF-8.
+	read_stdin! : Fx => Try(Str, [TooLong, Failed(Str)])
+	read_stdin! = |Fx.{ read_stdin!: f, .. }| f()
+
+	## Slice 353f (R-HO8, R-CC1): one file that only its owner can read. The steps: make the parent dirs, make an empty temp file next to `path`, give it the mode 0600 (Windows: the rights of the owner only), write `content`, rename it to `path`.
+	## So no other user can read the content at any time. A failure deletes the temp file and leaves `path` as it was.
+	write_secret! : Fx, { path : Str, content : Str } => Try({}, [NotFound, Denied, Other(Str)])
+	write_secret! = |Fx.{ write_secret!: f, .. }, file| f(file)
 
 	## The directories in the list, in the order of the list. Each gives its entries, with no order (the caller
 	## sorts: TW2). `.` and `..` are not entries. An entry that is a link to a directory has `is_dir` true.

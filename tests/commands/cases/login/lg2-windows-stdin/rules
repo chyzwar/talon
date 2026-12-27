@@ -1,0 +1,1 @@
+R-HO23 R-HF1 R-HO11 (slice 353f): Windows. `tty!` says there that stdin is a terminal, also when it is a pipe (R-HF1), so `--token-stdin` has no terminal check on Windows. The token of stdin goes to the host. The host refuses it: exit 15, and the text does not have the body of the answer.

@@ -1,0 +1,41 @@
+== login codeberg
+exit 2
+== login codeberg --json
+{"schema":1,"command":"login","ok":false,"data":null,"error":{"kind":"usage","code":2,"message":"tln login codeberg needs a terminal to ask for the token. Or pass --token-stdin, and give the token on stdin"}}
+exit 2
+== login codeberg --token-stdin
+exit 2
+== login codeberg --token-stdin
+exit 2
+== login codeberg --token-stdin
+exit 2
+== login codeberg --token-stdin
+exit 2
+== login codeberg --token-stdin
+exit 2
+== login ghp_typed --token-stdin
+exit 2
+== login codeberg ghp_typed
+exit 2
+== login codeberg --token=ghp_typed
+exit 2
+== login --token-stdin
+exit 2
+== login codeberg --token-stdin --offline
+exit 15
+== login github --token-stdin env:TALON_GITHUB_API=http://127.0.0.1:9
+exit 2
+== logout
+exit 2
+== login codeberg --token-stdin --json
+{"schema":1,"command":"login","ok":true,"data":{"host":"codeberg.org","stored":true,"source":"stored"},"error":null}
+exit 0
+== login --json --offline
+{"schema":1,"command":"login","ok":true,"data":{"hosts":[{"host":"github.com","prefix":"github","source":"none","stored":false},{"host":"codeberg.org","prefix":"codeberg","source":"stored","stored":true},{"host":"git.pub.solar","prefix":"pubsolar","source":"none","stored":false},{"host":"codefloe.com","prefix":"codefloe","source":"none","stored":false}]},"error":null}
+exit 0
+== logout codeberg --json
+{"schema":1,"command":"logout","ok":true,"data":{"host":"codeberg.org","removed":true},"error":null}
+exit 0
+== logout codeberg --json
+{"schema":1,"command":"logout","ok":true,"data":{"host":"codeberg.org","removed":false},"error":null}
+exit 0

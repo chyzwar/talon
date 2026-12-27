@@ -1,0 +1,10 @@
+tln: error[usage]: no commit main in acme/roc
+tln: error[usage]: no commit main in acme/tool
+tln: error[usage]: acme/empty has no release, and its default branch is not known. tln does not build from source by itself. Run: tln tool install --git acme/empty@<branch>
+tln: error[usage]: GitHub repository acme/tool is private or does not exist. Private packages are not supported.
+tln: error[usage]: acme/json has no release for the tag 2.1.0. Create the release and upload the package first, then run tln publish.
+tln: error[network]: github.com refused the token from hosts.json. Run: tln login github, or tln logout github
+tln: error[network]: github.com refused the token from hosts.json. Run: tln login github, or tln logout github
+tln: error[network]: github.com refused the token from hosts.json. Run: tln login github, or tln logout github
+tln: error[network]: github.com refused the token from hosts.json. Run: tln login github, or tln logout github
+tln: error[network]: github.com refused the token from hosts.json. Run: tln login github, or tln logout github

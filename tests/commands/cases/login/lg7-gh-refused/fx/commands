@@ -1,0 +1,2 @@
+tool install acme/bad
+tool install acme/bad env:GITHUB_TOKEN=abc env:GITHUB_SERVER_URL=https://codeberg.org env:GH_TOKEN=abc

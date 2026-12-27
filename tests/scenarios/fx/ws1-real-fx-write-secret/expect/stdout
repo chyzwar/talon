@@ -1,0 +1,15 @@
+written
+-rw-------
+one
+written
+-rw-------
+two
+err
+.:
+a
+dir.json
+old.json
+
+a/b:
+new.json
+end

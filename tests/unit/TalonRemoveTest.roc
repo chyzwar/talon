@@ -116,7 +116,7 @@ expect {
 }
 
 # R-RM4 R-RM7 R-RM8 R-RM9 R-RM10 R-RM1 R-NR2: the paths that one `tree_info!` measures, in the order of the groups, and the 4 parts with their sizes. The paths are: Talon, the file `tln` of the data bin dir; the tools, their files in the same dir; the compilers, each `toolchains/<id>`, each `compat-<c>` dir
-# (the dirs of the compat ids that the compilers record: the compat dirs of compilers that Talon did not install are no ask: R-RM1), then each Zig dir; the Talon data: `<cache>/talon`, `config.toml`, `share.json`. `packages/` is in no ask (R-RM1). The size of a part is the sum of its paths (a path that is missing, or that `tree_info!` cannot
+# (the dirs of the compat ids that the compilers record: the compat dirs of compilers that Talon did not install are no ask: R-RM1), then each Zig dir; the Talon data: `<cache>/talon`, `config.toml`, `share.json`, `hosts.json` (slice 353f, R-HO8). `packages/` is in no ask (R-RM1). The size of a part is the sum of its paths (a path that is missing, or that `tree_info!` cannot
 # read, counts 0). The detail of Talon and of the Talon data is the text of the design.
 expect {
 	roots = match Roots.from_env([("HOME", "/h")]) {
@@ -143,6 +143,7 @@ expect {
 		"Data /h/.cache/roc/talon",
 		"Data /h/.config/talon/config.toml",
 		"Data /h/.local/share/talon/share.json",
+		"Data /h/.local/share/talon/hosts.json",
 	]
 		and view == [
 			"Talon: tln, roc, the talon entry of tools.json: 10",

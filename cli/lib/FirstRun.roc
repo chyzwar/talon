@@ -14,7 +14,7 @@ FirstRun :: [].{
 	##
 	## | Tag | Case | Rule |
 	## | --- | --- | --- |
-	## | `Command` | `tln share` and its words, `tln setup` | R-SH11 table rows 1 and 2 |
+	## | `Command` | `tln share` and its words, `tln setup`, `tln login` and `tln logout` (slice 353f: a token that a person pastes must not be the answer of this question, and show) | R-SH11 table |
 	## | `NonInteractive` | The mode is non-interactive by `--json`, `CI`, `DEBIAN_FRONTEND`, `NONINTERACTIVE` or `TALON_INTERACTIVE=0` (`Mode.from_env`). Talon uses the answer No and writes nothing. | R-NM1, R-NM2, R-NM12 |
 	## | `DoNotTrack` | Condition 4 of R-SH2 is false (`DO_NOT_TRACK`, R-EV26) | R-SH11 table row 5 |
 	## | `Ci` | Condition 5 of R-SH2 is false. Only with `TALON_INTERACTIVE=1`: else `NonInteractive` comes first. | R-SH11 table row 5 |
@@ -23,11 +23,11 @@ FirstRun :: [].{
 	## | `Asked` | The variable `TALON_SHARE_ASKED` is `1` (slice 213b): a `tln` of this process tree asked already | R-SH11, R-EV29, Design Q215 |
 	Why : [Command, NonInteractive, DoNotTrack, Ci, Set, Direct, Asked]
 
-	## Step 0, pure, from the arguments only, before any `Fx` call: `tln share` (any further word) and `tln setup` give `Skip(Command)` (R-SH11 table rows 1 and 2). Else `Check`.
+	## Step 0, pure, from the arguments only, before any `Fx` call: `tln share` (any further word), `tln setup`, `tln login` and `tln logout` give `Skip(Command)` (R-SH11 table). Else `Check`.
 	## So these commands make no call for the prompt, and their `calls.log` does not change. `command` is `Args.command`.
 	of_command : List(Str) -> [Skip(FirstRun.Why), Check]
 	of_command = |command| match command {
-		["share", ..] | ["setup"] => Skip(Command)
+		["share", ..] | ["setup"] | ["login"] | ["logout"] => Skip(Command)
 		_ => Check
 	}
 

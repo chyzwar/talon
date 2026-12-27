@@ -36,6 +36,8 @@ general_lines = [
 	"  yank      Yank a release",
 	"  move      Set the successor of a package name",
 	"  share     Show or change the sharing of test results: on, off, login, logout, forget",
+	"  login     Store a token of a code host, or list the token sources",
+	"  logout    Remove the stored token of a code host",
 	"  help      Show this text, or the usage of one command",
 	"",
 	"To update tln itself, run: tln tool update talon",
@@ -197,6 +199,8 @@ keys = [
 	"share login",
 	"share logout",
 	"share forget",
+	"login",
+	"logout",
 	"roc install",
 	"roc link",
 	"roc use",
@@ -263,6 +267,7 @@ order = [
 	"--tool",
 	"--each",
 	"--keep-going",
+	"--token-stdin",
 ]
 
 # UX16: the forms that are not built are not in the help.

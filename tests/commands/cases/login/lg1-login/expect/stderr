@@ -1,0 +1,17 @@
+Make a token at https://codeberg.org/user/settings/applications
+It needs the scope read:repository only, and access to public repositories only.
+Make a token at https://codeberg.org/user/settings/applications
+It needs the scope read:repository only, and access to public repositories only.
+Make a token at https://github.com/settings/tokens
+It needs no scope.
+Make a token at https://git.pub.solar/user/settings/applications
+It needs the scope read:repository only, and access to public repositories only.
+tln: error[consent]: stopped at the prompt. No token was stored
+Make a token at https://git.pub.solar/user/settings/applications
+It needs the scope read:repository only, and access to public repositories only.
+tln: error[usage]: the token is empty
+Make a token at https://codefloe.com/user/settings/applications
+It needs the scope read:repository only, and access to public repositories only.
+tln: error[usage]: stdin is a terminal, so the token would show. Leave out --token-stdin, and tln login pubsolar asks for the token
+Make a token at https://codefloe.com/user/settings/applications
+It needs the scope read:repository only, and access to public repositories only.

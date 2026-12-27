@@ -1,0 +1,3 @@
+R-HO8 R-TF2 R-TF3 R-TF6 R-IS6 R-HO11 (slice 353f): a hosts.json that Talon cannot use, or that has more than Talon knows. d2: the text does not parse; d3: format 2; d4: other members and a host that is not in the table; d5: a token with a space and a line end.
+Runs 1 to 4 (d2): login, outdated, the list and setup --check: exit 19. login stops before it reads stdin. Runs 5 and 6 (d3): exit 19. No file is written (tree.diff). Run 7 (d3): each host has a variable, so the file is not read and the command works.
+Runs 8 and 9 (d4): login replaces the token, logout github removes one entry; the other members and hosts stay. Run 10 (d5): the token is not sent: exit 2, no request to codeberg.org, and the text does not have it. Run 11 (d5): a login repairs it.

@@ -1,0 +1,7 @@
+tln: error[input]: $HOME/d2/talon/hosts.json: the content does not parse
+tln: error[input]: $HOME/d2/talon/hosts.json: the content does not parse
+tln: error[input]: $HOME/d2/talon/hosts.json: the content does not parse
+tln: error[input]: $HOME/d2/talon/hosts.json: the content does not parse
+tln: error[input]: $HOME/d3/talon/hosts.json: format 2 is newer than this tln (format 1). Run: tln tool update talon, or move $HOME/d3/talon/hosts.json away to start fresh
+tln: error[input]: $HOME/d3/talon/hosts.json: format 2 is newer than this tln (format 1). Run: tln tool update talon, or move $HOME/d3/talon/hosts.json away to start fresh
+tln: error[usage]: the token of codeberg.org in $HOME/d5/talon/hosts.json has a space, a line end or another character that no token has

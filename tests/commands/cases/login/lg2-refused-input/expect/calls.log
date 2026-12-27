@@ -1,0 +1,74 @@
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+args
+args
+args
+args
+args
+env_all
+args
+env_all
+args
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+programs gh
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json

@@ -1,0 +1,15 @@
+login
+login codeberg
+login
+login Codeberg.org
+login github.com
+login
+logout codeberg
+logout codeberg
+login pubsolar
+login pubsolar
+login codefloe
+login pubsolar --token-stdin
+login env:TALON_TOKEN_CODEFLOE=abc env:GH_TOKEN=abc
+login codefloe env:TALON_TOKEN_CODEFLOE=abc
+logout codefloe env:TALON_TOKEN_CODEFLOE=abc

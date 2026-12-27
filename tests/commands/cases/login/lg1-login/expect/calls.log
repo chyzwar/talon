@@ -1,0 +1,120 @@
+args
+env_all
+programs gh
+spawn_all limit=1
+  job - gh auth token
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+ask_secret "Token for codeberg.org (it does not show): "
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+programs gh
+spawn_all limit=1
+  job - gh auth token
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+ask_secret "Token for codeberg.org (it does not show): "
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+tty
+ask_secret "Token for github.com (it does not show): "
+http_get https://api.github.com/rate_limit
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+tty
+ask_secret "Token for git.pub.solar (it does not show): "
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+tty
+ask_secret "Token for git.pub.solar (it does not show): "
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+tty
+ask_secret "Token for codefloe.com (it does not show): "
+http_get https://codefloe.com/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+tty
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+tty
+ask_secret "Token for codefloe.com (it does not show): "
+http_get https://codefloe.com/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json

@@ -1,0 +1,17 @@
+# R-HO7 R-HO8 R-HO11 R-CC6 R-NR1 (slice 353f): `tln login` and `tln logout` with the real files and no network. hosts.json has the tokens of 4 hosts and the mode 0644 (a person can have changed it).
+st() { echo "== $*"; if "$@"; then echo "exit 0"; else echo "exit $?"; fi; }
+J=$XDG_DATA_HOME/talon/hosts.json
+umask 000
+chmod 644 $J
+st tln login
+# No terminal and no --token-stdin: exit 2. The network of the case is off, so a request would give exit 15.
+st tln login codeberg < /dev/null
+st tln logout codeberg
+ls -l $J | cut -c1-10
+# Three `tln` change the file at the same time. Each one reads it again in the lock, so no change is lost.
+for h in github pubsolar codefloe; do tln logout $h > $h.out 2>&1 & done
+wait
+cat github.out pubsolar.out codefloe.out | grep -c "is removed from this computer"
+rm -f github.out pubsolar.out codefloe.out
+cat $J
+ls -l $J | cut -c1-10

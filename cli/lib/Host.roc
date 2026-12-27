@@ -53,6 +53,10 @@ Host := {
 	github : Host
 	github = default_host
 
+	## Slice 353f (R-HO7): each host of the table, in the order of the table.
+	hosts : List(Host)
+	hosts = table
+
 	## Slice 353c (R-HO5, R-DI5): the URL of a release file. It is the only place that makes a release URL of a host of the table: `https://<host>/<owner>/<repo>/releases/download/<tag>/<file>` for `Github` and `Forgejo`.
 	## A later host with another path (sourcehut, slice 353l) gets its form here and in `release_of`. No part is checked or changed. `repo` is `owner/repo`.
 	asset_url : { host : Host, repo : Str, tag : Str, file : Str } -> Str

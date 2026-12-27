@@ -230,6 +230,8 @@ Project tools (locked in `[tools]` of `talon.toml`) use `--tool` on `install`, `
 | `tln cache dir` | Print the cache directory. |
 | `tln setup` | Install the `roc` launcher and add the bin directory to `PATH`. The install script runs it. |
 | `tln share [on\|off\|login\|logout\|forget]` | Show or change the sharing of compatibility results (see below). |
+| `tln login [<host>]` | Store an API token of a code host (`github`, `codeberg`, `pubsolar`, `codefloe`), or list where the tokens come from. A token raises the request limits. |
+| `tln logout <host>` | Remove the stored token from this computer. |
 | `tln help [<command>]` | Show the usage. |
 
 ### For package authors (in GitHub Actions)
@@ -309,7 +311,7 @@ A `[workspace]` table with `members = ["apps/*/main.roc"]` makes one resolution 
 | Data (`tln` binary, tools) | `~/.local/share/talon` | `%LOCALAPPDATA%\talon` |
 | Commands (`tln`, `roc`, tools) | `~/.local/bin` | `%USERPROFILE%\.local\bin` |
 
-Useful environment variables: `TALON_REGISTRY` (a URL or `direct`), `GITHUB_TOKEN` / `GH_TOKEN` (GitHub API token; Talon also uses `gh auth token`), `TALON_AUTO_INSTALL=yes` (install a missing compiler without asking, for CI), `ROC_TOOLCHAIN` (force a compiler id), `NO_COLOR`, `DO_NOT_TRACK`.
+Useful environment variables: `TALON_REGISTRY` (a URL or `direct`), `GITHUB_TOKEN` / `GH_TOKEN` (GitHub API token; Talon also uses `tln login github` and `gh auth token`), `TALON_TOKEN_CODEBERG` / `TALON_TOKEN_PUBSOLAR` / `TALON_TOKEN_CODEFLOE` (API tokens of the other hosts), `TALON_AUTO_INSTALL=yes` (install a missing compiler without asking, for CI), `ROC_TOOLCHAIN` (force a compiler id), `NO_COLOR`, `DO_NOT_TRACK`.
 
 ## How the registry works
 

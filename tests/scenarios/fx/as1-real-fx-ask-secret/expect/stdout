@@ -1,0 +1,20 @@
+== Enter
+Token:
+secret of 12 bytes as typed
+icanon
+echo
+== Backspace
+Token:
+secret of 12 bytes as typed
+icanon
+echo
+== Ctrl-C
+Token:
+stopped
+icanon
+echo
+== Ctrl-D
+Token:
+stopped
+icanon
+echo

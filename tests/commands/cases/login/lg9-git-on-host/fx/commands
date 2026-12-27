@@ -1,0 +1,3 @@
+tool install --git codeberg:acme/gapp@feat/ui env:TALON_TOKEN_CODEBERG=
+tool install --git codeberg:acme/bad@main env:TALON_TOKEN_CODEBERG=
+roc install --git codeberg:acme/bad@main

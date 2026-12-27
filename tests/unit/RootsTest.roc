@@ -241,6 +241,7 @@ expect {
 		(Item.Bin, "/d/talon/bin"),
 		(Item.ToolsJson, "/d/talon/tools.json"),
 		(Item.ShareJson, "/d/talon/share.json"),
+		(Item.HostsJson, "/d/talon/hosts.json"),
 	]
 	bad_items = items.keep_if(|(item, want)| Roots.item(roots, item) != want).map(|(item, want)| (want, Roots.item(roots, item)))
 	dbg bad_items

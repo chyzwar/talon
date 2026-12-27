@@ -1,0 +1,58 @@
+== login
+github.com     gh
+codeberg.org   none
+git.pub.solar  none
+codefloe.com   none
+exit 0
+== login codeberg
+The token of codeberg.org is stored in $HOME/.local/share/talon/hosts.json
+exit 0
+== login
+github.com     gh
+codeberg.org   stored
+git.pub.solar  none
+codefloe.com   none
+exit 0
+== login Codeberg.org
+The token of codeberg.org is stored in $HOME/.local/share/talon/hosts.json
+exit 0
+== login github.com
+The token of github.com is stored in $HOME/.local/share/talon/hosts.json
+exit 0
+== login
+github.com     stored
+codeberg.org   stored
+git.pub.solar  none
+codefloe.com   none
+exit 0
+== logout codeberg
+The token of codeberg.org is removed from this computer
+It stays valid at codeberg.org until you delete it there: https://codeberg.org/user/settings/applications
+exit 0
+== logout codeberg
+No token of codeberg.org is stored
+exit 0
+== login pubsolar
+exit 13
+== login pubsolar
+exit 2
+== login codefloe
+The token of codefloe.com is stored in $HOME/.local/share/talon/hosts.json
+exit 0
+== login pubsolar --token-stdin
+exit 2
+== login env:TALON_TOKEN_CODEFLOE=abc env:GH_TOKEN=abc
+github.com     GH_TOKEN (the stored token is not used)
+codeberg.org   none
+git.pub.solar  none
+codefloe.com   TALON_TOKEN_CODEFLOE (the stored token is not used)
+exit 0
+== login codefloe env:TALON_TOKEN_CODEFLOE=abc
+The token of codefloe.com is stored in $HOME/.local/share/talon/hosts.json
+TALON_TOKEN_CODEFLOE is set, so tln uses that token and not the stored one
+exit 0
+== logout codefloe env:TALON_TOKEN_CODEFLOE=abc
+The token of codefloe.com is removed from this computer
+It stays valid at codefloe.com until you delete it there: https://codefloe.com/user/settings/applications
+TALON_TOKEN_CODEFLOE is set, so tln still uses that token
+exit 0

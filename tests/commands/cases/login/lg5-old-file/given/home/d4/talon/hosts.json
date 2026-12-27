@@ -1,0 +1,1 @@
+{"note":"keep","format":1,"hosts":{"sr.ht":{"token":"test-token-srht","later":true},"codeberg.org":{"expires":"2027","token":"test-token-cb-3"},"github.com":{"token":"test-token-gh-3"}}}

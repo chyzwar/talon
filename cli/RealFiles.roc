@@ -39,6 +39,23 @@ RealFiles :: [].{
 		}
 	}
 
+	## Slice 353f (`Fx.write_secret!`, R-HO8, R-CC1): the doc of `Fx.write_secret!` has the steps. The mode is on the empty temp file, before the content. The L3 case `fx/ws1-real-fx-write-secret` checks it.
+	write_secret! : { path : Str, content : Str } => Try({}, [NotFound, Denied, Other(Str)])
+	write_secret! = |file| {
+		parent = Text.dir_of(file.path)
+		if !parent.is_empty() {
+			_ = Path.create_all!(Path.utf8(parent))
+		}
+		tmp = Path.utf8(Temp.name({ target: file.path, hex: Temp.hex(RealBase.draw!()) }))
+		match fill_secret!(tmp, file) {
+			Ok(_) => Ok({})
+			Err(PathErr(err, _)) => {
+				_ = Path.delete!(tmp)
+				Err(RealBase.file_err(err))
+			}
+		}
+	}
+
 	## One directory: the name, the kind and the modification time (seconds) of each entry. The order is the order of the
 	## file system. No Talon logic: `Project` and `Temp` sort and choose.
 	list_dirs! : List(Str) => List(Try(List({ name : Str, is_dir : Bool, mtime : U64 }), [NotFound, Denied, Other(Str)]))
@@ -221,6 +238,15 @@ write_one! = |file| {
 			}
 		}
 	}
+}
+
+# The steps of `write_secret!` after the parent dirs. The caller deletes `tmp` after a failure.
+fill_secret! : Path, { path : Str, content : Str } => Try({}, [PathErr(IOErr, Path)])
+fill_secret! = |tmp, file| {
+	Path.write_utf8!(tmp, "")?
+	Path.set_permissions!(tmp, OwnerOnly)?
+	Path.write_utf8!(tmp, file.content)?
+	Path.rename!(tmp, Path.utf8(file.path))
 }
 
 list_one! : Str => Try(List({ name : Str, is_dir : Bool, mtime : U64 }), [NotFound, Denied, Other(Str)])

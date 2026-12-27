@@ -1,0 +1,5 @@
+# One row for each build, in order.
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}

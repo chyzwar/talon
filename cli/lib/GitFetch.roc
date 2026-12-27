@@ -5,6 +5,7 @@ import GitRef
 import Github
 import Host
 import HostApi
+import HostToken
 import Net
 import RocInstall
 import Roots
@@ -15,8 +16,9 @@ import Toolchain
 ##
 ## | Request | github.com | A Forgejo host |
 ## | --- | --- | --- |
-## | Commit | The token (`Net.token`, and for `AskGh` `Github.ask_gh!` before the request), one `http_get!` | `HostApi.commit!`: `HostApi.waits!`, one `http_get!` with no token, the wait file when the answer stops the host |
+## | Commit | The token (`HostToken.find!`), one `http_get!`, `HostToken.check_answer` | `HostApi.commit!`: the token, `HostApi.waits!`, one `http_get!`, the 401 check, the wait file when the answer stops the host |
 ## | Archive | The curl job | `HostApi.waits!`, the curl job, `clock!`, one `read_files!` of the archive when the download did not fail, `HostApi.download_stop`, the wait file when the answer stops the host |
+## The archive is a download: it never has a token, and the text of its limit has no login hint (R-HO9, R-HO14).
 GitFetch :: [].{
 
 	## R-R1, R-R3, R-T23, R-RG3: the commit of the ref now. `now` is the real clock, for the reset time of a limit of github.com.
@@ -25,8 +27,8 @@ GitFetch :: [].{
 		source = facts.source
 		url = GitRef.commit_url({ api: facts.net.api, source })
 		answer = match source.host.kind {
-			Github => github_commit!(fx, facts.net, url)?
-			Forgejo => HostApi.commit!(fx, { host: source.host, roots: facts.roots, url })?
+			Github => github_commit!(fx, { net: facts.net, roots: facts.roots, url })?
+			Forgejo => HostApi.commit!(fx, { net: facts.net, host: source.host, roots: facts.roots, url })?
 		}
 		GitRef.commit_of({ source, url, now: facts.now, status: answer.status, headers: answer.headers, body: answer.body })
 	}
@@ -62,15 +64,13 @@ GitFetch :: [].{
 	}
 }
 
-# The commit request to the GitHub API. The token is resolved before the request, as `Github.releases!` does.
-github_commit! : Fx, Net.Settings, Str => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
-github_commit! = |fx, net, url| {
-	gh = match net.token {
-		AskGh => Github.ask_gh!(fx)
-		_ => Err(None)
-	}
-	headers = GitRef.commit_headers({ token: Net.token({ plan: net.token, gh }) })
-	fx.http_get!({ url, headers }).map_err(|why| Github.network_failure({ url, why }))
+# The commit request to the GitHub API. The token is resolved before the request, as `Github.releases!` does (R-HO7).
+github_commit! : Fx, { net : Net.Settings, roots : Roots, url : Str } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
+github_commit! = |fx, { net, roots, url }| {
+	used = HostToken.find!(fx, { host: Host.github, net, roots })?
+	answer = fx.http_get!({ url, headers: GitRef.commit_headers({ token: HostToken.header(used) }) }) ? |why| Github.network_failure({ url, why })
+	HostToken.check_answer({ host: Host.github, used, status: answer.status })?
+	Ok(answer)
 }
 
 # R-HO14, R-HO16: does the end of the download stop the requests to the host? The archive is read only when it arrived: a web page with status 200 is text.

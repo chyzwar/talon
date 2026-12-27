@@ -11,7 +11,7 @@ FakeJobs :: [].{
 	http_get! = |w, request| {
 		FakeBase.log!(w, "http_get ${request.url}")
 		for (name, value) in request.headers {
-			FakeBase.log!(w, "  ${name}: ${value}")
+			FakeBase.log!(w, "  ${name}: ${FakeBase.shown!(w, value)}")
 		}
 		route_answer!(w, "GET", request.url, request.headers)
 	}
@@ -22,7 +22,7 @@ FakeJobs :: [].{
 	http_get_bytes! = |w, request| {
 		FakeBase.log!(w, "http_get_bytes ${request.url}")
 		for (name, value) in request.headers {
-			FakeBase.log!(w, "  ${name}: ${value}")
+			FakeBase.log!(w, "  ${name}: ${FakeBase.shown!(w, value)}")
 		}
 		match route_raw!(w, "GET", request.url, request.headers) {
 			Ok(a) => match a.body {
@@ -40,7 +40,7 @@ FakeJobs :: [].{
 		method = method_text(request.method)
 		FakeBase.log!(w, "http_send ${method} ${request.url} timeout=${request.timeout_s.to_str()}")
 		for (name, value) in request.headers {
-			FakeBase.log!(w, "  ${name}: ${value}")
+			FakeBase.log!(w, "  ${name}: ${FakeBase.shown!(w, value)}")
 		}
 		if !request.body.is_empty() {
 			FakeBase.log!(w, "  <body> ${escape_body(request.body)}")

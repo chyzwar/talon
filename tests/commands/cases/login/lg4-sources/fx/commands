@@ -1,0 +1,8 @@
+outdated --file u1/main.roc
+outdated --file u1/main.roc env:GITHUB_SERVER_URL=https://github.com
+outdated --file u1/main.roc env:GITHUB_SERVER_URL=https://codeberg.org
+outdated --file u1/main.roc env:GITHUB_SERVER_URL=https://codeberg.org env:GH_TOKEN=
+outdated --file u1/main.roc env:TALON_TOKEN_CODEBERG= env:GITHUB_TOKEN= env:GH_TOKEN=
+outdated --file u1/main.roc env:TALON_TOKEN_CODEBERG= env:GITHUB_TOKEN= env:GH_TOKEN= env:XDG_DATA_HOME={w}/home/d2
+login env:GITHUB_SERVER_URL=https://codeberg.org env:GH_TOKEN=
+login env:TALON_TOKEN_CODEBERG= env:GITHUB_TOKEN= env:GH_TOKEN= env:XDG_DATA_HOME={w}/home/d2

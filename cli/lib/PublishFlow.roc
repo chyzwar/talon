@@ -13,6 +13,8 @@ import Github
 import Release as Header
 import HeldRoc
 import Help
+import Host
+import HostToken
 import IndexQuery
 import Ident
 import Install
@@ -168,11 +170,12 @@ one! = |fx, args, facts| {
 release! : Fx, Net.Settings, Publish.Job, Roots => Try(List(Publish.Write), Fail)
 release! = |fx, net, job, roots| {
 	url = Publish.release_url({ api: net.api, owner: job.owner, repo: job.repo, tag: job.tag })
-	gh = match net.token {
-		AskGh => Github.ask_gh!(fx)
-		_ => Err(None)
+	used = HostToken.find!(fx, { host: Host.github, net, roots })?
+	reply = fx.http_get!({ url, headers: Net.headers({ token: HostToken.header(used), etag: Err(None) }) })
+	match reply {
+		Ok(answer) => HostToken.check_answer({ host: Host.github, used, status: answer.status })?
+		Err(_) => {}
 	}
-	reply = fx.http_get!({ url, headers: Net.headers({ token: Net.token({ plan: net.token, gh }), etag: Err(None) }) })
 	# The clock is read only for a rate limit answer.
 	now = match reply {
 		Ok(answer) => if (answer.status == 403 or answer.status == 429) fx.clock!() else 0

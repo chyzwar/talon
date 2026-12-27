@@ -1,0 +1,4 @@
+version	0	Roc compiler version nightly-2026-10-14-38a3029	-	-
+unbundle 5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst	0	-	-	dir:{cwd}/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV;copy:{cwd}/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV/main.roc={w}/fx/pkg.roc
+unbundle 4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst	0	-	-	dir:{cwd}/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq;copy:{cwd}/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq/main.roc={w}/fx/pkg.roc
+curl 	0	-	-	file:{out}

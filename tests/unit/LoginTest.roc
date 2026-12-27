@@ -1,0 +1,169 @@
+import lib.Host
+import lib.HostsJson
+import lib.Login
+
+LoginTest :: [].{}
+
+# Slice 353f (docs/slices/353f-login.md): the pure parts of `tln login`, `tln logout` and of the token of a code host. The commands, the requests and the texts are L2 cases (tests/commands/cases/login/).
+# R-HO7 to R-HO11 are proposals of docs/slices/353-more-hosts.md. `Q<n>` names the question Q763-<n> that a row depends on. All token values are invented.
+
+path = "/d/talon/hosts.json"
+
+# The value that `use` gives for a host of the table.
+on_host = |name, use| Host.of_name(name).map_ok(|got| use(got.host)) ?? "no host"
+
+plan_view = |plan| match plan {
+	Off => "off"
+	Look => "look"
+	Use({ name, token }) => "${name}=${token}"
+}
+
+# R-HO7 R-HO10 R-EV3 R-EV15 R-EV19 R-RG3: the first step of the order of the token sources. `Look`: no variable has a token, so `hosts.json` is next (then `gh` for GitHub). An empty value is no value.
+# `GITHUB_TOKEN` is left out when `GITHUB_SERVER_URL` is set and is not exactly `https://github.com`; `GH_TOKEN` stays (Q9). A variable of one host is never the token of another host.
+expect {
+	of = |name, env| on_host(name, |host| plan_view(Login.plan({ host, env })))
+	gh = "acme/x"
+	cb = "codeberg:acme/x"
+	both = [("GH_TOKEN", "t2"), ("GITHUB_TOKEN", "t1")]
+	every = [("TALON_TOKEN_CODEBERG", "cb"), ("TALON_TOKEN_PUBSOLAR", "ps"), ("TALON_TOKEN_CODEFLOE", "cf"), ("GITHUB_TOKEN", "t1")]
+	rows = [
+		("nothing set", of(gh, []), "look"),
+		("GITHUB_TOKEN first", of(gh, both), "GITHUB_TOKEN=t1"),
+		("empty GITHUB_TOKEN", of(gh, [("GITHUB_TOKEN", ""), ("GH_TOKEN", "t2")]), "GH_TOKEN=t2"),
+		("both empty", of(gh, [("GITHUB_TOKEN", ""), ("GH_TOKEN", "")]), "look"),
+		("the API hook turns the token off", of(gh, both.append(("TALON_GITHUB_API", "http://127.0.0.1:1"))), "off"),
+		("an empty API hook is not set", of(gh, both.append(("TALON_GITHUB_API", ""))), "GITHUB_TOKEN=t1"),
+		("the API hook is for GitHub only", of(cb, every.append(("TALON_GITHUB_API", "http://127.0.0.1:1"))), "TALON_TOKEN_CODEBERG=cb"),
+		("Actions of github.com", of(gh, both.append(("GITHUB_SERVER_URL", "https://github.com"))), "GITHUB_TOKEN=t1"),
+		("an empty server is not set", of(gh, both.append(("GITHUB_SERVER_URL", ""))), "GITHUB_TOKEN=t1"),
+		("Actions of Forgejo", of(gh, both.append(("GITHUB_SERVER_URL", "https://codeberg.org"))), "GH_TOKEN=t2"),
+		("a server name that only starts as github.com", of(gh, [("GITHUB_TOKEN", "t1"), ("GITHUB_SERVER_URL", "https://github.com.evil.example")]), "look"),
+		("Actions of GitHub Enterprise", of(gh, [("GITHUB_TOKEN", "t1"), ("GITHUB_SERVER_URL", "https://github.example.com")]), "look"),
+		("codeberg", of(cb, every), "TALON_TOKEN_CODEBERG=cb"),
+		("pubsolar", of("pubsolar:acme/x", every), "TALON_TOKEN_PUBSOLAR=ps"),
+		("codefloe", of("codefloe:acme/x", every), "TALON_TOKEN_CODEFLOE=cf"),
+		("a GitHub token is no token of codeberg", of(cb, both), "look"),
+		("an empty value", of(cb, [("TALON_TOKEN_CODEBERG", "")]), "look"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	bad == []
+}
+
+# R-HO11: the text of a token. One line end at the end is no part of it. Else each byte is from `!` (33) to `~` (126). So no token can end the header line or add a header.
+expect {
+	view = |text| match Login.check_token(text) {
+		Ok(token) => "ok ${token}"
+		Err(Empty) => "empty"
+		Err(BadText) => "bad"
+	}
+	rows = [
+		("", "empty"),
+		("\n", "empty"),
+		("\r\n", "empty"),
+		("abc", "ok abc"),
+		("abc\n", "ok abc"),
+		("abc\r\n", "ok abc"),
+		("!~-._=/+", "ok !~-._=/+"),
+		("abc\n\n", "bad"),
+		("abc\r", "bad"),
+		(" ", "bad"),
+		(" abc", "bad"),
+		("abc ", "bad"),
+		("a b", "bad"),
+		("a\tb", "bad"),
+		("abc\r\nX-Evil: 1", "bad"),
+		("a\u(0)b", "bad"),
+		("a\u(1b)b", "bad"),
+		("a\u(7f)b", "bad"),
+		("a\u(e9)b", "bad"),
+	]
+	bad = rows.keep_if(|(text, want)| view(text) != want).map(|(text, want)| (text, want, view(text)))
+	dbg bad
+	bad == []
+}
+
+# R-HO11: `tln login <host>` takes a prefix or a host name of the table. The case of the letters does not matter, as in a DNS name. Another word is refused, and the text does not have the word: it can be a token.
+expect {
+	view = |word| match Login.host_of(word) {
+		Ok(host) => host.host
+		Err(fail) => if (fail.message.contains("ghp_abc") or fail.message.contains("example.com")) "the text shows the word" else "refused"
+	}
+	rows = [
+		("github", "github.com"),
+		("github.com", "github.com"),
+		("codeberg", "codeberg.org"),
+		("Codeberg.org", "codeberg.org"),
+		("pubsolar", "git.pub.solar"),
+		("git.pub.solar", "git.pub.solar"),
+		("codefloe.com", "codefloe.com"),
+		("ghp_abc", "refused"),
+		("example.com", "refused"),
+		("codeberg.org.example.com", "refused"),
+		("https://codeberg.org", "refused"),
+		("codeberg:", "refused"),
+		("", "refused"),
+	]
+	bad = rows.keep_if(|(word, want)| view(word) != want).map(|(word, want)| (word, want, view(word)))
+	dbg bad
+	bad == []
+}
+
+# R-HO8 R-TF1 R-TF2: the form of `hosts.json`. The text that Talon writes is one line with one line end. A new token keeps the place of its host, the members that Talon does not know and the other hosts.
+expect {
+	view = |text, change| match HostsJson.read({ path, text }) {
+		Ok(doc) => HostsJson.text(change(doc))
+		Err(fail) => "refused: ${fail.message}"
+	}
+	same = |doc| doc
+	set = |host, token| |doc| HostsJson.with_token(doc, { host, token })
+	drop = |host| |doc| HostsJson.without(doc, host)
+	two = "{\"format\":1,\"hosts\":{\"a.example\":{\"token\":\"a1\"},\"b.example\":{\"token\":\"b1\"}}}"
+	extra = "{\"x\":[1],\"format\":1,\"hosts\":{\"a.example\":{\"later\":true,\"token\":\"a1\"},\"b.example\":{\"token\":\"b1\"}}}"
+	rows = [
+		("the same", view(two, same), "${two}\n"),
+		("a new host is last", view(two, set("c.example", "c1")), "{\"format\":1,\"hosts\":{\"a.example\":{\"token\":\"a1\"},\"b.example\":{\"token\":\"b1\"},\"c.example\":{\"token\":\"c1\"}}}\n"),
+		("replace", view(extra, set("a.example", "a2")), "{\"format\":1,\"hosts\":{\"a.example\":{\"later\":true,\"token\":\"a2\"},\"b.example\":{\"token\":\"b1\"}},\"x\":[1]}\n"),
+		("remove", view(extra, drop("b.example")), "{\"format\":1,\"hosts\":{\"a.example\":{\"later\":true,\"token\":\"a1\"}},\"x\":[1]}\n"),
+		("the last one", view(two, |doc| HostsJson.without(HostsJson.without(doc, "a.example"), "b.example")), "{\"format\":1,\"hosts\":{}}\n"),
+		("no file", HostsJson.text(HostsJson.with_token(HostsJson.empty, { host: "a.example", token: "a1" })), "{\"format\":1,\"hosts\":{\"a.example\":{\"token\":\"a1\"}}}\n"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	tokens = match HostsJson.read({ path, text: extra }) {
+		Ok(doc) => (HostsJson.token(doc, "a.example"), HostsJson.token(doc, "A.example"), HostsJson.token(doc, "c.example"))
+		Err(_) => (Err(None), Err(None), Err(None))
+	}
+	dbg tokens
+	# The compare is exact: a longer name is another host, in the file and in the question.
+	longer = match HostsJson.read({ path, text: "{\"format\":1,\"hosts\":{\"a.example.evil.example\":{\"token\":\"e1\"}}}" }) {
+		Ok(doc) => (HostsJson.token(doc, "a.example"), HostsJson.token(doc, "a.example.evil.example.org"))
+		Err(_) => (Ok("not read"), Err(None))
+	}
+	bad == [] and tokens == (Ok("a1"), Err(None), Err(None)) and longer == (Err(None), Err(None))
+}
+
+# R-HO8 R-TF3 R-TF6 R-HO11: a text that is no `hosts.json` of format 1 is refused, kind `Input` (exit 19). No text of a failure has a part of the content.
+expect {
+	view = |text| match HostsJson.read({ path, text }) {
+		Ok(_) => "ok"
+		Err(fail) => if (fail.kind == Input) fail.message else "another kind"
+	}
+	garbage = "${path}: the content does not parse"
+	rows = [
+		("", garbage),
+		("[]", garbage),
+		("{\"format\":1", garbage),
+		("{\"format\":1}", garbage),
+		("{\"hosts\":{}}", garbage),
+		("{\"format\":1,\"hosts\":[]}", garbage),
+		("{\"format\":1,\"hosts\":{\"a.example\":\"secret\"}}", garbage),
+		("{\"format\":1,\"hosts\":{\"a.example\":{}}}", garbage),
+		("{\"format\":1,\"hosts\":{\"a.example\":{\"token\":7}}}", garbage),
+		("{\"format\":2,\"hosts\":\"secret\"}", "${path}: format 2 is newer than this tln (format 1). Run: tln tool update talon, or move ${path} away to start fresh"),
+		("{\"format\":1,\"hosts\":{}}", "ok"),
+	]
+	bad = rows.keep_if(|(text, want)| view(text) != want).map(|(text, want)| (text, want, view(text)))
+	dbg bad
+	bad == []
+}

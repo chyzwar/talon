@@ -1,0 +1,9 @@
+--- home/.cache/roc/talon/index/git.pub.solar/.wait
++++ home/.cache/roc/talon/index/git.pub.solar/.wait
+@@ -0,0 +1,2 @@
++until 1792066200
++why page
+--- home/.local/share/talon/hosts.json
++++ home/.local/share/talon/hosts.json
+@@ -0,0 +1 @@
++{"format":1,"hosts":{"codeberg.org":{"token":"test-token-cb-6"},"codefloe.com":{"token":"test-token-cf-1"}}}

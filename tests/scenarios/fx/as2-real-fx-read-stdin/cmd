@@ -1,0 +1,8 @@
+# R-HO11 (slice 353f): the real `read_stdin!` reads to the end, and keeps the line ends (`Login.check_token` decides). 4096 bytes is the most, and text that is not UTF-8 is refused, with no part of it in an output. The real `ask_secret!` with no terminal reads nothing.
+printf 'test-token-1\n' | fxprobe read-stdin
+printf 'a\r\nb' | fxprobe read-stdin | tr '\r' 'R'
+fxprobe read-stdin < /dev/null
+head -c 4096 /dev/zero | tr '\0' 'x' | fxprobe read-stdin | wc -c | tr -d ' '
+head -c 4097 /dev/zero | tr '\0' 'x' | fxprobe read-stdin
+printf 'a\377b' | fxprobe read-stdin
+printf 'test-token-1\n' | fxprobe ask-secret Token:

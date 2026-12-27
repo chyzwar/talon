@@ -1,0 +1,18 @@
+login codeberg
+login codeberg --json
+login codeberg --token-stdin
+login codeberg --token-stdin
+login codeberg --token-stdin
+login codeberg --token-stdin
+login codeberg --token-stdin
+login ghp_typed --token-stdin
+login codeberg ghp_typed
+login codeberg --token=ghp_typed
+login --token-stdin
+login codeberg --token-stdin --offline
+login github --token-stdin env:TALON_GITHUB_API=http://127.0.0.1:9
+logout
+login codeberg --token-stdin --json
+login --json --offline
+logout codeberg --json
+logout codeberg --json

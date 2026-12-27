@@ -7,3 +7,4 @@ R-HO12 R-HO14 R-HO16 R-R3 R-T23 R-CC2 (slice 353g): a Forgejo host that limits t
 | 3 | `roc install --git pubsolar:...` | The archive gets 429: 60 s, the wait file, the scratch dir is deleted, no `tar` | R-HO14, R-CC2 |
 | 4 | `tool install --git pubsolar:...` | git.pub.solar waits: no request | R-HO14 |
 | 5 | `tool install --git codefloe:...` | The archive is a web page with status 200: 10 minutes, the wait file, no `tar`, the scratch dir is deleted | R-HO16, R-CC2 |
+The text of a limit of the commit request has the login hint (slice 353f, Q763-3). A download has no hint: a token does not help it.

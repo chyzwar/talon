@@ -49,6 +49,10 @@ run_case() {
     done
     tree_diff "$W" > "$W/out/tree.diff"
     local ex=$dir/expect
+    # Slice 353f (R-HO11): a test token (`test-token-...`, the doc of FakeFx.roc) is in no output, in no log and in no file name, and in no file but the hosts.json of the home. UPDATE=1 cannot write such an output.
+    local leak
+    leak=$(cd "$W" && { grep -lF 'test-token-' out/stdout out/stderr out/calls.log; find home project -name '*test-token-*'; grep -rlF 'test-token-' home project | grep -v '/talon/hosts\.json$'; })
+    if [ -n "$leak" ]; then echo "  a token text is in: $leak"; grep -hF 'test-token-' "$W/out/stdout" "$W/out/stderr" "$W/out/calls.log" | sed -e 's/^/    /'; return 1; fi
     if [ "${UPDATE:-0}" = 1 ]; then
         update_file "$ex/stdout" "$W/out/stdout.n" optional
         update_file "$ex/stderr" "$W/out/stderr.n" optional

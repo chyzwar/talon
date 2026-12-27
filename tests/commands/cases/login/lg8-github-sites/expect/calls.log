@@ -1,0 +1,123 @@
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/roc/commits/main
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+  Accept: application/vnd.github.sha
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/tool/commits/main
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+  Accept: application/vnd.github.sha
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/acme/empty
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/empty/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/empty/1.json $HOME/.cache/roc/talon/index/github/acme/empty/1.meta
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/empty
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/tool/repo.json
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/tool
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+args
+env_all
+env_all
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/json/releases/tags/2.1.0
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/bad/commits/main
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+  Accept: application/vnd.github.sha
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/bad/commits/main
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+  Accept: application/vnd.github.sha
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/acme/bad
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/bad/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+list_dirs $HOME/.cache/roc/talon/x
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/bad/repo.json
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/bad
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>
+list_dirs $HOME/.cache/roc/talon/x
+args
+env_all
+env_all
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.local/share/talon/hosts.json
+http_get https://api.github.com/repos/acme/bad/releases/tags/2.1.0
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token of github.com from hosts.json>

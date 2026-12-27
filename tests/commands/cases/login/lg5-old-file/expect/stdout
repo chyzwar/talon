@@ -1,0 +1,33 @@
+== login codeberg --token-stdin env:XDG_DATA_HOME={w}/home/d2
+exit 19
+== outdated --file u1/main.roc env:XDG_DATA_HOME={w}/home/d2
+exit 19
+== login env:XDG_DATA_HOME={w}/home/d2
+exit 19
+== setup --check --json env:XDG_DATA_HOME={w}/home/d2
+{"schema":1,"command":"setup","ok":false,"data":null,"error":{"kind":"input","code":19,"message":"$HOME/d2/talon/hosts.json: the content does not parse","details":{"files":[{"file":"$HOME/d2/talon/hosts.json","problem":"not-parsed","format":null}]}}}
+exit 19
+== login codeberg --token-stdin env:XDG_DATA_HOME={w}/home/d3
+exit 19
+== logout codeberg env:XDG_DATA_HOME={w}/home/d3
+exit 19
+== outdated --file u1/main.roc env:XDG_DATA_HOME={w}/home/d3 env:TALON_TOKEN_CODEBERG=abc env:TALON_TOKEN_PUBSOLAR=abc env:GH_TOKEN=abc
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+  fixed: example.org has no index without a registry
+exit 0
+== login codeberg --token-stdin env:XDG_DATA_HOME={w}/home/d4
+The token of codeberg.org is stored in $HOME/d4/talon/hosts.json
+exit 0
+== logout github env:XDG_DATA_HOME={w}/home/d4
+The token of github.com is removed from this computer
+It stays valid at github.com until you delete it there: https://github.com/settings/tokens
+exit 0
+== outdated --file u1/main.roc env:XDG_DATA_HOME={w}/home/d5
+exit 2
+== login codeberg --token-stdin env:XDG_DATA_HOME={w}/home/d5
+The token of codeberg.org is stored in $HOME/d5/talon/hosts.json
+exit 0

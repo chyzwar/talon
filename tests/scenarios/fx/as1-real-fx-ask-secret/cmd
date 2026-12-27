@@ -1,0 +1,31 @@
+# R-HO11 R-NR1 (slice 353f): the real `ask_secret!` in a terminal whose echo is ON. The script waits for the prompt, types, and prints all that the terminal showed. The typed text must not be there. Then the echo must be on again: after Enter, after Backspace and Enter, after Ctrl-C and after Ctrl-D.
+# The keys: `\x7f` is Backspace, `\x03` Ctrl-C, `\x04` Ctrl-D. `ptyrun.py` (the tag tty) has the echo off, so this case has its own pseudo terminal. SIGKILL cannot be handled: no test.
+python3 -I - <<'PY'
+import os, pty, select, termios
+def run(name, keys):
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.execvp("sh", ["sh", "-c", "fxprobe ask-secret Token:; stty -a | tr ' ;' '\\n\\n' | grep -x -e echo -e -echo -e icanon -e -icanon"])
+    seen, typed = b"", False
+    while True:
+        ready, _, _ = select.select([fd], [], [], 30)
+        if not ready:
+            os.kill(pid, 9); print(name, "no answer in 30 s"); break
+        try:
+            data = os.read(fd, 4096)
+        except OSError:
+            break
+        if not data:
+            break
+        seen += data
+        if not typed and b"Token:" in seen:
+            typed = True
+            os.write(fd, keys)
+    os.waitpid(pid, 0)
+    text = seen.decode("utf-8", "replace").replace("\r\n", "\n")
+    print("== " + name); print(text, end="")
+run("Enter", b"test-token-1\r")
+run("Backspace", b"test-token-12\x7f\r")
+run("Ctrl-C", b"test-tok\x03")
+run("Ctrl-D", b"test-tok\x04")
+PY

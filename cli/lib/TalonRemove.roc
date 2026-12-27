@@ -116,7 +116,7 @@ TalonRemove :: [].{
 	## | Talon | `<data bin>/<file>` |
 	## | Tools | `<data bin>/<tool file>` for each tool, in the order of `tools` |
 	## | Compilers | `Roots.item(Toolchain(id))` for each id, then `Roots.item(Compat(c))` for each of `compats`, then `Roots.item(Zig(v))` for each of `zigs` |
-	## | Data | `<cache>/talon`, `config.toml`, `share.json` |
+	## | Data | `<cache>/talon`, `config.toml`, `share.json`, `hosts.json` (slice 353f, R-HO8) |
 	asks : { roots : Roots, file : Str, tools : List(Str), ids : List(Str), compats : List(Str), zigs : List(Str) } -> List(Ask)
 	asks = |facts| {
 		roots = facts.roots
@@ -128,7 +128,7 @@ TalonRemove :: [].{
 			of_group(Compilers, facts.ids.map(|id| Roots.item(roots, Toolchain(id)))),
 			of_group(Compilers, facts.compats.map(|compat| Roots.item(roots, Compat(compat)))),
 			of_group(Compilers, facts.zigs.map(|version| Roots.item(roots, Zig(version)))),
-			of_group(Data, [Text.join(roots.cache, "talon"), Roots.item(roots, Config), Roots.item(roots, ShareJson)]),
+			of_group(Data, [Text.join(roots.cache, "talon"), Roots.item(roots, Config), Roots.item(roots, ShareJson), Roots.item(roots, HostsJson)]),
 		].join()
 	}
 

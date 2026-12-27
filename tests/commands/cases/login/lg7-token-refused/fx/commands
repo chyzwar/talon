@@ -1,0 +1,5 @@
+outdated --file u1/main.roc
+outdated --file u1/main.roc env:TALON_TOKEN_CODEBERG=
+outdated --file u1/main.roc env:TALON_TOKEN_CODEBERG=
+outdated --file u1/main.roc env:TALON_TOKEN_CODEBERG=täk
+outdated --file u1/main.roc env:TALON_TOKEN_CODEBERG= env:XDG_DATA_HOME={w}/home/d2

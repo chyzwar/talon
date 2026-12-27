@@ -1,0 +1,10 @@
+roc install --git acme/roc@main env:TALON_REGISTRY=direct
+tool install --git acme/tool@main env:TALON_REGISTRY=direct
+tool install acme/empty env:TALON_REGISTRY=direct
+tool install acme/tool env:TALON_REGISTRY=http://127.0.0.1:9
+publish env:CI=true env:GITHUB_REPOSITORY=acme/json env:GITHUB_REF=refs/tags/2.1.0 env:ACTIONS_ID_TOKEN_REQUEST_URL=http://127.0.0.1:8/token env:ACTIONS_ID_TOKEN_REQUEST_TOKEN=req1 env:TALON_REGISTRY=http://127.0.0.1:9
+roc install --git acme/bad@main env:TALON_REGISTRY=direct
+tool install --git acme/bad@main env:TALON_REGISTRY=direct
+tool install acme/bad env:TALON_REGISTRY=direct
+tool install acme/bad env:TALON_REGISTRY=http://127.0.0.1:9
+publish env:CI=true env:GITHUB_REPOSITORY=acme/bad env:GITHUB_REF=refs/tags/2.1.0 env:ACTIONS_ID_TOKEN_REQUEST_URL=http://127.0.0.1:8/token env:ACTIONS_ID_TOKEN_REQUEST_TOKEN=req1 env:TALON_REGISTRY=http://127.0.0.1:9

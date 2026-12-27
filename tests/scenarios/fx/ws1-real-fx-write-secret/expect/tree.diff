@@ -1,0 +1,10 @@
+--- project/a/b/new.json
++++ project/a/b/new.json
+@@ -0,0 +1 @@
++one
+\ No newline at end of file
+--- project/old.json
++++ project/old.json
+@@ -0,0 +1 @@
++two
+\ No newline at end of file

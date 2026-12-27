@@ -1,0 +1,16 @@
+== tln login
+github.com     stored
+codeberg.org   stored
+git.pub.solar  stored
+codefloe.com   stored
+exit 0
+== tln login codeberg
+exit 2
+== tln logout codeberg
+The token of codeberg.org is removed from this computer
+It stays valid at codeberg.org until you delete it there: https://codeberg.org/user/settings/applications
+exit 0
+-rw-------
+3
+{"format":1,"hosts":{}}
+-rw-------

@@ -1,0 +1,60 @@
+== outdated --file u1/main.roc
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+  fixed: example.org has no index without a registry
+exit 0
+== outdated --file u1/main.roc env:GITHUB_SERVER_URL=https://github.com
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+  fixed: example.org has no index without a registry
+exit 0
+== outdated --file u1/main.roc env:GITHUB_SERVER_URL=https://codeberg.org
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+  fixed: example.org has no index without a registry
+exit 0
+== outdated --file u1/main.roc env:GITHUB_SERVER_URL=https://codeberg.org env:GH_TOKEN=
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+  fixed: example.org has no index without a registry
+exit 0
+== outdated --file u1/main.roc env:TALON_TOKEN_CODEBERG= env:GITHUB_TOKEN= env:GH_TOKEN=
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+  fixed: example.org has no index without a registry
+exit 0
+== outdated --file u1/main.roc env:TALON_TOKEN_CODEBERG= env:GITHUB_TOKEN= env:GH_TOKEN= env:XDG_DATA_HOME={w}/home/d2
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+  fixed: example.org has no index without a registry
+exit 0
+== login env:GITHUB_SERVER_URL=https://codeberg.org env:GH_TOKEN=
+github.com     stored
+codeberg.org   TALON_TOKEN_CODEBERG (the stored token is not used)
+git.pub.solar  none
+codefloe.com   none
+exit 0
+== login env:TALON_TOKEN_CODEBERG= env:GITHUB_TOKEN= env:GH_TOKEN= env:XDG_DATA_HOME={w}/home/d2
+github.com     gh
+codeberg.org   none
+git.pub.solar  none
+codefloe.com   stored
+exit 0

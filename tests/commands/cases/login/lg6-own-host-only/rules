@@ -1,0 +1,2 @@
+R-HO9 R-HO12 R-DI2 R-DI9 R-DA3 R-RG1 (slice 353f): a token goes only to the API base of its own host. hosts.json has a token for each of the 4 hosts.
+Run 1, with a registry: no request to the registry has an Authorization line. Run 2: 2 downloads (github.com and codeberg.org): the curl jobs have no token. Run 3: a next page on the API base has the token. Run 4: the next page is on codeberg.org.evil.example: exit 15, no request to it. Run 5: a 301 to codefloe.com: exit 15, no request to it.

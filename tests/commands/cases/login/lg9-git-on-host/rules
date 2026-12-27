@@ -1,0 +1,2 @@
+R-HO7 R-HO9 R-HO11 R-HO21 (slice 353f with 353g): `--git` on codeberg.org with a token.
+Run 1: a tool. The commit request has the token of `hosts.json`; the archive (a download) has none. Run 2: the host refuses the stored token: exit 15, the text names `hosts.json`, no download, no second try. Run 3: a compiler: the token of the variable, and the text names the variable.

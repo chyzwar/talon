@@ -1,0 +1,105 @@
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/.wait
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+tty
+read_stdin
+http_get https://codeberg.org/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+delete $HOME/.cache/roc/talon/index/codeberg.org/.wait
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+tty
+read_stdin
+http_get https://git.pub.solar/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+tty
+read_stdin
+http_get https://codefloe.com/api/v1/user
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+tty
+read_stdin
+http_get https://api.github.com/rate_limit
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+tty
+read_stdin
+http_get https://api.github.com/rate_limit
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>

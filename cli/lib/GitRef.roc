@@ -116,7 +116,7 @@ GitRef :: [].{
 	}
 
 	## The headers of the commit request to github.com: `Net.headers({ token, etag: Err(None) })` (the request goes to the GitHub API, so it has the token as the release list has it: R-RG3, review Q1; R-DI9 excludes only an archive and `.roc-version`), then
-	## `Accept: application/vnd.github.sha` (the answer is the 40 hex digits as text, not the JSON of the commit, which has all the changed files). `token` is `Net.token` of the plan of `Net.Settings.token` and the answer of `gh`.
+	## `Accept: application/vnd.github.sha` (the answer is the 40 hex digits as text, not the JSON of the commit, which has all the changed files). `token` is that of `HostToken.find!`.
 	commit_headers : { token : Try(Str, [None]) } -> List((Str, Str))
 	commit_headers = |facts| Net.headers({ token: facts.token, etag: Err(None) }).append(("Accept", "application/vnd.github.sha"))
 

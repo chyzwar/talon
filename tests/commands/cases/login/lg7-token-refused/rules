@@ -1,0 +1,2 @@
+R-HO11 R-HO14 (slice 353f): a 401 names the source, never the value, and no second request with no token follows. Run 1: the variable. Run 2: hosts.json. Run 3: a 429 to a request with a token: the text has no login hint. Run 4: a variable with a letter that is not ASCII: exit 2 before the request.
+Run 5: the host waits and no token is there: no request, and the text says `tln login codeberg` (Q353b-1). The bodies of the 401 answers have the token.

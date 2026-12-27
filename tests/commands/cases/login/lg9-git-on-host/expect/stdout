@@ -1,0 +1,7 @@
+== tool install --git codeberg:acme/gapp@feat/ui env:TALON_TOKEN_CODEBERG=
+installed gapp git feat/ui@c0ffee12 (codeberg:acme/gapp)
+exit 0
+== tool install --git codeberg:acme/bad@main env:TALON_TOKEN_CODEBERG=
+exit 15
+== roc install --git codeberg:acme/bad@main
+exit 15

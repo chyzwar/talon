@@ -1,4 +1,6 @@
 import Help
+import Host
+import Login
 import Setting
 
 ## The network settings of a run, from the environment (CLI 1: R-EV2, R-EV3, R-EV12, R-EV14, R-EV15, R-EV19, R-EV20), the
@@ -7,13 +9,14 @@ import Setting
 Net :: [].{
 
 	## `api` and `raw` are the base URLs (no `/` at the end). `token` is the plan for the GitHub token. `downloader` is
-	## the wish of `TALON_DOWNLOADER`. `registry` is the value of `TALON_REGISTRY`.
+	## the wish of `TALON_DOWNLOADER`. `registry` is the value of `TALON_REGISTRY`. `env` is the environment, for `HostToken.find!` (slice 353f): the token of a request comes from there, not from `token`.
 	Settings : {
 		api : Str,
 		raw : Str,
 		token : [Test, Env(Str), AskGh],
 		downloader : [Auto, Curl, Wget, Bad(Str)],
 		registry : Try(Str, [Unset]),
+		env : List((Str, Str)),
 	}
 
 	## The registry of a run (R-RG1).
@@ -25,7 +28,7 @@ Net :: [].{
 	## | --- | --- | --- |
 	## | `api` | `TALON_GITHUB_API`, else `https://api.github.com` | R-EV14, R-EV19 |
 	## | `raw` | `TALON_GITHUB_RAW`, else `https://raw.githubusercontent.com` | R-EV15, R-EV20 |
-	## | `token` | `Test` when `TALON_GITHUB_API` is set: Talon reads no token source and sends no token (R-EV19). Else `Env(t)` for the first of `GITHUB_TOKEN`, `GH_TOKEN` that is set. Else `AskGh`: the output of `gh auth token` is the third source (R-RG3). | R-EV3, R-RG3, R-EV19 |
+	## | `token` | `Test` when `TALON_GITHUB_API` is set: Talon reads no token source and sends no token (R-EV19). Else `Env(t)` for the first of `GITHUB_TOKEN`, `GH_TOKEN` that is set (`Login.plan`, also R-HO10). Else `AskGh`: `hosts.json`, then the output of `gh auth token` (R-RG3, R-HO7). | R-EV3, R-RG3, R-EV19, R-HO7 |
 	## | `downloader` | `TALON_DOWNLOADER`: `curl` is `Curl`, `wget` is `Wget`, not set is `Auto`, any other text is `Bad(text)` (question Q4) | R-EV12 |
 	## | `registry` | `TALON_REGISTRY` | R-EV2 |
 	from_env : List((Str, Str)) -> Settings
@@ -34,20 +37,13 @@ Net :: [].{
 			Ok((_, value)) => if (value.is_empty()) Err(Unset) else Ok(value)
 			Err(_) => Err(Unset)
 		}
-		api = var_of("TALON_GITHUB_API")
-		first_token = match var_of("GITHUB_TOKEN") {
-			Ok(t) => Ok(t)
-			Err(Unset) => var_of("GH_TOKEN")
-		}
 		{
-			api: api ?? "https://api.github.com",
+			api: var_of("TALON_GITHUB_API") ?? "https://api.github.com",
 			raw: var_of("TALON_GITHUB_RAW") ?? "https://raw.githubusercontent.com",
-			token: match api {
-				Ok(_) => Test
-				Err(Unset) => match first_token {
-					Ok(t) => Env(t)
-					Err(Unset) => AskGh
-				}
+			token: match Login.plan({ host: Host.github, env }) {
+				Off => Test
+				Use(found) => Env(found.token)
+				Look => AskGh
 			},
 			downloader: match var_of("TALON_DOWNLOADER") {
 				Err(Unset) => Auto
@@ -56,6 +52,7 @@ Net :: [].{
 				Ok(other) => Bad(other)
 			},
 			registry: var_of("TALON_REGISTRY"),
+			env,
 		}
 	}
 

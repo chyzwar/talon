@@ -65,6 +65,10 @@
 +++ home/h1/.local/share/talon/bin/tln
 @@ -1 +0,0 @@
 -tln 0.3.1
+--- home/h1/.local/share/talon/hosts.json
++++ home/h1/.local/share/talon/hosts.json
+@@ -1 +0,0 @@
+-{"format":1,"hosts":{"codeberg.org":{"token":"test-token-cb"}}}
 --- home/h1/.local/share/talon/share.json
 +++ home/h1/.local/share/talon/share.json
 @@ -1 +0,0 @@

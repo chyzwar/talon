@@ -52,7 +52,7 @@ A build has 2 requests to the host: the commit, then the archive. An installed c
 | --- | --- | --- |
 | Commit of a ref | `<api>/repos/<o>/<r>/commits/<ref>`, `Accept: application/vnd.github.sha` | `<host api>/repos/<o>/<r>/commits?sha=<ref>&limit=1&stat=false&verification=false&files=false` |
 | Source | `<api>/repos/<o>/<r>/tarball/<sha>` | `<host api>/repos/<o>/<r>/archive/<sha>.tar.gz` |
-| Token | `GITHUB_TOKEN`, `GH_TOKEN`, `gh` | None. A GitHub token never goes to another host |
+| Token | `GITHUB_TOKEN`, `GH_TOKEN`, `gh` | None in this slice; since 353f the token of that host, for the commit request only. A GitHub token never goes to another host |
 | `TALON_GITHUB_API` | Used | Not used |
 | Curl | `--retry 2` | `--user-agent tln/<version>`, no second try (`Download.command`, 353b) |
 | Limits | R-DI13 | Wait file, R-HO12 to R-HO16 |

@@ -1,0 +1,4 @@
+R-HO7 R-HO9 R-HO11 R-HO14 R-HO16 R-SE18 (slice 353f): the 1 request that checks a token. Only a good answer stores it. The bodies of the 401 answers have the token (a fact of Codeberg, 353 section 12): no output has it.
+codeberg.org: 401, 500, no answer, 302 to another host (not followed), 429 (the wait file is written): exit 15 each, 1 request each, no write_secret. Then a login while the host waits (Q763-2): 1 request, 200: the token is stored and the wait file is deleted.
+git.pub.solar: a web page: exit 15, a wait of 10 minutes. The next login stops before it reads the token, with no request. codefloe.com: 403 in JSON: the host knows the token, but the token has no scope for this route: good (Q763-1), stored; the file is read again in the lock.
+github.com: `GET /rate_limit` (Q763-1): 401, then 403: not stored.

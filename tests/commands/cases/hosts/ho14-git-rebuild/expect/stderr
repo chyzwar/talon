@@ -1,2 +1,2 @@
 tln: error[network]: download of pubsolar:acme/gapp@main failed: git.pub.solar limits requests. tln sends it no request until 2026-10-15T12:05:00Z (https://git.pub.solar/api/v1/repos/acme/gapp/archive/c0ffee125e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b00112233445566778899aabb.tar.gz)
-tln: error[network]: git.pub.solar limits requests. tln sends it no request until 2026-10-15T12:05:00Z
+tln: error[network]: git.pub.solar limits requests. tln sends it no request until 2026-10-15T12:05:00Z. Or run: tln login pubsolar

@@ -1,0 +1,5 @@
+tln: error[network]: codeberg.org refused the token from TALON_TOKEN_CODEBERG. Set another token, or unset TALON_TOKEN_CODEBERG
+tln: error[network]: codeberg.org refused the token from hosts.json. Run: tln login codeberg, or tln logout codeberg
+tln: error[network]: codeberg.org limits requests. tln sends it no request until 2026-10-15T12:01:00Z
+tln: error[usage]: the token in TALON_TOKEN_CODEBERG has a space, a line end or another character that no token has
+tln: error[network]: codeberg.org limits requests. tln sends it no request until 2026-10-15T12:01:00Z. Or run: tln login codeberg

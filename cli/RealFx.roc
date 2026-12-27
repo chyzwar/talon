@@ -7,6 +7,7 @@ import pf.Stderr
 import pf.Stdin
 import pf.Stdout
 import pf.System
+import pf.Tty
 import http.Request
 import http.Response
 import lib.Fx
@@ -46,6 +47,9 @@ real_fx = |args, token| Fx.{
 		_ = Stderr.write!(text)
 	},
 	ask!: ask!,
+	ask_secret!: ask_secret!,
+	read_stdin!: read_stdin!,
+	write_secret!: RealFiles.write_secret!,
 	list_dirs!: RealFiles.list_dirs!,
 	delete!: RealFiles.delete!,
 	canonical!: RealFiles.canonical!,
@@ -216,6 +220,94 @@ ask! = |prompt| {
 	match Stdin.line!() {
 		Ok(line) => Ok(line)
 		Err(_) => Err(EndOfInput)
+	}
+}
+
+## Slice 353f (R-HO11): the doc of `Fx.ask_secret!` has the rules. Raw mode is on before the prompt shows, so no key after it has an echo, and it is off again on each way out of `secret_keys!`.
+## `tty!` comes first: `Tty.enable_raw_mode!` can find a terminal that is not stdin. The L3 case `fx/as1-real-fx-ask-secret` checks it.
+ask_secret! : Str => Try(Str, [Stopped, NoTerminal])
+ask_secret! = |prompt| if !tty!().stdin {
+	Err(NoTerminal)
+} else {
+	match Tty.enable_raw_mode!() {
+		Err(_) => Err(NoTerminal)
+		Ok(_) => {
+			_ = Stderr.write!(prompt)
+			result = secret_keys!()
+			_ = Tty.disable_raw_mode!()
+			_ = Stderr.write!("\n")
+			result
+		}
+	}
+}
+
+# The keys up to Enter. Text that is not UTF-8 stays a text that no token has (`Login.check_token`).
+secret_keys! : () => Try(Str, [Stopped, NoTerminal])
+secret_keys! = || {
+	var $state = More([])
+	while is_more($state) {
+		$state = match ($state, Stdin.bytes!()) {
+			(More(typed), Ok(bytes)) => bytes.fold(More(typed), key)
+			_ => End
+		}
+	}
+	match $state {
+		Enter(typed) => Ok(Str.from_utf8_lossy(typed))
+		_ => Err(Stopped)
+	}
+}
+
+Typed : [More(List(U8)), Enter(List(U8)), End]
+
+is_more : Typed -> Bool
+is_more = |state| match state {
+	More(_) => Bool.True
+	_ => Bool.False
+}
+
+# One byte in raw mode: Enter (CR or LF), Ctrl-C (3), Ctrl-D (4), Backspace (127 or 8: the last character, all its bytes), else a byte of the text. After the end, no byte counts.
+key : Typed, U8 -> Typed
+key = |state, byte| match state {
+	More(typed) => match byte {
+		13 | 10 => Enter(typed)
+		3 | 4 => End
+		127 | 8 => More(typed.drop_last(char_len(typed)))
+		_ => More(typed.append(byte))
+	}
+	done => done
+}
+
+# The number of bytes of the last character: the bytes 128 to 191 are inside a character.
+char_len : List(U8) -> U64
+char_len = |typed| {
+	inside = typed.fold(0, |n, byte| if (byte >= 128 and byte < 192) n + 1 else 0)
+	inside + 1
+}
+
+## Slice 353f (R-HO11): the doc of `Fx.read_stdin!` has the rules. It reads in parts and stops above the limit, so an endless input does not fill the memory. The L3 case `fx/as2-real-fx-read-stdin` checks it.
+read_stdin! : () => Try(Str, [TooLong, Failed(Str)])
+read_stdin! = || {
+	var $all = []
+	var $end = Open
+	while $end == Open and $all.len() <= 4096 {
+		match Stdin.bytes!() {
+			Ok(bytes) => {
+				$all = $all.concat(bytes)
+			}
+			Err(EndOfInput) => {
+				$end = Done
+			}
+			Err(Interrupted) => {
+				$end = Broken("interrupted")
+			}
+			Err(StdinErr(err)) => {
+				$end = Broken(Str.inspect(err))
+			}
+		}
+	}
+	match $end {
+		Broken(why) => Err(Failed(why))
+		_ => if ($all.len() > 4096) Err(TooLong) else Str.from_utf8($all).map_err(|_| TooLong)
 	}
 }
 

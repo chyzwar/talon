@@ -1,0 +1,29 @@
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/acme/bad
+programs gh
+spawn_all limit=1
+  job - gh auth token
+http_get https://api.github.com/repos/acme/bad/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token from gh>
+list_dirs $HOME/.cache/roc/talon/x
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/acme/bad
+http_get https://api.github.com/repos/acme/bad/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer abc
+list_dirs $HOME/.cache/roc/talon/x

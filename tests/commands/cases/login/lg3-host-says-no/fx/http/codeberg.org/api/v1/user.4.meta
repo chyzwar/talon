@@ -1,0 +1,2 @@
+status 302
+header Location: https://evil.example/api/v1/user

@@ -1,0 +1,4 @@
+--- home/.local/share/talon/hosts.json
++++ home/.local/share/talon/hosts.json
+@@ -0,0 +1 @@
++{"format":1,"hosts":{}}
