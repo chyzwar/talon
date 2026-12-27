@@ -217,6 +217,10 @@ Index :: [].{
 		if (host == "github.com") Indexed else Fixed(host)
 	}
 
+	## Slice 353d (R-HO4, R-DI11): is the release list of the URL read from its own host, not from a registry (`direct_kind` is `Indexed` and `host_kind` is not)? Then a registry that does not know the release says nothing about it: no note, no anchor.
+	from_host : Str -> Bool
+	from_host = |url| Index.host_kind(url) != Indexed and Index.direct_kind(url) == Indexed
+
 	## Slice 353c (R-HO4, R-DI11): `host_kind` in a run with `direct`: a host of the host table that is not GitHub has an index too (its own API), so it is `Indexed`. The host text must be the exact text of the table. A host that is not in the table stays `Fixed`.
 	direct_kind : Str -> [Indexed, Fixed(Str)]
 	direct_kind = |url| match (Index.host_kind(url), Host.of_url(url)) {

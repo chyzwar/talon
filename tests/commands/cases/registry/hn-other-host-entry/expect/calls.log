@@ -26,9 +26,12 @@ http_send POST http://127.0.0.1:9/v1/closure timeout=20
   User-Agent: tln/<tln-version>
   Content-Type: application/json
   <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[{"group":"github.com/acme/json/releases/download/{v}/","range":"^2.1","series":"2"}],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc"]}
-random
-list_dirs $HOME/.cache/roc/packages
-read_files $HOME/.cache/roc/packages/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc/main.roc
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/parser
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/parser/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/parser/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/parser/1.meta
 args
 env_all
 tty
@@ -54,10 +57,10 @@ http_get https://api.github.com/repos/acme/json/releases?per_page=100
   User-Agent: tln/<tln-version>
 write_atomic $HOME/.cache/roc/talon/index/github/acme/json/1.json $HOME/.cache/roc/talon/index/github/acme/json/1.meta
 list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/parser
-read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
-clock
-http_get https://codeberg.org/api/v1/repos/acme/parser/releases?limit=50
-  User-Agent: tln/<tln-version>
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/parser/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/parser/1.json
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq/main.roc $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq/main.roc $HOME/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
 args
 env_all
 tty
@@ -82,6 +85,5 @@ http_send POST http://127.0.0.1:9/v1/closure timeout=20
   User-Agent: tln/<tln-version>
   Content-Type: application/json
   <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[{"group":"github.com/acme/json/releases/download/{v}/","range":"^2.1","series":"2"},{"group":"github.com/acme/pfx/releases/download/{v}/","range":">=0.1.0, <0.2.0","series":"0.1"}],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc"]}
-random
-list_dirs $HOME/.cache/roc/packages
-read_files $HOME/.cache/roc/packages/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc/main.roc
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/parser
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/parser/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/parser/1.json

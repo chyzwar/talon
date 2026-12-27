@@ -1,0 +1,2 @@
+probe json --share --file p1/main.roc
+probe json --share --json --file p1/main.roc

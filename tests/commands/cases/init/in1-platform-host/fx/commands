@@ -1,0 +1,6 @@
+cwd:t1 init --platform codeberg:acme/wpf
+cwd:t2 env:HOME={w}/home2 init --json --platform codeberg:acme/wpf
+cwd:t3 env:HOME={w}/home3 init --registry direct --platform codeberg:acme/wpf
+cwd:t4 env:HOME={w}/home4 init --platform codeberg:acme/none
+cwd:t5 env:HOME={w}/home5 init --platform codeberg.org/acme/wpf
+cwd:t6 env:HOME={w}/home6 init --offline --platform codeberg:acme/wpf

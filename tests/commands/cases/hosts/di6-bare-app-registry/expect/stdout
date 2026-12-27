@@ -1,0 +1,42 @@
+== add codeberg:acme/mixed --no-check --dry-run --file p1/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + mixed: codeberg:acme/mixed 0.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== add codeberg:acme/mixed@0.1.0 --no-check --dry-run --file p1/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + mixed: codeberg:acme/mixed 0.1.0
+$PROJECT/p1/talon.toml: mixed = "=0.1.0"
+note: mixed is pinned to =0.1.0: tln update keeps it there, and tln upgrade mixed moves it. To start at 0.1.0 with no pin, add --no-pin.
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== add codeberg:acme/tools --no-check --dry-run --file p1/main.roc
+exit 2
+== add codeberg:acme/only --no-check --dry-run --file p1/main.roc
+exit 10
+== env:HOME={w}/home2 add codeberg:acme/mixed --registry direct --no-check --dry-run --file p1/main.roc
+check: skipped
+$PROJECT/p1/main.roc
+  + mixed: codeberg:acme/mixed 0.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== env:HOME={w}/home2 add codeberg:acme/mixed@0.1.0 --registry direct --no-check --dry-run --file p1/main.roc
+check: skipped
+$PROJECT/p1/main.roc
+  + mixed: codeberg:acme/mixed 0.1.0
+$PROJECT/p1/talon.toml: mixed = "=0.1.0"
+note: mixed is pinned to =0.1.0: tln update keeps it there, and tln upgrade mixed moves it. To start at 0.1.0 with no pin, add --no-pin.
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== env:HOME={w}/home2 add codeberg:acme/tools --registry direct --no-check --dry-run --file p1/main.roc
+exit 2
+== env:HOME={w}/home2 add codeberg:acme/only --registry direct --no-check --dry-run --file p1/main.roc
+exit 10

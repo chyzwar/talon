@@ -1,5 +1,5 @@
 tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
-tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
+tln: error[usage]: no repository codeberg:acme/other (or it is private)
 tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
 tln: error[usage]: no repository codeberg:acme/other (or it is private)
 tln: error[usage]: 'foo:acme/other' has the unknown prefix 'foo:'. The prefixes are github:, codeberg:, pubsolar: and codefloe:.
@@ -10,7 +10,7 @@ tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln installs tool
 tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
 tln: error[usage]: --git takes a GitHub repository as owner/repo, not 'codeberg:acme/other'
 tln: error[usage]: --git takes a GitHub repository as owner/repo, not 'codeberg:acme/roc'
-tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
+tln: error[usage]: no repository codeberg:acme/other (or it is private)
 tln: error[input]: $PROJECT/p4/talon.toml:2: dependencies.lib: 'codeberg:lib' is not a package name: use a short name, owner/repo or host/path
 A newer tln may know this value. Update tln: tln tool update talon
 tln: error[usage]: 'codeberg:acme/app' is not on github.com: tln installs tools from github.com only.

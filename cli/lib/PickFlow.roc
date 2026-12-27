@@ -80,13 +80,15 @@ PickFlow :: [].{
 	## Slice 039: `free` are the values of the compiler slot (`NightlyFlow.Plan.free`). Slice 039b: `optional` are the optional compilers (`NightlyFlow.Plan.optional`). Slice 039c: `newest` is N (`NightlyFlow.Plan.newest`).
 	prepare! : Fx, ResolveBase.Request, Loaded, { vars : List(Vars.Var), wants : List(Vars.Want) }, Settings, Try(U64, [None]), Try(Str, [None]), Try(List(Str), [Held]), Try(Str, [NoneKnown]), { ids : List(Str), sizes : List({ id : Str, size : U64 }) } => Try(PickFlow.Ready, Fail)
 	prepare! = |fx, asked_request, loaded, given, settings, snapshot, held, free, newest, optional| {
-		# Slice 353c (R-HO4): in a run with `direct` the entries of the other hosts of the host table have an index. After a fall back they stay anchors.
-		direct = ResolveBase.is_direct(asked_request)
-		built = if (direct) { ..given, vars: Vars.in_direct(given.vars) } else given
+		# Slice 353c, slice 353d (R-HO4): the entries of the Forgejo hosts have an index (their host), also with a registry and after a fall back. With `log:<n>` they stay anchors.
+		hosts = ResolveBase.reads_hosts(asked_request)
+		built = if (hosts) { ..given, vars: Vars.in_direct(given.vars) } else given
 		# Slice 352 (CLI R-AD34, Design R-I8, Q753): the short keys of `talon.toml` go in the one `?short=` request of the names. A want of the member with the key of a new name is not sent: slice 351 takes it out (`Vars.wants_of_add` row 1).
 		current = asked_request.project.file ?? ""
 		added = PickAsk.add_keys(asked_request, loaded)
 		sent = if (asked_request.command == Install) Vars.short_keys(built.wants.keep_if(|w| !(w.members.contains(current) and added.contains(w.key)))) else []
+		# Slice 353d (R-AD34, Q761-7): a short key that names a code host stops before the request.
+		Vars.no_host_keys(sent)?
 		got = PickAsk.asked!(fx, asked_request, loaded, built.vars, sent)?
 		asked_fresh = got.asked
 		# R-RG9: after a fall back the run is `direct` (no registry query, no share send).
@@ -137,9 +139,14 @@ PickFlow :: [].{
 		# Slice 352 (CLI R-AD40): the full name of each short key with one match that stays a want, written with the other keys.
 		asked = { ..asked_fresh, keys: Vars.full_name_writes(built.wants, got.matches).keep_if(|k| wants.any(|w| w.key == k.key and w.from.starts_with("${k.path}:"))) }
 		stale = live_wants!(fx, request, wants)?
-		# Slice 353a (R-HO3, R-RG4): a new name or a live want of another host stops before the first request: its name goes to no registry and not to GitHub. Slice 353c (R-HO4): with `direct` its host is asked.
-		match if (direct) Err(NotFound) else asked.fresh.map(|f| f.name).concat(stale.live.keep_oks(|w| w.name.map_err(|_| None))).find_first(Host.other_host) {
-			Ok(name) => return Err(FullName.not_on_github(name))
+		# Slice 353a (R-HO3, R-RG4): a new name or a live want of another host stops before the first request: its name goes to no registry and not to GitHub. Slice 353c, slice 353d (R-HO4): its host is asked. With `log:<n>` it stops: a host has no log.
+		match if (hosts) Err(NotFound) else asked.fresh.map(|f| f.name).concat(stale.live.keep_oks(|w| w.name.map_err(|_| None))).find_first(Host.other_host) {
+			Ok(name) => return Err(
+				match request.registry {
+					Read({ snapshot: Log(n), .. }) => FullName.no_log({ name, log: n })
+					_ => FullName.not_on_github(name)
+				},
+			)
 			Err(_) => {}
 		}
 		known = built.vars.join_map(|v| v.uses.map(|u| u.url))
@@ -246,7 +253,7 @@ PickFlow :: [].{
 }
 
 # Slice 206f (R-AD35 steps 1 to 5, R-AD36, R-AD37, Design Q430, Q545): the registry read of each new full name of `add` and `install <names>` (`FullName.read!`, the guard included), in the order of the names, and the one item of the closure query for each (`FullName.closure_item`).
-# A run with no registry (`direct`) makes no call and gives no item. `--offline` has the copies only (`Offline`: `read!` sends no request). A selector that keeps no release is `Add.no_release` (the text of `add`, with the close versions of the answer).
+# A run with no registry (`direct`) makes no call and gives no item, and so does a name of a Forgejo host (slice 353d). `--offline` has the copies only (`Offline`: `read!` sends no request). A selector that keeps no release is `Add.no_release` (the text of `add`, with the close versions of the answer).
 # `SourceBuild` and the compiler selectors do not reach here: `Ref.parse` stops them for `add` (`Scope.Install`).
 # Slice 328 (R-DT5, Design Q733): `told` are the ingests that the registry accepted (`FullName.read_told!`), in the order of the names. A failure has them in `Fail.ingested`.
 # Slice 345 (Design Q746): `fresh` are the new names, each with the `group` that step 5 chose and the note of R-DI6 from all rows of the R-AP1 answer that are not yanked and not withdrawn (no other request). In `direct`: the names as they are.
@@ -271,37 +278,42 @@ fresh_items! = |fx, request, fresh, known, first| {
 			var $fresh = no_fresh
 			var $told = no_told
 			for f in fresh {
-				typed = match f.selector {
-					Ok(selector) => Ok({ selector, text: f.text })
-					Err(None) => Err(None)
-				}
-				read = match FullName.read_told!(fx, { net: request.net, roots: request.roots, origin: registry.origin, version: Help.version, now: request.now, real: request.?real ?? request.now, offline: request.offline, name: f.name, selector: typed, snapshot: registry.snapshot, known, source: registry.source, send: Bool.False }) {
-					Ok(got) => {
-						$told = $told.concat(got.told)
-						got.read
+				# Slice 353d (R-HO3, R-HO4): a name of a Forgejo host goes to no registry. It keeps its place, with no group: its releases come from its host.
+				if Host.other_host(f.name) {
+					$fresh = $fresh.append(f)
+				} else {
+					typed = match f.selector {
+						Ok(selector) => Ok({ selector, text: f.text })
+						Err(None) => Err(None)
 					}
-					# R-RG9 (Design Q601): the full-name read is the first registry request of the run: no answer from the built-in default, the run goes on in `direct`.
-					Err(fail) => {
-						# R-RG9 row 2: only the first registry request of the run falls back. A later one (`$items` has an answer, or the short names had one) is exit 15.
-						if (!first or !$items.is_empty()) return Err(Fail.with_ingested(fail, $told))
-						return Ok({ fresh, items: [], fell: Ok(Fallback.decide!(fx, fail, registry.origin).map_err(|e| Fail.with_ingested(e, $told))?), answered: Bool.False, told: [] })
-					}
-				}
-				match read {
-					Found(releases) => match each_yanked_check(f, releases) {
-						Err(fail) => return Err(Fail.with_ingested(fail, $told))
-						Ok(_) => match FullName.closure_item({ releases, selector: f.selector, text: f.text, range: f.range }) {
-							Ok(item) => {
-								form = FullName.closure_form({ releases, selector: f.selector }) ?? item.group
-								list = ClosureIndex.candidates({ releases: releases.releases.keep_if(|r| !r.yanked), artifacts: [], name: f.name })
-								$items = $items.append(item)
-								$fresh = $fresh.append({ ..f, group: { form, note: Index.forms_note({ name: f.name, list, form }) } })
-							}
-							Err(NoMatch) => return Err(Fail.with_ingested(no_match(f, FullName.successor_of(releases.repos, f.name), releases.releases.keep_if(|r| !r.yanked).map(|r| r.version)), $told))
+					read = match FullName.read_told!(fx, { net: request.net, roots: request.roots, origin: registry.origin, version: Help.version, now: request.now, real: request.?real ?? request.now, offline: request.offline, name: f.name, selector: typed, snapshot: registry.snapshot, known, source: registry.source, send: Bool.False }) {
+						Ok(got) => {
+							$told = $told.concat(got.told)
+							got.read
+						}
+						# R-RG9 (Design Q601): the full-name read is the first registry request of the run: no answer from the built-in default, the run goes on in `direct`.
+						Err(fail) => {
+							# R-RG9 row 2: only the first registry request of the run falls back. A later one (`$items` has an answer, or the short names had one) is exit 15.
+							if (!first or !$items.is_empty()) return Err(Fail.with_ingested(fail, $told))
+							return Ok({ fresh, items: [], fell: Ok(Fallback.decide!(fx, fail, registry.origin).map_err(|e| Fail.with_ingested(e, $told))?), answered: Bool.False, told: [] })
 						}
 					}
-					NoMatch => return Err(Fail.with_ingested(no_match(f, Err(None), []), $told))
-					SourceBuild => return Err(Fail.new(Internal, "${f.name}: a source build is not read from the registry"))
+					match read {
+						Found(releases) => match each_yanked_check(f, releases) {
+							Err(fail) => return Err(Fail.with_ingested(fail, $told))
+							Ok(_) => match FullName.closure_item({ releases, selector: f.selector, text: f.text, range: f.range }) {
+								Ok(item) => {
+									form = FullName.closure_form({ releases, selector: f.selector }) ?? item.group
+									list = ClosureIndex.candidates({ releases: releases.releases.keep_if(|r| !r.yanked), artifacts: [], name: f.name })
+									$items = $items.append(item)
+									$fresh = $fresh.append({ ..f, group: { form, note: Index.forms_note({ name: f.name, list, form }) } })
+								}
+								Err(NoMatch) => return Err(Fail.with_ingested(no_match(f, FullName.successor_of(releases.repos, f.name), releases.releases.keep_if(|r| !r.yanked).map(|r| r.version)), $told))
+							}
+						}
+						NoMatch => return Err(Fail.with_ingested(no_match(f, Err(None), []), $told))
+						SourceBuild => return Err(Fail.new(Internal, "${f.name}: a source build is not read from the registry"))
+					}
 				}
 			}
 			Ok({ fresh: $fresh, items: $items, fell: Err(None), answered: !$items.is_empty(), told: $told })
@@ -699,7 +711,9 @@ query! = |fx, request, loaded, groups, is_first| match request.registry {
 		told = (request.?told ?? []).concat(settled.told)
 		rows = loaded.members.join_map(|m| m.locked.rows)
 		var $anchors = []
-		for v in settled.values {
+		# Slice 353d (R-HO4, R-AP28): the registry says nothing about a release of a Forgejo host that the run reads: no line, no anchor.
+		hosts = ResolveBase.reads_hosts(request)
+		for v in settled.values.keep_if(|value| !(hosts and Index.from_host(value.url))) {
 			match UnknownValues.anchor_note({ end: v.end, url: v.url, releases: settled.answer.releases }) {
 				Ok(note) => {
 					alias = rows.find_first(|r| r.value == v.url).map_ok(|r| r.alias) ?? ""
@@ -755,12 +769,12 @@ offline_notes! = |fx, request, scoped, found| match request.index {
 	_ => {}
 }
 
-# Slice 206d2 (R-SP24, Registry R-AP16, R-AP19, R-AL8, Design Q404, Q460): the index of the second search. With no registry answer: the release lists of the movable names that have no page yet (R-DI1), as before.
+# Slice 206d2 (R-SP24, Registry R-AP16, R-AP19, R-AL8, Design Q404, Q460): the index of the second search. With no registry answer: the release lists of the movable names that have no page yet (R-DI1), as before. The same when no movable name is in a registry (slice 353d: Forgejo hosts only): no second query.
 # With a registry answer: one second closure query (`LogSnapshot.second!`), once per command (Design Q466: `kept` is the second answer of an earlier search of the command, for example before a ladder drop, and is used again with no request) with the groups of the movable variables (`IndexQuery.second_groups`). The candidates of the movable names come from the second answer (after the hide).
 # The second search reads its facts from the records of both answers (the second first), so the facts of a moved release need no archive read. The request that `finish!` gets keeps the first answer (R-DT5: the first `log_size`).
 second_index! : Fx, ResolveBase.Request, PickFlow.Ready, Try(Wire.Answer, [NotRead]) => Try({ request : ResolveBase.Request, found : List(Candidates), second : Try(Wire.Answer, [NotRead]) }, Fail)
 second_index! = |fx, request, ready, kept| match (ready.second, request.index) {
-	(Ok(q), Answer(a)) => {
+	(Ok(q), Answer(a)) if !IndexQuery.second_groups(ready.scoped).is_empty() => {
 		answer = match kept {
 			Ok(got) => got
 			Err(NotRead) => LogSnapshot.second!(fx, { origin: q.origin, version: Help.version, first: q.first, compilers: q.compilers, groups: IndexQuery.second_groups(ready.scoped), keep: q.keep, user: q.user, source: q.source })?

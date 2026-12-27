@@ -1,0 +1,5 @@
+outdated --file u1/main.roc
+update --no-check --dry-run --file u1/main.roc
+audit --file u1/main.roc
+audit --json --file u1/main.roc
+audit --file u2/main.roc

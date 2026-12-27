@@ -1,0 +1,1 @@
+R-AU1 R-OUT2 R-OUT4 R-HO4 R-RG4 (slice 353d, Q760-7, Q761-2): `tln audit` reads no release list of a Forgejo host, with a registry and with `direct`. The text says so for each package of such a host. `--json` has the kind `not-indexed` as before. Exit 0. No request goes to codeberg.org.

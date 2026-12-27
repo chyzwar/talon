@@ -1,0 +1,6 @@
+install --no-check --dry-run --file p1/main.roc
+install --no-check --dry-run --registry direct --file p1/main.roc
+install --no-check --dry-run --file p2/main.roc
+install --no-check --dry-run --registry direct --file p2/main.roc
+add acme/x@^1 --no-check --dry-run --file p1/main.roc
+add acme/x@^1 --no-check --dry-run --registry direct --file p1/main.roc

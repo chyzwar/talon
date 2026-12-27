@@ -1,0 +1,2 @@
+R-ID2 R-HO4 R-AD20 (slice 353d, Q760-2, Q761; the model is registry/gs7-add-other-case): the ASCII letter case of the owner and the repository is ignored for each host of the table.
+The header has `acme/text` of codeberg.org. Runs 1 and 2 (registry, `direct`): `add codeberg:Acme/Text@^2`: it is the same repository, not a second package. Run 3 (`direct`, for the compare): the same with github.com: `add acme/JSON`. Run 4: `update`: `text` moves and keeps its spelling. Run 5 (p2): 2 members of a group in 2 spellings (`Acme/Text`, `acme/text`) are one variable in `update`.

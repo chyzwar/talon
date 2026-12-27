@@ -1,3 +1,2 @@
 tln: error[usage]: 'codeberg.org/acme/parser' is not a package name. Write codeberg:acme/parser.
 tln: error[usage]: 'codeberg.org/acme/parser' is not a package name. Write codeberg:acme/parser.
-tln: error[usage]: no repository codeberg:acme/parser (or it is private)

@@ -1,0 +1,7 @@
+outdated --file u1/main.roc
+outdated --json --file u1/main.roc
+install --no-check --dry-run --file u2/main.roc
+verify --no-check --file u1/main.roc
+update --no-check --file u1/main.roc
+update --no-check --file u1/main.roc
+upgrade text --no-check --file u1/main.roc

@@ -1,4 +1,4 @@
-patch text --diff --registry https://registry.example.org --file p1/main.roc
-patch text --diff --registry https://registry.example.org --offline --file p1/main.roc
+env:HOME={w}/home2 patch text --diff --registry https://registry.example.org --file p1/main.roc
+env:HOME={w}/home2 patch text --diff --registry https://registry.example.org --offline --file p1/main.roc
 patch text --diff --offline --file p1/main.roc
 patch text --diff --file p1/main.roc

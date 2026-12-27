@@ -11,9 +11,11 @@ import Host
 import HostApi
 import Ident
 import Index
+import Net
 import PickLoop
 import Ranges
 import ResolveBase
+import Roots
 import Vars
 import semver.Semver
 
@@ -21,7 +23,7 @@ import semver.Semver
 PickIndex :: [].{
 
 	# The pages of each repo that a free variable or a want needs (R-SP1: a held variable needs no index call), as candidates (R-DI3 to R-DI5).
-	# Slice 206 (R-DI14, R-IX6): the index of the run (`request.index`). `Direct`: the pages of the host of the name (`repo_of`). `Answer`: the release rows of the closure answer (`ClosureIndex.candidates`), with no call.
+	# Slice 206 (R-DI14, R-IX6): the index of the run (`request.index`). `Direct`, and a name of a Forgejo host with each index (slice 353d): the pages of the host of the name (`repo_of`). `Answer`: the release rows of the closure answer (`ClosureIndex.candidates`), with no call.
 	# Slice 206d (Design Q461): with `Answer`, the registry's release of a `Label` value (a `known` URL with the same group form and version and another hash) is no candidate (`ClosureIndex.drop_labels`).
 	# `Offline(origin)`: the kept copies of the registry reads (`ClosureIndex.offline!`) for the group forms of the `known` URLs of the name. In both offline forms one line `index: cached at <oldest>` (R-DI12).
 	index! : Fx, ResolveBase.Request, List(Str), List(Str) => Try(List(ResolveBase.Candidates), Fail)
@@ -61,7 +63,9 @@ PickIndex :: [].{
 		# Slice 279b (R-ID3, Q279-5): `owner/repo` and `owner/repo/<shown>` read one release list. Each repo of each host is read once in a run.
 		var $lists = no_lists
 		for name in names {
-			match request.index {
+			# Slice 353d (R-HO4, R-DI14): the releases of a Forgejo host come from that host, with each index.
+			index = if (ResolveBase.reads_hosts(request) and Host.other_host(name)) Direct else request.index
+			match index {
 				Answer(a) => {
 					$found = $found.append({ name, list: ClosureIndex.drop_labels({ list: ClosureIndex.candidates({ releases: if (filter) ClosureIndex.live({ releases: a.answer.releases, held: known }) else a.answer.releases, artifacts: a.answer.artifacts, name }), known }), missing: Bool.False, missing_forms: [], pages: [], rows: [] })
 				}
@@ -76,9 +80,9 @@ PickIndex :: [].{
 					$found = $found.append({ name, list: got.list, missing: got.missing, missing_forms: got.missing_forms, pages: [], rows: got.rows })
 				}
 				Direct => {
-					# Slice 353c (R-HO4): the other hosts of the host table have an index only in a run with `direct`.
+					# Slice 353c (R-HO4): the Forgejo hosts are read in a run that `ResolveBase.reads_hosts` allows.
 					(host, owner, repo) = match repo_of(name) {
-						Ok(r) if r.host.kind == Github or ResolveBase.is_direct(request) => (r.host, r.owner, r.repo)
+						Ok(r) if r.host.kind == Github or ResolveBase.reads_hosts(request) => (r.host, r.owner, r.repo)
 						Ok(_) => return Err(FullName.not_on_github(name))
 						Err(NoRepo) => return Err(Fail.new(Usage, "'${name}' is not on github.com: an index of other hosts needs a registry (--registry)"))
 					}
@@ -86,28 +90,19 @@ PickIndex :: [].{
 					read = match $lists.find_first(|l| l.key == key) {
 						Ok(l) => l
 						Err(_) => {
-							real = request.?real ?? request.now
-							fetched = match host.kind {
-								Github => Github.releases!(fx, { net: request.net, roots: request.roots, owner, repo, now: real, offline: request.offline })?
-								Forgejo => HostApi.releases!(fx, { host, roots: request.roots, owner, repo, now: real, offline: request.offline })?
-							}
-							match fetched.source {
-								Cached(t) => {
+							got = PickIndex.host_list!(fx, { net: request.net, roots: request.roots, host, owner, repo, name, now: request.?real ?? request.now, offline: request.offline, known })?
+							match got.oldest {
+								Ok(t) => {
 									$oldest = older($oldest, t)
 								}
-								_ => {}
+								Err(None) => {}
 							}
-							match Index.candidates({ host, owner, repo, pages: fetched.pages, known }) {
-								Ok({ list, warnings }) => {
-									for w in warnings {
-										fx.err!("warning: ${w}\n")
-									}
-									l = { key, list, missing: fetched.source == Missing, pages: fetched.pages }
-									$lists = $lists.append(l)
-									l
-								}
-								Err(BadPage(n)) => return Err(Fail.new(Network, "the release list of ${name} (page ${n.to_str()}) is not a list of releases"))
+							for w in got.warnings {
+								fx.err!("warning: ${w}\n")
 							}
+							l = { key, list: got.list, missing: got.missing, pages: got.pages }
+							$lists = $lists.append(l)
+							l
 						}
 					}
 					# A prefixed package (`owner/repo/<shown>`) has the candidates of its own name only. `owner/repo` keeps all (R-DI6: the bare package wins a tie, P8).
@@ -117,6 +112,23 @@ PickIndex :: [].{
 			}
 		}
 		Ok({ found: $found, yanked: $yanked, repos: $repos, oldest: $oldest })
+	}
+
+	## Slice 353d: the release list of one repository from its own host, as candidates (R-DI2 to R-DI5, R-HO4), for the pick and for `init`. `missing` is true for `--offline` with no kept page, `oldest` the time of a kept page (R-DI12). It prints nothing.
+	host_list! : Fx, { net : Net.Settings, roots : Roots, host : Host, owner : Str, repo : Str, name : Str, now : U64, offline : Bool, known : List(Str) } => Try({ list : List(Index.Candidate), warnings : List(Str), missing : Bool, pages : List(Str), oldest : Try(U64, [None]) }, Fail)
+	host_list! = |fx, facts| {
+		fetched = match facts.host.kind {
+			Github => Github.releases!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })?
+			Forgejo => HostApi.releases!(fx, { host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })?
+		}
+		oldest = match fetched.source {
+			Cached(t) => Ok(t)
+			_ => Err(None)
+		}
+		match Index.candidates({ host: facts.host, owner: facts.owner, repo: facts.repo, pages: fetched.pages, known: facts.known }) {
+			Ok({ list, warnings }) => Ok({ list, warnings, missing: fetched.source == Missing, pages: fetched.pages, oldest })
+			Err(BadPage(n)) => Err(Fail.new(Network, "the release list of ${facts.name} (page ${n.to_str()}) is not a list of releases"))
+		}
 	}
 
 	# The slots of `Pick.step`: the variables in order, then the wants (R-VA6), then the new names of `add`.
@@ -283,7 +295,7 @@ Chosen : { first : Index.Candidate, read : List(ResolveBase.Fact), list : List(I
 # | Index | URL form | A bare app |
 # | --- | --- | --- |
 # | A registry (`f.group`) | The group that R-AD35 step 5 chose from the R-AP1 answer. The release lines are not applied to `cands`: the closure answer can have only a part of a line (R-AP17) | An app is not in the releases of a registry |
-# | `direct` | The release lines of `cands` (`Index.new_entry`) | The header says it. Its whole URL form is left out and the choice is made again (Q746-2, Q746-7). When no admitted candidate is left, or only apps are, the first choice stays |
+# | `direct`, and a Forgejo host with each index (slice 353d) | The release lines of `cands` (`Index.new_entry`) | The header says it. Its whole URL form is left out and the choice is made again (Q746-2, Q746-7). When no admitted candidate is left, or only apps are, the first choice stays |
 choose! : Fx, ResolveBase.Request, ResolveBase.Fresh, List(Index.Candidate) => Try(Chosen, Fail)
 choose! = |fx, request, f, cands| {
 	entry = match f.?group {
@@ -302,7 +314,7 @@ choose! = |fx, request, f, cands| {
 	}
 	got = read_admitted!(fx, request, { list: entry.list, range: f.range }, Err(None))?
 	chosen = { first: got.first, read: got.read, list: got.list, note: entry.note }
-	if request.index == Direct and is_bare_app(chosen) {
+	if (request.index == Direct or Host.other_host(f.name)) and is_bare_app(chosen) {
 		rest = Index.without_form(cands, got.first.ident.group.form)
 		if (Index.newest_admitted({ list: rest, range: f.range }).is_err()) return Ok(chosen)
 		next = choose!(fx, request, f, rest)?

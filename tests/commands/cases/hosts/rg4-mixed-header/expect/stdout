@@ -1,0 +1,42 @@
+== outdated --file u1/main.roc
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               none known
+  text     1.0.0    1.1.0   2.0.0 (new series)  none known
+  csv      0.2.0    0.2.3   0.2.3               none known
+exit 0
+== outdated --json --file u1/main.roc
+{"schema":1,"command":"outdated","ok":true,"data":{"members":[{"file":"$PROJECT/u1/main.roc","packages":[{"alias":"json","name":"github:acme/json","current":"2.0.0","wanted":"2.1.0","latest":"2.1.0","new_series":false,"nightly_range":{"state":"no-pass"}},{"alias":"text","name":"codeberg:acme/text","current":"1.0.0","wanted":"1.1.0","latest":"2.0.0","new_series":true,"nightly_range":{"state":"no-pass"}},{"alias":"csv","name":"pubsolar:acme/csv","current":"0.2.0","wanted":"0.2.3","latest":"0.2.3","new_series":false,"nightly_range":{"state":"no-pass"}}],"fixed":[]}]},"error":null}
+exit 0
+== install --no-check --dry-run --file u2/main.roc
+check: skipped
+$PROJECT/u2/main.roc
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== verify --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+  ~ csv: pubsolar:acme/csv 0.2.0 -> 0.2.3
+verified: the tuple passes. No project file was written.
+exit 0
+== update --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+  ~ csv: pubsolar:acme/csv 0.2.0 -> 0.2.3
+resolved at log:50, 0 probes
+exit 0
+== update --no-check --file u1/main.roc
+nothing to change
+exit 0
+== upgrade text --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ text: codeberg:acme/text 1.1.0 -> 2.0.0 new series
+resolved at log:50, 0 probes
+exit 0

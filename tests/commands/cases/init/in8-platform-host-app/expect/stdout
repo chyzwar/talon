@@ -1,0 +1,23 @@
+== cwd:t1 init --platform codeberg:acme/mpf
+check: passed
+build: passed
+$PROJECT/t1/main.roc
+  + roc: nightly-2026-10-12-2a2a2a2
+note: codeberg.org is not in the registry: tln reads it directly
+resolved at log:50, 4 probes
+created main.roc
+created .github/workflows/ci.yml
+exit 0
+== cwd:t2 init --platform codeberg:acme/only
+exit 2
+== cwd:t3 env:HOME={w}/home2 init --registry direct --platform codeberg:acme/mpf
+check: passed
+build: passed
+$PROJECT/t3/main.roc
+  + roc: nightly-2026-10-12-2a2a2a2
+resolved at 2026-10-15T12:00:00Z, 4 probes
+created main.roc
+created .github/workflows/ci.yml
+exit 0
+== cwd:t4 env:HOME={w}/home2 init --registry direct --platform codeberg:acme/only
+exit 2

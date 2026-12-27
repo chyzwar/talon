@@ -75,11 +75,13 @@ AuditReport :: [].{
 		count = "${plural(failing.len(), "finding")}, ${plural(warnings.len(), "warning")}, ${ignored.len().to_str()} ignored."
 		items = open.keep_if(|f| AuditReport.fails(f.reason) or f.successor != Err(None)).keep_if(|f| AuditReport.fix(f) != "").map(|f| "${f.entry.edge}: ${AuditReport.fix(f)}.")
 		fix_lines = if (items.is_empty()) [] else ["fix: ${Str.join_with(items, " ")}"]
-		why_not = match report.index {
-			Registry => "the registry has no release of it"
-			Direct => "no index without a registry"
+		# Slice 353d (R-AU1, Q761-2): `audit` reads no release list of a Forgejo host.
+		why_not = |name| match (Host.of_name(name), report.index) {
+			(Ok({ host, .. }), _) if host.kind == Forgejo => "tln audit does not read the releases of ${host.host}"
+			(_, Registry) => "the registry has no release of it"
+			(_, Direct) => "no index without a registry"
 		}
-		not_checked = report.unindexed.map(|u| "note: not checked: ${u.name} ${u.version}: ${why_not}")
+		not_checked = report.unindexed.map(|u| "note: not checked: ${u.name} ${u.version}: ${why_not(u.name)}")
 		gone_lines = report.gone.map(|g| "note: not checked: the deps of ${g.name} ${g.version}: its archive is gone")
 		# R-AU4, Design Q629: only `direct` has the note. A registry has the yank data.
 		note = match report.index {

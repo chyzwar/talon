@@ -238,11 +238,29 @@ ResolveBase :: [].{
 		Download({ scope: Project(hashes), exclude: loaded.intent.resolution.min_release_age_exclude, toml, downloads: ResolveBase.ladder_downloads_in(request, loaded) })
 	}
 
-	## Slice 353c (R-HO4): a run with `direct` that did not start with a registry (after `InstallFlow.setting_of`): the hosts of the host table that are not GitHub have an index. False for a registry (also `--offline`), for `init` with a registry (`Compilers`) and after a fall back (`Fell`).
+	## Slice 353c (R-HO4): a run with `direct` that did not start with a registry (after `InstallFlow.setting_of`). Slice 353d: it only says if the setting is a registry (the line of the first entry of a host); `reads_hosts` says if the hosts are read. False for a registry (also `--offline`), for `init` with a registry (`Compilers`) and after a fall back (`Fell`).
 	is_direct : ResolveBase.Request -> Bool
 	is_direct = |request| match (request.registry, request.index) {
 		(Off, Direct) => Bool.True
 		_ => Bool.False
+	}
+
+	## Slice 353d (R-HO3, R-HO4, R-DT3, Q761): does the run read the releases of the Forgejo hosts of the host table from the hosts?
+	##
+	## | `registry`, `index` | Result |
+	## | --- | --- |
+	## | `Off` with `Direct` (`direct`) | True |
+	## | `Off` with `Offline` (`--offline` with a registry) | True: the kept pages, no request |
+	## | `Read`, `Compilers` with the snapshot `None` or a time | True, with each `index` |
+	## | `Read`, `Compilers` with `Log(n)` | False: a host has no log, so nothing says which of its releases are in `log:n`. The entries stay anchors |
+	## | `Fell` | True |
+	## | `Setting` | False: the setting is not read yet |
+	reads_hosts : ResolveBase.Request -> Bool
+	reads_hosts = |request| match request.registry {
+		Off | Fell(_) => Bool.True
+		Setting(_) => Bool.False
+		Read({ snapshot: Log(_), .. }) | Compilers({ snapshot: Log(_), .. }) => Bool.False
+		Read(_) | Compilers(_) => Bool.True
 	}
 
 	## Slice 225 (R-RG9, R-DI14): the request of a run that fell back to `direct` (`fell` `Ok`): no registry, the index of `direct`. Else the request as it is. The one place that makes it (`PickFlow`, `OutdatedFlow`).

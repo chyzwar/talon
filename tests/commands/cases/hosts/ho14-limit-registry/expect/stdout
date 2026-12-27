@@ -1,0 +1,19 @@
+== update --no-check --file u1/main.roc
+exit 15
+== update --no-check --file u1/main.roc
+exit 15
+== update json --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+resolved at log:50, 0 probes
+exit 0
+== add acme/x@^1 --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + x: acme/x 1.2.0
+$PROJECT/u1/talon.toml: x = "^1"
+resolved at log:50, 0 probes
+exit 0
+== outdated --file u1/main.roc
+exit 15

@@ -1,0 +1,2 @@
+tln: error[usage]: $PROJECT/p4/talon.toml:2: 'codeberg:acme/x' is the name of a package, and the key is an alias. Write <alias> = "codeberg:acme/x@^2".
+tln: error[usage]: $PROJECT/p5/talon.toml:2: 'codeberg.org/acme/x' is not a package name. Write codeberg:acme/x.

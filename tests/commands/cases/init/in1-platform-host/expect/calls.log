@@ -1,0 +1,351 @@
+args
+env_all
+tty
+read_files $HOME/.config/talon/config.toml
+ask "
+>>> Help other Roc users pick versions that work? <<<
+When tln tests a public package with a Roc compiler, it can send the result (works or fails) to 127.0.0.1:9.
+It sends the package, the compiler version, the target (like x86_64-linux), the tln version and the result. Nothing else: no code, no file names, no system details.
+Change it later with: tln share on | tln share off
+Details: tln help share
+Share test results? [y/N] "
+env_all
+clock
+cwd
+read_files $PROJECT/t1/main.roc
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/wpf
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/wpf/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/wpf/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/wpf/1.meta
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+write_atomic $PROJECT/t1/main.roc
+env_all
+clock
+cwd
+canonical $PROJECT/t1/main.roc
+list_dirs $PROJECT/t1
+list_dirs $PROJECT
+read_files $PROJECT/t1/main.roc
+canonical $PROJECT/t1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/t1/main.roc $PROJECT/t1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+platform
+read_files $HOME/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+http_get http://127.0.0.1:9/v1/toolchains?after=0
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=6
+db_write $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=6
+list_dirs $HOME/.cache/roc/toolchains
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-08-8c8c8c8","to":"nightly-2026-10-12-2a2a2a2"},"groups":[],"hashes":["51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/wpf
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/wpf/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/wpf/1.json
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=6
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+list_dirs $HOME/.cache/roc/toolchains
+canonical $HOME/.cache $HOME/.cache/roc
+write_atomic $HOME/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+list_dirs $HOME/.cache/roc/packages
+probes 1
+  probe $HOME/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv nightly-2026-10-12-2a2a2a2 $HOME/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+db_write $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1 existing=replace
+list_dirs $HOME/.cache/roc/toolchains
+canonical $HOME/.cache $HOME/.cache/roc
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+random
+copy_tree $PROJECT/t1 $HOME/.cache/roc/talon/tmp/0123456789abcdef
+list_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef
+write_atomic $HOME/.cache/roc/talon/tmp/0123456789abcdef/main.roc
+write_atomic $HOME/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $PROJECT/t1 nightly-2026-10-09-9d9d9d9 /fake/bin/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+draw up=0
+  | \e[38;5;99mok\e[0m checked baseline main.roc on roc nightly-2026-10-09-9d9d9d9  0.0 s
+  |
+write_atomic $HOME/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $HOME/.cache/roc/talon/tmp/0123456789abcdef nightly-2026-10-12-2a2a2a2 $HOME/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+draw up=0
+  | \e[38;5;99mok\e[0m checked main.roc on roc nightly-2026-10-12-2a2a2a2  0.0 s
+  |
+platform
+read_files $HOME/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1
+write_atomic $HOME/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $HOME/.cache/roc/talon/tmp/0123456789abcdef nightly-2026-10-12-2a2a2a2 $HOME/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc build --target=wasm32 main.roc --output=$HOME/.cache/roc/talon/tmp/0123456789abcdef/tln-probe.out --no-cache timeout=9
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+draw up=0
+  | \e[38;5;99mok\e[0m built main.roc on roc nightly-2026-10-12-2a2a2a2  0.0 s
+  |
+db_write $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1 existing=replace
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+read_files $PROJECT/t1/main.roc
+write_atomic $PROJECT/t1/main.roc
+read_files $PROJECT/t1/.github/workflows/ci.yml
+write_atomic $PROJECT/t1/.github/workflows/ci.yml
+args
+env_all
+env_all
+clock
+cwd
+read_files $PROJECT/t2/main.roc
+read_files $HOME2/.config/talon/config.toml
+list_dirs $HOME2/.cache/roc/talon/index/codeberg.org/acme/wpf
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/wpf/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME2/.cache/roc/talon/index/codeberg.org/acme/wpf/1.json $HOME2/.cache/roc/talon/index/codeberg.org/acme/wpf/1.meta
+random
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+write_atomic $PROJECT/t2/main.roc
+env_all
+clock
+cwd
+canonical $PROJECT/t2/main.roc
+list_dirs $PROJECT/t2
+list_dirs $PROJECT
+read_files $PROJECT/t2/main.roc
+canonical $PROJECT/t2/main.roc
+lock $HOME2/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME2/.cache/roc/talon
+read_files $HOME2/.cache/roc/talon/projects.json
+write_atomic $HOME2/.cache/roc/talon/projects.json
+unlock $HOME2/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME2/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME2/.cache/roc/talon/path-roc.json
+read_files $PROJECT/t2/main.roc $PROJECT/t2/talon.toml $HOME2/.config/talon/config.toml
+list_dirs $HOME2/.cache/roc/toolchains
+platform
+read_files $HOME2/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+http_get http://127.0.0.1:9/v1/toolchains?after=0
+  User-Agent: tln/<tln-version>
+write_atomic $HOME2/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+db_query $HOME2/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=6
+db_write $HOME2/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=6
+list_dirs $HOME2/.cache/roc/toolchains
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-08-8c8c8c8","to":"nightly-2026-10-12-2a2a2a2"},"groups":[],"hashes":["51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv"]}
+list_dirs $HOME2/.cache/roc/talon/index/codeberg.org/acme/wpf
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/acme/wpf/1.meta $HOME2/.cache/roc/talon/index/codeberg.org/acme/wpf/1.json
+db_query $HOME2/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=6
+random
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+list_dirs $HOME2/.cache/roc/toolchains
+canonical $HOME2/.cache $HOME2/.cache/roc
+write_atomic $HOME2/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+list_dirs $HOME2/.cache/roc/packages
+probes 1
+  probe $HOME2/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv nightly-2026-10-12-2a2a2a2 $HOME2/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME2/.cache ROC_CACHE_DIR=$HOME2/.cache/roc TALON_IN_PROXY=1
+db_write $HOME2/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1 existing=replace
+list_dirs $HOME2/.cache/roc/toolchains
+canonical $HOME2/.cache $HOME2/.cache/roc
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+random
+copy_tree $PROJECT/t2 $HOME2/.cache/roc/talon/tmp/0123456789abcdef
+list_dirs $HOME2/.cache/roc/talon/tmp/0123456789abcdef
+write_atomic $HOME2/.cache/roc/talon/tmp/0123456789abcdef/main.roc
+write_atomic $HOME2/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $PROJECT/t2 nightly-2026-10-09-9d9d9d9 /fake/bin/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME2/.cache ROC_CACHE_DIR=$HOME2/.cache/roc TALON_IN_PROXY=1
+write_atomic $HOME2/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $HOME2/.cache/roc/talon/tmp/0123456789abcdef nightly-2026-10-12-2a2a2a2 $HOME2/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME2/.cache ROC_CACHE_DIR=$HOME2/.cache/roc TALON_IN_PROXY=1
+platform
+read_files $HOME2/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+db_query $HOME2/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1
+write_atomic $HOME2/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $HOME2/.cache/roc/talon/tmp/0123456789abcdef nightly-2026-10-12-2a2a2a2 $HOME2/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc build --target=wasm32 main.roc --output=$HOME2/.cache/roc/talon/tmp/0123456789abcdef/tln-probe.out --no-cache timeout=9
+    env XDG_CACHE_HOME=$HOME2/.cache ROC_CACHE_DIR=$HOME2/.cache/roc TALON_IN_PROXY=1
+db_write $HOME2/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1 existing=replace
+delete $HOME2/.cache/roc/talon/tmp/0123456789abcdef
+read_files $PROJECT/t2/main.roc
+write_atomic $PROJECT/t2/main.roc
+read_files $PROJECT/t2/.github/workflows/ci.yml
+write_atomic $PROJECT/t2/.github/workflows/ci.yml
+args
+env_all
+tty
+read_files $HOME3/.config/talon/config.toml
+env_all
+clock
+cwd
+read_files $PROJECT/t3/main.roc
+read_files $HOME3/.config/talon/config.toml
+list_dirs $HOME3/.cache/roc/talon/index/codeberg.org/acme/wpf
+read_files $HOME3/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/wpf/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME3/.cache/roc/talon/index/codeberg.org/acme/wpf/1.json $HOME3/.cache/roc/talon/index/codeberg.org/acme/wpf/1.meta
+random
+list_dirs $HOME3/.cache/roc/packages
+read_files $HOME3/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+write_atomic $PROJECT/t3/main.roc
+env_all
+clock
+cwd
+canonical $PROJECT/t3/main.roc
+list_dirs $PROJECT/t3
+list_dirs $PROJECT
+read_files $PROJECT/t3/main.roc
+canonical $PROJECT/t3/main.roc
+lock $HOME3/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME3/.cache/roc/talon
+read_files $HOME3/.cache/roc/talon/projects.json
+write_atomic $HOME3/.cache/roc/talon/projects.json
+unlock $HOME3/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME3/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME3/.cache/roc/talon/path-roc.json
+read_files $PROJECT/t3/main.roc $PROJECT/t3/talon.toml $HOME3/.config/talon/config.toml
+list_dirs $HOME3/.cache/roc/toolchains
+platform
+list_dirs $HOME3/.cache/roc/talon/index/github/roc-lang/nightlies
+programs gh
+http_get https://api.github.com/repos/roc-lang/nightlies/releases?per_page=100
+  User-Agent: tln/<tln-version>
+write_atomic $HOME3/.cache/roc/talon/index/github/roc-lang/nightlies/1.json $HOME3/.cache/roc/talon/index/github/roc-lang/nightlies/1.meta
+db_query $HOME3/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=6
+db_write $HOME3/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=6
+list_dirs $HOME3/.cache/roc/toolchains
+list_dirs $HOME3/.cache/roc/talon/index/codeberg.org/acme/wpf
+read_files $HOME3/.cache/roc/talon/index/codeberg.org/acme/wpf/1.meta $HOME3/.cache/roc/talon/index/codeberg.org/acme/wpf/1.json
+db_query $HOME3/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=6
+random
+list_dirs $HOME3/.cache/roc/packages
+read_files $HOME3/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+list_dirs $HOME3/.cache/roc/toolchains
+canonical $HOME3/.cache $HOME3/.cache/roc
+write_atomic $HOME3/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+list_dirs $HOME3/.cache/roc/packages
+probes 1
+  probe $HOME3/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv nightly-2026-10-12-2a2a2a2 $HOME3/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME3/.cache ROC_CACHE_DIR=$HOME3/.cache/roc TALON_IN_PROXY=1
+db_write $HOME3/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1 existing=replace
+list_dirs $HOME3/.cache/roc/toolchains
+canonical $HOME3/.cache $HOME3/.cache/roc
+list_dirs $HOME3/.cache/roc/packages
+read_files $HOME3/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+random
+copy_tree $PROJECT/t3 $HOME3/.cache/roc/talon/tmp/0123456789abcdef
+list_dirs $HOME3/.cache/roc/talon/tmp/0123456789abcdef
+write_atomic $HOME3/.cache/roc/talon/tmp/0123456789abcdef/main.roc
+write_atomic $HOME3/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $PROJECT/t3 nightly-2026-10-09-9d9d9d9 /fake/bin/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME3/.cache ROC_CACHE_DIR=$HOME3/.cache/roc TALON_IN_PROXY=1
+draw up=0
+  | \e[38;5;99mok\e[0m checked baseline main.roc on roc nightly-2026-10-09-9d9d9d9  0.0 s
+  |
+write_atomic $HOME3/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $HOME3/.cache/roc/talon/tmp/0123456789abcdef nightly-2026-10-12-2a2a2a2 $HOME3/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc check main.roc timeout=9
+    env XDG_CACHE_HOME=$HOME3/.cache ROC_CACHE_DIR=$HOME3/.cache/roc TALON_IN_PROXY=1
+draw up=0
+  | \e[38;5;99mok\e[0m checked main.roc on roc nightly-2026-10-12-2a2a2a2  0.0 s
+  |
+platform
+read_files $HOME3/.cache/roc/packages/51HeDQidRsFTBFE1KL1pezhBmPRfNwegYPmcLMwArsvv/main.roc
+db_query $HOME3/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1
+write_atomic $HOME3/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+probes 1
+  probe $HOME3/.cache/roc/talon/tmp/0123456789abcdef nightly-2026-10-12-2a2a2a2 $HOME3/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/roc build --target=wasm32 main.roc --output=$HOME3/.cache/roc/talon/tmp/0123456789abcdef/tln-probe.out --no-cache timeout=9
+    env XDG_CACHE_HOME=$HOME3/.cache ROC_CACHE_DIR=$HOME3/.cache/roc TALON_IN_PROXY=1
+draw up=0
+  | \e[38;5;99mok\e[0m built main.roc on roc nightly-2026-10-12-2a2a2a2  0.0 s
+  |
+db_write $HOME3/.cache/roc/talon/compat.db busy_ms=5000 format=1 facts=1 existing=replace
+delete $HOME3/.cache/roc/talon/tmp/0123456789abcdef
+read_files $PROJECT/t3/main.roc
+write_atomic $PROJECT/t3/main.roc
+read_files $PROJECT/t3/.github/workflows/ci.yml
+write_atomic $PROJECT/t3/.github/workflows/ci.yml
+args
+env_all
+tty
+read_files $HOME4/.config/talon/config.toml
+ask "
+>>> Help other Roc users pick versions that work? <<<
+When tln tests a public package with a Roc compiler, it can send the result (works or fails) to 127.0.0.1:9.
+It sends the package, the compiler version, the target (like x86_64-linux), the tln version and the result. Nothing else: no code, no file names, no system details.
+Change it later with: tln share on | tln share off
+Details: tln help share
+Share test results? [y/N] "
+env_all
+clock
+cwd
+read_files $PROJECT/t4/main.roc
+read_files $HOME4/.config/talon/config.toml
+list_dirs $HOME4/.cache/roc/talon/index/codeberg.org/acme/none
+read_files $HOME4/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/none/releases?limit=50
+  User-Agent: tln/<tln-version>
+args
+env_all
+tty
+read_files $HOME5/.config/talon/config.toml
+ask "
+>>> Help other Roc users pick versions that work? <<<
+When tln tests a public package with a Roc compiler, it can send the result (works or fails) to 127.0.0.1:9.
+It sends the package, the compiler version, the target (like x86_64-linux), the tln version and the result. Nothing else: no code, no file names, no system details.
+Change it later with: tln share on | tln share off
+Details: tln help share
+Share test results? [y/N] "
+args
+env_all
+tty
+read_files $HOME6/.config/talon/config.toml
+ask "
+>>> Help other Roc users pick versions that work? <<<
+When tln tests a public package with a Roc compiler, it can send the result (works or fails) to 127.0.0.1:9.
+It sends the package, the compiler version, the target (like x86_64-linux), the tln version and the result. Nothing else: no code, no file names, no system details.
+Change it later with: tln share on | tln share off
+Details: tln help share
+Share test results? [y/N] "
+env_all
+clock
+cwd
+read_files $PROJECT/t6/main.roc
+read_files $HOME6/.config/talon/config.toml
+list_dirs $HOME6/.cache/roc/talon/index/codeberg.org/acme/wpf

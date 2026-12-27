@@ -1,0 +1,2 @@
+[dependencies]
+"codeberg:acme/x" = "^2"

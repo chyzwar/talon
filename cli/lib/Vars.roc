@@ -1,4 +1,5 @@
 import Fail
+import Host
 import Ident
 import Index
 import Intent
@@ -116,6 +117,22 @@ Vars :: [].{
 		},
 	)
 
+	## Slice 353d (R-HO3, R-RG4, Design R-I2, Q761): a short key (`Vars.short_keys`) whose text names a code host (`Host.names_host`: `codeberg:acme/x`, `codeberg.org/acme/x`) is no short name: the first one stops the command
+	## before the `?short=` request, so its text goes to no registry. Kind `Usage`: `<from>: '<text>' is the name of a package, and the key is an alias. Write <alias> = "<text>@<range>".` (TW24). `<alias>` is that word, as it is. A text `<host>/owner/repo` gets the text of `Host.refused_text` (R-HO1) after `<from>: `.
+	no_host_keys : List({ key : Str, short : Str, from : Str, range : Str }) -> Try({}, Fail)
+	# A text with a host that is not in the table (`gitlab.com/acme/x`) is no short name either: it stops too, so that it does not go to the registry (R-HO3). Its text shows no form with `@`, because no command reads such a name.
+	no_host_keys = |keys| match keys.find_first(|k| Host.names_host(k.short) or (k.short.split_first("/").map_ok(|cut| cut.before.contains(".")) ?? Bool.False)) {
+		Err(_) => Ok({})
+		Ok(k) => {
+			text = match Host.refused_text(k.short) {
+				Ok(refused) => refused
+				Err(None) if Host.names_host(k.short) => "'${k.short}' is the name of a package, and the key is an alias. Write <alias> = \"${k.short}@${k.range}\"."
+				Err(None) => "'${k.short}' is not a package name: tln does not read releases on ${k.short.split_first("/").map_ok(|cut| cut.before) ?? k.short}. Put the release URL in the header."
+			}
+			Err(Fail.new(Usage, "${k.from}: ${text}"))
+		}
+	}
+
 	## Slice 352 (CLI R-AD34, Design R-I8, Q753 (2)): the short keys of the wants, for the one `?short=` request, in the order of the wants (each `talon.toml`, `[dependencies]` then `[overrides]`).
 	## A want whose `name` is `Err(Short(text))` gives `{ key, short: text, from, range }`: `text` is the key for a value of only a range, else the name in the value. A full name (also a stale one) gives nothing.
 	short_keys : List(Want) -> List({ key : Str, short : Str, from : Str, range : Str })
@@ -222,7 +239,7 @@ Vars :: [].{
 		)
 	}
 
-	## Slice 353c (R-HO4, R-DI11): the variables of a run with `direct` and no registry (`ResolveBase.is_direct`): `host` is `Index.direct_kind` of the first use. With a registry no caller uses it, so an entry of a Forgejo host stays `Fixed` (until slice 353d).
+	## Slice 353c (R-HO4, R-DI11): the variables of a run that reads the Forgejo hosts (`ResolveBase.reads_hosts`, slice 353d: `direct` and a registry): `host` is `Index.direct_kind` of the first use. No caller uses it in a run with `--snapshot log:<n>`, so there an entry of a Forgejo host stays `Fixed`.
 	in_direct : List(Var) -> List(Var)
 	in_direct = |vars| vars.map(
 		|v| match v.uses.first() {

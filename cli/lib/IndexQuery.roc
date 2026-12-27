@@ -2,6 +2,7 @@ import ClosureRequest
 import Clock
 import Fail
 import Help
+import Host
 import Ident
 import Intent
 import Nightlies
@@ -65,7 +66,7 @@ IndexQuery :: [].{
 	## R-AP16, R-DI1, R-AP74 row 3: the `groups` of the first closure query. One group for each scoped variable that is `free` and has a `name` (the variables whose releases `direct` lists in the first search, `PickFlow.prepare!`), in the order of `scoped` (the order of the variables, R-VA6).
 	## A held variable and a movable variable give no group: the first query does not hold the groups of the movable variables (R-SP23, R-AP16; the second query is slice 206d).
 	##
-	## Slice 353a (R-HO3): a variable with a `Fixed` host (`codeberg:owner/repo`) gives no group: a registry gets no name of another host.
+	## Slice 353a (R-HO3): a variable with a `Fixed` host gives no group. Slice 353d (R-HO4): a name of a Forgejo host (`Host.other_host`) gives none too, also when it is `Indexed`: a registry gets no name of another host.
 	##
 	## | Member | Value |
 	## | --- | --- |
@@ -75,7 +76,7 @@ IndexQuery :: [].{
 	groups : List(Vars.Scoped) -> List(ClosureRequest.Group)
 	groups = |scoped| scoped.keep_oks(
 		|s| match (s.variable.host, s.variable.name) {
-			(Indexed, Ok(_)) if s.free => Ok({
+			(Indexed, Ok(name)) if s.free and !Host.other_host(name) => Ok({
 				group: s.variable.group.form,
 				series: if (s.any_series) Err(None) else Ok(s.variable.group.series),
 				range: ClosureRequest.join_ranges(s.variable.ranges.map(|r| r.range)),
@@ -109,14 +110,14 @@ IndexQuery :: [].{
 	##
 	## | # | Rule |
 	## | --- | --- |
-	## | 1 | One group for each variable with the host `Indexed` and a `name`, in the order of `vars`. A variable of a `Fixed` host or with no name gives none (R-DI11). |
+	## | 1 | One group for each variable with the host `Indexed` and a `name`, in the order of `vars`. A variable of a `Fixed` host, of a Forgejo host (`Host.other_host`, slice 353d) or with no name gives none (R-DI11, R-HO3). |
 	## | 2 | `group` is `variable.group.form`. No `series` (`Err(None)`: all series of the form) and no `range` (`Err(None)`: every release, R-UP1). |
 	## | 3 | Two variables of one form (two series) give one group: a group text is sent once. |
 	report_groups : List(Vars.Var) -> List(ClosureRequest.Group)
 	report_groups = |vars| vars
 		.keep_oks(
 			|v| match (v.host, v.name) {
-				(Indexed, Ok(_)) => Ok(v.group.form)
+				(Indexed, Ok(name)) if !Host.other_host(name) => Ok(v.group.form)
 				_ => Err(NoGroup)
 			},
 		)

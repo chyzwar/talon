@@ -1,0 +1,2 @@
+R-HO14 R-HO4 R-LF4 R-SH4 (slice 353d, Q761): codeberg.org answers 429 while the registry works. Run 1: `update`: the closure query has an answer, then the list of `text` answers 429: exit 15. Only the wait file of codeberg.org is written, not the header (also not the move of `json`). No request to git.pub.solar follows.
+Run 2: the same text, with no request to codeberg.org. Run 3: `update json`: `json` moves; codeberg.org is not asked, because `text` is held. Run 4: `add acme/x`: works. Run 5: `outdated`: exit 15 with the same text.

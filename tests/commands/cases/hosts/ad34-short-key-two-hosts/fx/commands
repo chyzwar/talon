@@ -1,0 +1,6 @@
+install --no-check --dry-run --file p1/main.roc
+install --no-check --dry-run --file p2/main.roc
+install --no-check --dry-run --file p3/main.roc
+add codeberg:acme/x@^1 --no-check --dry-run --file p1/main.roc
+install --no-check --dry-run --file p4/main.roc
+install --no-check --dry-run --file p5/main.roc

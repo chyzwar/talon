@@ -1,0 +1,211 @@
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/json/repo.json $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[{"group":"github.com/acme/json/releases/download/{v}/","range":">=2.0.0, <3.0.0","series":"2"},{"group":"github.com/acme/pfx/releases/download/{v}/","range":">=0.1.0, <0.2.0","series":"0.1"}],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/text/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/json/repo.json $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[{"group":"github.com/acme/json/releases/download/{v}/","range":">=2.0.0, <3.0.0","series":"2"},{"group":"github.com/acme/pfx/releases/download/{v}/","range":">=0.1.0, <0.2.0","series":"0.1"}],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/json/repo.json $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[{"group":"github.com/acme/json/releases/download/{v}/","range":">=2.0.0, <3.0.0","series":"2"},{"group":"github.com/acme/pfx/releases/download/{v}/","range":">=0.1.0, <0.2.0","series":"0.1"}],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL"]}
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u2/main.roc
+list_dirs $PROJECT/u2
+list_dirs $PROJECT
+read_files $PROJECT/u2/talon.toml
+read_files $PROJECT/u2/main.roc
+canonical $PROJECT/u2/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u2/main.roc $PROJECT/u2/talon.toml $HOME/.config/talon/config.toml
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u2/main.roc
+list_dirs $PROJECT/u2
+list_dirs $PROJECT
+read_files $PROJECT/u2/talon.toml
+read_files $PROJECT/u2/main.roc
+canonical $PROJECT/u2/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u2/main.roc $PROJECT/u2/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/json/repo.json $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[{"group":"github.com/acme/json/releases/download/{v}/","range":">=2.0.0, <3.0.0","series":"2"},{"group":"github.com/acme/pfx/releases/download/{v}/","range":">=0.1.0, <0.2.0","series":"0.1"}],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL"]}
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u3/main.roc
+list_dirs $PROJECT/u3
+list_dirs $PROJECT
+read_files $PROJECT/u3/talon.toml
+read_files $PROJECT/u3/main.roc
+canonical $PROJECT/u3/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u3/main.roc $PROJECT/u3/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/json/repo.json $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[{"group":"github.com/acme/json/releases/download/{v}/","range":">=2.0.0, <3.0.0","series":"2"},{"group":"github.com/acme/pfx/releases/download/{v}/","range":">=0.1.0, <0.2.0","series":"0.1"}],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL","EiSZVhEG7h44iRLspsGTX5NRmJbz4fHktH4XcpRqFyjt"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json
+list_dirs $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/csv/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.json $HOME/.cache/roc/talon/index/git.pub.solar/acme/csv/1.meta
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL/main.roc $HOME/.cache/roc/packages/EiSZVhEG7h44iRLspsGTX5NRmJbz4fHktH4XcpRqFyjt/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u4/main.roc
+list_dirs $PROJECT/u4
+list_dirs $PROJECT
+read_files $PROJECT/u4/talon.toml
+read_files $PROJECT/u4/main.roc
+canonical $PROJECT/u4/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u4/main.roc $PROJECT/u4/talon.toml $HOME/.config/talon/config.toml

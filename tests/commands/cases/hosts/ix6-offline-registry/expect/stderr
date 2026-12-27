@@ -1,0 +1,5 @@
+index: cached at 2026-10-15T10:26:40Z
+tln: error[network]: the index of codeberg:acme/x has no cached page and --offline is set. Run the command without --offline.
+index: cached at 2026-10-15T10:26:40Z
+index: cached at 2026-10-15T10:26:40Z
+tln: error[usage]: snapshot log:50 needs a registry: direct has no log. Use a UTC time, for example 2026-10-12T00:00:00Z.

@@ -1,0 +1,6 @@
+update --no-check --dry-run --offline --file u3/main.roc
+update --no-check --dry-run --offline --file u1/main.roc
+add codeberg:acme/x --no-check --dry-run --offline --file u1/main.roc
+add codeberg:acme/text@^1 --no-check --dry-run --offline --file u2/main.roc
+outdated --offline --file u1/main.roc
+update --no-check --dry-run --offline --snapshot log:50 --file u1/main.roc

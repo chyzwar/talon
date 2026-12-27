@@ -62,6 +62,10 @@ Host := {
 		}
 	}
 
+	## Slice 353d (R-ID2): is it the exact host text of a host of the table?
+	is_host : Str -> Bool
+	is_host = |text| table.any(|h| h.host == text)
+
 	## Slice 353b (R-HO12, R-HO15): the host of a URL when it is a host of the table that is not GitHub. `NotForgejo`: GitHub, and a host that is not in the table (also a look-alike: the whole host name is compared).
 	forgejo_of_url : Str -> Try(Host, [NotForgejo])
 	forgejo_of_url = |url| match Host.of_url(url) {

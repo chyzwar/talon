@@ -1,0 +1,4 @@
+cwd:t1 init --platform codeberg:acme/mpf
+cwd:t2 init --platform codeberg:acme/only
+cwd:t3 env:HOME={w}/home2 init --registry direct --platform codeberg:acme/mpf
+cwd:t4 env:HOME={w}/home2 init --registry direct --platform codeberg:acme/only

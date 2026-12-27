@@ -484,7 +484,9 @@ finish! = |fx, request, loaded, facts, chosen, moves, probed, after| {
 	want_notes = InstallPlan.want_notes(wants)
 	# R-OV3 (slice 350): the keys that the write takes out of `[overrides]`.
 	override_notes = InstallWrite.override_notes(loaded, pairs, facts.renames)
-	for note in want_notes.concat(override_notes).concat(plan.notes).keep_if(|n| !seen.contains("note: ${n}")) {
+	# Slice 353d (R-HO4, Q761): the line of the first entry of a Forgejo host in the project.
+	host_notes = InstallPlan.run_host_notes(request, loaded, facts)
+	for note in want_notes.concat(override_notes).concat(plan.notes).concat(host_notes).keep_if(|n| !seen.contains("note: ${n}")) {
 		fx.out!("note: ${note}\n")
 	}
 	# Slice 206e4 (R-AP30, Design Q537, Q540): the index notes of `update` and `upgrade`, after the other `note:` lines.
@@ -574,7 +576,7 @@ finish! = |fx, request, loaded, facts, chosen, moves, probed, after| {
 			pairs,
 			renames: facts.renames,
 			kept,
-			notes: pick_notes.concat(platform_notes).concat(differ_notes).concat(upgrade_notes).concat(want_notes).concat(override_notes).concat(plan.notes).concat(ran_done.notes).concat(index_texts),
+			notes: pick_notes.concat(platform_notes).concat(differ_notes).concat(upgrade_notes).concat(want_notes).concat(override_notes).concat(plan.notes).concat(host_notes).concat(ran_done.notes).concat(index_texts),
 			ran: ran_done,
 		},
 	)

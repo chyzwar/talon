@@ -1,0 +1,3 @@
+[dependencies]
+gx = "^1.1"
+cx = "^1.0"

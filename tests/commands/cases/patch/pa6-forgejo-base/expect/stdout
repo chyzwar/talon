@@ -1,7 +1,17 @@
-== patch text --diff --registry https://registry.example.org --file p1/main.roc
-exit 2
-== patch text --diff --registry https://registry.example.org --offline --file p1/main.roc
-exit 2
+== env:HOME={w}/home2 patch text --diff --registry https://registry.example.org --file p1/main.roc
+--- a/main.roc
++++ b/main.roc
+@@ -1,1 +1,2 @@
+ package [Lib] {}
++# patched
+exit 0
+== env:HOME={w}/home2 patch text --diff --registry https://registry.example.org --offline --file p1/main.roc
+--- a/main.roc
++++ b/main.roc
+@@ -1,1 +1,2 @@
+ package [Lib] {}
++# patched
+exit 0
 == patch text --diff --offline --file p1/main.roc
 exit 15
 == patch text --diff --file p1/main.roc

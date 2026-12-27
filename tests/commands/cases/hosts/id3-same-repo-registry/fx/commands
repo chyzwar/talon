@@ -1,0 +1,5 @@
+update --no-check --dry-run --file u1/main.roc
+add acme/x@^1.2 --as g2 --no-check --dry-run --file u2/main.roc
+add codeberg:acme/x@^2 --as c2 --no-check --dry-run --file u2/main.roc
+install --no-check --dry-run --file u3/main.roc
+install --no-check --dry-run --file u4/main.roc

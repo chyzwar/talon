@@ -1,0 +1,3 @@
+[dependencies]
+x = "acme/x@^1.2"
+x2 = "codeberg:acme/x@^2"

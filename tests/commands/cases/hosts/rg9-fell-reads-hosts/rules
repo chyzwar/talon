@@ -1,0 +1,2 @@
+R-RG9 R-HO4 R-HO3 R-AD35 (slice 353d, Q760-3, Q761): the built-in default registry does not answer the first request of the run. The run goes on in `direct`, and the Forgejo hosts are read as with a registry that answers: one command line has one result.
+Run 1: `update`: json from GitHub, text from codeberg.org. Run 2: `add acme/x codeberg:acme/text`: the R-AP1 read of acme/x is the first request; then both lists. The line of the first entry of codeberg.org is printed also here. Run 3: `outdated`: no `fixed:` line.

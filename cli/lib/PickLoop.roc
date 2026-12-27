@@ -243,10 +243,10 @@ PickLoop :: [].{
 	##
 	## | `index` | Calls | Hints |
 	## | --- | --- | --- |
-	## | `Direct` | `Github.hint!` for each item of `PairOrder.asks(pairs)`, in order (as slice 068b). With `direct` (slice 353c, R-HO4: `ResolveBase.is_direct`) then `HostApi.hint!` for each item of `PairOrder.host_asks(pairs)`. Absent: false | `Ok(compiler)` of an answer that has one; a failure or no hint gives no item |
-	## | `Answer(a)` | None: no `.roc-version` request and no cache file (R-DI14) | for each release URL of `pairs` (each once, in order) with `ClosureIndex.hint(a.answer, url)` `Ok`: one item |
+	## | `Direct` | `Github.hint!` for each item of `PairOrder.asks(pairs)`, in order (as slice 068b). With `hosts` (slice 353c, slice 353d, R-HO4: `ResolveBase.reads_hosts`) then `HostApi.hint!` for each item of `PairOrder.host_asks(pairs)`. Absent: false | `Ok(compiler)` of an answer that has one; a failure or no hint gives no item |
+	## | `Answer(a)` | None for GitHub: no `.roc-version` request and no cache file (R-DI14). With `hosts`, the calls of `HostApi.hint!` as above | for each release URL of `pairs` (each once, in order) with `ClosureIndex.hint(a.answer, url)` `Ok`: one item, then the items of the hosts |
 	## | `Offline(_)` | None | None: the evidence is the local facts only (R-IX6) |
-	hints! : Fx, { net : Net.Settings, roots : Roots, offline : Bool, index : ClosureIndex.Source, direct ?: Bool }, List(OracleBase.Pair) => List({ id : Str, hint : Try(Str, [None]) })
+	hints! : Fx, { net : Net.Settings, roots : Roots, offline : Bool, index : ClosureIndex.Source, hosts ?: Bool }, List(OracleBase.Pair) => List({ id : Str, hint : Try(Str, [None]) })
 	hints! = |fx, facts, pairs| match facts.index {
 		Direct => {
 			var $hints = []
@@ -258,23 +258,31 @@ PickLoop :: [].{
 					_ => {}
 				}
 			}
-			for ask in (if (facts.?direct ?? Bool.False) PairOrder.host_asks(pairs) else []) {
-				match HostApi.hint!(fx, { host: ask.host, roots: facts.roots, owner: ask.owner, repo: ask.repo, tag: ask.tag, offline: facts.offline }) {
-					Ok(Ok(compiler)) => {
-						$hints = $hints.append({ id: ask.id, hint: Ok(compiler) })
-					}
-					_ => {}
-				}
-			}
-			$hints
+			$hints.concat(host_hints!(fx, { roots: facts.roots, offline: facts.offline, hosts: facts.?hosts ?? Bool.False }, pairs))
 		}
 		Answer(a) => pairs
 			.map(|pair| pair.id)
 			.keep_if(|id| Ident.of_url(id).is_ok())
 			.fold([], |found, id| if (found.contains(id)) found else found.append(id))
 			.keep_oks(|id| ClosureIndex.hint(a.answer, id).map_ok(|compiler| { id, hint: Ok(compiler) }))
+			.concat(host_hints!(fx, { roots: facts.roots, offline: facts.offline, hosts: facts.?hosts ?? Bool.False }, pairs))
 		Offline(_) => []
 	}
+}
+
+# Slice 353c, slice 353d (R-DI8, R-HO4): the `.roc-version` hints of the releases of the Forgejo hosts, from the hosts. `hosts` false: no call.
+host_hints! : Fx, { roots : Roots, offline : Bool, hosts : Bool }, List(OracleBase.Pair) => List({ id : Str, hint : Try(Str, [None]) })
+host_hints! = |fx, facts, pairs| {
+	var $hints = []
+	for ask in (if (facts.hosts) PairOrder.host_asks(pairs) else []) {
+		match HostApi.hint!(fx, { host: ask.host, roots: facts.roots, owner: ask.owner, repo: ask.repo, tag: ask.tag, offline: facts.offline }) {
+			Ok(Ok(compiler)) => {
+				$hints = $hints.append({ id: ask.id, hint: Ok(compiler) })
+			}
+			_ => {}
+		}
+	}
+	$hints
 }
 
 # Slice 039: a free compiler slot needs D before the first step (`Wide` is the verdict for the other cases). Slice 039c: so does a movable one.
@@ -508,7 +516,7 @@ probe_round! = |fx, request, setup, probed, known, pairs| {
 # Slice 206e3 (R-AL4, R-EF1 rank 6, Q395): with an `Answer` index, `PairOrder.order_shared` with the `hints` of the answer.
 hinted! : Fx, ResolveBase.Request, List(OracleBase.Pair) => List(OracleBase.Pair)
 hinted! = |fx, request, pairs| {
-	hints = PickLoop.hints!(fx, { net: request.net, roots: request.roots, offline: request.offline, index: request.index, direct: ResolveBase.is_direct(request) }, pairs)
+	hints = PickLoop.hints!(fx, { net: request.net, roots: request.roots, offline: request.offline, index: request.index, hosts: ResolveBase.reads_hosts(request) }, pairs)
 	match request.index {
 		Answer(a) => PairOrder.order_shared({ pairs, hints, shared: a.answer.hints })
 		_ => PairOrder.order({ pairs, hints })

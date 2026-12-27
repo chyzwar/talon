@@ -1,0 +1,1 @@
+R-PH13 R-C6 R-HO4 R-AU7 (slice 353d, Q761): the registry has acme/x 1.2.0 yanked. The yank is of github.com only: `gx` stays, and `cx` (codeberg:acme/x) moves to 1.1.0. Run 2: `add codeberg:acme/x@1.1.0`: no yank word. Run 3: `add acme/x@^1.2`: the yanked release is no candidate.

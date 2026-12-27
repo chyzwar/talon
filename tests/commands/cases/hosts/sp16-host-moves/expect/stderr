@@ -1,0 +1,4 @@
+~ text: codeberg:acme/text 1.0.0 -> 1.1.0 (held): json 2.1.0 needs text >= 1.1.0
+  writes $PROJECT/u1/main.roc
+~ text: codeberg:acme/text 1.0.0 -> 1.1.0 (held): json 2.1.0 needs text >= 1.1.0
+  writes $PROJECT/u2/main.roc

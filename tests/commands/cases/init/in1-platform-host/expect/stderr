@@ -1,0 +1,11 @@
+check: passed
+build: passed
+$PROJECT/t2/main.roc
+  + roc: nightly-2026-10-12-2a2a2a2
+note: codeberg.org is not in the registry: tln reads it directly
+resolved at log:50, 4 probes
+created main.roc
+created .github/workflows/ci.yml
+tln: error[usage]: no repository codeberg:acme/none (or it is private)
+tln: error[usage]: 'codeberg.org/acme/wpf' is not a platform name: use owner/repo, owner/repo/<package> or owner/repo@1.2.3
+tln: error[network]: the index of codeberg:acme/wpf has no cached page and --offline is set. Run the command without --offline.

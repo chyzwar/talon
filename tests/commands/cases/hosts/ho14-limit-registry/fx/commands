@@ -1,0 +1,5 @@
+update --no-check --file u1/main.roc
+update --no-check --file u1/main.roc
+update json --no-check --file u1/main.roc
+add acme/x@^1 --no-check --file u1/main.roc
+outdated --file u1/main.roc

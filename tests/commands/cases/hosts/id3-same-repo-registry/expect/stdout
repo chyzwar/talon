@@ -1,0 +1,46 @@
+== update --no-check --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ gx: acme/x 1.0.0 -> 1.2.0
+  ~ cx: codeberg:acme/x 1.0.0 -> 1.1.0
+  ~ px: pubsolar:acme/x 1.0.0 -> 1.3.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== add acme/x@^1.2 --as g2 --no-check --dry-run --file u2/main.roc
+gx: acme/x 1.0.0 is in the header
+Run tln update gx to move it.
+check: skipped
+$PROJECT/u2/main.roc
+  ~ gx: acme/x 1.0.0 -> 1.2.0
+$PROJECT/u2/talon.toml: gx = "^1.2" (was "^1.1")
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== add codeberg:acme/x@^2 --as c2 --no-check --dry-run --file u2/main.roc
+check: skipped
+$PROJECT/u2/main.roc
+  ~ gx: acme/x 1.0.0 -> 1.2.0
+  + c2: codeberg:acme/x 2.0.0
+$PROJECT/u2/talon.toml: c2 = "^2"
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== install --no-check --dry-run --file u3/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/u3/main.roc
+  + x: acme/x 1.2.0
+  + x2: codeberg:acme/x 2.0.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== install --no-check --dry-run --file u4/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/u4/main.roc
+  + x: acme/x 1.2.0
+  + text: codeberg:acme/text 1.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0

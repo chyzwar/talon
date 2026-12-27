@@ -1,0 +1,48 @@
+--- home/.cache/roc/talon/compat.tsv
++++ home/.cache/roc/talon/compat.tsv
+@@ -0,0 +1,2 @@
++format	1
++pinned	nightly-2026-10-14-38a3029	linux_x86_64	3e4ebcdac764d6259eb45a22f647754c94d15d36f0a04ede0cdd83f0ca28a703	registry
+--- home/.cache/roc/talon/index/codeberg.org/.wait
++++ home/.cache/roc/talon/index/codeberg.org/.wait
+@@ -0,0 +1,2 @@
++until 1792066140
++why limit
+--- home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/e2abab6cc8328fab14a0c8a59cf9683f.json
++++ home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/e2abab6cc8328fab14a0c8a59cf9683f.json
+@@ -0,0 +1 @@
++{"releases":[{"log_index":6,"hash":"ETX49rRcEPgWszPhqs7vdTKdSKuJuCJHiWWzw8BF5QMt","group":"github.com/acme/x/releases/download/{v}/","series":"1","version":"1.0.0","url":"https://github.com/acme/x/releases/download/1.0.0/ETX49rRcEPgWszPhqs7vdTKdSKuJuCJHiWWzw8BF5QMt.tar.zst","tag":"1.0.0","roc_version":null,"repo":"acme/x","published_at":1782907200000,"yanked":false,"yank_reason":null,"withdrawn":null,"provenance":["webhook"]},{"log_index":27,"hash":"CPn9GfheMVLVbuEhuXk81TvvfeswKFFB4cAYUuvg57p2","group":"github.com/acme/x/releases/download/{v}/","series":"1","version":"1.2.0","url":"https://github.com/acme/x/releases/download/1.2.0/CPn9GfheMVLVbuEhuXk81TvvfeswKFFB4cAYUuvg57p2.tar.zst","tag":"1.2.0","roc_version":null,"repo":"acme/x","published_at":1788264000000,"yanked":false,"yank_reason":null,"withdrawn":null,"provenance":["webhook"]}],"checked":null,"repos":[]}
+\ No newline at end of file
+--- home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/e2abab6cc8328fab14a0c8a59cf9683f.meta
++++ home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/e2abab6cc8328fab14a0c8a59cf9683f.meta
+@@ -0,0 +1,3 @@
++url /v1/packages/acme/x/releases
++etag "r1"
++max-age 60
+--- home/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
++++ home/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+@@ -0,0 +1 @@
++{"format":1,"rows":[{"tag":"nightly-2026-10-14-38a3029","target":"linux_x86_64","asset_name":"roc_nightly-2026-10-14-38a3029-linux_x86_64.tar.gz","sha256":"3e4ebcdac764d6259eb45a22f647754c94d15d36f0a04ede0cdd83f0ca28a703","size":1010,"published_at":1791979200000,"log_index":40}]}
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/u1/main.roc","last_use":1792065600}]}
+--- project/u1/main.roc
++++ project/u1/main.roc
+@@ -1,9 +1,10 @@
+ app [main!] {
+ 	pf: platform "https://github.com/acme/pfx/releases/download/0.1.0/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst",
+-	json: "https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst",
++	json: "https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst",
+ 	text: "https://codeberg.org/acme/text/releases/download/1.0.0/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst",
+ 	csv: "https://git.pub.solar/acme/csv/releases/download/v0.2.0/EiSZVhEG7h44iRLspsGTX5NRmJbz4fHktH4XcpRqFyjt.tar.zst",
+ 	roc: "nightly-2026-10-14-38a3029",
++	x: "https://github.com/acme/x/releases/download/1.2.0/CPn9GfheMVLVbuEhuXk81TvvfeswKFFB4cAYUuvg57p2.tar.zst",
+ }
+ 
+ main! = |_args| Ok({})
+--- project/u1/talon.toml
++++ project/u1/talon.toml
+@@ -0,0 +1,2 @@
++[dependencies]
++x = "^1"

@@ -1,0 +1,6 @@
+tln: error[usage]: $PROJECT/p1/talon.toml:2: 'gitlab.com/acme/x' is not a package name: tln does not read releases on gitlab.com. Put the release URL in the header.
+tln: error[usage]: $PROJECT/p1/talon.toml:2: 'gitlab.com/acme/x' is not a package name: tln does not read releases on gitlab.com. Put the release URL in the header.
+tln: error[usage]: $PROJECT/p2/talon.toml:2: 'gitlab.com/acme/x' is not a package name: tln does not read releases on gitlab.com. Put the release URL in the header.
+tln: error[usage]: $PROJECT/p2/talon.toml:2: 'gitlab.com/acme/x' is not a package name: tln does not read releases on gitlab.com. Put the release URL in the header.
+tln: error[usage]: $PROJECT/p1/talon.toml:2: 'gitlab.com/acme/x' is not a package name: tln does not read releases on gitlab.com. Put the release URL in the header.
+tln: error[usage]: $PROJECT/p1/talon.toml:2: 'gitlab.com/acme/x' is not a package name: tln does not read releases on gitlab.com. Put the release URL in the header.

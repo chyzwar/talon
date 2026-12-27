@@ -1,0 +1,19 @@
+== update --no-check --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ cx: codeberg:acme/x 1.0.0 -> 1.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== add codeberg:acme/x@1.1.0 --as c2 --no-check --dry-run --file u2/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/u2/main.roc
+  + c2: codeberg:acme/x 1.1.0
+$PROJECT/u2/talon.toml: c2 = "=1.1.0"
+note: c2 is pinned to =1.1.0: tln update keeps it there, and tln upgrade c2 moves it. To start at 1.1.0 with no pin, add --no-pin.
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== add acme/x@^1.2 --no-check --dry-run --file u2/main.roc
+exit 2

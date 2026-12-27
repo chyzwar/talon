@@ -1,0 +1,40 @@
+== update --no-check --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== update --no-check --dry-run --file u2/main.roc
+check: skipped
+$PROJECT/u2/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== upgrade text --no-check --dry-run --file u2/main.roc
+note: text 2.0.0 is not used, 1.1.0 is chosen: needs json >= 2.1.0
+check: skipped
+$PROJECT/u2/main.roc
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== upgrade text --registry direct --no-check --dry-run --file u2/main.roc
+note: text 2.0.0 is not used, 1.1.0 is chosen: needs json >= 2.1.0
+check: skipped
+$PROJECT/u2/main.roc
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== add codeberg:acme/x@^2 --no-check --dry-run --file u4/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/u4/main.roc
+  + x: codeberg:acme/x 2.0.0
+$PROJECT/u4/talon.toml: x = "^2"
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0

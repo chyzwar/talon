@@ -94,8 +94,8 @@ Resolve :: [].{
 	picks! = |fx, request| {
 		loaded = ResolveLoad.load!(fx, request)?
 		built = Vars.build({ members: loaded.members, priority: loaded.intent.resolution.priority })?
-		# Slice 353c (R-HO4, R-SP14): in a run with `direct` the entries of the other hosts of the host table have an index.
-		vars = if (ResolveBase.is_direct(InstallFlow.setting_of(request, loaded)?)) Vars.in_direct(built.vars) else built.vars
+		# Slice 353c, slice 353d (R-HO4, R-SP14): the entries of the Forgejo hosts have an index (their host).
+		vars = if (ResolveBase.reads_hosts(InstallFlow.setting_of(request, loaded)?)) Vars.in_direct(built.vars) else built.vars
 		items = Vars.picker(vars).keep_oks(
 			|alias| match vars.find_first(|v| v.uses.any(|u| u.alias == alias)) {
 				Ok(v) => match v.uses.find_first(|u| u.alias == alias) {

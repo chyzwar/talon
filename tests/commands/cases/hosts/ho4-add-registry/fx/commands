@@ -1,0 +1,8 @@
+add codeberg:acme/text --no-check --dry-run --json --file p1/main.roc
+add codeberg:acme/text@^1 --no-check --file p1/main.roc
+add codeberg:acme/x --no-check --file p1/main.roc
+add pubsolar:acme/csv --no-check --file p1/main.roc
+add pubsolar:acme/csv acme/x codeberg:acme/text --no-check --dry-run --file p2/main.roc
+add codeberg:acme/text --registry direct --no-check --dry-run --file p2/main.roc
+install --no-check --dry-run --file p3/main.roc
+update --no-check --dry-run --file p1/main.roc

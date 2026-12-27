@@ -1,0 +1,57 @@
+== add codeberg:acme/text --no-check --dry-run --json --file p1/main.roc
+{"schema":1,"command":"add","ok":true,"data":{"snapshot":"log:50","log_size":50,"probes":0,"downloads":0,"dry_run":true,"header_added":false,"check":"skipped","build":"skipped","added":[{"alias":"text","name":"codeberg:acme/text","version":"2.0.0"}],"moved":[],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":["codeberg.org is not in the registry: tln reads it directly"],"written":[]},"error":null}
+exit 0
+== add codeberg:acme/text@^1 --no-check --file p1/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + text: codeberg:acme/text 1.1.0
+$PROJECT/p1/talon.toml: text = "^1"
+resolved at log:50, 0 probes
+exit 0
+== add codeberg:acme/x --no-check --file p1/main.roc
+check: skipped
+$PROJECT/p1/main.roc
+  + x: codeberg:acme/x 2.0.0
+resolved at log:50, 0 probes
+exit 0
+== add pubsolar:acme/csv --no-check --file p1/main.roc
+note: git.pub.solar is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + csv: pubsolar:acme/csv 0.2.3
+resolved at log:50, 0 probes
+exit 0
+== add pubsolar:acme/csv acme/x codeberg:acme/text --no-check --dry-run --file p2/main.roc
+note: git.pub.solar is not in the registry: tln reads it directly
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p2/main.roc
+  + csv: pubsolar:acme/csv 0.2.3
+  + x: acme/x 1.2.0
+  + text: codeberg:acme/text 2.0.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== add codeberg:acme/text --registry direct --no-check --dry-run --file p2/main.roc
+check: skipped
+$PROJECT/p2/main.roc
+  + text: codeberg:acme/text 2.0.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== install --no-check --dry-run --file p3/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p3/main.roc
+  + text: codeberg:acme/text 1.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== update --no-check --dry-run --file p1/main.roc
+check: skipped
+$PROJECT/p1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0

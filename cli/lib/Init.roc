@@ -18,11 +18,13 @@ import FullName
 import ClosureIndex
 import InitStub
 import InitText
+import InstallPlan
 import Locked
 import Mode
 import Item
 import Net
 import Opts
+import PickIndex
 import Release
 import RocInstall
 import Roots
@@ -203,7 +205,7 @@ make! = |fx, args, plan| {
 		_ => return Err(Fail.new(Environment, "cannot read ${main_path}"))
 	}
 	made = match plan.template {
-		Package => { text: InitText.package_file, start_note: Err(None), forms_note: Err(None) }
+		Package => { text: InitText.package_file, start_note: Err(None), forms_note: Err(None), host_notes: [] }
 		App => {
 			name = plan.named ?? InitText.default_platform
 			started = start_url!(fx, { net, roots, now, real: times.real, offline: args.offline, name, version: plan.version, flag: args.registry }, downloads_of(args, env))?
@@ -214,7 +216,7 @@ make! = |fx, args, plan| {
 				} else {
 					InitStub.app_text({ name, url, text: started.header })?
 				}
-			{ text, start_note: started.note, forms_note: started.forms }
+			{ text, start_note: started.note, forms_note: started.forms, host_notes: started.hosts }
 		}
 	}
 	text = made.text
@@ -222,7 +224,7 @@ make! = |fx, args, plan| {
 		Ok(_) => {}
 		Err(failed) => return Err(Fail.new(Environment, "cannot write ${failed.path}"))
 	}
-	match after_first!(fx, args, plan, { cwd, main_path, roots, net, env, start_note: made.start_note, forms_note: made.forms_note }) {
+	match after_first!(fx, args, plan, { cwd, main_path, roots, net, env, start_note: made.start_note, forms_note: made.forms_note, host_notes: made.host_notes }) {
 		Ok({}) => Ok({})
 		Err(fail) => {
 			_ = fx.delete!([main_path])
@@ -231,19 +233,21 @@ make! = |fx, args, plan| {
 	}
 }
 
-# Steps 4 and 4b (app): the release that the template starts at, as a URL, and the text of its header (empty for the default platform, which reads no header). `note` is the R-C16 note of a start release that only a pattern kept (no version), `forms` the note of R-DI6. The R-T9 age note of a named version goes to stderr here.
-start_url! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, Start.Downloads => Try({ url : Str, header : Str, note : Try(Str, [None]), forms : Try(Str, [None]) }, Fail)
+# Steps 4 and 4b (app): the release that the template starts at, as a URL, and the text of its header (empty for the default platform, which reads no header). `note` is the R-C16 note of a start release that only a pattern kept (no version), `forms` the note of R-DI6, `hosts` the line of a Forgejo host (slice 353d). The R-T9 age note of a named version goes to stderr here.
+start_url! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, Start.Downloads => Try({ url : Str, header : Str, note : Try(Str, [None]), forms : Try(Str, [None]), hosts : List(Str) }, Fail)
 start_url! = |fx, facts, downloads| {
 	# Slice 279c (R-IN1, R-SC8, Q279b-4): `owner/repo/<shown>` is the prefixed package of the repo `owner/repo`.
-	(owner, repo) = match Ident.github_repo(facts.name) {
-		Ok(r) => (r.owner, r.repo)
-		Err(NotGithub) => return Err(not_a_name(facts.name))
+	named = match Host.of_name(facts.name) {
+		Ok(r) => r
+		Err(_) => return Err(not_a_name(facts.name))
 	}
 	# Slice 206i (Q560): `config.toml` is read first, because its key `registry` decides where the release list comes from.
 	config = RocInstall.read_config!(fx, facts.roots)?
 	setting = IndexQuery.setting({ flag: facts.flag, env: facts.net.registry, config: config.registry })?
+	# Slice 353d (R-HO4, Q761-5): the list of a platform on a Forgejo host comes from that host, also with a registry.
 	listed = match setting {
-		Direct => github_list!(fx, facts, owner, repo)?
+		_ if named.host.kind == Forgejo => host_list!(fx, facts, named)?
+		Direct => host_list!(fx, facts, named)?
 		Registry(origin) => registry_list!(fx, facts, origin, IndexQuery.source({ flag: facts.flag, env: facts.net.registry, config: config.registry }))?
 	}
 	for w in listed.warnings {
@@ -253,8 +257,9 @@ start_url! = |fx, facts, downloads| {
 	rules = { name: facts.name, version: facts.version, now: facts.now, min_age: config.min_release_age ?? 172800, exclude: config.min_release_age_exclude }
 	direct = match setting {
 		Direct => Bool.True
-		Registry(_) => Bool.False
+		Registry(_) => named.host.kind == Forgejo
 	}
+	host_notes = InstallPlan.host_notes({ registry: setting != Direct, names: [facts.name], entries: [] })
 	found = match first_release!(fx, { net: facts.net, roots: facts.roots, selected, downloads, direct }, rules, listed.list) {
 		Ok(got) => got
 		Err(Stop(message)) | Err(NoneLeft(message)) => return Err(Fail.new(Usage, message))
@@ -263,12 +268,12 @@ start_url! = |fx, facts, downloads| {
 		Ok(note) => fx.err!("note: ${note}\n")
 		Err(None) => {}
 	}
-	Ok({ url: found.choice.candidate.url, header: found.header?, note: found.choice.kept, forms: found.choice.forms })
+	Ok({ url: found.choice.candidate.url, header: found.header?, note: found.choice.kept, forms: found.choice.forms, hosts: host_notes })
 }
 
 First : { choice : Init.Choice, header : Try(Str, Fail) }
 
-# The start release (`Init.choose`) with its header. Slice 345 (Q746-2, Q746-7): in `direct`, a bare release whose header is an app is left out with its whole URL form, and the choice is made again. When no admitted candidate is left, or only apps are, the first choice stays (then the text of R-IN8). The default platform reads no header.
+# The start release (`Init.choose`) with its header. Slice 345 (Q746-2, Q746-7): in `direct`, and for a Forgejo host (slice 353d), a bare release whose header is an app is left out with its whole URL form, and the choice is made again. When no admitted candidate is left, or only apps are, the first choice stays (then the text of R-IN8). The default platform reads no header.
 first_release! : Fx, { net : Net.Settings, roots : Roots, selected : Str, downloads : Start.Downloads, direct : Bool }, Init.Rules, List(Index.Candidate) => Try(First, [Stop(Str), NoneLeft(Str)])
 first_release! = |fx, reads, rules, list| {
 	choice = Init.choose(rules, list)?
@@ -294,14 +299,16 @@ is_bare_app = |first| first.choice.candidate.ident.prefix.is_empty() and (
 	}
 )
 
-# The GitHub release list of the platform (`direct`). The line `index: cached at <time>` (R-DI12) is not printed here: the flow of step 6 reads the same list and prints it once.
-github_list! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, Str, Str => Try({ list : List(Index.Candidate), warnings : List(Str) }, Fail)
-github_list! = |fx, facts, owner, repo| {
-	fetched = Github.releases!(fx, { net: facts.net, roots: facts.roots, owner, repo, now: facts.?real ?? facts.now, offline: facts.offline })?
-	match Index.candidates({ owner, repo, pages: fetched.pages, known: [] }) {
-		Ok(got) => Ok({ list: Index.of_name(got.list, facts.name), warnings: got.warnings })
-		Err(BadPage(n)) => Err(Fail.new(Network, "the release list of ${facts.name} (page ${n.to_str()}) is not a list of releases"))
+# The release list of the platform from its own host: GitHub with `direct`, a Forgejo host with each setting (slice 353d). A Forgejo host with `--offline` and no kept page is the failure of `add` (exit 15). The line `index: cached at <time>` (R-DI12) is not printed here: the flow of step 6 reads the same list and prints it once.
+host_list! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, { host : Host, repo : Str, shown : Try(Str, [None]) } => Try({ list : List(Index.Candidate), warnings : List(Str) }, Fail)
+host_list! = |fx, facts, named| {
+	(owner, repo) = match named.repo.split_on("/") {
+		[first, second] => (first, second)
+		_ => return Err(not_a_name(facts.name))
 	}
+	got = PickIndex.host_list!(fx, { net: facts.net, roots: facts.roots, host: named.host, owner, repo, name: facts.name, now: facts.?real ?? facts.now, offline: facts.offline, known: [] })?
+	if (got.missing and named.host.kind == Forgejo) return Err(Github.no_page_failure(facts.name))
+	Ok({ list: Index.of_name(got.list, facts.name), warnings: got.warnings })
 }
 
 # Slice 206i (R-IN1, R-IN9, Q560, Q565): with a registry the list is the R-AP1 read of `add` (`FullName.read!`: the guard, the ingest of a 404). A name with no release is the failure of R-IN9 (2) for a version, else R-AD35 step 2.
@@ -339,7 +346,7 @@ platform_header! = |fx, facts| {
 }
 
 # Steps 6 to 8: the flow of `tln upgrade` on the new file, the CI file, the output.
-after_first! : Fx, Args, Init.Plan, { cwd : Str, main_path : Str, roots : Roots, net : Net.Settings, env : List((Str, Str)), start_note : Try(Str, [None]), forms_note : Try(Str, [None]) } => Try({}, Fail)
+after_first! : Fx, Args, Init.Plan, { cwd : Str, main_path : Str, roots : Roots, net : Net.Settings, env : List((Str, Str)), start_note : Try(Str, [None]), forms_note : Try(Str, [None]), host_notes : List(Str) } => Try({}, Fail)
 after_first! = |fx, args, plan, here| {
 	shown = Common.shown_fx(fx, args)
 	consent = args.options.keep_if(|(name, _)| name == "--allow-downloads" or name == "--probe-downloads")
@@ -375,7 +382,7 @@ after_first! = |fx, args, plan, here| {
 		_ => []
 	}
 	# Slice 345 (R-DI6, R-IN1, Q746-3): the note of the other URL forms, before the note of R-C16.
-	start_notes = (here.forms_note.map_ok(|text| [text]) ?? []).concat(kept_notes)
+	start_notes = (here.forms_note.map_ok(|text| [text]) ?? []).concat(kept_notes).concat(here.host_notes)
 	for note in start_notes {
 		shown.out!("note: ${note}\n")
 	}
@@ -458,7 +465,7 @@ platform_of = |text| {
 		_ => return Err(not_a_name(text))
 	}
 	# The `/` of the whole text are those of the name: `acme/pfx@1.2.0/x` is not a name (review of 2026-10-27, T2).
-	# Slice 353a (R-HO1): the name as Talon holds it. A name of another host is refused (`Ident.github_repo`).
+	# Slice 353a (R-HO1): the name as Talon holds it. Slice 353d (R-HO4): a name of a Forgejo host is a name too.
 	held = Host.read_name(name) ?? name
 	if !is_full_name(held) or text.split_on("/").len() != name.split_on("/").len() {
 		return Err(not_a_name(text))
@@ -475,6 +482,6 @@ platform_of = |text| {
 not_a_name : Str -> Fail
 not_a_name = |text| Fail.new(Usage, "'${text}' is not a platform name: use owner/repo, owner/repo/<package> or owner/repo@1.2.3")
 
-# `owner/repo`, or `owner/repo/<shown>` of a prefixed package (slice 279c, R-IN1, R-SC8, Q279b-4): no empty part, no `@`, no `.` in the owner.
+# `owner/repo`, or `owner/repo/<shown>` of a prefixed package (slice 279c, R-IN1, R-SC8, Q279b-4), with a prefix of the host table for another host (slice 353d): no empty part, no `@`, no `.` in the owner.
 is_full_name : Str -> Bool
-is_full_name = |name| Ident.github_repo(name).is_ok() and !name.split_on("/").any(|part| part.is_empty()) and !name.contains("@")
+is_full_name = |name| Host.of_name(name).is_ok() and !name.split_on("/").any(|part| part.is_empty()) and !name.contains("@")

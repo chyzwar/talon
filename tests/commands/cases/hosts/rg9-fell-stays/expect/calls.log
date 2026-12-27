@@ -37,6 +37,12 @@ programs gh
 http_get https://api.github.com/repos/acme/json/releases?per_page=100
   User-Agent: tln/<tln-version>
 write_atomic $HOME/.cache/roc/talon/index/github/acme/json/1.json $HOME/.cache/roc/talon/index/github/acme/json/1.meta
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/text/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/text/1.meta
 list_dirs $HOME/.cache/roc/talon/index/github/acme/pfx
 programs gh
 http_get https://api.github.com/repos/acme/pfx/releases?per_page=100
@@ -44,7 +50,7 @@ http_get https://api.github.com/repos/acme/pfx/releases?per_page=100
 write_atomic $HOME/.cache/roc/talon/index/github/acme/pfx/1.json $HOME/.cache/roc/talon/index/github/acme/pfx/1.meta
 random
 list_dirs $HOME/.cache/roc/packages
-read_files $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV/main.roc $HOME/.cache/roc/packages/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL/main.roc $HOME/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
+read_files $HOME/.cache/roc/packages/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV/main.roc $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq/main.roc $HOME/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
 args
 env_all
 tty
@@ -63,3 +69,13 @@ unlock $HOME/.cache/roc/talon/projects.json
 path_roc
 read_files $HOME/.cache/roc/talon/path-roc.json
 read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json $HOME/.cache/roc/talon/index/github/acme/json/repo.json
+http_send POST https://registry.roc-talon.org/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/csv
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/csv/releases?limit=50
+  User-Agent: tln/<tln-version>

@@ -1,0 +1,2 @@
+R-I2 R-HO3 R-RG4 R-AD34 (slice 353d, Q761-7, R353d-1): a key of talon.toml that is the name of a package on a host that is not in the host table. It is no short name: exit 2 with the text `... is the name of a package, and the key is an alias. ...` before any request, with a registry and with `direct`. The text goes to no registry (`?short=`).
+Runs 1 and 2 (p1): `install`. Runs 3 and 4 (p2, the key is in [overrides]): `install`. Runs 5 and 6 (p1): `add acme/x`: the key stops the command, and no request for `acme/x` was sent before. calls.log has no HTTP line.

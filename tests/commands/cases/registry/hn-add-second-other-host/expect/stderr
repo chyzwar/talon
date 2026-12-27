@@ -1,2 +1,2 @@
-tln: error[usage]: 'codeberg:acme/y' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
+tln: error[usage]: GitHub repository acme/x: not found, or private. Private packages are not supported. With no token GitHub answers 404 for a private repository: set GITHUB_TOKEN or GH_TOKEN, or log in with gh (gh auth login), and run the command again.
 tln: error[usage]: no GitHub repository acme/x (a private repository needs a token)

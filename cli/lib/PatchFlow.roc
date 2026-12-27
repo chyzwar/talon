@@ -5,7 +5,6 @@ import Fail
 import Fetch
 import Fx
 import Install
-import InstallFlow
 import IntentEdit
 import Known
 import Ls
@@ -129,7 +128,8 @@ review! = |fx, args, facts| {
 	copy = PatchCmd.copy_dir({ toml: facts.toml.path, path: entry.path })
 	fetch!(fx, facts)?
 	if entry.base != facts.target.hash {
-		PatchApply.base!(fx, base_request(args, facts), { alias, url: facts.target.url, base: entry.base, dir: copy.drop_suffix("/") })?
+		# Slice 353d (R-HO4, R-PA13): the base is one exact release, found by its hash. The request has no registry setting, so the list comes from the host of the package, for each setting.
+		PatchApply.base!(fx, facts.request, { alias, url: facts.target.url, base: entry.base, dir: copy.drop_suffix("/") })?
 	}
 	trees = read_trees!(fx, package_dir(facts, entry.base), copy.drop_suffix("/"))?
 	shown = PatchCmd.shown({ alias, base: entry.base, dir: copy, changes: Diff.make(trees) })
@@ -140,16 +140,6 @@ review! = |fx, args, facts| {
 	}
 	if (!shown.note.is_empty()) fx.err!(shown.note)
 	Ok({})
-}
-
-# Slice 353c (R-HO4): the request of the base read. `Ls.request_of` has no registry setting. A run that has a registry (or a setting that is not valid) gets `Setting`, so `PickIndex` reads the list of GitHub as before and asks no other host.
-base_request : Args, Facts -> ResolveBase.Request
-base_request = |args, facts| {
-	asked = { ..facts.request, registry: Setting(args.registry) }
-	match InstallFlow.setting_of(asked, facts.loaded) {
-		Ok(set) if ResolveBase.is_direct(set) => facts.request
-		_ => asked
-	}
 }
 
 package_dir : Facts, Str -> Str

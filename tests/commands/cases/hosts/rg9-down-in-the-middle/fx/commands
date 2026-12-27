@@ -1,0 +1,3 @@
+add acme/x@^1 codeberg:acme/text@^1 --no-check --file u2/main.roc
+update --no-check --registry http://127.0.0.1:9 --file u1/main.roc
+update --no-check --registry direct --dry-run --file u1/main.roc

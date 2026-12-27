@@ -1,0 +1,6 @@
+R-ID3 R-HO3 R-HO4 R-RG4 R-AP16 R-AD25 R-AD39 R-I8 (slice 353d, Q761): `acme/x` on github.com, codeberg.org and git.pub.solar in a run with a registry: 3 packages. The group texts differ only by the host. Each step keeps them apart (`Vars.wants_of_add`, the short keys, the wants, `ClosureRequest.merge_groups`), and only the group of github.com goes to the registry, with its own range.
+Run 1 (`update`, u1): talon.toml has `gx = "^1.0"`, `cx = "~1.1"`, `px = ">=1.3"`. The body has 1 group for acme/x with the range `^1.0`. Each entry gets the version of its host.
+Run 2 (u2: `gx = "^1.1"`, `cx = "^1.1"`, both are outside their entry): `add acme/x@^1.2 --as g2`: the group of github.com is sent 1 time with the ranges of `gx` and of `g2`; no range of `cx` is in it.
+Run 3 (u2): `add codeberg:acme/x@^2 --as c2`: the group of github.com has only the range of `gx` (`^1.1`): `^1.0` and `^2` are not in it.
+Run 4 (u3): the keys `x = "acme/x@^1.2"` and `x2 = "codeberg:acme/x@^2"` that no header has: 2 wants, and the group of github.com 1 time with `^1.2`. Both are added.
+Run 5 (u4): the wants `x = "acme/x@^1"` and `text = "codeberg:acme/text@^1"`: both are added.

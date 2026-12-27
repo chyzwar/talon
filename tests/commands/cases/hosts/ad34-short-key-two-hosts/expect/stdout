@@ -1,0 +1,42 @@
+== install --no-check --dry-run --file p1/main.roc
+matched "x": acme/x
+check: skipped
+$PROJECT/p1/main.roc
+  + x: acme/x 1.2.0
+$PROJECT/p1/talon.toml: x = "github:acme/x@^1" (was "^1")
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== install --no-check --dry-run --file p2/main.roc
+matched "x": acme/x
+check: skipped
+$PROJECT/p2/main.roc
+  + x: acme/x 1.2.0
+$PROJECT/p2/talon.toml: x = "github:acme/x@^1" (was "^1")
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== install --no-check --dry-run --file p3/main.roc
+matched "x": acme/x
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p3/main.roc
+  + x: acme/x 1.2.0
+  + x2: codeberg:acme/x 2.0.0
+$PROJECT/p3/talon.toml: x = "github:acme/x@^1" (was "^1")
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== add codeberg:acme/x@^1 --no-check --dry-run --file p1/main.roc
+note: codeberg.org is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + x: codeberg:acme/x 1.1.0
+$PROJECT/p1/talon.toml: x = "^1"
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== install --no-check --dry-run --file p4/main.roc
+exit 2
+== install --no-check --dry-run --file p5/main.roc
+exit 2

@@ -1,3 +1,1 @@
-tln: error[usage]: 'codeberg:acme/text' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
-tln: error[usage]: 'codeberg:acme/text' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
 tln: error[network]: the index of codeberg:acme/text has no cached page and --offline is set. Run the command without --offline.

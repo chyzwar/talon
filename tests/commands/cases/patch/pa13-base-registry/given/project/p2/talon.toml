@@ -1,0 +1,6 @@
+[resolution]
+snapshot = "log:50"
+
+[patch]
+json = { path = "./.talon/patches/json/main.roc", base = "7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21" }
+text = { path = "./.talon/patches/text/main.roc", base = "24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL" }

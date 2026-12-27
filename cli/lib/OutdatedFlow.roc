@@ -97,8 +97,8 @@ flow! = |fx, args| {
 	set = { ..InstallFlow.setting_of(asked, loaded)?, selected: Fetch.selected({ held: "", default: loaded.config.default_roc ?? "" }), none: ResolveBase.no_rank(asked, loaded) }
 	# R-WS7: one `Vars.build` over all members, as `ResolveLoad.prepared!`, so a key of one member limits the group for every member.
 	all = Vars.build({ members: loaded.members, priority: loaded.intent.resolution.priority })?
-	# Slice 353c (R-HO4): in a run with `direct` the entries of the other hosts of the host table have an index.
-	built = if (ResolveBase.is_direct(set)) { ..all, vars: Vars.in_direct(all.vars) } else all
+	# Slice 353c, slice 353d (R-HO4): the entries of the Forgejo hosts have an index (their host).
+	built = if (ResolveBase.reads_hosts(set)) { ..all, vars: Vars.in_direct(all.vars) } else all
 	settings = ResolveBase.settings_of(set, loaded)
 	current = start.project.file ?? ""
 	named = loaded.members.keep_if(|m| m.file == current)

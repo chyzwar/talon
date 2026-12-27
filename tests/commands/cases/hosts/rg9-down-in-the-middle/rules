@@ -1,0 +1,2 @@
+R-RG9 R-HO4 R-E6 R-LF4 (slice 353d, Q761): the registry answers the first request and not the second. No fall back (R-RG9 row 2): exit 15, nothing is written, and no request goes to codeberg.org after the failure.
+Run 1 (the built-in default): `add acme/x codeberg:acme/text`: R-AP1 of acme/x has an answer, the closure query has none. Run 2 (a set registry, first request down): `update`: exit 15, no request to codeberg.org. Run 3: `--registry direct` works.

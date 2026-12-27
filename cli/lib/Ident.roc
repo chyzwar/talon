@@ -131,7 +131,7 @@ Ident := {
 	}
 
 	## Slice 317 (docs/slices/317-header-spelling.md, rules HS1 and HS6; a PROPOSAL, for the review of the human; Design Q726, Q-C and Q-D of slice 316): are the group forms `a` and `b` the same group? The same `Worker` rule as `Ingest.same_group` (slice 316, G2).
-	## Equal without ASCII letter case in the owner and the repository, and equal as text in all the rest: the host, the part `releases/download`, the tag text around `{v}` (`v{v}`, `{v}`), the file prefix. For a form that is no `github.com/<owner>/<repo>/...` form: equal text.
+	## Equal without ASCII letter case in the owner and the repository, and equal as text in all the rest: the host, the part `releases/download`, the tag text around `{v}` (`v{v}`, `{v}`), the file prefix. For a form that is no `<host>/<owner>/<repo>/...` form of a host of the host table (slice 353d, Q761: each host of the table, before only `github.com`): equal text.
 	## Never true for another repository (`json`, `jsonx`), another owner, another host, another tag form, another file prefix, or a letter that is not ASCII (`Ä` and `ä` are two letters).
 	same_form : Str, Str -> Bool
 	same_form = |a, b| {
@@ -140,10 +140,10 @@ Ident := {
 		} else {
 			pa = a.split_on("/")
 			pb = b.split_on("/")
-			# Only the owner and the repository (parts 1 and 2) of a `github.com` form are compared with no ASCII letter case. The rest is exact text.
+			# Only the owner and the repository (parts 1 and 2) of a form of a host of the host table are compared with no ASCII letter case. The rest is exact text, also the host.
 			match (pa, pb) {
-				(["github.com", oa, ra, .. as rest_a], ["github.com", ob, rb, .. as rest_b]) =>
-					!oa.is_empty() and !ra.is_empty() and oa.caseless_ascii_equals(ob) and ra.caseless_ascii_equals(rb) and rest_a == rest_b
+				([ha, oa, ra, .. as rest_a], [hb, ob, rb, .. as rest_b]) =>
+					ha == hb and Host.is_host(ha) and !oa.is_empty() and !ra.is_empty() and oa.caseless_ascii_equals(ob) and ra.caseless_ascii_equals(rb) and rest_a == rest_b
 				_ => Bool.False
 			}
 		}

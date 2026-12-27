@@ -1,0 +1,2 @@
+R-IN1 R-IN8 R-DI6 R-HO4 (slice 353d, Q761, Q746-2; the model is init/q746-init-bare-app and init/q746-init-app-only): `init --platform` with a repository of codeberg.org whose newest bare release is an app.
+Run 1 (registry): `acme/mpf` has the app `cli-0.1.0` (the newest release) and the platform `mpf-0.1.0`: `main.roc` has the platform. Run 2 (registry): `acme/only` has only an app: exit 2 with the text of R-IN8, no file. Runs 3 and 4: the same with `direct`: the same results, but no line of the first entry.

@@ -1,0 +1,3 @@
+tln: error[usage]: 'codeberg:acme/x' is not on github.com, and the snapshot log:50 has packages of github.com only. Use a UTC time for the snapshot, or put the release URL in the header.
+tln: error[usage]: 'codeberg:acme/x' is not on github.com, and the snapshot log:50 has packages of github.com only. Use a UTC time for the snapshot, or put the release URL in the header.
+tln: error[usage]: 'codeberg:acme/x' is not on github.com, and the snapshot log:50 has packages of github.com only. Use a UTC time for the snapshot, or put the release URL in the header.

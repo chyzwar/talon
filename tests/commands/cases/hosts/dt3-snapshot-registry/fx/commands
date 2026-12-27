@@ -1,0 +1,8 @@
+update --no-check --dry-run --snapshot 2026-09-05T00:00:00Z --file u1/main.roc
+update --no-check --dry-run --snapshot 2026-09-15T00:00:00Z --file u1/main.roc
+update --no-check --dry-run --snapshot log:50 --file u1/main.roc
+add codeberg:acme/x --no-check --dry-run --snapshot log:50 --file u1/main.roc
+add codeberg:acme/x --no-check --dry-run --file u2/main.roc
+update --no-check --dry-run --file u2/main.roc
+update --no-check --dry-run --file u3/main.roc
+install --no-check --dry-run --snapshot log:50 --file u4/main.roc

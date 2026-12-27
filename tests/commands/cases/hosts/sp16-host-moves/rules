@@ -1,0 +1,2 @@
+R-SP16 R-SP24 R-HO4 R-RG4 R-AP16 (slice 353d, Q761): the second search of a held move when each entry that can move is of a Forgejo host. json 2.1.0 has the dep text 1.1.0 of codeberg.org. The package u1 has no platform: json and text only.
+Run 1: `update json@2.1.0`: text is held and moves to 1.1.0. The list of codeberg.org is read 1 time, and there is 1 closure query: a second one has no group. Run 2 (u2, also csv and gx): `update json@2.1.0`: the second query has the group of acme/x only, and the 2 hosts are read 1 time each.

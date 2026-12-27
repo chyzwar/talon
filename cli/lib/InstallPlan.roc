@@ -1,6 +1,7 @@
 import Add
 import Clock
 import Fail
+import Host
 import Ident
 import Lags
 import Pick
@@ -71,6 +72,23 @@ InstallPlan :: [].{
 	want_notes : List(Vars.Want) -> List(Str)
 	want_notes = |wants| wants.keep_oks(|w| w.?forms_note).fold(ResolveBase.no_names, |found, note| if (found.contains(note)) found else found.append(note))
 
+	## Slice 353d (R-HO4, Q761, TW24): the line for each Forgejo host that gets its first entry in a run whose setting is a registry (also with `--offline` and after a fall back, not with `direct`).
+	## `names` are the new names (the wants, then the names of `add`), `entries` the header values of all loaded members before the command. One line for each host, in the order of `names`.
+	host_notes : { registry : Bool, names : List(Str), entries : List(Str) } -> List(Str)
+	host_notes = |facts| {
+		held = facts.entries.keep_oks(Host.forgejo_of_url).map(|host| host.host)
+		new = facts.names.keep_if(Host.other_host).keep_oks(Host.of_name).map(|got| got.host.host).fold(ResolveBase.no_names, |found, host| if (found.contains(host)) found else found.append(host))
+		if (facts.registry) new.keep_if(|host| !held.contains(host)).map(|host| "${host} is not in the registry: tln reads it directly") else []
+	}
+
+	## Slice 353d: `host_notes` of a run: the setting is a registry when the run is not `direct` (`ResolveBase.is_direct`), and the names are the wants, then the names of `add`.
+	run_host_notes : ResolveBase.Request, Loaded, Finish -> List(Str)
+	run_host_notes = |request, loaded, facts| InstallPlan.host_notes({
+		registry: !ResolveBase.is_direct(request),
+		names: facts.wants.keep_oks(|w| w.name).concat(facts.prepared.rows.map(|r| r.fresh.name)),
+		entries: loaded.members.join_map(|m| m.locked.rows.map(|r| r.value)),
+	})
+
 	pick_notes_of : List(Pick.Chosen) -> List(Str)
 	pick_notes_of = |chosen| chosen.keep_oks(|c| c.note).fold(ResolveBase.no_names, |found, note| if (found.contains(note)) found else found.append(note))
 
@@ -90,7 +108,7 @@ InstallPlan :: [].{
 		picks = InstallPlan.pick_notes_of(chosen).map(|n| "note: ${n}")
 		moved = ResolveBase.moved_platform_notes(facts.scoped, chosen.take_first(count)).map(|n| "note: ${n}")
 		upgrade = InstallPlan.upgrade_notes(request, loaded, facts, chosen.take_first(count)).map(|n| "note: ${n}")
-		picks.concat(moved).concat(upgrade).concat(InstallPlan.want_notes(facts.wants).concat(plan_notes).map(|n| "note: ${n}")).concat(facts.asked.kept.concat(plan_kept).map(|k| k.note))
+		picks.concat(moved).concat(upgrade).concat(InstallPlan.want_notes(facts.wants).concat(plan_notes).concat(InstallPlan.run_host_notes(request, loaded, facts)).map(|n| "note: ${n}")).concat(facts.asked.kept.concat(plan_kept).map(|k| k.note))
 	}
 
 	## R-UP5, R-UP11, D6, D7: the uses of the variables that moved, as the moves of `Lags.rewrites`. `upgrade`: each moved use. `update`: each moved use of an alias that is named with `@latest`. `install`: none.

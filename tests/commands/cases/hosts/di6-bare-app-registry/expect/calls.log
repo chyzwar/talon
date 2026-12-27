@@ -1,0 +1,359 @@
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/p1/main.roc
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/main.roc
+canonical $PROJECT/p1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p1/main.roc $PROJECT/p1/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/mixed
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/mixed/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/mixed/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/mixed/1.meta
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst https://codeberg.org/acme/mixed/releases/download/cli-0.1.0/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst
+clock
+read_files $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst
+list_dirs $HOME/.cache/roc/toolchains
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp /fake/bin/roc unbundle GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst
+rename $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R
+delete $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R/main.roc
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst https://codeberg.org/acme/mixed/releases/download/mixed-0.1.0/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst
+clock
+read_files $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst
+list_dirs $HOME/.cache/roc/toolchains
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp /fake/bin/roc unbundle BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst
+rename $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy
+delete $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/p1/main.roc
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/main.roc
+canonical $PROJECT/p1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p1/main.roc $PROJECT/p1/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/mixed
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/mixed/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/mixed/1.json
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R/main.roc
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/p1/main.roc
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/main.roc
+canonical $PROJECT/p1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p1/main.roc $PROJECT/p1/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/tools
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/tools/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/tools/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/tools/1.meta
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/p1/main.roc
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/main.roc
+canonical $PROJECT/p1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p1/main.roc $PROJECT/p1/talon.toml $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL"]}
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/only
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/only/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/only/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/only/1.meta
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R/main.roc
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst https://codeberg.org/acme/only/releases/download/0.1.0/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst
+clock
+read_files $HOME/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst
+list_dirs $HOME/.cache/roc/toolchains
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp /fake/bin/roc unbundle AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst
+rename $HOME/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc $HOME/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc
+delete $HOME/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc/main.roc
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[{"group":"github.com/acme/pfx/releases/download/{v}/","range":">=0.1.0, <0.2.0","series":"0.1"}],"hashes":[]}
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/p1/main.roc
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/main.roc
+canonical $PROJECT/p1/main.roc
+lock $HOME2/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME2/.cache/roc/talon
+read_files $HOME2/.cache/roc/talon/projects.json
+write_atomic $HOME2/.cache/roc/talon/projects.json
+unlock $HOME2/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME2/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME2/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p1/main.roc $PROJECT/p1/talon.toml $HOME2/.config/talon/config.toml
+list_dirs $HOME2/.cache/roc/talon/index/codeberg.org/acme/mixed
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/mixed/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME2/.cache/roc/talon/index/codeberg.org/acme/mixed/1.json $HOME2/.cache/roc/talon/index/codeberg.org/acme/mixed/1.meta
+random
+list_dirs $HOME2/.cache/roc/packages
+programs curl wget
+make_dirs $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst https://codeberg.org/acme/mixed/releases/download/cli-0.1.0/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst
+clock
+read_files $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst
+list_dirs $HOME2/.cache/roc/toolchains
+path_roc
+read_files $HOME2/.cache/roc/talon/path-roc.json
+spawn_all limit=8
+  job $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp /fake/bin/roc unbundle GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst
+rename $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R
+delete $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.0123456789abcdef.tmp
+read_files $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R/main.roc
+random
+list_dirs $HOME2/.cache/roc/packages
+programs curl wget
+make_dirs $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst https://codeberg.org/acme/mixed/releases/download/mixed-0.1.0/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst
+clock
+read_files $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst
+list_dirs $HOME2/.cache/roc/toolchains
+path_roc
+read_files $HOME2/.cache/roc/talon/path-roc.json
+spawn_all limit=8
+  job $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp /fake/bin/roc unbundle BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst
+rename $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy
+delete $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.0123456789abcdef.tmp
+read_files $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy/main.roc
+random
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/p1/main.roc
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/main.roc
+canonical $PROJECT/p1/main.roc
+lock $HOME2/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME2/.cache/roc/talon
+read_files $HOME2/.cache/roc/talon/projects.json
+unlock $HOME2/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME2/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p1/main.roc $PROJECT/p1/talon.toml $HOME2/.config/talon/config.toml
+list_dirs $HOME2/.cache/roc/talon/index/codeberg.org/acme/mixed
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/acme/mixed/1.meta $HOME2/.cache/roc/talon/index/codeberg.org/acme/mixed/1.json
+random
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R/main.roc
+random
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy/main.roc
+random
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/p1/main.roc
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/main.roc
+canonical $PROJECT/p1/main.roc
+lock $HOME2/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME2/.cache/roc/talon
+read_files $HOME2/.cache/roc/talon/projects.json
+unlock $HOME2/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME2/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p1/main.roc $PROJECT/p1/talon.toml $HOME2/.config/talon/config.toml
+list_dirs $HOME2/.cache/roc/talon/index/codeberg.org/acme/tools
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/tools/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME2/.cache/roc/talon/index/codeberg.org/acme/tools/1.json $HOME2/.cache/roc/talon/index/codeberg.org/acme/tools/1.meta
+random
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/p1/main.roc
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/main.roc
+canonical $PROJECT/p1/main.roc
+lock $HOME2/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME2/.cache/roc/talon
+read_files $HOME2/.cache/roc/talon/projects.json
+unlock $HOME2/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME2/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p1/main.roc $PROJECT/p1/talon.toml $HOME2/.config/talon/config.toml
+list_dirs $HOME2/.cache/roc/talon/index/codeberg.org/acme/only
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/only/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME2/.cache/roc/talon/index/codeberg.org/acme/only/1.json $HOME2/.cache/roc/talon/index/codeberg.org/acme/only/1.meta
+random
+list_dirs $HOME2/.cache/roc/packages
+read_files $HOME2/.cache/roc/packages/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R/main.roc
+random
+list_dirs $HOME2/.cache/roc/packages
+programs curl wget
+make_dirs $HOME2/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp
+read_files $HOME2/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME2/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst https://codeberg.org/acme/only/releases/download/0.1.0/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst
+clock
+read_files $HOME2/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst
+list_dirs $HOME2/.cache/roc/toolchains
+path_roc
+read_files $HOME2/.cache/roc/talon/path-roc.json
+spawn_all limit=8
+  job $HOME2/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp /fake/bin/roc unbundle AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst
+rename $HOME2/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc $HOME2/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc
+delete $HOME2/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.0123456789abcdef.tmp
+read_files $HOME2/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc $HOME2/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc/main.roc
+list_dirs $HOME2/.cache/roc/talon/index/github/acme/pfx
+programs gh
+http_get https://api.github.com/repos/acme/pfx/releases?per_page=100
+  User-Agent: tln/<tln-version>
+write_atomic $HOME2/.cache/roc/talon/index/github/acme/pfx/1.json $HOME2/.cache/roc/talon/index/github/acme/pfx/1.meta

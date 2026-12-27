@@ -1,0 +1,12 @@
+== add acme/x@^1 codeberg:acme/text@^1 --no-check --file u2/main.roc
+exit 15
+== update --no-check --registry http://127.0.0.1:9 --file u1/main.roc
+exit 15
+== update --no-check --registry direct --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0

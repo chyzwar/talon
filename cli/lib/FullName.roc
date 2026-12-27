@@ -31,6 +31,10 @@ FullName :: [].{
 	not_on_github : Str -> Fail
 	not_on_github = |name| Fail.new(Usage, "'${name}' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.")
 
+	## Slice 353d (R-HO4, R-DT3, Q761, TW24): the stop for a new name of a Forgejo host with `--snapshot log:<n>` (or the key of `talon.toml`), before any request.
+	no_log : { name : Str, log : U64 } -> Fail
+	no_log = |facts| Fail.new(Usage, "'${facts.name}' is not on github.com, and the snapshot log:${facts.log.to_str()} has packages of github.com only. Use a UTC time for the snapshot, or put the release URL in the header.")
+
 	## R-AD35 step 1 (the selector of the command), step 3 (newest first by `published_at`): the candidates to ingest, in the order of the requests. `list` are the candidates that `Index.candidates` gives (R-DI3 to R-DI5).
 	##
 	## | Selector | Kept |

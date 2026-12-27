@@ -1,0 +1,28 @@
+== patch json --diff --file p1/main.roc
+--- a/main.roc
++++ b/main.roc
+@@ -1,1 +1,2 @@
+ package [Lib] {}
++# patched
+exit 0
+== patch text --diff --file p1/main.roc
+--- a/main.roc
++++ b/main.roc
+@@ -1,1 +1,2 @@
+ package [Lib] {}
++# patched
+exit 0
+== env:HOME={w}/home2 patch json --diff --file p2/main.roc
+--- a/main.roc
++++ b/main.roc
+@@ -1,1 +1,2 @@
+ package [Lib] {}
++# patched
+exit 0
+== env:HOME={w}/home2 patch text --diff --file p2/main.roc
+--- a/main.roc
++++ b/main.roc
+@@ -1,1 +1,2 @@
+ package [Lib] {}
++# patched
+exit 0

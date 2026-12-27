@@ -1,0 +1,100 @@
+--- home/.cache/roc/talon/compat.tsv
++++ home/.cache/roc/talon/compat.tsv
+@@ -0,0 +1,9 @@
++format	1
++fact	2U9LEQSTc2dyx3AKV5sBMbQ7873QE5sjM4TKstpWqYrC	nightly-2026-10-12-2a2a2a2	any	pass		
++fact	2U9LEQSTc2dyx3AKV5sBMbQ7873QE5sjM4TKstpWqYrC	nightly-2026-10-12-2a2a2a2	x64musl	pass		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
++pinned	nightly-2026-10-08-8c8c8c8	linux_x86_64	b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78	registry
++pinned	nightly-2026-10-09-9d9d9d9	linux_x86_64	b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78	registry
++pinned	nightly-2026-10-10-0e0e0e0	linux_x86_64	b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78	registry
++pinned	nightly-2026-10-11-1f1f1f1	linux_x86_64	b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78	registry
++pinned	nightly-2026-10-12-2a2a2a2	linux_x86_64	b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78	registry
++pinned	nightly-2026-10-14-4c4c4c4	linux_x86_64	b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78	registry
+--- home/.cache/roc/talon/index/codeberg.org/acme/mpf/1.json
++++ home/.cache/roc/talon/index/codeberg.org/acme/mpf/1.json
+@@ -0,0 +1 @@
++[{"id": 400, "tag_name": "cli-0.1.0", "target_commitish": "", "name": "cli-0.1.0", "body": "", "url": "https://codeberg.org/api/v1/repos/acme/mpf/releases/106", "html_url": "https://codeberg.org/acme/mpf/releases/tag/cli-0.1.0", "tarball_url": "https://codeberg.org/acme/mpf/archive/cli-0.1.0.tar.gz", "zipball_url": "https://codeberg.org/acme/mpf/archive/cli-0.1.0.zip", "hide_archive_links": false, "upload_url": "https://codeberg.org/api/v1/repos/acme/mpf/releases/106/assets", "draft": false, "prerelease": false, "created_at": "2026-10-01T12:00:00Z", "published_at": "2026-10-01T12:00:00Z", "author": {"id": 7, "login": "acme", "login_name": "", "source_id": 0, "full_name": "", "email": "acme@noreply.codeberg.org", "avatar_url": "https://codeberg.org/avatars/7", "html_url": "https://codeberg.org/acme", "language": "", "is_admin": false, "last_login": "0001-01-01T00:00:00Z", "created": "2026-01-02T03:04:05+01:00", "restricted": false, "active": false, "prohibit_login": false, "location": "", "pronouns": "", "website": "", "description": "", "visibility": "public", "followers_count": 0, "following_count": 0, "starred_repos_count": 0, "username": "acme"}, "assets": [{"id": 1060, "name": "GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst", "size": 1000, "download_count": 0, "created_at": "2026-09-20T00:23:19+02:00", "uuid": "00000000-0000-4000-8000-000000001060", "browser_download_url": "https://codeberg.org/acme/mpf/releases/download/cli-0.1.0/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst", "type": "attachment"}], "archive_download_count": {"zip": 0, "tar_gz": 0}}, {"id": 401, "tag_name": "mpf-0.1.0", "target_commitish": "", "name": "mpf-0.1.0", "body": "", "url": "https://codeberg.org/api/v1/repos/acme/mpf/releases/106", "html_url": "https://codeberg.org/acme/mpf/releases/tag/mpf-0.1.0", "tarball_url": "https://codeberg.org/acme/mpf/archive/mpf-0.1.0.tar.gz", "zipball_url": "https://codeberg.org/acme/mpf/archive/mpf-0.1.0.zip", "hide_archive_links": false, "upload_url": "https://codeberg.org/api/v1/repos/acme/mpf/releases/106/assets", "draft": false, "prerelease": false, "created_at": "2026-09-01T12:00:00Z", "published_at": "2026-09-01T12:00:00Z", "author": {"id": 7, "login": "acme", "login_name": "", "source_id": 0, "full_name": "", "email": "acme@noreply.codeberg.org", "avatar_url": "https://codeberg.org/avatars/7", "html_url": "https://codeberg.org/acme", "language": "", "is_admin": false, "last_login": "0001-01-01T00:00:00Z", "created": "2026-01-02T03:04:05+01:00", "restricted": false, "active": false, "prohibit_login": false, "location": "", "pronouns": "", "website": "", "description": "", "visibility": "public", "followers_count": 0, "following_count": 0, "starred_repos_count": 0, "username": "acme"}, "assets": [{"id": 1060, "name": "2U9LEQSTc2dyx3AKV5sBMbQ7873QE5sjM4TKstpWqYrC.tar.zst", "size": 1000, "download_count": 0, "created_at": "2026-09-20T00:23:19+02:00", "uuid": "00000000-0000-4000-8000-000000001060", "browser_download_url": "https://codeberg.org/acme/mpf/releases/download/mpf-0.1.0/2U9LEQSTc2dyx3AKV5sBMbQ7873QE5sjM4TKstpWqYrC.tar.zst", "type": "attachment"}], "archive_download_count": {"zip": 0, "tar_gz": 0}}]
+\ No newline at end of file
+--- home/.cache/roc/talon/index/codeberg.org/acme/only/1.json
++++ home/.cache/roc/talon/index/codeberg.org/acme/only/1.json
+@@ -0,0 +1 @@
++[{"id": 400, "tag_name": "0.1.0", "target_commitish": "", "name": "0.1.0", "body": "", "url": "https://codeberg.org/api/v1/repos/acme/only/releases/106", "html_url": "https://codeberg.org/acme/only/releases/tag/0.1.0", "tarball_url": "https://codeberg.org/acme/only/archive/0.1.0.tar.gz", "zipball_url": "https://codeberg.org/acme/only/archive/0.1.0.zip", "hide_archive_links": false, "upload_url": "https://codeberg.org/api/v1/repos/acme/only/releases/106/assets", "draft": false, "prerelease": false, "created_at": "2026-09-01T12:00:00Z", "published_at": "2026-09-01T12:00:00Z", "author": {"id": 7, "login": "acme", "login_name": "", "source_id": 0, "full_name": "", "email": "acme@noreply.codeberg.org", "avatar_url": "https://codeberg.org/avatars/7", "html_url": "https://codeberg.org/acme", "language": "", "is_admin": false, "last_login": "0001-01-01T00:00:00Z", "created": "2026-01-02T03:04:05+01:00", "restricted": false, "active": false, "prohibit_login": false, "location": "", "pronouns": "", "website": "", "description": "", "visibility": "public", "followers_count": 0, "following_count": 0, "starred_repos_count": 0, "username": "acme"}, "assets": [{"id": 1060, "name": "GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst", "size": 1000, "download_count": 0, "created_at": "2026-09-20T00:23:19+02:00", "uuid": "00000000-0000-4000-8000-000000001060", "browser_download_url": "https://codeberg.org/acme/only/releases/download/0.1.0/GBpEiN5EZocwzciidF98rcP3ADa2Auqako4sfwRm6R7R.tar.zst", "type": "attachment"}], "archive_download_count": {"zip": 0, "tar_gz": 0}}]
+\ No newline at end of file
+--- home/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
++++ home/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+@@ -0,0 +1 @@
++{"format":1,"rows":[{"tag":"nightly-2026-10-08-8c8c8c8","target":"linux_x86_64","asset_name":"roc_nightly-linux_x86_64-2026-10-08-8c8c8c8.tar.gz","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","size":73800000,"published_at":1791471600000,"log_index":10},{"tag":"nightly-2026-10-09-9d9d9d9","target":"linux_x86_64","asset_name":"roc_nightly-linux_x86_64-2026-10-09-9d9d9d9.tar.gz","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","size":73900000,"published_at":1791558000000,"log_index":11},{"tag":"nightly-2026-10-10-0e0e0e0","target":"linux_x86_64","asset_name":"roc_nightly-linux_x86_64-2026-10-10-0e0e0e0.tar.gz","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","size":74000000,"published_at":1791644400000,"log_index":12},{"tag":"nightly-2026-10-11-1f1f1f1","target":"linux_x86_64","asset_name":"roc_nightly-linux_x86_64-2026-10-11-1f1f1f1.tar.gz","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","size":74100000,"published_at":1791730800000,"log_index":13},{"tag":"nightly-2026-10-12-2a2a2a2","target":"linux_x86_64","asset_name":"roc_nightly-linux_x86_64-2026-10-12-2a2a2a2.tar.gz","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","size":74200000,"published_at":1791817200000,"log_index":14},{"tag":"nightly-2026-10-14-4c4c4c4","target":"linux_x86_64","asset_name":"roc_nightly-linux_x86_64-2026-10-14-4c4c4c4.tar.gz","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","size":74400000,"published_at":1791990000000,"log_index":15}]}
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/t1/main.roc","last_use":1792065600}]}
+--- home/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
++++ home/.cache/roc/toolchains/nightly-2026-10-12-2a2a2a2/.last-use
+@@ -0,0 +1 @@
++2026-10-15T12:00:00Z
+--- project/t1/.github/workflows/ci.yml
++++ project/t1/.github/workflows/ci.yml
+@@ -0,0 +1,21 @@
++name: CI
++
++on:
++  push:
++  pull_request:
++
++jobs:
++  check:
++    runs-on: ubuntu-latest
++    env:
++      TALON_AUTO_INSTALL: "yes"
++    steps:
++      - uses: actions/checkout@v4
++      - name: Install Talon
++        run: curl -fsSL https://github.com/roc-talon/talon/releases/download/v<tln-version>/install.sh | sh -s -- --yes --version <tln-version>
++      - name: Install packages
++        run: tln install --frozen
++      - name: Check
++        run: roc check
++      - name: Test
++        run: roc test
+--- project/t1/main.roc
++++ project/t1/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://codeberg.org/acme/mpf/releases/download/mpf-0.1.0/2U9LEQSTc2dyx3AKV5sBMbQ7873QE5sjM4TKstpWqYrC.tar.zst",
++	roc: "nightly-2026-10-12-2a2a2a2",
++}
++
++main! = || crash "write the app"
+--- project/t3/.github/workflows/ci.yml
++++ project/t3/.github/workflows/ci.yml
+@@ -0,0 +1,21 @@
++name: CI
++
++on:
++  push:
++  pull_request:
++
++jobs:
++  check:
++    runs-on: ubuntu-latest
++    env:
++      TALON_AUTO_INSTALL: "yes"
++    steps:
++      - uses: actions/checkout@v4
++      - name: Install Talon
++        run: curl -fsSL https://github.com/roc-talon/talon/releases/download/v<tln-version>/install.sh | sh -s -- --yes --version <tln-version>
++      - name: Install packages
++        run: tln install --frozen
++      - name: Check
++        run: roc check
++      - name: Test
++        run: roc test
+--- project/t3/main.roc
++++ project/t3/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://codeberg.org/acme/mpf/releases/download/mpf-0.1.0/2U9LEQSTc2dyx3AKV5sBMbQ7873QE5sjM4TKstpWqYrC.tar.zst",
++	roc: "nightly-2026-10-12-2a2a2a2",
++}
++
++main! = || crash "write the app"

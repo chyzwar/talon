@@ -1,0 +1,2 @@
+[dependencies]
+"gitlab.com/acme/x" = "^2"
