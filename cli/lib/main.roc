@@ -59,6 +59,7 @@ package
 		Gc,
 		GitBuild,
 		GitDefault,
+		GitFetch,
 		GitInstall,
 		GitRef,
 		Github,

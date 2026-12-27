@@ -1,5 +1,6 @@
 import lib.Args
 import lib.Fail
+import lib.Host
 import lib.JsonDoc
 import lib.Mode
 import lib.Roots
@@ -161,7 +162,7 @@ expect {
 
 # R-DA3 R-SE12 R-T23 R-T10 (the texts are proposals, TW24): the failures of a git install. wget is exit 18 (kind environment): a source archive has no published hash, and only curl refuses a redirect to http://. No `main.roc` in the app dir and a `main.roc` that is no app are kind usage (exit 2).
 expect {
-	source = { owner: "acme", repo: "foo", ref: "main" }
+	source = { host: Host.github, owner: "acme", repo: "foo", ref: "main" }
 	rows = [
 		(ToolGit.needs_curl({}).line(), "tln: error[environment]: tln tool install --git needs curl, but the download program is wget: a source archive has no published hash, and only curl refuses a redirect to http:// (R-DA3)"),
 		(ToolGit.no_main({ source, path: Err(None) }).line(), "tln: error[usage]: acme/foo@main has no main.roc at its top. Use --path <dir> for an app in a subdirectory."),
@@ -242,7 +243,7 @@ expect {
 expect {
 	show = |tool| match ToolUpdate.origin(tool) {
 		Ok(Bundle({ url, hash })) => "bundle ${url} ${hash}"
-		Ok(Archive({ owner, repo, commit: sha, path })) => "archive ${owner} ${repo} ${sha} ${Str.inspect(path)}"
+		Ok(Archive({ owner, repo, commit: sha, path, .. })) => "archive ${owner} ${repo} ${sha} ${Str.inspect(path)}"
 		Err(fail) => fail.line()
 	}
 	rows = [

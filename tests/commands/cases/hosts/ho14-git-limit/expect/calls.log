@@ -1,0 +1,81 @@
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/gapp/commits?sha=main&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/.wait
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/roc/commits?sha=main&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.cache/roc/toolchains
+programs curl wget
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/registry/http_127.0.0.1_9/toolchains.json
+http_get http://127.0.0.1:9/v1/toolchains?after=0
+  User-Agent: tln/<tln-version>
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz https://git.pub.solar/api/v1/repos/acme/roc/archive/dd03c09e5f0a3b6c7d8e9f001122334455667788.tar.gz
+clock
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+delete $HOME/.cache/roc/toolchains/git-pubsolar-dd03c09e.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+http_get https://codefloe.com/api/v1/repos/acme/gapp/commits?sha=main&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.local/bin
+sha256_file $HOME/.local/share/talon/bin/gapp
+programs curl wget
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz https://codefloe.com/api/v1/repos/acme/gapp/archive/dd03c09e5f0a3b6c7d8e9f001122334455667788.tar.gz
+clock
+read_files $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz
+write_atomic $HOME/.cache/roc/talon/index/codefloe.com/.wait
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef

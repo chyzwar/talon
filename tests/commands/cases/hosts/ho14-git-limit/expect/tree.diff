@@ -1,0 +1,15 @@
+--- home/.cache/roc/talon/index/codeberg.org/.wait
++++ home/.cache/roc/talon/index/codeberg.org/.wait
+@@ -0,0 +1,2 @@
++until 1792065720
++why limit
+--- home/.cache/roc/talon/index/codefloe.com/.wait
++++ home/.cache/roc/talon/index/codefloe.com/.wait
+@@ -0,0 +1,2 @@
++until 1792066200
++why page
+--- home/.cache/roc/talon/index/git.pub.solar/.wait
++++ home/.cache/roc/talon/index/git.pub.solar/.wait
+@@ -0,0 +1,2 @@
++until 1792065660
++why limit

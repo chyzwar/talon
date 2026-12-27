@@ -71,15 +71,16 @@ expect wrong([
 	("github", AppName.update_name({ name: "acme/foo", url: "https://github.com/acme/foo/releases/download/1.0.0/${h1}.tar.zst" }), "acme/foo/foo"),
 ]) == []
 
-# R-T10 R-EC1 (Q762-5): the failure when a Forgejo host has no build: no `--git` hint before slice 353g, no default branch.
+# R-T10 R-EC1 (Q762-5, Q764-6): the failure when a Forgejo host has no build: the `--git` command with the prefix of the host (slice 353g), no default branch. The name of an app of a release (`owner/repo/<app>`) is no source: the command has the repository.
 expect {
 	text = |name, newest, branch| {
 		fail = ToolInstall.no_candidate({ name, newest, branch })
 		(fail.kind == Usage, fail.message)
 	}
 	wrong([
-		("only a package", text("codeberg:acme/foo", Ok("1.0.0"), Err(None)), (Bool.True, "codeberg:acme/foo has no release with an app bundle. tln installs a tool of codeberg.org from a release only.")),
-		("no release", text("pubsolar:acme/foo", Err(None), Err(None)), (Bool.True, "pubsolar:acme/foo has no release with a package. tln installs a tool of git.pub.solar from a release only.")),
+		("only a package", text("codeberg:acme/foo", Ok("1.0.0"), Err(None)), (Bool.True, "codeberg:acme/foo has no release with an app bundle. tln does not build from source by itself. Run: tln tool install --git codeberg:acme/foo@1.0.0")),
+		("no release", text("pubsolar:acme/foo", Err(None), Err(None)), (Bool.True, "pubsolar:acme/foo has no release with a package. tln does not build from source by itself. Run: tln tool install --git pubsolar:acme/foo@<branch>")),
+		("an app of a release", text("codeberg:acme/foo/bar", Ok("1.0.0"), Err(None)), (Bool.True, "codeberg:acme/foo/bar has no release with an app bundle. tln does not build from source by itself. Run: tln tool install --git codeberg:acme/foo@1.0.0")),
 		("github", text("acme/foo", Ok("1.0.0"), Err(None)), (Bool.True, "acme/foo has no release with an app bundle. tln does not build from source by itself. Run: tln tool install --git acme/foo@1.0.0")),
 	]) == []
 }

@@ -6,6 +6,7 @@ import DelFlow
 import Download
 import Fail
 import Fx
+import GitFetch
 import GitRef
 import Github
 import Help
@@ -36,7 +37,7 @@ import Toolchain
 ## | 2 | The release list of `roc-talon/talon`: `Github.releases!` (the cache page of R-DI2: `list_dirs!`, `http_get!`, `write_atomic!`; with `--offline` the cached page, the line `index: cached at <time>`, or `Github.no_page_failure`), then `TalonUpdate.releases` with the asset name (`TalonUpdate.asset_name`). A page that is not a release list: kind `Network`. | R-DI2, R-DI12, R-IS2 |
 ## | 3 | `TalonUpdate.current` (the entry, else `Help.version`), `TalonUpdate.pick`. A failure ends the command. `Current`: `TalonUpdate.up_to_date_text`, exit 0, nothing is downloaded or changed. | R-T9, R-C7, R-S4 |
 ## | 4 | `--from-source`: `source!` (part b, steps 4b to 4g below). No flag: steps 5 to 12. | R-S2 |
-## | 4b | `--offline`: `GitRef.offline_failure` (exit 15, no call). One `http_get!` of the commit of the tag (`ToolGitFlow.head!`, as `tool update` of a branch). The entry is a source build of that commit: `TalonUpdate.up_to_date_text` with the text of the source, exit 0. | R-T24, R-DI12 |
+## | 4b | `--offline`: `GitRef.offline_failure` (exit 15, no call). One `http_get!` of the commit of the tag (`GitFetch.commit!`, as `tool update` of a branch). The entry is a source build of that commit: `TalonUpdate.up_to_date_text` with the text of the source, exit 0. | R-T24, R-DI12 |
 ## | 4c | The entries (step 6): `Foreign` `tln` is exit 2 before the download. | R-ST6, R-ST11 |
 ## | 4d | `ToolGitFlow.check_curl!` and `ToolGitFlow.source!` (the source archive of the commit, `main.roc` of the dir `cli`: the app). `ToolFlow.platform_for!` (R-T2). | R-S2, R-T23, R-R3, R-R7 |
 ## | 4e | `ToolUpdateFlow.consent_for!` (one decision for the compiler of the pin of the app: R-DL1 to R-DL5, as step 3 of `tool update`). An app with no pin: `ToolInstall.no_pin`. | R-DL1, R-T11 |
@@ -432,7 +433,7 @@ built_from_source! = |fx, args, ctx, release| {
 	if (args.offline) return Err(GitRef.offline_failure(plan.source))
 	facts = ctx.facts
 	shown = Common.shown_fx(fx, args)
-	sha = ToolGitFlow.head!(fx, facts.net, plan.source, facts.now)?
+	sha = GitFetch.commit!(fx, { net: facts.net, roots: facts.roots, source: plan.source, now: facts.now })?
 	match same_commit(ctx.talon, sha) {
 		Ok(text) => {
 			shown.out!("${TalonUpdate.up_to_date_text(text)}\n")

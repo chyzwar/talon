@@ -1,5 +1,6 @@
 import lib.BinRecord
 import lib.GitBuild
+import lib.Host
 import lib.JsonDoc
 import lib.Link
 import lib.TalonFile
@@ -43,7 +44,7 @@ expect {
 	pre = { name: "acme/foo", version: "1.1.0", bundle: "B1", target: "x64musl", sha256: sha, url: "https://example.com/foo.tar.zst", last_run: "2026-11-08T12:00:00Z" }
 	tc = Toolchain.meta({ id: "nightly-2026-11-06-34f137a", url: "https://example.com/roc.tar.gz", sha256: sha, typed: "@latest", compat: Err(Unknown), now: 1792670400, published_at: 1792670000 })
 	zig = Zig.meta({ version: "0.17.0", url: "https://ziglang.org/zig.tar.xz", sha256: sha, now: 1792670400 })
-	git = GitBuild.meta({ id: "git-abc", source: { owner: "roc-lang", repo: "roc", ref: "main" }, sha: Str.repeat("b", 40), sha256: sha, compat: Err(Unknown), now: 1792670400 })
+	git = GitBuild.meta({ id: "git-abc", source: { host: Host.github, owner: "roc-lang", repo: "roc", ref: "main" }, sha: Str.repeat("b", 40), sha256: sha, compat: Err(Unknown), now: 1792670400 })
 	link = Link.meta({ id: "link-dev", kind: Link, path: "/r/roc", now: 1792670400 })
 	copy = Link.meta({ id: "copy-dev", kind: Copy, path: "/r/roc", now: 1792670400 })
 	tools_ok = [added, with_talon, with_bin, recorded].all(|t| format_of(t) == ToolsJson.format)

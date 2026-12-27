@@ -1,0 +1,12 @@
+R-T23 R-R3 R-R14 R-SL13 R-SE12 R-DI12 R-HO1 R-HO3 R-HO21 (slice 353g): the lines of `--git` with a Forgejo host that end with a failure. No run downloads an archive.
+
+| Run | Words | Result | Rules |
+| --- | --- | --- | --- |
+| 1, 2 | no ref | Exit 2, no request for the default branch. The text has the name with its prefix, so a copy of it does not name a repository of github.com | R-SL13, R-HO3 |
+| 3, 4 | the URL of the page, `codeberg.org/owner/repo` | Exit 2, the text gives the form to write (R-HO1) | R-HO1, R-R14 |
+| 5 | `--offline` | Exit 15, no request | R-DI12 |
+| 6 | 404 | Exit 2: no such commit | R-R3 |
+| 7 | a ref with `#` and `&` | Each such character is encoded: it cannot change the request | R-R3, R-HO21 |
+| 8 | a full sha, and the answer has another commit | Exit 15, no download | R-SE12, R-HO21 |
+| 9 | an empty list | Exit 15, no download | R-HO21 |
+| 10 | a name with a third part (the name of an app of a release) | Exit 2, no request: a source is a repository | R-SL13, R-HO21 |

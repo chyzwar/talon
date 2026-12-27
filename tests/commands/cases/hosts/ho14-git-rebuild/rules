@@ -1,0 +1,2 @@
+R-HO14 R-HO21 R-T7 R-T24 R-CC2 (slice 353g): git.pub.solar waits before the first run, and the tool `solar` is built from git there. The clock is 2026-10-15T12:00:00Z, the wait ends 5 minutes later.
+Run 1: `tool rebuild solar` has no commit request, so only the check before the archive can stop it: exit 15, no curl, no request, the scratch dir is deleted, the tool stays. Run 2: `tool update solar`: exit 15 before the commit request.

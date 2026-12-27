@@ -1,0 +1,11 @@
+R-RG3 R-R1 R-R3 R-R5 R-R6 R-R7 R-R11 R-R15 R-HO3 R-HO12 R-HO21 R-HO22 R-SE12 (slice 353g): `tln roc install --git` and `tln roc default --git` of the Forgejo hosts. A build of `acme/roc` of github.com is installed (`git-3b9f7c1d`), and the commits of the 2 other hosts start with the same 8 digits.
+
+| Run | Words | Result | Rules |
+| --- | --- | --- | --- |
+| 1 | `--git codeberg:acme/roc@main` | The id has the prefix of the host: `git-codeberg-3b9f7c1d`, a new dir. The build of github.com does not stand for it. `.talon.json` has the URL of codeberg.org and the commit of 64 digits. The token of github.com does not go to codeberg.org | R-RG3, R-R1, R-R7, R-HO22, R-SE12 |
+| 2 | the same | Already installed: one request | R-R6 |
+| 3 | `pubsolar:acme/roc@3b9f7c1d --json` | A sha needs no `--git`. A third dir | R-R11, R-HO22 |
+| 4 | `--git acme/roc@main` | github.com as before: `git-3b9f7c1d` is already installed | R-R1, R-HO3 |
+| 5 | `roc list` | `SOURCE` has the name with the prefix | R-R15 |
+| 6 | `default --git codeberg:acme/roc@<64 digits>` | The build of codeberg.org | R-R5 |
+| 7 | `default --git acme/roc@main` | The build of github.com, not the newer one of codeberg.org | R-R5, R-HO3 |

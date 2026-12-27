@@ -97,9 +97,25 @@ tty
 args
 env_all
 tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/other/commits?sha=main&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
 args
 env_all
 tty
+env_all
+clock
+platform
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/roc/commits?sha=main&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
 args
 env_all
 tty

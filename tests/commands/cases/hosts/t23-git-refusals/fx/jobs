@@ -1,0 +1,1 @@
+curl --fail	0	-	-	file:{out}

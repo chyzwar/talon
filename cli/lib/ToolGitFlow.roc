@@ -4,8 +4,8 @@ import Common
 import Download
 import Fail
 import Fx
+import GitFetch
 import GitRef
-import Github
 import Net
 import Out
 import RocInstall
@@ -18,7 +18,7 @@ import ToolGit
 import ToolInstall
 
 ## The command `tln tool install --git owner/app@ref [--path <dir>]` and `tln tool install owner/app@<sha>` (slice 048, CLI 6.4: R-T23, R-T26, R-T27, R-T28, R-T2, R-SL8, R-SL10, R-SE12, R-DA3, R-CC6). Direct style over `Fx` (TESTING.md 2.2 part C): `ToolGit` decides, `GitRef` gives the commit requests (slice 045), `ToolBuild`
-## builds and installs (the lock of `tools.json`, slice 046). `Run.run!` calls `run!` for the command `["tool", "install"]`: a line that is not a git source (`ToolGit.read` gives `NotGit`) goes to `ToolFlow.run!`, with no other call. `head!`, `check_curl!` and `source!` are also used by `ToolUpdateFlow`.
+## builds and installs (the lock of `tools.json`, slice 046). `Run.run!` calls `run!` for the command `["tool", "install"]`: a line that is not a git source (`ToolGit.read` gives `NotGit`) goes to `ToolFlow.run!`, with no other call. `check_curl!` and `source!` are also used by `ToolUpdateFlow` and `TalonUpdateFlow`.
 ## The calls, in order (the L2 case `tool/tg1-git` and the L3 case `tools/ti3-tool-git` fix them):
 ##
 ## | Step | Does | Rule |
@@ -26,11 +26,11 @@ import ToolInstall
 ## | 1 | `ToolGit.read(args)`. A failure is printed with `Common.failed!` (no `Fx` call). `NotGit`: `ToolFlow.run!(fx, args)`. | R-T23, R-SL10, R-FL12 |
 ## | 2 | `ToolFlow.gather_for!` (steps 2 to 5 of `ToolFlow`: the environment, the roots, the network settings, one `clock!`, `platform!`, `tools.json`, `config.toml`, the lookup of the name in `tools.json`, the key, the clash). | R-T28, R-SC3, R-LY2 |
 ## | 3 | `--offline`: `GitRef.offline_failure` (exit 15), no request. | R-DI12 |
-## | 4 | One `http_get!` of `GitRef.commit_url` with `GitRef.commit_headers({ token })`, `GitRef.commit_of`. The token is resolved as in `GitInstall` (`Net.token`, and for `AskGh` one `programs!(["gh"])` before the request). | R-T23, R-R3, R-RG3 |
+## | 4 | `GitFetch.commit!`: the commit of the ref from the host of the source. | R-T23, R-R3, R-RG3, R-HO21 |
 ## | 5 | `ToolGit.reuse`: `Keep` ends the command (no build): the answer `Present`. | R-T26 |
 ## | 6 | `ToolBuild.entry_verdict!` (the check of the bin dir entry before the download, as `ToolFlow` step 7b). | R-ST6, R-ST11 |
 ## | 7 | `check_curl!`: `programs!(["curl", "wget"])`, `Download.choose`. Wget: `ToolGit.needs_curl` (exit 18). | R-DA3, R-SE12 |
-## | 8 | `source!`: `random!` (the hex of the temp dir), `ToolGit.layout`, `make_dirs!` of `src`, the curl job to the archive (`GitRef.archive_url`, limit 8), the tar job (`Toolchain.tar_command`, limit 1), `delete!` of the archive, one `read_files!` of `<dir>/main.roc`, `Release.read` (an app), `Locked.read`. | R-T23, R-R3, R-R7, R-SE12 |
+## | 8 | `source!`: `random!` (the hex of the temp dir), `ToolGit.layout`, `make_dirs!` of `src`, `GitFetch.archive!` (`GitRef.archive_url`), the tar job (`Toolchain.tar_command`, limit 1), `delete!` of the archive, one `read_files!` of `<dir>/main.roc`, `Release.read` (an app), `Locked.read`. | R-T23, R-R3, R-R7, R-SE12 |
 ## | 9 | `ToolFlow.platform_for!` (R-T2), then `ToolFlow.compile_for!` (the compiler choice and the build of slice 047, the lock and the install of `ToolBuild`: the source of the tool in `tools.json` is `Git({ commit, ref })` and `path`). | R-T2, R-T11 to R-T21, R-T3, R-T4 |
 ## | 10 | `delete!` of the temp dir of `source!`, after a success and after a failure (R-CC2). The answer: `ToolInstall.report` with the version text `ToolGit.source_text`, or with `--json` the text on stderr and `ToolGit.data` on stdout. | R-J1 to R-J4, R-OUT2 |
 ToolGitFlow :: [].{
@@ -46,21 +46,6 @@ ToolGitFlow :: [].{
 				0
 			}
 			Err(fail) => Common.failed!(fx, args, fail)
-		}
-	}
-
-	## Step 4 (R-T23, R-R3, R-RG3): the commit of the ref now. The token is resolved before the request, as `GitInstall` does.
-	head! : Fx, Net.Settings, GitRef.Source, U64 => Try(Str, Fail)
-	head! = |fx, net, source, now| {
-		gh = match net.token {
-			AskGh => Github.ask_gh!(fx)
-			_ => Err(None)
-		}
-		url = GitRef.commit_url({ api: net.api, source })
-		headers = GitRef.commit_headers({ token: Net.token({ plan: net.token, gh }) })
-		match fx.http_get!({ url, headers }) {
-			Ok(answer) => GitRef.commit_of({ source, url, now, status: answer.status, headers: answer.headers, body: answer.body })
-			Err(why) => Err(Github.network_failure({ url, why }))
 		}
 	}
 
@@ -103,7 +88,7 @@ flow! : Fx, Args, ToolGit.Plan => Try(Run, Fail)
 flow! = |fx, args, plan| {
 	facts = ToolFlow.gather_for!(fx, { ref: plan.ref, as_name: plan.as_name, roc: plan.roc })?
 	if (args.offline) return Err(GitRef.offline_failure(plan.source))
-	sha = ToolGitFlow.head!(fx, facts.net, plan.source, facts.now)?
+	sha = GitFetch.commit!(fx, { net: facts.net, roots: facts.roots, source: plan.source, now: facts.now })?
 	installed = match facts.entries.find_first(|e| e.key == facts.key) {
 		Ok(entry) => Ok(entry)
 		Err(_) => Err(None)
@@ -133,13 +118,7 @@ fetch_and_read! : Fx, ToolBuild.Facts, { archive : Str, dir : Str, file : Str, s
 fetch_and_read! = |fx, facts, lay, want| {
 	url = GitRef.archive_url({ api: facts.net.api, source: want.source, sha: want.sha })
 	id = GitRef.name_text(want.source)
-	done = RocInstall.spawn_one!(fx, { argv: Download.command({ program: Curl, url, dest: lay.archive }), cwd: Err(Inherit) }, 8)
-	failed = |outcome| Toolchain.download_failed({ id, url, program: Curl, ended: done.ended, outcome, last_line: done.stderr_last })
-	match Download.outcome({ program: Curl, ended: done.ended, last_line: done.stderr_last }) {
-		Done => {}
-		Http(status) => return Err(failed(Http(status)))
-		Failed => return Err(failed(Failed))
-	}
+	GitFetch.archive!(fx, { roots: facts.roots, host: want.source.host, what: id, url, dest: lay.archive })?
 	untar = RocInstall.spawn_one!(fx, { argv: Toolchain.tar_command({ archive: lay.archive, dir: lay.src }), cwd: Err(Inherit) }, 1)
 	match untar.ended {
 		Exited(0) => {

@@ -1,0 +1,7 @@
+roc install --git codeberg:acme/roc@main env:GITHUB_TOKEN=ghp_fake
+roc install --git codeberg:acme/roc@main
+roc install pubsolar:acme/roc@3b9f7c1d --json
+roc install --git acme/roc@main
+roc list
+roc default --git codeberg:acme/roc@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b00112233445566778899aabb
+roc default --git acme/roc@main

@@ -15,6 +15,7 @@ Host := {
 	kind : [Github, Forgejo],
 	api : Str,
 }.{
+	is_eq : _
 
 	## R-HO1: the host and the repository of a name with no selector: `owner/repo` (GitHub) or `<prefix>:owner/repo` of a host of the table, each with an optional `/<shown>`. `<host>/owner/repo` is not a name, also for a host of the table (`refused_text`).
 	## `repo` is `owner/repo`. `UnknownPrefix(p)`: the text before the first `:` of the name is no prefix of the table (`p` has no `:`). `NoHost`: any other text (a short name, a `host/path`, also with a port).
@@ -109,15 +110,14 @@ Host := {
 	}
 
 	## R-HO1 (TW24): the text for a `<host>/owner/repo[/<shown>]` of a host of the table: it is not a name, and the text gives the form with the prefix.
+	## Slice 353g (Q764-3): the same for the URL of the page of a repository of a Forgejo host (`https://codeberg.org/acme/x`, with an optional `.git` or `/` at its end). A URL of `github.com` is `None`.
 	## `None`: any other text, also a host of the table with another rest (`github.com/x`).
 	refused_text : Str -> Try(Str, [None])
-	refused_text = |name| match name.split_first("/") {
-		Ok({ before, after }) => match host_of(before) {
-			Ok(host) if parts_of(host, after).is_ok() => Ok("'${name}'${write_text}${prefix_text(host)}${after}.")
-			_ => Err(None)
-		}
-		Err(_) => Err(None)
-	}
+	refused_text = |name| Host.refused(name).map_ok(|got| got.text)
+
+	## Slice 353g: `refused_text` with the host of the name.
+	refused : Str -> Try({ host : Host, text : Str }, [None])
+	refused = |name| bad_form(name).map_ok(|got| { host: got.host, text: "'${name}'${write_text}${prefix_text(got.host)}${got.path}." })
 
 	## R-TF8 (Design Q757): is it a message with the text of `refused_text`? A newer tln refuses such a name too, so the message gets no hint line.
 	hintless : Str -> Bool
@@ -193,6 +193,30 @@ prefix_text : Host -> Str
 prefix_text = |host| match host.prefix {
 	Ok(prefix) => "${prefix}:"
 	Err(None) => "${host.host}/"
+}
+
+# The host and the path of a text that is not a name, but names a repository of a host of the table (`Host.refused`).
+bad_form : Str -> Try({ host : Host, path : Str }, [None])
+bad_form = |name| match (page_of(name), name.split_first("/")) {
+	(Ok(page), _) => Ok(page)
+	(Err(NoPage), Ok({ before, after })) => match host_of(before) {
+		Ok(host) if parts_of(host, after).is_ok() => Ok({ host, path: after })
+		_ => Err(None)
+	}
+	_ => Err(None)
+}
+
+# Slice 353g: the URL of the page of a repository of a Forgejo host: `https://<host>/<owner>/<repo>`, with an optional `.git` or `/` at its end.
+page_of : Str -> Try({ host : Host, path : Str }, [NoPage])
+page_of = |text| {
+	url = text.drop_suffix("/").drop_suffix(".git")
+	match Host.forgejo_of_url(url) {
+		Ok(host) => match url.drop_prefix("https://").split_on("/") {
+			[_, owner, repo] if parts_of(host, "${owner}/${repo}").is_ok() => Ok({ host, path: "${owner}/${repo}" })
+			_ => Err(NoPage)
+		}
+		Err(NotForgejo) => Err(NoPage)
+	}
 }
 
 # The host of the table with this host name: the whole name, with no letter case.

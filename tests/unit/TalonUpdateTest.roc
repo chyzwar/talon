@@ -1,5 +1,6 @@
 import lib.Args
 import lib.Clock
+import lib.Host
 import lib.JsonDoc
 import lib.TalonUpdate
 import lib.ToolUpdate
@@ -300,7 +301,7 @@ expect {
 		(out(UpToDate, "0.3.4", "0.3.4"), "{\"tools\":[{\"tool\":\"talon\",\"name\":\"github:roc-talon/talon\",\"how\":\"up_to_date\",\"from\":null,\"to\":\"0.3.4\"}]}"),
 		(TalonUpdate.offline_failure("0.3.4").line(), "tln: error[network]: tln 0.3.4 is not downloaded and --offline is set. Run the command without --offline."),
 		(Str.inspect(entry), Str.inspect({ source: Prebuilt({ version: "0.3.4", url: "https://h/v0.3.4/tln-x64musl" }), hashes: [], nightly: "", target: "x64musl", sha256: "S", libs: [], installed_at: "2026-10-15T12:00:00Z" })),
-		(Str.inspect(plan), Str.inspect({ source: { owner: "roc-talon", repo: "talon", ref: "v0.3.4" }, path: Ok("cli") })),
+		(Str.inspect(plan), Str.inspect({ source: { host: Host.github, owner: "roc-talon", repo: "talon", ref: "v0.3.4" }, path: Ok("cli") })),
 		(TalonUpdate.source_text(Prebuilt({ version: "0.3.4", url: "u" })), "0.3.4"),
 		(TalonUpdate.source_text(Git({ commit: "d0d0d0d05e8a2f4b", ref: "v0.3.4", path: Ok("cli") })), "git v0.3.4@d0d0d0d0"),
 		(TalonUpdate.name, "roc-talon/talon"),

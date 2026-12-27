@@ -1,0 +1,11 @@
+R-T23 R-T26 R-T28 R-R3 R-SL10 R-SE12 R-HO3 R-HO12 R-HO21 R-RG3 R-RG4 R-J1 (slice 353g): `tool install --git` of the Forgejo hosts. The commit comes from `/commits?sha=<ref>&limit=1` of the host, the source from `/archive/<commit>.tar.gz` of the host.
+config.toml has a registry (`http://127.0.0.1:9`) and `share = true`: no request goes to it, in no run.
+
+| Run | Words | Result | Rules |
+| --- | --- | --- | --- |
+| 1 | `--git codeberg:acme/gapp@feat/ui` | A ref with `/` is one value of the query (`feat%2Fui`). The commit has 64 digits (a sha256 repository). Curl has the user agent of tln and no second try. `tools.json` has the name with its prefix, the whole commit and the ref | R-T23, R-R3, R-HO12, R-SE12 |
+| 2 | the same | The commit is installed: one request, no download | R-T26 |
+| 3 | `codeberg:acme/sub@dd03c09e --path apps/cli --json` | A sha needs no `--git`. `TALON_GITHUB_API` does not change the host. The name in the JSON has the prefix | R-SL10, R-HO3, R-J1 |
+| 4 | `--git acme/gapp@feat/ui` | The same `owner/repo` of github.com is another tool: exit 2, the key is taken, no request | R-T28, R-HO3 |
+| 5 | `--git pubsolar:acme/gapp@v1.0 --as solar` | A tag of a third host. The token of github.com does not go to it: no `Authorization` header | R-T23, R-HO3, R-RG3 |
+| 6 | `--git acme/gapp@feat/ui --as hub` | github.com as before: `/commits/feat/ui`, `/tarball/<sha>`, `--retry 2` | R-T23, R-HO3 |

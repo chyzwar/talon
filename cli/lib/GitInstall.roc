@@ -6,8 +6,8 @@ import Download
 import Fail
 import Fx
 import GitBuild
+import GitFetch
 import GitRef
-import Github
 import IndexQuery
 import Item
 import Launch
@@ -31,12 +31,12 @@ import ZigInstall
 ## | 1 | R-R11 | `GitRef.read({ args, bare_sha: True })`. `NotGit`: `RocInstall.run!(fx, args)`, no other call. A failure: `Common.failed!`. |
 ## | 2 | R-EV19 | `env_all!`, `Roots.from_env`, `Net.settings` (`TALON_GITHUB_API`, `--offline`), one `clock!`, `platform!` for the host. |
 ## | 3 | R-DI12 | `--offline`: `GitRef.offline_failure`, no request. |
-## | 4 | R-R1, R-R3 | one `http_get!` of `GitRef.commit_url` with `GitRef.commit_headers({ token })`, `GitRef.commit_of`. The token is resolved as `Github.releases!` does (review Q1): `Net.token` of `net.token` and, for `AskGh`, one `programs!(["gh"])` before the request (and `gh auth token` when `gh` is there). The id is `GitRef.sha_id`. |
+## | 4 | R-R1, R-R3, R-HO21 | `GitFetch.commit!`: the commit of the ref from the host of the source. The id is `GitRef.build_id`. |
 ## | 5 | R-SE12 | `list_dirs!` of the toolchains: the id is there: report as already installed (`Toolchain.report`), exit 0, no download. |
 ## | 6 | R-DA3 | `programs!(["curl", "wget"])`, `Download.choose`. Wget: `GitRef.needs_curl`, exit 18. |
 ## | 7 | R-R2 | best effort `Nightlies.list!`, `GitRef.nightly_note`: the note is on stderr with no prompt. A failed list gives no note. |
 ## | 8 | R-D4 | `GitRef.header_line`, a blank line, to stderr (hidden by `--quiet`). |
-## | 9 | R-R3, R-R7 | scratch dir, curl job to the archive (limit 8) with the full sha, `sha256_file!`, tar job (limit 1), delete the archive. |
+## | 9 | R-R3, R-R7 | scratch dir, `GitFetch.archive!` with the full sha, `sha256_file!`, tar job (limit 1), delete the archive. |
 ## | 10 | R-D1 to R-D4 | `Zig.minimum` of `build.zig.zon`, `ZigInstall.ensure!` (may ask before the lock). |
 ## | 10b | R-CC9 | `Launch.touch!` of a Zig of Talon (061), before the lock. |
 ## | 11 | R-SE12 | `locked!`: check again, `zig build` (`GitBuild.build_command`), move the binary, compat check, `.talon.json` (`GitBuild.meta`), rename to the id. |
@@ -81,8 +81,8 @@ flow! = |fx, args, source| {
 	}
 	host = Toolchain.host(fx.platform!())?
 	if (args.offline) return Err(GitRef.offline_failure(source))
-	sha = commit!(fx, net, source, real)?
-	id = GitRef.sha_id(sha)
+	sha = GitFetch.commit!(fx, { net, roots, source, now: real })?
+	id = GitRef.build_id({ source, sha })
 	if has_dir(toolchain_entries!(fx, Text.join(roots.cache, "toolchains")), id) {
 		return Ok({ id, item: Roots.item(roots, Item.Toolchain(id)), how: Present, default: Kept, compat: Err(Unknown) })
 	}
@@ -119,21 +119,6 @@ toolchain_entries! = |fx, dir| match fx.list_dirs!([dir]) {
 
 has_dir : Entries, Str -> Bool
 has_dir = |entries, name| entries.any(|e| e.is_dir and e.name == name)
-
-# Step 4, R-R1, R-R3: the commit of the ref. The token is resolved before the request, as `Github.releases!` does (review Q1).
-commit! : Fx, Net.Settings, GitRef.Source, U64 => Try(Str, Fail)
-commit! = |fx, net, source, real| {
-	gh = match net.token {
-		AskGh => Github.ask_gh!(fx)
-		_ => Err(None)
-	}
-	url = GitRef.commit_url({ api: net.api, source })
-	headers = GitRef.commit_headers({ token: Net.token({ plan: net.token, gh }) })
-	match fx.http_get!({ url, headers }) {
-		Ok(answer) => GitRef.commit_of({ source, url, now: real, status: answer.status, headers: answer.headers, body: answer.body })
-		Err(why) => Err(Github.network_failure({ url, why }))
-	}
-}
 
 # Step 6, R-DA3: only curl refuses a redirect to http (a source archive has no published hash).
 check_curl! : Fx, Net.Settings => Try({}, Fail)
@@ -213,13 +198,7 @@ mark_zig! = |fx, run, zig| match zig.how {
 fetch! : Fx, Run => Try(Str, Fail)
 fetch! = |fx, run| {
 	p = run.p
-	done = RocInstall.spawn_one!(fx, { argv: Download.command({ program: Curl, url: run.url, dest: p.archive }), cwd: Err(Inherit) }, 8)
-	failed = |outcome| Toolchain.download_failed({ id: run.id, url: run.url, program: Curl, ended: done.ended, outcome, last_line: done.stderr_last })
-	match Download.outcome({ program: Curl, ended: done.ended, last_line: done.stderr_last }) {
-		Done => {}
-		Http(status) => return Err(failed(Http(status)))
-		Failed => return Err(failed(Failed))
-	}
+	GitFetch.archive!(fx, { roots: run.roots, host: run.source.host, what: run.id, url: run.url, dest: p.archive })?
 	sha256 = match fx.sha256_file!(p.archive) {
 		Ok(digits) => digits
 		Err(err) => return Err(Fail.new(Environment, "cannot read ${p.archive}: ${Str.inspect(err)}"))

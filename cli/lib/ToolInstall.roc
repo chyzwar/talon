@@ -373,19 +373,23 @@ ToolInstall :: [].{
 	## | `Err` | `Ok(b)` | `<name> has no release. tln does not build from source by itself. Run: tln tool install --git <name>@<b>` |
 	## | `Err` | `Err` | `<name> has no release, and its default branch is not known. tln does not build from source by itself. Run: tln tool install --git <name>@<branch>` |
 	##
-	## Slice 353e (TW24, Q762-5): a name of a Forgejo host gets no `--git` command, and `branch` is not read:
+	## Slice 353g (TW24, Q764-6): a name of a Forgejo host. `branch` is not read: no request asks for the default branch. `<repo>` is the name with no third part: a source is a repository.
 	##
 	## | `newest` | Message |
 	## | --- | --- |
-	## | `Ok(tag)` | `<name> has no release with an app bundle. tln installs a tool of <host> from a release only.` |
-	## | `Err` | `<name> has no release with a package. tln installs a tool of <host> from a release only.` |
+	## | `Ok(tag)` | `<name> has no release with an app bundle. tln does not build from source by itself. Run: tln tool install --git <repo>@<tag>` |
+	## | `Err` | `<name> has no release with a package. tln does not build from source by itself. Run: tln tool install --git <repo>@<branch>` |
 	no_candidate : { name : Str, newest : Try(Str, [None]), branch : Try(Str, [None]) } -> Fail
 	no_candidate = |facts| {
-		git = "tln does not build from source by itself. Run: tln tool install --git ${facts.name}@"
+		git_of = |name| "tln does not build from source by itself. Run: tln tool install --git ${name}@"
+		git = git_of(facts.name)
 		match (Host.of_name(facts.name), facts.newest, facts.branch) {
-			(Ok({ host, .. }), newest, _) if host.kind != Github => {
-				what = if (newest.is_ok()) "an app bundle" else "a package"
-				usage("${facts.name} has no release with ${what}. tln installs a tool of ${host.host} from a release only.")
+			(Ok({ host, repo, .. }), newest, _) if host.kind != Github => {
+				(what, ref) = match newest {
+					Ok(tag) => ("an app bundle", tag)
+					Err(None) => ("a package", "<branch>")
+				}
+				usage("${facts.name} has no release with ${what}. ${git_of(Host.name_of({ host, repo, shown: Err(None) }))}${ref}")
 			}
 			(_, Ok(tag), _) => usage("${facts.name} has no release with an app bundle. ${git}${tag}")
 			(_, Err(None), Ok(branch)) => usage("${facts.name} has no release. ${git}${branch}")

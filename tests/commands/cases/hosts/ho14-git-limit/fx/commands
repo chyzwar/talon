@@ -1,0 +1,5 @@
+tool install --git codeberg:acme/gapp@main
+roc install --git codeberg:acme/roc@main
+roc install --git pubsolar:acme/roc@main
+tool install --git pubsolar:acme/gapp@main
+tool install --git codefloe:acme/gapp@main

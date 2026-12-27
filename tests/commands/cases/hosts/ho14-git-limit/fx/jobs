@@ -1,0 +1,6 @@
+# The first rule whose needle is in the arguments answers: 429 for an archive of git.pub.solar, a web page with status 200 for one of codefloe.com.
+https://git.pub.solar/api/v1/repos/acme/roc/archive/	22	-	curl: (22) The requested URL returned error: 429	-
+https://codefloe.com/api/v1/repos/acme/gapp/archive/	0	-	-	copy:{out}={w}/fx/src/bot.html
+unbundle CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst	0	-	-	dir:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA;copy:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc={w}/fx/src/platform.src
+source.tar.gz -C	0	-	-	copy:{dir}/main.roc={w}/fx/src/app.src;dir:{dir}/apps/cli;copy:{dir}/apps/cli/main.roc={w}/fx/src/app.src
+curl --fail	0	-	-	file:{out}

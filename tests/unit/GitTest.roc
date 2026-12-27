@@ -4,6 +4,7 @@ import lib.GitBuild
 import lib.GitRef
 import lib.Github
 import lib.Help
+import lib.Host
 import lib.JsonDoc
 import lib.Nightlies
 import lib.Ref
@@ -24,10 +25,10 @@ sha_b : Str
 sha_b = "cf42a741e8eaec6f953ca361e66d59a5d3c9ff45"
 
 fork : GitRef.Source
-fork = { owner: "Karakatiza666", repo: "roc", ref: "my-branch" }
+fork = { host: Host.github, owner: "Karakatiza666", repo: "roc", ref: "my-branch" }
 
 main_ref : GitRef.Source
-main_ref = { owner: "roc-lang", repo: "roc", ref: "main" }
+main_ref = { host: Host.github, owner: "roc-lang", repo: "roc", ref: "main" }
 
 roots : Roots
 roots = Roots.{ cache: "/c/roc", pkgs: "/c/roc/packages", build: "/c/roc", config: "/f/talon", data: "/d/talon" }
@@ -44,7 +45,7 @@ expect {
 		}
 		Err(stop) => Err("parse: ${stop.fail.line()}")
 	}
-	src = |owner, repo, ref| Ok(Ok({ owner, repo, ref }))
+	src = |owner, repo, ref| Ok(Ok({ host: Host.github, owner, repo, ref }))
 	not_git = Ok(Err(NotGit))
 	rows = [
 		(read(["roc", "install", "--git", "@main"], Bool.True), src("roc-lang", "roc", "main")),
@@ -97,7 +98,7 @@ expect {
 		}
 		Err(stop) => Err("parse: ${stop.fail.line()}")
 	}
-	src = |owner, repo, ref| Ok(Ok({ owner, repo, ref }))
+	src = |owner, repo, ref| Ok(Ok({ host: Host.github, owner, repo, ref }))
 	not_git = Ok(Err(NotGit))
 	no_ref = |text| Err("tln: error[usage]: '${text}' has no ref: use owner/repo@ref or @ref")
 	not_full = |name| Err("tln: error[usage]: --git takes a GitHub repository as owner/repo, not '${name}'")
@@ -368,7 +369,7 @@ expect {
 		(pick([other_repo, other_ref, prefix_ref, lost, junk, nightly, no_time, bad_time]), Err(None)),
 		(pick([]), Err(None)),
 		(GitBuild.newest({ source: { ..fork, repo: "roc2" }, rows: [old, new] }), Err(None)),
-		(GitBuild.newest({ source: { owner: "roc-lang", repo: "roc", ref: "my-branch" }, rows: [old, new, other_repo] }), Ok("git-4444dddd")),
+		(GitBuild.newest({ source: { host: Host.github, owner: "roc-lang", repo: "roc", ref: "my-branch" }, rows: [old, new, other_repo] }), Ok("git-4444dddd")),
 		# Review Q6: a typed sha (7 to 40 lower case hex digits) also matches the full sha of a build, not only the typed ref text.
 		(by_hex("dd03c09e", [by_branch, other_sha]), Ok("git-dd03c09e")),
 		(by_hex("dd03c09", [other_sha, by_branch]), Ok("git-dd03c09e")),
@@ -403,7 +404,7 @@ expect {
 		Ok(args) => GitRef.read({ args, bare_sha: bare }).map_err(|f| f.line())
 		Err(stop) => Err("parse: ${stop.fail.line()}")
 	}
-	mine = |ref| Ok(Ok({ owner: "Karakatiza666", repo: "roc", ref }))
+	mine = |ref| Ok(Ok({ host: Host.github, owner: "Karakatiza666", repo: "roc", ref }))
 	rows = [
 		(read(["roc", "install", "--git", "github:Karakatiza666/roc@my-branch"], Bool.True), mine("my-branch")),
 		(read(["roc", "default", "--git", "github:Karakatiza666/roc@my-branch"], Bool.False), mine("my-branch")),

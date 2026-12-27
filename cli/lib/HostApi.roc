@@ -13,6 +13,7 @@ import Text
 
 ## Polite transport for the code hosts of the host table that are not GitHub (kind `Forgejo`; slice 353b, docs/slices/353b-polite-transport.md, rules R-HO9, R-HO12 to R-HO16).
 ## The release list with its cache, the answers that stop a command, and the wait file. `PickIndex` (packages) and `ToolFlow` (tools) call `list!`, and `PickLoop` calls `hint!`, in each run, also with a registry (slices 353c to 353e, R-HO4). `Fetch.packages!` uses the wait file and `download_stop` for its downloads.
+## `GitFetch` uses `commit!`, the wait file and `download_stop` for a source that Talon builds (slice 353g).
 HostApi :: [].{
 
 	## An answer that stops the requests to a host: `until` (seconds since the epoch) and the reason: `Limit` (R-HO14) or `Page` (R-HO16, a bot check or a login page).
@@ -108,6 +109,10 @@ HostApi :: [].{
 		}
 	}
 
+	## Slice 353b (R-HO14, R-HO16): the failure of a download from a host that waits, or whose answer stops the requests to it: kind `Network` (exit 15), `download of <what> failed: <stop_text> (<url>)`.
+	download_stopped : { what : Str, url : Str, host : Host, stop : HostApi.Stop } -> Fail
+	download_stopped = |facts| Fail.new(Network, "download of ${facts.what} failed: ${HostApi.stop_text({ host: facts.host, stop: facts.stop })} (${facts.url})")
+
 	## R-HO14: the hosts of `hosts` that wait: one `read_files!` of their wait files, then one `clock!`. `now` is that clock. The callers call it before each request to a host.
 	waits! : Fx, { roots : Roots, hosts : List(Host) } => { now : U64, held : List({ host : Host, stop : HostApi.Stop }) }
 	waits! = |fx, facts| {
@@ -179,6 +184,10 @@ HostApi :: [].{
 		},
 		|url| ask!(fx, { host: facts.host, roots: facts.roots }, { url, etag: Err(None), stop_of: HostApi.hint_stop }),
 	)
+
+	## Slice 353g (R-HO21, R-HO12 to R-HO16): the one request for the commit of a ref (`GitRef.commit_url`). The answer is for `GitRef.commit_of`.
+	commit! : Fx, { host : Host, roots : Roots, url : Str } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
+	commit! = |fx, facts| ask!(fx, { host: facts.host, roots: facts.roots }, { url: facts.url, etag: Err(None), stop_of: HostApi.stop })
 }
 
 # An answer of a host and the time of the request.

@@ -7,7 +7,9 @@ import DownloadAsk
 import Facts
 import Fail
 import Fx
+import GitFetch
 import GitRef
+import Host
 import Launch
 import Mode
 import Out
@@ -232,7 +234,7 @@ rebuild_item! = |fx, args, facts, tool| {
 			}
 		}
 		Archive(arc) => {
-			made = git_source!(fx, facts, tool, { owner: arc.owner, repo: arc.repo, sha: arc.commit })?
+			made = git_source!(fx, facts, tool, { host: arc.host, owner: arc.owner, repo: arc.repo, sha: arc.commit })?
 			(made.bundle, Ok(made.temp))
 		}
 	}
@@ -285,22 +287,22 @@ release_item! = |fx, args, facts, tool| {
 # A branch or a tag: the commit of the ref now. The same commit is up to date. Another commit is built from its source archive (R-T24).
 branch_item! : Fx, Args, ToolBuild.Facts, ToolsJson.Tool => Try(Item, Fail)
 branch_item! = |fx, args, facts, tool| {
-	(owner, repo) = match ToolUpdate.origin(tool)? {
-		Archive(arc) => (arc.owner, arc.repo)
+	(host, owner, repo) = match ToolUpdate.origin(tool)? {
+		Archive(arc) => (arc.host, arc.owner, arc.repo)
 		Bundle(_) => return Err(Fail.new(Internal, "${tool.key} has no source archive"))
 	}
 	ref = match tool.source {
 		Git(git) => git.ref
 		Release(_) => ""
 	}
-	if (args.offline) return Err(GitRef.offline_failure({ owner, repo, ref }))
-	sha = ToolGitFlow.head!(fx, facts.net, { owner, repo, ref }, facts.now)?
+	if (args.offline) return Err(GitRef.offline_failure({ host, owner, repo, ref }))
+	sha = GitFetch.commit!(fx, { net: facts.net, roots: facts.roots, source: { host, owner, repo, ref }, now: facts.now })?
 	match ToolUpdate.moved({ tool, sha }) {
 		Same => return Ok(skip(tool, UpToDate, ToolUpdate.up_to_date_text(tool)))
 		Moved => {}
 	}
 	entry_check!(fx, facts)?
-	made = git_source!(fx, facts, tool, { owner, repo, sha })?
+	made = git_source!(fx, facts, tool, { host, owner, repo, sha })?
 	job = { tool, facts, bundle: made.bundle, id: "", temp: Ok(made.temp), known: [], open: Err(Pinned) }
 	match compiler_of_pin!(fx, facts, made.bundle) {
 		Ok(id) => platform_item!(fx, args, { ..job, id })
@@ -337,14 +339,14 @@ entry_check! = |fx, facts| match ToolBuild.entry_state!(fx, facts, Fresh)? {
 }
 
 # The source archive of a commit, with the `--path` of the tool (R-T23). Only curl (R-DA3).
-git_source! : Fx, ToolBuild.Facts, ToolsJson.Tool, { owner : Str, repo : Str, sha : Str } => Try({ bundle : ToolBuild.Bundle, temp : Str }, Fail)
+git_source! : Fx, ToolBuild.Facts, ToolsJson.Tool, { host : Host, owner : Str, repo : Str, sha : Str } => Try({ bundle : ToolBuild.Bundle, temp : Str }, Fail)
 git_source! = |fx, facts, tool, want| {
 	ref = match tool.source {
 		Git(git) => git.ref
 		Release(_) => ""
 	}
 	ToolGitFlow.check_curl!(fx, facts.net)?
-	ToolGitFlow.source!(fx, facts, { source: { owner: want.owner, repo: want.repo, ref }, sha: want.sha, path: tool.path })
+	ToolGitFlow.source!(fx, facts, { source: { host: want.host, owner: want.owner, repo: want.repo, ref }, sha: want.sha, path: tool.path })
 }
 
 # R-T2: the platform of the app. A failure deletes the scratch dir.

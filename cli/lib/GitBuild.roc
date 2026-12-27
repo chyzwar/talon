@@ -100,7 +100,7 @@ GitBuild :: [].{
 	no_binary = |id| Fail.new(Internal, "zig build of ${id} made no roc in zig-out/bin")
 
 	## R-R5, R-R6: the newest installed build of one repo and ref, from the `.talon.json` texts of the `git-*` toolchains. A row counts when the text is JSON with text fields `repo` equal to `GitRef.repo_url(source)`,
-	## `ref` equal to the typed ref, and an `installed_at` that `Clock.parse_utc` reads. Review Q6: when the typed ref is 7 to 40 lower case hex digits, a row also counts when its `sha` field starts with the typed ref
+	## `ref` equal to the typed ref, and an `installed_at` that `Clock.parse_utc` reads. Review Q6: when the typed ref is 7 to 64 lower case hex digits, a row also counts when its `sha` field starts with the typed ref
 	## (so `roc default --git @dd03c09e` finds the build of the branch `main` that was made at that commit). The latest `installed_at` wins by time (not by text). The same time: the last row. A row that is unreadable, not JSON, or has
 	## no such field is skipped. No row: `Err(None)`.
 	newest : { source : GitRef.Source, rows : List({ id : Str, text : Manage.Read }) } -> Try(Str, [None])
@@ -157,9 +157,9 @@ sha_starts = |sha, prefix| match sha {
 	Err(_) => Bool.False
 }
 
-# Review Q6: 7 to 40 lower case hex digits can be the start of a full sha.
+# Review Q6: 7 to 64 lower case hex digits can be the start of a full sha.
 is_sha_text : Str -> Bool
 is_sha_text = |text| {
 	size = text.count_utf8_bytes()
-	size >= 7 and size <= 40 and text.to_utf8().all(|byte| (byte >= '0' and byte <= '9') or (byte >= 'a' and byte <= 'f'))
+	size >= 7 and size <= 64 and text.to_utf8().all(|byte| (byte >= '0' and byte <= '9') or (byte >= 'a' and byte <= 'f'))
 }

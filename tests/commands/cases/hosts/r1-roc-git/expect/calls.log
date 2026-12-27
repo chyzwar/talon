@@ -1,0 +1,158 @@
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/roc/commits?sha=main&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.cache/roc/toolchains
+programs curl wget
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/roc-lang/nightlies
+http_get https://api.github.com/repos/roc-lang/nightlies/releases?per_page=100
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer ghp_fake
+write_atomic $HOME/.cache/roc/talon/index/github/roc-lang/nightlies/1.json $HOME/.cache/roc/talon/index/github/roc-lang/nightlies/1.meta
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=3
+db_write $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=3
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz https://codeberg.org/api/v1/repos/acme/roc/archive/3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b00112233445566778899aabb.tar.gz
+clock
+read_files $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz
+sha256_file $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz
+spawn_all limit=1
+  job - tar -xf $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz -C $HOME/.cache/roc/talon/tmp/0123456789abcdef/src --strip-components=1
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz
+read_files $HOME/.cache/roc/talon/tmp/0123456789abcdef/src/build.zig.zon
+platform
+programs zig
+list_dirs $HOME/.cache/roc/toolchains
+spawn_all limit=2
+  job - zig version
+lock $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+make_dirs $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d.0123456789abcdef.tmp
+spawn_all limit=1
+  job $HOME/.cache/roc/talon/tmp/0123456789abcdef/src zig build roc -Doptimize=ReleaseFast -Dcompiler-version=git-codeberg-3b9f7c1d
+rename $HOME/.cache/roc/talon/tmp/0123456789abcdef/src/zig-out/bin/roc $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d.0123456789abcdef.tmp/roc
+list_dirs $HOME/.cache/roc
+write_atomic $HOME/.cache/roc/talon/tmp/0123456789abcdef/empty.roc
+spawn_all limit=1
+  job $HOME/.cache/roc/talon/tmp/0123456789abcdef $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d.0123456789abcdef.tmp/roc check $HOME/.cache/roc/talon/tmp/0123456789abcdef/empty.roc
+list_dirs $HOME/.cache/roc
+write_atomic $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d.0123456789abcdef.tmp/.talon.json
+rename $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d.0123456789abcdef.tmp $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d
+unlock $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d
+lock $HOME/.config/talon/config.toml nowait: held
+read_files $HOME/.config/talon/config.toml
+unlock $HOME/.config/talon/config.toml
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/roc/commits?sha=main&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.cache/roc/toolchains
+args
+env_all
+env_all
+clock
+platform
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/roc/commits?sha=3b9f7c1d&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.cache/roc/toolchains
+programs curl wget
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/github/roc-lang/nightlies
+read_files $HOME/.cache/roc/talon/index/github/roc-lang/nightlies/1.meta $HOME/.cache/roc/talon/index/github/roc-lang/nightlies/1.json
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=3
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz https://git.pub.solar/api/v1/repos/acme/roc/archive/3b9f7c1d00000000000000000000000000000001.tar.gz
+clock
+read_files $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz
+sha256_file $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz
+spawn_all limit=1
+  job - tar -xf $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz -C $HOME/.cache/roc/talon/tmp/0123456789abcdef/src --strip-components=1
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz
+read_files $HOME/.cache/roc/talon/tmp/0123456789abcdef/src/build.zig.zon
+platform
+programs zig
+list_dirs $HOME/.cache/roc/toolchains
+spawn_all limit=2
+  job - zig version
+lock $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+make_dirs $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d.0123456789abcdef.tmp
+spawn_all limit=1
+  job $HOME/.cache/roc/talon/tmp/0123456789abcdef/src zig build roc -Doptimize=ReleaseFast -Dcompiler-version=git-pubsolar-3b9f7c1d
+rename $HOME/.cache/roc/talon/tmp/0123456789abcdef/src/zig-out/bin/roc $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d.0123456789abcdef.tmp/roc
+list_dirs $HOME/.cache/roc
+write_atomic $HOME/.cache/roc/talon/tmp/0123456789abcdef/empty.roc
+spawn_all limit=1
+  job $HOME/.cache/roc/talon/tmp/0123456789abcdef $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d.0123456789abcdef.tmp/roc check $HOME/.cache/roc/talon/tmp/0123456789abcdef/empty.roc
+list_dirs $HOME/.cache/roc
+write_atomic $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d.0123456789abcdef.tmp/.talon.json
+rename $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d.0123456789abcdef.tmp $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d
+unlock $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d
+lock $HOME/.config/talon/config.toml nowait: held
+read_files $HOME/.config/talon/config.toml
+unlock $HOME/.config/talon/config.toml
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+args
+env_all
+tty
+env_all
+clock
+platform
+programs gh
+http_get https://api.github.com/repos/acme/roc/commits/main
+  User-Agent: tln/<tln-version>
+  Accept: application/vnd.github.sha
+list_dirs $HOME/.cache/roc/toolchains
+args
+env_all
+tty
+env_all
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+read_files $HOME/.cache/roc/toolchains/git-3b9f7c1d/.talon.json $HOME/.cache/roc/toolchains/git-3b9f7c1d/.last-use $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d/.talon.json $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d/.last-use $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d/.talon.json $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d/.last-use
+args
+env_all
+tty
+env_all
+list_dirs $HOME/.cache/roc/toolchains
+read_files $HOME/.cache/roc/toolchains/git-3b9f7c1d/.talon.json $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d/.talon.json $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d/.talon.json
+lock $HOME/.config/talon/config.toml nowait: held
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.config/talon/config.toml
+write_atomic $HOME/.config/talon/config.toml
+unlock $HOME/.config/talon/config.toml
+args
+env_all
+tty
+env_all
+list_dirs $HOME/.cache/roc/toolchains
+read_files $HOME/.cache/roc/toolchains/git-3b9f7c1d/.talon.json $HOME/.cache/roc/toolchains/git-codeberg-3b9f7c1d/.talon.json $HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d/.talon.json
+lock $HOME/.config/talon/config.toml nowait: held
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.config/talon/config.toml
+write_atomic $HOME/.config/talon/config.toml
+unlock $HOME/.config/talon/config.toml

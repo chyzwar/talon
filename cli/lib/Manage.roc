@@ -506,12 +506,11 @@ origin_of = |item| if Manage.kind_of(item.id) != Git {
 origin_for : List(Manage.Origin), Str -> Try(Manage.Origin, [NotFound])
 origin_for = |origins, id| origins.find_first(|o| o.id == id)
 
-# R-R15, R-OUT2: `owner/repo` for `https://github.com/<owner>/<repo>` (2 non-empty parts), else the URL as it is.
+# R-R15, R-OUT2: the name of the repo for `https://<host>/<owner>/<repo>` of a host of the table (`owner/repo`, or `codeberg:owner/repo`: R-HO1), else the URL as it is.
 short_repo : Str -> Str
-short_repo = |repo| {
-	prefix = "https://github.com/"
-	rest = repo.drop_prefix(prefix)
-	if (repo.starts_with(prefix) and rest.split_on("/").len() == 2 and !rest.split_on("/").any(|part| part == "")) rest else repo
+short_repo = |url| match Host.of_url(url) {
+	Ok({ host, repo }) if url == "https://${host.host}/${repo}" => Host.name_of({ host, repo, shown: Err(None) })
+	_ => url
 }
 
 # The date of a time (`YYYY-MM-DD`), `-` for no time.

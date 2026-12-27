@@ -1,0 +1,6 @@
+tool install --git codeberg:acme/gapp@feat/ui
+tool install --git codeberg:acme/gapp@feat/ui
+tool install codeberg:acme/sub@dd03c09e --path apps/cli --json env:TALON_GITHUB_API=http://127.0.0.1:9/api
+tool install --git acme/gapp@feat/ui
+tool install --git pubsolar:acme/gapp@v1.0 --as solar env:GITHUB_TOKEN=ghp_fake
+tool install --git acme/gapp@feat/ui --as hub

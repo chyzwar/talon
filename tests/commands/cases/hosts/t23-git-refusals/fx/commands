@@ -1,0 +1,10 @@
+tool install --git codeberg:acme/gapp
+roc install --git codeberg:acme/roc
+tool install --git https://codeberg.org/acme/gapp@main
+roc install --git codeberg.org/acme/roc@main
+tool install --git codeberg:acme/gapp@main --offline
+tool install --git codeberg:acme/gapp@nosuch
+roc install --git codeberg:acme/roc@a#b&c
+tool install --git codeberg:acme/gapp@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+tool install --git codeberg:acme/empty@main
+tool install --git codeberg:acme/gapp/gapp@main

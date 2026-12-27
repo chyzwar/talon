@@ -1,0 +1,7 @@
+R-T24 R-T7 R-T23 R-HO2 R-HO3 R-HO12 R-HO21 R-DI12 (slice 353g): `tool update` and `tool rebuild` of git tools of 3 hosts. `tools.json` has `cb` (codeberg:acme/gapp), `hub` (acme/gapp, no prefix: github.com for ever, a file of an older tln), `solar` (pubsolar:acme/gapp) and `pin` (codeberg:acme/sub at a sha, with a path).
+
+| Run | Words | Result | Rules |
+| --- | --- | --- | --- |
+| 1 | `tool update` | Each tool asks its own host. `cb` moved to a commit of 64 digits: built from the archive of codeberg.org. `hub` and `solar` are up to date. `pin` is pinned: no request | R-T24, R-HO2, R-HO3 |
+| 2 | `tool rebuild pin` | The archive of the commit in `tools.json` from codeberg.org, with the path. No commit request | R-T7, R-T23 |
+| 3 | `tool update cb --offline` | Exit 15, the name in the text has its prefix. No request | R-DI12 |

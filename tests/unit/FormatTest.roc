@@ -2,6 +2,7 @@ import lib.BinRecord
 import lib.Compiler
 import lib.Gc
 import lib.GitBuild
+import lib.Host
 import lib.JsonDoc
 import lib.Link
 import lib.Manage
@@ -98,7 +99,7 @@ expect {
 expect {
 	tc = Toolchain.meta({ id: "nightly-2026-11-06-34f137a", url: "https://example.com/roc.tar.gz", sha256: sha, typed: "@latest", compat: Err(Unknown), now: 1792670400, published_at: 1792670000 })
 	zig = Zig.meta({ version: "0.17.0", url: "https://ziglang.org/zig.tar.xz", sha256: sha, now: 1792670400 })
-	git = GitBuild.meta({ id: "git-abc", source: { owner: "roc-lang", repo: "roc", ref: "main" }, sha: Str.repeat("b", 40), sha256: sha, compat: Err(Unknown), now: 1792670400 })
+	git = GitBuild.meta({ id: "git-abc", source: { host: Host.github, owner: "roc-lang", repo: "roc", ref: "main" }, sha: Str.repeat("b", 40), sha256: sha, compat: Err(Unknown), now: 1792670400 })
 	link = Link.meta({ id: "link-dev", kind: Link, path: "/r/roc", now: 1792670400 })
 	copy = Link.meta({ id: "copy-dev", kind: Copy, path: "/r/roc", now: 1792670400 })
 	formats = [tc, zig, git, link, copy].map(format_of)
@@ -113,7 +114,7 @@ nightly_id = "nightly-2026-06-01-6666666"
 
 git_id = "git-5a5a5a5a"
 
-git_source = { owner: "roc-lang", repo: "roc", ref: "main" }
+git_source = { host: Host.github, owner: "roc-lang", repo: "roc", ref: "main" }
 
 # The nightly record: `installed_at` and `published_at` are 2026-06-01 and 2026-05-31, `compat` is `6666666`.
 nightly_text : Str

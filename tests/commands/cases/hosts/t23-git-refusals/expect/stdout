@@ -1,0 +1,20 @@
+== tool install --git codeberg:acme/gapp
+exit 2
+== roc install --git codeberg:acme/roc
+exit 2
+== tool install --git https://codeberg.org/acme/gapp@main
+exit 2
+== roc install --git codeberg.org/acme/roc@main
+exit 2
+== tool install --git codeberg:acme/gapp@main --offline
+exit 15
+== tool install --git codeberg:acme/gapp@nosuch
+exit 2
+== roc install --git codeberg:acme/roc@a#b&c
+exit 2
+== tool install --git codeberg:acme/gapp@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+exit 15
+== tool install --git codeberg:acme/empty@main
+exit 15
+== tool install --git codeberg:acme/gapp/gapp@main
+exit 2

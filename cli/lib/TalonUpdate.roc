@@ -3,6 +3,7 @@ import Args
 import Clock
 import Fail
 import GitRef
+import Host
 import JsonDoc
 import Setup
 import Text
@@ -321,7 +322,7 @@ TalonUpdate :: [].{
 
 	## R-S2 (question Q-F1): what `--from-source` builds: the source archive of the tag of the release, `roc-talon/talon` at `v<version>`, in the dir `cli` (the app `cli/main.roc`).
 	source_of : Release -> { source : GitRef.Source, path : Try(Str, [None]) }
-	source_of = |release| { source: { owner: "roc-talon", repo: "talon", ref: release.tag }, path: Ok("cli") }
+	source_of = |release| { source: { host: Host.github, owner: "roc-talon", repo: "talon", ref: release.tag }, path: Ok("cli") }
 
 	## R-S2: the text of the source of an entry, for the reports and `data.to`: `0.3.2` (prebuilt) or `git v0.3.2@dd03c09e` (`ToolGit.source_text`).
 	source_text : ToolsJson.TalonSource -> Str

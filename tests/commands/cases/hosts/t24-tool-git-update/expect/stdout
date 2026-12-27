@@ -1,0 +1,11 @@
+== tool update
+updated cb git main@bbbbbbbb to git main@c0ffee12 (codeberg:acme/gapp)
+hub git main@bbbbbbbb is up to date
+pin: pinned to commit dd03c09e
+solar git main@c0ffee12 is up to date
+exit 0
+== tool rebuild pin
+rebuilt pin git dd03c09e@dd03c09e (codeberg:acme/sub) with nightly-2026-10-14-38a3029
+exit 0
+== tool update cb --offline
+exit 15

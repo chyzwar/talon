@@ -1,0 +1,17 @@
+== tool install --git codeberg:acme/gapp@feat/ui
+installed gapp git feat/ui@c0ffee12 (codeberg:acme/gapp)
+exit 0
+== tool install --git codeberg:acme/gapp@feat/ui
+gapp git feat/ui@c0ffee12 is installed
+exit 0
+== tool install codeberg:acme/sub@dd03c09e --path apps/cli --json env:TALON_GITHUB_API=http://127.0.0.1:9/api
+{"schema":1,"command":"tool install","ok":true,"data":{"tool":"sub","name":"codeberg:acme/sub","source":"git","commit":"dd03c09e5f0a3b6c7d8e9f001122334455667788","ref":"dd03c09e","path":"apps/cli","how":"installed","previous":null,"bin":"$HOME/.local/bin/sub","nightly":"nightly-2026-10-14-38a3029","target":"x64musl","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","entry":"hard_link"},"error":null}
+exit 0
+== tool install --git acme/gapp@feat/ui
+exit 2
+== tool install --git pubsolar:acme/gapp@v1.0 --as solar env:GITHUB_TOKEN=ghp_fake
+installed solar git v1.0@dd03c09e (pubsolar:acme/gapp)
+exit 0
+== tool install --git acme/gapp@feat/ui --as hub
+installed hub git feat/ui@c0ffee12 (acme/gapp)
+exit 0

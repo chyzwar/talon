@@ -1,0 +1,10 @@
+== tool install --git codeberg:acme/gapp@main
+exit 15
+== roc install --git codeberg:acme/roc@main
+exit 15
+== roc install --git pubsolar:acme/roc@main
+exit 15
+== tool install --git pubsolar:acme/gapp@main
+exit 15
+== tool install --git codefloe:acme/gapp@main
+exit 15

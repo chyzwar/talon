@@ -1,0 +1,3 @@
+tool update
+tool rebuild pin
+tool update cb --offline

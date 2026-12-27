@@ -1,0 +1,11 @@
+Build roc from codeberg:acme/roc@main (3b9f7c1d)
+
+Dependencies:
+  [x] zig 0.17.x            found zig 0.17.1 on PATH
+  [ ] LLVM bundle           x86_64-linux-musl, zig gets it during the build
+Build roc from pubsolar:acme/roc@3b9f7c1d (3b9f7c1d)
+
+Dependencies:
+  [x] zig 0.17.x            found zig 0.17.1 on PATH
+  [ ] LLVM bundle           x86_64-linux-musl, zig gets it during the build
+installed git-pubsolar-3b9f7c1d

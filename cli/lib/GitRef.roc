@@ -2,13 +2,15 @@ import Args
 import Fail
 import Github
 import Host
+import JsonDoc
 import Net
 import Nightlies
 import Ref
+import Registry
 import Scope
 import Selector
 
-## The pure decisions of `tln roc install --git`, `tln roc install @<sha>` and `tln roc default --git` (slice 045, CLI 6.6, R-R1 to R-R3, R-R5, R-R7, R-R9 to R-R11, R-SE12, R-DA3): the ref that the user typed, the requests to GitHub,
+## The pure decisions of `tln roc install --git`, `tln roc install @<sha>` and `tln roc default --git` (slice 045, CLI 6.6, R-R1 to R-R3, R-R5, R-R7, R-R9 to R-R11, R-SE12, R-DA3): the ref that the user typed, the requests to the host,
 ## the nightly note and the header line. The command code is `GitInstall` and `GitDefault`. The contract is in the doc comments (tables). Texts that the design does not give are a
 ## proposal (R-OUT2, TW24): `docs/slices/045-git-install.md`, section "Output". The tests are `tests/unit/GitTest.roc`.
 ##
@@ -21,10 +23,14 @@ import Selector
 ## | `roc install @dd03c09e` (R-R11) | `roc-lang/roc`, ref `dd03c09e` (a sha needs no `--git`: hex only, 7 or more digits, R-SL10) |
 ## | `roc install Karakatiza666/roc@dd03c09e` | the same with another repo |
 ## | `roc default --git Karakatiza666/roc@my-branch` (R-R5) | `Karakatiza666/roc`, ref `my-branch` |
+## | `roc install --git codeberg:acme/roc@main` (slice 353g, R-HO21) | `acme/roc` of codeberg.org, ref `main` |
+##
+## The functions that make or read a request (`commit_url`, `archive_url`, `commit_of`) are the one place that selects the form of GitHub or of a Forgejo host. `GitFetch` sends the requests.
 GitRef :: [].{
 
-	## The repo on GitHub and the ref as the user typed it: a branch, a tag, or a sha (7 to 40 hex digits). The ref text is what `.talon.json` records (R-R1).
-	Source : { owner : Str, repo : Str, ref : Str }
+	## The repo and the ref as the user typed it: a branch, a tag, or a sha (7 to 64 hex digits). The ref text is what `.talon.json` records (R-R1).
+	## Slice 353g (R-HO21): `host` is the host of the repo, `Host.github` for a name with no prefix. It is not optional, so no place can ask GitHub for a source of another host by a field that it forgot.
+	Source : { host : Host, owner : Str, repo : Str, ref : Str }
 
 	## The operand of `tln roc install` and `tln roc default` as a git source. `bare_sha` is `True` for `roc install` (R-R11: a sha selector needs no `--git`), `False` for `roc default` (R-R5 names `--git`).
 	## `Ref.parse(operand, Scope.Roc, git)` reads the operand (R-SL1, R-SL2, R-SL13: with `--git` each selector is a git ref, also `latest`). The result:
@@ -59,25 +65,62 @@ GitRef :: [].{
 		}
 	}
 
-	## R-R1, R-R7: the repo URL that `.talon.json` records, whatever the API base is: `https://github.com/<owner>/<repo>`.
-	repo_url : GitRef.Source -> Str
-	repo_url = |source| "https://github.com/${source.owner}/${source.repo}"
+	## The host, the owner and the repo of the name of a git source (`Ref.parse` read it), for a tool and for a compiler. Kind `Usage` (exit 2):
+	##
+	## | Name | Failure |
+	## | --- | --- |
+	## | It is not `owner/repo` (a short name, a `host/path`) | `--git takes a GitHub repository as owner/repo, not '<name>'` |
+	## | A name of a Forgejo host with a third part (the name of an app of a release) | `--git takes a repository as <prefix>:owner/repo, not '<name>'` |
+	repo_of : Ref -> Try({ host : Host, owner : Str, repo : Str }, Fail)
+	repo_of = |parsed| {
+		not_repo = Err(Fail.new(Usage, "--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
+		if (parsed.form != Full) return not_repo
+		match Host.of_name(parsed.name) {
+			Ok({ host, shown: Ok(_), .. }) if host.kind != Github => Err(Fail.new(Usage, "--git takes a repository as ${on_host(host, "owner/repo")}, not '${parsed.name}'"))
+			Ok({ host, repo, .. }) if host.kind != Github => match repo.split_first("/") {
+				Ok({ before, after }) => Ok({ host, owner: before, repo: after })
+				Err(_) => not_repo
+			}
+			_ => match parsed.name.split_first("/") {
+				Ok({ before, after }) => Ok({ host: Host.github, owner: before, repo: after })
+				Err(_) => not_repo
+			}
+		}
+	}
 
-	## `<owner>/<repo>@<ref>`.
+	## The failure of an operand with no ref. Kind `Usage`: `'<operand>' has no ref: use <form>`. `github` is the form for a repository of github.com. For a Forgejo host the form is the name: `codeberg:acme/app@ref`, because `owner/repo` is a name of github.com.
+	no_ref : { operand : Str, host : Host, owner : Str, repo : Str, github : Str } -> Fail
+	no_ref = |facts| {
+		form = match facts.host.kind {
+			Github => facts.github
+			Forgejo => "${on_host(facts.host, "${facts.owner}/${facts.repo}")}@ref"
+		}
+		Fail.new(Usage, "'${facts.operand}' has no ref: use ${form}")
+	}
+
+	## R-R1, R-R7: the repo URL that `.talon.json` records, whatever the API base is: `https://<host>/<owner>/<repo>`.
+	repo_url : GitRef.Source -> Str
+	repo_url = |source| "https://${source.host.host}/${source.owner}/${source.repo}"
+
+	## `<owner>/<repo>@<ref>`, with the prefix of a host that is not GitHub (R-HO3): `codeberg:acme/roc@main`.
 	name_text : GitRef.Source -> Str
-	name_text = |source| "${source.owner}/${source.repo}@${source.ref}"
+	name_text = |source| "${repo_name(source)}@${source.ref}"
 
 	## The request that fixes a ref to a commit (question Q1: the design says "a branch or tag is fixed to a commit at install time" and does not name the request): `<api>/repos/<owner>/<repo>/commits/<ref>`.
-	## `api` is `Net.Settings.api` (`https://api.github.com`, or `TALON_GITHUB_API`: R-EV19).
+	## `api` is `Net.Settings.api` (`https://api.github.com`, or `TALON_GITHUB_API`: R-EV19), for github.com only.
+	## A Forgejo host (R-HO21): `<api of the host>/repos/<owner>/<repo>/commits?sha=<ref>&limit=1&stat=false&verification=false&files=false`. The ref is percent-encoded (`Registry.encode`), so no character of it changes the request.
 	commit_url : { api : Str, source : GitRef.Source } -> Str
-	commit_url = |facts| "${facts.api}/repos/${facts.source.owner}/${facts.source.repo}/commits/${facts.source.ref}"
+	commit_url = |facts| match facts.source.host.kind {
+		Github => "${repo_api(facts)}/commits/${facts.source.ref}"
+		Forgejo => "${repo_api(facts)}/commits?sha=${Registry.encode(facts.source.ref)}&limit=1&stat=false&verification=false&files=false"
+	}
 
-	## The headers of the commit request: `Net.headers({ token, etag: Err(None) })` (the request goes to the GitHub API, so it has the token as the release list has it: R-RG3, review Q1; R-DI9 excludes only an archive and `.roc-version`), then
+	## The headers of the commit request to github.com: `Net.headers({ token, etag: Err(None) })` (the request goes to the GitHub API, so it has the token as the release list has it: R-RG3, review Q1; R-DI9 excludes only an archive and `.roc-version`), then
 	## `Accept: application/vnd.github.sha` (the answer is the 40 hex digits as text, not the JSON of the commit, which has all the changed files). `token` is `Net.token` of the plan of `Net.Settings.token` and the answer of `gh`.
 	commit_headers : { token : Try(Str, [None]) } -> List((Str, Str))
 	commit_headers = |facts| Net.headers({ token: facts.token, etag: Err(None) }).append(("Accept", "application/vnd.github.sha"))
 
-	## The answer of the commit request. `now` is the real clock (for the reset time of a rate limit).
+	## The answer of the commit request. `now` is the real clock (for the reset time of a rate limit). The answer of github.com:
 	##
 	## | Answer | Result |
 	## | --- | --- |
@@ -86,30 +129,64 @@ GitRef :: [].{
 	## | a rate limit (`Github.rate_limit` gives `Ok`) | `Github.rate_limit_failure` (R-DI13, exit 15) |
 	## | 404 or 422, no rate limit | `Err(Usage)`: `no commit <ref> in <owner>/<repo>`. The real API answers 404 for a missing repo and 422 for a ref that does not exist. |
 	## | any other status | `Github.status_failure({ url, status })` |
+	##
+	## The answer of a Forgejo host (R-HO21). A limit and a web page do not come here: `HostApi.commit!` stops at them (R-HO14, R-HO16).
+	##
+	## | Answer | Result |
+	## | --- | --- |
+	## | 200, a JSON array, and `sha` of its first item has 40 or 64 lower case hex digits | `Ok(sha)` |
+	## | the same, but the typed ref is a whole sha (40 or 64 hex digits) and `sha` is another one (R-SE12) | `Err(Network)`: `<host> gave no commit sha for <name>@<ref> at <url>` |
+	## | 200, any other body | the same failure |
+	## | 404, 409 (an empty repository) or 422 | `Err(Usage)`: `no commit <ref> in <name>` |
+	## | any other status | `Github.answered`: `<host> answered <status> for <url>` |
 	commit_of : { source : GitRef.Source, url : Str, now : U64, status : U16, headers : List((Str, Str)), body : Str } -> Try(Str, Fail)
-	commit_of = |facts| match Github.rate_limit({ status: facts.status, headers: facts.headers, now: facts.now }) {
-		Ok({ reset }) => Err(Github.rate_limit_failure({ reset: reset }))
-		Err(NotLimited) => match facts.status {
-			200 => {
-				sha = facts.body.trim_end()
-				if is_full_sha(sha) {
-					Ok(sha)
-				} else {
-					Err(Fail.new(Network, "GitHub gave no commit sha for ${GitRef.name_text(facts.source)} at ${facts.url}"))
+	commit_of = |facts| {
+		source = facts.source
+		no_sha = |who| Fail.new(Network, "${who} gave no commit sha for ${GitRef.name_text(source)} at ${facts.url}")
+		no_commit = Fail.new(Usage, "no commit ${source.ref} in ${repo_name(source)}")
+		match source.host.kind {
+			Github => match Github.rate_limit({ status: facts.status, headers: facts.headers, now: facts.now }) {
+				Ok({ reset }) => Err(Github.rate_limit_failure({ reset: reset }))
+				Err(NotLimited) => match facts.status {
+					200 => {
+						sha = facts.body.trim_end()
+						if (is_hex_of(sha, [40])) Ok(sha) else Err(no_sha("GitHub"))
+					}
+					404 | 422 => Err(no_commit)
+					status => Err(Github.status_failure({ url: facts.url, status }))
 				}
 			}
-			404 | 422 => Err(Fail.new(Usage, "no commit ${facts.source.ref} in ${facts.source.owner}/${facts.source.repo}"))
-			status => Err(Github.status_failure({ url: facts.url, status }))
+			Forgejo => match facts.status {
+				200 => match first_sha(facts.body) {
+					Ok(sha) if is_answer_to(source.ref, sha) => Ok(sha)
+					_ => Err(no_sha(source.host.host))
+				}
+				404 | 409 | 422 => Err(no_commit)
+				status => Err(Github.answered({ who: source.host.host, url: facts.url, status }))
+			}
 		}
 	}
 
-	## R-R1: the id of a build: `git-` and the first 8 characters of the full sha.
+	## R-R1: the id of a build of a repository of github.com: `git-` and the first 8 characters of the full sha.
 	sha_id : Str -> Str
 	sha_id = |sha| "git-${sha8(sha)}"
 
-	## R-R3: the source archive: `<api>/repos/<owner>/<repo>/tarball/<sha>` with the full sha. `<api>` redirects to `codeload.github.com`.
+	## R-R1, R-HO22: the id of a build of a source: `sha_id` for github.com, `git-<prefix>-<first 8 of the sha>` for another host. So a build of one host never stands for a build of another host.
+	build_id : { source : GitRef.Source, sha : Str } -> Str
+	build_id = |facts| match facts.source.host.kind {
+		Github => GitRef.sha_id(facts.sha)
+		Forgejo => "git-${facts.source.host.prefix ?? facts.source.host.host}-${sha8(facts.sha)}"
+	}
+
+	## R-R3: the source archive: `<api>/repos/<owner>/<repo>/tarball/<sha>` with the full sha. `<api>` redirects to `codeload.github.com`. A Forgejo host (R-HO21): `<api of the host>/repos/<owner>/<repo>/archive/<sha>.tar.gz`. `api` is as in `commit_url`.
 	archive_url : { api : Str, source : GitRef.Source, sha : Str } -> Str
-	archive_url = |facts| "${facts.api}/repos/${facts.source.owner}/${facts.source.repo}/tarball/${facts.sha}"
+	archive_url = |facts| {
+		base = repo_api({ api: facts.api, source: facts.source })
+		match facts.source.host.kind {
+			Github => "${base}/tarball/${facts.sha}"
+			Forgejo => "${base}/archive/${facts.sha}.tar.gz"
+		}
+	}
 
 	## R-R2: the note when the commit is the commit of a nightly. The tag of a nightly ends with the first 7 or more digits of its commit, so a nightly is the commit when `sha` starts with the sha of its tag
 	## (`Nightlies.parts`). Only a nightly that the host can download counts (`Nightlies.candidates`). The first one in the list wins. The text is the design text:
@@ -158,9 +235,47 @@ sha8 = |sha| Str.from_utf8_lossy(sha.to_utf8().take_first(8))
 is_hex : U8 -> Bool
 is_hex = |byte| (byte >= '0' and byte <= '9') or (byte >= 'a' and byte <= 'f')
 
-# 40 lower case hex digits.
-is_full_sha : Str -> Bool
-is_full_sha = |text| text.count_utf8_bytes() == 40 and text.to_utf8().all(is_hex)
+# Lower case hex digits only, with one of the sizes.
+is_hex_of : Str, List(U64) -> Bool
+is_hex_of = |text, sizes| sizes.contains(text.count_utf8_bytes()) and text.to_utf8().all(is_hex)
+
+# The sizes of a whole sha: SHA-1 and SHA-256.
+whole : List(U64)
+whole = [40, 64]
+
+# `owner/repo` on a host, as Talon prints it (R-HO1).
+on_host : Host, Str -> Str
+on_host = |host, repo| Host.name_of({ host, repo, shown: Err(None) })
+
+repo_name : GitRef.Source -> Str
+repo_name = |source| on_host(source.host, "${source.owner}/${source.repo}")
+
+# `<api>/repos/<owner>/<repo>`: `api` (the base of the GitHub API of this run) for github.com, the API of the host table for another host.
+repo_api : { api : Str, source : GitRef.Source } -> Str
+repo_api = |facts| {
+	api = match facts.source.host.kind {
+		Github => facts.api
+		Forgejo => facts.source.host.api
+	}
+	"${api}/repos/${facts.source.owner}/${facts.source.repo}"
+}
+
+# R-HO21: `sha` of the first item of the list of commits of a Forgejo host.
+first_sha : Str -> Try(Str, [None])
+first_sha = |body| match JsonDoc.parse(body) {
+	Ok(Arr([Obj(pairs), ..])) => match pairs.find_first(|(name, _)| name == "sha") {
+		Ok((_, Text(sha))) if is_hex_of(sha, whole) => Ok(sha)
+		_ => Err(None)
+	}
+	_ => Err(None)
+}
+
+# R-SE12, R-HO21: a typed whole sha must be the answer. A shorter one is not compared: it can be a tag (`20261015`).
+is_answer_to : Str, Str -> Bool
+is_answer_to = |ref, sha| {
+	typed = ref.with_ascii_lowercased()
+	!is_hex_of(typed, whole) or typed == sha
+}
 
 # R-R2: the tag of a nightly names the start of its commit.
 is_commit_of : Str, Str -> Bool
@@ -173,18 +288,15 @@ is_commit_of = |tag, sha| match Nightlies.parts(tag) {
 git_source : Str -> Try(GitRef.Source, Fail)
 git_source = |text| {
 	parsed = Ref.parse(text, Scope.Roc, Bool.True)?
-	# Slice 353a (R-HO3): the source of another host is not built.
-	if parsed.form != Full or Host.other_host(parsed.name) {
-		return Err(Fail.new(Usage, "--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
-	}
+	at = GitRef.repo_of(parsed)?
 	# A nightly tag with no `@` is an id for `tln roc install`, not a git ref (R-R14, Q624).
 	match parsed.selector {
 		Ok(Nightly(tag)) if text == tag => return Err(Fail.new(Usage, "--git takes owner/repo@ref or @ref; for a nightly use tln roc install ${tag}"))
 		_ => {}
 	}
-	match (parsed.name.split_first("/"), ref_of(parsed.selector)) {
-		(Ok({ before, after }), Ok(ref)) => Ok({ owner: before, repo: after, ref })
-		_ => Err(Fail.new(Usage, "'${text}' has no ref: use owner/repo@ref or @ref"))
+	match ref_of(parsed.selector) {
+		Ok(ref) => Ok({ host: at.host, owner: at.owner, repo: at.repo, ref })
+		Err(NoRef) => Err(GitRef.no_ref({ operand: text, host: at.host, owner: at.owner, repo: at.repo, github: "owner/repo@ref or @ref" }))
 	}
 }
 
@@ -196,8 +308,8 @@ sha_source = |text| {
 		# A name with no `/` before the `@` is a channel name: `RocInstall` words that failure (R-CH8).
 		Err(fail) => return if (is_repo_or_short(text)) Err(fail) else Ok(Err(NotGit))
 	}
-	match (parsed.form, parsed.selector, parsed.name.split_first("/")) {
-		(Full, Ok(GitSha(ref)), Ok({ before, after })) if !Host.other_host(parsed.name) => Ok(Ok({ owner: before, repo: after, ref }))
+	match (parsed.selector, GitRef.repo_of(parsed)) {
+		(Ok(GitSha(ref)), Ok(at)) => Ok(Ok({ host: at.host, owner: at.owner, repo: at.repo, ref }))
 		_ => Ok(Err(NotGit))
 	}
 }

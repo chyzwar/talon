@@ -72,8 +72,8 @@ A throwaway implementation passes all the tests and all 1373 L2 cases. It is not
 | --- | --- | --- |
 | T1 | The first tool of a host, with a registry (text of 353d) | stderr: `note: codeberg.org is not in the registry: tln reads it directly` |
 | T2 | `x` uses an installed or cached build of a host tool, with a registry | stderr: `note: no yank and advisory data: codeberg.org is not in the registry` |
-| T3 | The newest release has only a package | exit 2: `codeberg:acme/foo has no release with an app bundle. tln installs a tool of codeberg.org from a release only.` |
-| T4 | No release with a package file | exit 2: `codeberg:acme/foo has no release with a package. tln installs a tool of codeberg.org from a release only.` |
+| T3 | The newest release has only a package | exit 2: `codeberg:acme/foo has no release with an app bundle. tln installs a tool of codeberg.org from a release only.` Replaced in slice 353g (its T6) |
+| T4 | No release with a package file | exit 2: `codeberg:acme/foo has no release with a package. tln installs a tool of codeberg.org from a release only.` Replaced in slice 353g (its T7) |
 | T5 | A tool name that is not a name of a repository (before: `tln tool install reads the releases of GitHub repos only.`, which is not true now) | exit 2: `'example.com/pkgs/json' is not an owner/repo name. For a repository on another host, write its prefix, for example codeberg:owner/repo.` |
 
 Texts of today with a new use: `no repository codeberg:acme/foo (or it is private)`; `codeberg.org limits requests. tln sends it no request until <time>`; `foo is the binary name of codeberg:acme/foo already. Use --as <name> to install pubsolar:acme/foo under another binary name.`; `foo is a tool of codeberg:acme/foo in <file>. Pass --as <key> ...`; `using cached foo 1.0.0 (1.1.0 is available: tln x codeberg:acme/foo@latest)`.

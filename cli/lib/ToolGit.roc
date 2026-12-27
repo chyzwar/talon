@@ -20,6 +20,7 @@ import ToolsJson
 ## | `tool install --git owner/app@main` (R-T23) | `owner/app`, ref `main` (a branch, a tag or a sha) |
 ## | `tool install --git owner/app@main --path apps/cli` | the same, the app is `apps/cli/main.roc` of the source |
 ## | `tool install owner/app@dd03c09e` (R-SL10: hex only, 7 or more digits, no release matches) | `owner/app`, ref `dd03c09e`, no `--git` |
+## | `tool install --git codeberg:owner/app@main`, `tool install codeberg:owner/app@dd03c09e` (slice 353g, R-HO21) | `owner/app` of codeberg.org |
 ##
 ## ```mermaid
 ## flowchart TD
@@ -43,8 +44,8 @@ ToolGit :: [].{
 	## | 2 | `--git`, no operand | `tln tool install --git needs one app: owner/app@ref` |
 	## | 3 | `--git`, 2 operands or more | `tln tool install --git takes one app, got <n>` |
 	## | 4 | `--git`, the operand is not a ref (`Ref.parse(operand, Scope.Tool, true)`) | Its failure |
-	## | 5 | `--git`, the name is not `owner/repo` (a short name, `host/path`) | `--git takes a GitHub repository as owner/repo, not '<name>'` |
-	## | 6 | `--git`, no selector | `'<operand>' has no ref: use owner/repo@ref` |
+	## | 5 | `--git`, the name is not `owner/repo` (a short name, `host/path`) | `--git takes a GitHub repository as owner/repo, not '<name>'`, or the text for a Forgejo host (`GitRef.repo_of`) |
+	## | 6 | `--git`, no selector | `'<operand>' has no ref: use owner/repo@ref`, with the name for a Forgejo host (`GitRef.no_ref`) |
 	## | 7 | `--roc` with another value than `pinned` and `installed`, `--as` with a text that is no binary name | The failures of `ToolInstall.read` (the same text) |
 	## | 8 | `--path` with no `--git` and no sha selector | `tln tool install --path needs a git ref: --git owner/app@ref` |
 	## | 9 | `--path` that is empty, starts with `/`, or has a `..` part (R-SE12: the path is a directory of the source archive) | `--path '<dir>' must be a directory inside the repository: a relative path with no '..'` |
@@ -183,22 +184,16 @@ option = |args, flag| match args.options.find_first(|(name, _)| name == flag) {
 resolve_check : Args -> Try({}, Fail)
 resolve_check = |args| if (has_flag(args, "--resolve")) Err(usage("tln tool install --resolve is not built yet. tln tool install builds the app with the packages that its header names.")) else Ok({})
 
-# Rows 5 and 6: the repo of the operand (`owner/repo` only) and the typed ref.
+# Rows 5 and 6: the repo of the operand and the typed ref.
 git_source : Str, Ref -> Try(GitRef.Source, Fail)
 git_source = |operand, parsed| {
-	# Slice 353a (R-HO3): the source of another host is not built.
-	if parsed.form != Full or Host.other_host(parsed.name) {
-		return Err(usage("--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
-	}
+	at = GitRef.repo_of(parsed)?
 	ref = match parsed.selector {
 		Ok(GitRef(text)) => text
 		Ok(GitSha(text)) => text
-		_ => return Err(usage("'${operand}' has no ref: use owner/repo@ref"))
+		_ => return Err(GitRef.no_ref({ operand, host: at.host, owner: at.owner, repo: at.repo, github: "owner/repo@ref" }))
 	}
-	match parsed.name.split_first("/") {
-		Ok({ before, after }) => Ok({ owner: before, repo: after, ref })
-		Err(_) => Err(usage("--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
-	}
+	Ok({ host: at.host, owner: at.owner, repo: at.repo, ref })
 }
 
 # R-SL10: no `--git`, one `owner/repo@<sha>` operand is a git source. A `--path` with any other line has no git source (row 8).
@@ -206,8 +201,8 @@ bare_sha : Args -> Try(Try(Plan, [NotGit]), Fail)
 bare_sha = |args| {
 	found = match args.operands {
 		[one] => match Ref.parse(one, Scope.Tool, Bool.False) {
-			Ok(parsed) => match (parsed.form, parsed.selector, parsed.name.split_first("/")) {
-				(Full, Ok(GitSha(ref)), Ok({ before, after })) if !Host.other_host(parsed.name) => Ok((parsed, { owner: before, repo: after, ref }))
+			Ok(parsed) => match (parsed.selector, GitRef.repo_of(parsed)) {
+				(Ok(GitSha(ref)), Ok(at)) => Ok((parsed, { host: at.host, owner: at.owner, repo: at.repo, ref }))
 				_ => Err(NotGit)
 			}
 			Err(_) => Err(NotGit)

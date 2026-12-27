@@ -1,0 +1,6 @@
+zig version	0	0.17.1	-	-
+source.tar.gz -C	0	-	-	copy:{dir}/build.zig.zon={w}/fx/src/build.zig.zon
+curl --fail	0	-	-	file:{out}
+zig build roc -Doptimize=ReleaseFast -Dcompiler-version=git-	0	-	-	file:{cwd}/zig-out/bin/roc
+git-codeberg-3b9f7c1d.0123456789abcdef.tmp/roc check	1	-	1 error and 0 warnings	dir:{w}/home/.cache/roc/compat-cccc0001
+git-pubsolar-3b9f7c1d.0123456789abcdef.tmp/roc check	1	-	1 error and 0 warnings	dir:{w}/home/.cache/roc/compat-cccc0002

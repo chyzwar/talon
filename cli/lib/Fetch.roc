@@ -118,7 +118,7 @@ Fetch :: [].{
 
 	## Slice 353b (R-HO14, R-HO16): the failure of a download from a host that waits, or whose answer stops the requests to it: kind `Network` (exit 15), `download of <what> failed: <HostApi.stop_text> (<url>)`.
 	download_stopped : { plan : Plan, host : Host, stop : HostApi.Stop } -> Fail
-	download_stopped = |facts| Fail.new(Network, "download of ${facts.plan.what} failed: ${HostApi.stop_text({ host: facts.host, stop: facts.stop })} (${facts.plan.url})")
+	download_stopped = |facts| HostApi.download_stopped({ what: facts.plan.what, url: facts.plan.url, host: facts.host, stop: facts.stop })
 
 	## Slice 244d: the URL of a download failure that is a 404 (the text of `download_failed`), else `Err(None)`. `tln audit` makes a leaf of such a package.
 	gone_url : Fail -> Try(Str, [None])

@@ -1,0 +1,69 @@
+args
+env_all
+tty
+args
+env_all
+tty
+args
+env_all
+tty
+args
+env_all
+tty
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/gapp/commits?sha=nosuch&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/roc/commits?sha=a%23b%26c&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/gapp/commits?sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/empty/commits?sha=main&limit=1&stat=false&verification=false&files=false
+  User-Agent: tln/<tln-version>
+args
+env_all
+tty

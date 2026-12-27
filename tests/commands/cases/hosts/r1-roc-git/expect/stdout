@@ -1,0 +1,24 @@
+== roc install --git codeberg:acme/roc@main env:GITHUB_TOKEN=ghp_fake
+installed git-codeberg-3b9f7c1d
+exit 0
+== roc install --git codeberg:acme/roc@main
+git-codeberg-3b9f7c1d is already installed
+exit 0
+== roc install pubsolar:acme/roc@3b9f7c1d --json
+{"schema":1,"command":"roc install","ok":true,"data":{"id":"git-pubsolar-3b9f7c1d","path":"$HOME/.cache/roc/toolchains/git-pubsolar-3b9f7c1d","installed":true,"default":false},"error":null}
+exit 0
+== roc install --git acme/roc@main
+git-3b9f7c1d is already installed
+exit 0
+== roc list
+  ID                     KIND  INSTALLED   LAST USE  SOURCE
+* git-3b9f7c1d           git   2026-10-01  -         acme/roc@main
+  git-codeberg-3b9f7c1d  git   2026-10-22  -         codeberg:acme/roc@main
+  git-pubsolar-3b9f7c1d  git   2026-10-22  -         pubsolar:acme/roc@3b9f7c1d
+exit 0
+== roc default --git codeberg:acme/roc@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b00112233445566778899aabb
+git-codeberg-3b9f7c1d is now the default compiler
+exit 0
+== roc default --git acme/roc@main
+git-3b9f7c1d is now the default compiler
+exit 0

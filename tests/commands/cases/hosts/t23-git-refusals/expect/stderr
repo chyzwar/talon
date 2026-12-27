@@ -1,0 +1,10 @@
+tln: error[usage]: 'codeberg:acme/gapp' has no ref: use codeberg:acme/gapp@ref
+tln: error[usage]: 'codeberg:acme/roc' has no ref: use codeberg:acme/roc@ref
+tln: error[usage]: 'https://codeberg.org/acme/gapp' is not a package name. Write codeberg:acme/gapp.
+tln: error[usage]: 'codeberg.org/acme/roc' is not a package name. Write codeberg:acme/roc.
+tln: error[network]: codeberg:acme/gapp@main needs a request to find its commit, and --offline is set
+tln: error[usage]: no commit nosuch in codeberg:acme/gapp
+tln: error[usage]: no commit a#b&c in codeberg:acme/roc
+tln: error[network]: codeberg.org gave no commit sha for codeberg:acme/gapp@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa at https://codeberg.org/api/v1/repos/acme/gapp/commits?sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&limit=1&stat=false&verification=false&files=false
+tln: error[network]: codeberg.org gave no commit sha for codeberg:acme/empty@main at https://codeberg.org/api/v1/repos/acme/empty/commits?sha=main&limit=1&stat=false&verification=false&files=false
+tln: error[usage]: --git takes a repository as codeberg:owner/repo, not 'codeberg:acme/gapp/gapp'

@@ -28,7 +28,8 @@ import Selector
 ## | Compiler selector, scope is not `Roc` | `selector '<sel>' in '<text>' is for a compiler: use it with 'tln roc'` |
 ## | `GitSha` or `GitRef`, scope is `Install` or `Project` (Q3) | `git ref '<sel>' in '<text>' is not for this command: use it with 'tln tool install', 'tln x' or 'tln roc'` |
 ## | Unknown prefix (`foo:a/b`, R-HO1) | `Host.unknown_text` |
-## | `<host>/owner/repo` of a host of the table (`github.com/acme/x`, R-HO1) | `Host.refused_text`. With `--git`: `--git takes a GitHub repository as owner/repo, not '<name>'` |
+## | `<host>/owner/repo` of a host of the table (`github.com/acme/x`, R-HO1) | `Host.refused_text`. With `--git` and `github.com`: `--git takes a GitHub repository as owner/repo, not '<name>'` |
+## | The URL of the page of a repository of a Forgejo host (`https://codeberg.org/acme/x`, slice 353g) | `Host.refused_text` |
 ## | Name is not one of the 3 forms (`a/b/c`, `/x`, `a/`), or a bad name of a host (`codeberg:lib`, R-HO1) | `'<text>' is not a package name: use a short name, owner/repo or host/path` |
 ##
 ## `<sel>` is the text after `@`, as typed.
@@ -51,10 +52,10 @@ Ref := {
 	stored_name : Str -> Try(Str, Str)
 	stored_name = |name| match Host.read_name(name) {
 		Ok(held) => Ok(held)
-		Err(UnknownPrefix(prefix)) => Err(Host.unknown_text({ name, prefix }))
-		Err(NoHost) => match Host.refused_text(name) {
-			Ok(why) => Err(why)
-			Err(None) => if (Host.names_host(name)) Err(not_a_name(name)) else Ok(name)
+		Err(why) => match (Host.refused_text(name), why) {
+			(Ok(text), _) => Err(text)
+			(Err(None), UnknownPrefix(prefix)) => Err(Host.unknown_text({ name, prefix }))
+			(Err(None), NoHost) => if (Host.names_host(name)) Err(not_a_name(name)) else Ok(name)
 		}
 	}
 }
@@ -125,11 +126,16 @@ check_scope = |selector, scope, text, sel_text| {
 
 # D6: `Bare` has no `/`. `Full` has one, with 2 parts. `HostPath` has 2 or more, and a `.` in the first part.
 # Slice 279b, 279c (R-SC8, R-ID3, Q664 (4), Q279-5, Q279b-5): in each scope but `Roc`, `owner/repo/<shown>` (3 parts, no `.` in the first part) is `Full`: the name of a prefixed package.
-# Slice 353a (R-HO1): a name with a prefix of the table is `Full`. `<host>/owner/repo` of the table is refused; with `--git` (`git`) the text is the one of a name that is not `owner/repo` (R-R14). A bad name of such a host is no short name, so it never goes to a registry (R-RG4).
+# Slice 353a (R-HO1): a name with a prefix of the table is `Full`. `<host>/owner/repo` of the table is refused; with `--git` (`git`) and `github.com` the text is the one of a name that is not `owner/repo` (R-R14). Slice 353g: the URL of the page of a repository is refused with the same text. A bad name of such a host is no short name, so it never goes to a registry (R-RG4).
 form_of : Str, Scope, Bool -> Try([Bare, Full, HostPath], Fail)
 form_of = |name, scope, git| {
 	parts = name.split_on("/")
 	bad = Err(usage(not_a_name(name)))
+	match Host.refused(name) {
+		Ok({ host, .. }) if git and host.kind == Github => return Err(usage("--git takes a GitHub repository as owner/repo, not '${name}'"))
+		Ok({ text, .. }) => return Err(usage(text))
+		Err(None) => {}
+	}
 	if parts.any(|part| part.is_empty()) {
 		return bad
 	}
@@ -137,12 +143,11 @@ form_of = |name, scope, git| {
 		Ok({ shown: Ok(_), .. }) if scope == Scope.Roc => bad
 		Ok(_) => Ok(Full)
 		Err(UnknownPrefix(prefix)) => Err(usage(Host.unknown_text({ name, prefix })))
-		Err(NoHost) => match (Host.refused_text(name), parts) {
-			(Ok(why), _) => Err(usage(if (git) "--git takes a GitHub repository as owner/repo, not '${name}'" else why))
+		Err(NoHost) => match parts {
 			_ if Host.names_host(name) => bad
-			(_, [_]) => Ok(Bare)
-			(_, [_, _]) => Ok(Full)
-			(_, [first, ..]) if first.contains(".") => Ok(HostPath)
+			[_] => Ok(Bare)
+			[_, _] => Ok(Full)
+			[first, ..] if first.contains(".") => Ok(HostPath)
 			_ => bad
 		}
 	}
