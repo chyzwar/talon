@@ -168,7 +168,7 @@ init = |seed| {
 			<p class="max-w-prose">Talon is not affiliated with or endorsed by the Roc core team.</p>
 			<nav aria-label="Project" class="-mx-3 flex flex-wrap">
 				<a href="/about" class={foot_link}>About</a>
-				<a href="https://github.com/roc-talon/talon#readme" class={foot_link}>Guide</a>
+				<a href="/publish" class={foot_link}>Publish</a>
 				<a href="https://github.com/roc-talon/talon/issues" class={foot_link}>Report a problem</a>
 				<a href="https://www.roc-lang.org" class={foot_link}>Roc language</a>
 			</nav>

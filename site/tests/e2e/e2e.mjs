@@ -377,7 +377,7 @@ const tests = {
       clean(`publish ${width}`, p);
       await p.close();
     }
-    // S-127, S-128: the header links on each kind of page, wide and small. The footer keeps Guide.
+    // S-127, S-128: the header links on each kind of page, wide and small. The footer has Publish and no Guide.
     const README = 'https://github.com/roc-talon/talon#readme';
     const nav = "[...document.querySelectorAll('header nav[aria-label=Site] a')].filter((a) => a.checkVisibility())";
     for (const width of [360, 1280]) for (const u of ['/', '/about', '/search?q=roc', '/publish', '/nope']) {
@@ -387,7 +387,7 @@ const tests = {
       const right = [...(u === '/' ? ['About /about'] : width === 360 ? [] : ['Packages /search?kind=packages', 'Platforms /search?kind=platforms']), 'Publish /publish', `GitHub ${README}`];
       ok(`S-127 header ${width} ${u}: the links`, links.join('|') === right.join('|'), links.join('|'));
       ok(`S-127 header ${width} ${u}: each link is in the window and 44 px high`, await p.ev(`${nav}.length > 0 && ${nav}.every((a) => { const b = a.getBoundingClientRect(); return b.left >= 0 && b.right <= ${width} && b.height >= 44; }) && document.documentElement.scrollWidth <= ${width}`), await p.ev(`${nav}.map((a) => Math.round(a.getBoundingClientRect().right)).join()`));
-      ok(`S-128 footer ${width} ${u}: Guide stays`, await p.ev(`[...document.querySelectorAll('footer a')].some((a) => a.textContent === 'Guide' && a.getAttribute('href') === '${README}')`));
+      ok(`S-128 footer ${width} ${u}: Publish, no Guide`, await p.ev(`((l) => l.some((a) => a.textContent === 'Publish' && a.getAttribute('href') === '/publish') && !l.some((a) => a.textContent === 'Guide'))([...document.querySelectorAll('footer a')])`));
       await p.close();
     }
     // S-126: in the browser, with no page load.

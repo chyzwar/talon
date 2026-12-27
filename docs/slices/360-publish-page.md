@@ -11,7 +11,7 @@ The user request (2026-12-27): a page "Publish" that tells, for each package hos
 | --- | --- |
 | S-126 | `/publish` is a page with the title "Publish", its own description and the canonical URL `/publish`. The server sends the full text. It asks for no data. It has one section for each kind of host: `#github`, `#codeberg` (with git.pub.solar and Codefloe), `#gitlab`, `#sourcehut`, `#other`. A table compares the hosts. Each prefix of `Host.table` is on the page |
 | S-127 | The header link "Publish" goes to `/publish`. It replaces "Guide". "GitHub" goes to `https://github.com/roc-talon/talon#readme`. This applies to each page and each width. At 360 px each link is fully in the window |
-| S-128 | The footer does not change: "Guide" stays |
+| S-128 | In the footer "Publish" replaces "Guide" too, and goes to `/publish` (user, 2026-12-27; before, "Guide" stayed) |
 | S-129 | `/about` keeps its text. Its section `#publish` links to `/publish` for the releases that each host needs |
 | S-130 | `sitemap.xml` has `/publish` after `/about`. `llms.txt` links to it |
 | S-131 | At 360 px and at 1280 px, light and dark, the page does not scroll to the side. The table and the command blocks scroll in their own box, and the box takes the keyboard focus. No axe finding |
