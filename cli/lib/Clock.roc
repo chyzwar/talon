@@ -34,6 +34,30 @@ Clock :: [].{
 		}
 	}
 
+	## Slice 353c (R-DI10): an RFC 3339 time with whole seconds and a `Z` or an offset, as a code host gives it: `2026-12-22T00:23:19+01:00` is `2026-12-21T23:23:19Z`. As seconds since the Unix epoch.
+	## The offset is `+hh:mm` or `-hh:mm`, `hh` below 24 and `mm` below 60. A time before the epoch, a small `z` or `t` and a fraction are `BadTime`. Only the times of a release list use it: `TALON_NOW` and `--snapshot` keep `parse_utc`.
+	parse_offset : Str -> Try(U64, [BadTime])
+	parse_offset = |text| {
+		bytes = text.to_utf8()
+		if bytes.len() != 25 {
+			Clock.parse_utc(text)
+		} else {
+			local = Clock.parse_utc("${Str.from_utf8_lossy(bytes.take_first(19))}Z")?
+			hours = number(bytes.sublist({ start: 20, len: 2 }))?
+			minutes = number(bytes.sublist({ start: 23, len: 2 }))?
+			if hours > 23 or minutes > 59 or bytes.sublist({ start: 22, len: 1 }) != [58] {
+				Err(BadTime)
+			} else {
+				offset = (hours * 3600 + minutes * 60).to_u64_wrap()
+				match bytes.sublist({ start: 19, len: 1 }) {
+					[43] if offset <= local => Ok(local - offset)
+					[45] => Ok(local + offset)
+					_ => Err(BadTime)
+				}
+			}
+		}
+	}
+
 	## Slice 353b (R-HO14): the date of a `Retry-After` header in the one form that a server may send (RFC 9110, 5.6.7), for example `Thu, 15 Oct 2026 12:00:00 GMT`, as seconds since the Unix epoch.
 	## The name of the day is not compared with the date. Any other text (also the 2 old forms of the RFC) is `BadTime`.
 	parse_http : Str -> Try(U64, [BadTime])

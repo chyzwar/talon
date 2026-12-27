@@ -1,1 +1,2 @@
 R-HO3 R-RG4 R-AD2 (slice 353a): the world of registry/al2-install-query. `tln add acme/x codeberg:acme/y` stops with exit 2 for the second name before any request, with a registry and with `direct`: no request for `acme/x` or for `codeberg:acme/y`, and nothing is written.
+Slice 353c (R-HO4): run 2 (`direct`) reads the release lists in the order of the names now, also of codeberg.org. `acme/x` is not on GitHub here: exit 2 for that name, and nothing is written.

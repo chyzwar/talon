@@ -1,0 +1,17 @@
+== install --frozen --no-check --file u1/main.roc
+exit 14
+== install --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+  + csv: pubsolar:acme/csv 0.2.3
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== install --frozen --no-check --file u1/main.roc
+the header satisfies talon.toml
+exit 0
+== install --no-check --file u2/main.roc
+nothing to change
+exit 0
+== install --no-check --file u3/main.roc
+exit 2

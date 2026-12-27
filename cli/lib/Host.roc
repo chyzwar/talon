@@ -38,6 +38,30 @@ Host := {
 		}
 	}
 
+	## Slice 353c: `github.com`, the host of a name with no prefix.
+	github : Host
+	github = default_host
+
+	## Slice 353c (R-HO5, R-DI5): the URL of a release file. It is the only place that makes a release URL of a host of the table: `https://<host>/<owner>/<repo>/releases/download/<tag>/<file>` for `Github` and `Forgejo`.
+	## A later host with another path (sourcehut, slice 353l) gets its form here and in `release_of`. No part is checked or changed. `repo` is `owner/repo`.
+	asset_url : { host : Host, repo : Str, tag : Str, file : Str } -> Str
+	asset_url = |facts| "https://${facts.host.host}/${facts.repo}/${download_path(facts.host)}/${facts.tag}/${facts.file}"
+
+	## Slice 353c: the opposite of `asset_url`: the parts of a release URL of a host of the table. The host text must be the exact text of the table (R-ID2: a group is compared as text). The tag and the file are one segment each.
+	## `file` can be empty (the URL form of a package with no file prefix). `NoRelease`: another host, another path, `http://`, or an empty owner, repository or tag. No part is checked as a path part (`Ident.safe_part`): the caller does it.
+	release_of : Str -> Try({ host : Host, owner : Str, repo : Str, tag : Str, file : Str }, [NoRelease])
+	release_of = |url| if !url.starts_with("https://") {
+		Err(NoRelease)
+	} else {
+		match url.drop_prefix("https://").split_on("/") {
+			[first, owner, repo, a, b, tag, file] if !owner.is_empty() and !repo.is_empty() and !tag.is_empty() => match table.find_first(|h| h.host == first) {
+				Ok(host) if "${a}/${b}" == download_path(host) => Ok({ host, owner, repo, tag, file })
+				_ => Err(NoRelease)
+			}
+			_ => Err(NoRelease)
+		}
+	}
+
 	## Slice 353b (R-HO12, R-HO15): the host of a URL when it is a host of the table that is not GitHub. `NotForgejo`: GitHub, and a host that is not in the table (also a look-alike: the whole host name is compared).
 	forgejo_of_url : Str -> Try(Host, [NotForgejo])
 	forgejo_of_url = |url| match Host.of_url(url) {
@@ -140,6 +164,12 @@ table = [
 	{ prefix: Ok("pubsolar"), host: "git.pub.solar", kind: Forgejo, api: "https://git.pub.solar/api/v1" },
 	{ prefix: Ok("codefloe"), host: "codefloe.com", kind: Forgejo, api: "https://codefloe.com/api/v1" },
 ]
+
+# Slice 353c: the 2 path parts between the repository and the tag of a release URL (`Host.asset_url`, `Host.release_of`).
+download_path : Host -> Str
+download_path = |host| match host.kind {
+	Github | Forgejo => "releases/download"
+}
 
 # The middle of the text of `refused_text`, between the name and the form to write.
 write_text : Str

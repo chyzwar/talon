@@ -31,11 +31,4 @@ exit 0
 == install --no-check --dry-run --file u1/main.roc codeberg.org/acme/parser
 exit 2
 == install --no-check --dry-run --registry direct --file u1/main.roc codeberg:acme/parser
-parser: codeberg:acme/parser 1.0.0 is in the header
-Run tln update parser to move it.
-check: skipped
-$PROJECT/u1/main.roc
-  ~ json: acme/json 2.0.0 -> 2.1.0
-resolved at 2026-10-15T12:00:00Z, 0 probes
-dry run: nothing was written
-exit 0
+exit 2

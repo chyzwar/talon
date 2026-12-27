@@ -1,0 +1,2 @@
+warning: the default registry https://registry.roc-talon.org does not answer (could not resolve host: registry.roc-talon.org): this run uses GitHub (direct)
+tln: error[usage]: 'codeberg:acme/csv' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.

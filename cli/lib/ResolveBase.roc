@@ -238,6 +238,13 @@ ResolveBase :: [].{
 		Download({ scope: Project(hashes), exclude: loaded.intent.resolution.min_release_age_exclude, toml, downloads: ResolveBase.ladder_downloads_in(request, loaded) })
 	}
 
+	## Slice 353c (R-HO4): a run with `direct` that did not start with a registry (after `InstallFlow.setting_of`): the hosts of the host table that are not GitHub have an index. False for a registry (also `--offline`), for `init` with a registry (`Compilers`) and after a fall back (`Fell`).
+	is_direct : ResolveBase.Request -> Bool
+	is_direct = |request| match (request.registry, request.index) {
+		(Off, Direct) => Bool.True
+		_ => Bool.False
+	}
+
 	## Slice 225 (R-RG9, R-DI14): the request of a run that fell back to `direct` (`fell` `Ok`): no registry, the index of `direct`. Else the request as it is. The one place that makes it (`PickFlow`, `OutdatedFlow`).
 	routed : ResolveBase.Request, Try(Fallback.Fell, [None]) -> ResolveBase.Request
 	routed = |request, fell| match fell {

@@ -1,0 +1,2 @@
+upgrade text --no-check --dry-run --file u1/main.roc
+upgrade text csv far --no-check --file u1/main.roc

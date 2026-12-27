@@ -1,5 +1,7 @@
 import records.Closure as Wire
 import Github
+import Host
+import HostApi
 import Ident
 import Matrix
 import OracleBase
@@ -18,6 +20,16 @@ PairOrder :: [].{
 		[],
 		|found, pair| match Github.hint_ref(pair.id) {
 			Ok(ref) => if (found.any(|a| a.id == pair.id)) found else found.append({ id: pair.id, owner: ref.owner, repo: ref.repo, tag: ref.tag })
+			Err(NoRef) => found
+		},
+	)
+
+	## Slice 353c (R-DI8): `asks` for the release URLs of the Forgejo hosts of the host table (`HostApi.hint_ref`): each URL once, in the order of the pairs. `PickLoop.hints!` calls `HostApi.hint!` for each one, after the asks of GitHub.
+	host_asks : List(OracleBase.Pair) -> List({ id : Str, host : Host, owner : Str, repo : Str, tag : Str })
+	host_asks = |pairs| pairs.fold(
+		[],
+		|found, pair| match HostApi.hint_ref(pair.id) {
+			Ok(ref) => if (found.any(|a| a.id == pair.id)) found else found.append({ id: pair.id, host: ref.host, owner: ref.owner, repo: ref.repo, tag: ref.tag })
 			Err(NoRef) => found
 		},
 	)

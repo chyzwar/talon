@@ -94,8 +94,10 @@ Resolve :: [].{
 	picks! = |fx, request| {
 		loaded = ResolveLoad.load!(fx, request)?
 		built = Vars.build({ members: loaded.members, priority: loaded.intent.resolution.priority })?
-		items = Vars.picker(built.vars).keep_oks(
-			|alias| match built.vars.find_first(|v| v.uses.any(|u| u.alias == alias)) {
+		# Slice 353c (R-HO4, R-SP14): in a run with `direct` the entries of the other hosts of the host table have an index.
+		vars = if (ResolveBase.is_direct(InstallFlow.setting_of(request, loaded)?)) Vars.in_direct(built.vars) else built.vars
+		items = Vars.picker(vars).keep_oks(
+			|alias| match vars.find_first(|v| v.uses.any(|u| u.alias == alias)) {
 				Ok(v) => match v.uses.find_first(|u| u.alias == alias) {
 					Ok(u) => Ok({ alias, name: v.name ?? v.group.form, version: u.version })
 					Err(_) => Err(NoUse)

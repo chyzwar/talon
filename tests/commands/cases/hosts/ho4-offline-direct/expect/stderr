@@ -1,0 +1,3 @@
+index: cached at 2026-10-15T10:26:40Z
+index: cached at 2026-10-15T10:26:40Z
+tln: error[network]: the index of codeberg:acme/yaml has no cached page and --offline is set. Run the command without --offline.

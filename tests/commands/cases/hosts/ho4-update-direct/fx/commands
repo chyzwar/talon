@@ -1,0 +1,6 @@
+update text --no-check --dry-run --file u1/main.roc
+update text@^2 --no-check --dry-run --file u1/main.roc
+update --no-check --dry-run --json --quiet --file u1/main.roc
+update --no-check --file u1/main.roc
+update far --no-check --file u1/main.roc
+update --no-check --file u2/main.roc

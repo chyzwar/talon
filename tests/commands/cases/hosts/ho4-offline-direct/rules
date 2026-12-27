@@ -1,0 +1,2 @@
+R-DI12 R-HO4 R-HO14 (slice 353c): `--offline` with `direct`: the kept page of codeberg.org is used at any age, with 1 line `index: cached at <time>`, no request, and no read of the wait file (the host waits here, and it does not matter). The git.pub.solar entry has no kept page: it stays, as a GitHub entry with no page does.
+`add` of a name with no kept page: exit 15.

@@ -1,0 +1,18 @@
+== update --offline --no-check --dry-run --file u1/main.roc
+fixed: example.org has no index without a registry
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ text: codeberg:acme/text 1.0.0 -> 1.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== outdated --offline --file u1/main.roc
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  fixed: example.org has no index without a registry
+exit 0
+== add codeberg:acme/yaml --offline --no-check --file u1/main.roc
+exit 15

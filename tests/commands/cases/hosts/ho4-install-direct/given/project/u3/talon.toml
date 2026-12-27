@@ -1,0 +1,2 @@
+[dependencies]
+gone = "codeberg:acme/gone@^1"

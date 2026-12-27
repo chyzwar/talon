@@ -1,0 +1,1 @@
+R-HO16 R-HO14 R-HO4 (slice 353c): a web page in place of the release list. Run 1: exit 15, only the wait file is written, no page goes in the cache. Run 2: no request (the wait), `--json`. Run 3: another host answers JSON that is no list: exit 15 with the text for a bad page and the name with its prefix.

@@ -355,12 +355,43 @@ Github :: [].{
 	##
 	## `roots` has the index dir. `offline` is `--offline` (R-DI12).
 	hint! : Fx, { net : Net.Settings, roots : Roots, owner : Str, repo : Str, tag : Str, offline : Bool } => Try(Try(Str, [NoHint]), Fail)
-	hint! = |fx, facts| match Github.hint_file({ roots: facts.roots, owner: facts.owner, repo: facts.repo, tag: facts.tag }) {
+	hint! = |fx, facts| Github.hint_with!(
+		fx,
+		{
+			who: "GitHub",
+			file: Github.hint_file({ roots: facts.roots, owner: facts.owner, repo: facts.repo, tag: facts.tag }),
+			url: Github.hint_url({ raw: facts.net.raw, owner: facts.owner, repo: facts.repo, tag: facts.tag }),
+			offline: facts.offline,
+		},
+		|url| fx.http_get!({ url, headers: Net.headers({ token: Err(None), etag: Err(None) }) }).map_err(|why| Github.network_failure({ url, why })),
+	)
+
+	## Slice 353c: the steps of `hint!` for any host. `ask!` is the request of step 3 with its failures (`HostApi.hint!` has another one). `who` is the host in the text of a status that is not kept (`answered`).
+	hint_with! : Fx, { who : Str, file : Try(Str, [BadPart]), url : Str, offline : Bool }, (Str => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)) => Try(Try(Str, [NoHint]), Fail)
+	hint_with! = |fx, facts, ask!| match facts.file {
 		Err(BadPart) => Ok(Err(NoHint))
 		Ok(path) => match fx.read_files!([path]) {
-			[Ok(text)] => Ok(kept_hint(text))
-			_ => if (facts.offline) Ok(Err(NoHint)) else ask_hint!(fx, facts, path)
+			[Ok(text)] => Ok(Github.kept_hint(text))
+			_ if facts.offline => Ok(Err(NoHint))
+			_ => {
+				answer = ask!(facts.url)?
+				content = match Github.hint_keep({ status: answer.status, body: answer.body }) {
+					Ok(text) => text
+					Err(NotKept) => return Err(Github.answered({ who: facts.who, url: facts.url, status: answer.status }))
+				}
+				match fx.write_atomic!([{ path, content }]) {
+					Ok(_) => Ok(Github.kept_hint(content))
+					Err(failed) => Err(Fail.new(Environment, "cannot write ${failed.path}"))
+				}
+			}
 		}
+	}
+
+	## The answer of a cache file: the text is the body of a 200.
+	kept_hint : Str -> Try(Str, [NoHint])
+	kept_hint = |text| match Github.hint({ status: 200, body: text }) {
+		Ok(id) => Ok(id)
+		Err(_) => Err(NoHint)
 	}
 
 	## Slice 269b (RQ9 (a), Q647, B7): the answer of one named tag: `GET <api>/repos/<owner>/<repo>/releases/tags/<tag>`. No cache page, no ETag. The token is that of the list requests (R-RG3: `token_of!`).
@@ -434,31 +465,6 @@ is_list : Str -> Bool
 is_list = |body| match JsonDoc.parse(body) {
 	Ok(Arr(_)) => Bool.True
 	_ => Bool.False
-}
-
-# The answer of a cache file: the text is the body of a 200.
-kept_hint : Str -> Try(Str, [NoHint])
-kept_hint = |text| match Github.hint({ status: 200, body: text }) {
-	Ok(id) => Ok(id)
-	Err(_) => Err(NoHint)
-}
-
-# Steps 3 and 4 of `hint!`: ask once (no token, no ETag: R-DI9), keep a 200 or a 404.
-ask_hint! : Fx, { net : Net.Settings, roots : Roots, owner : Str, repo : Str, tag : Str, offline : Bool }, Str => Try(Try(Str, [NoHint]), Fail)
-ask_hint! = |fx, facts, path| {
-	url = Github.hint_url({ raw: facts.net.raw, owner: facts.owner, repo: facts.repo, tag: facts.tag })
-	answer = match fx.http_get!({ url, headers: Net.headers({ token: Err(None), etag: Err(None) }) }) {
-		Ok(a) => a
-		Err(why) => return Err(Github.network_failure({ url, why }))
-	}
-	content = match Github.hint_keep({ status: answer.status, body: answer.body }) {
-		Ok(text) => text
-		Err(NotKept) => return Err(Github.status_failure({ url, status: answer.status }))
-	}
-	match fx.write_atomic!([{ path, content }]) {
-		Ok(_) => Ok(kept_hint(content))
-		Err(failed) => Err(Fail.new(Environment, "cannot write ${failed.path}"))
-	}
 }
 
 # The URL of one link of a `Link` header, when it is `<url>; rel="next"`.

@@ -1,7 +1,7 @@
 tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
 tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
 tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
-tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
+tln: error[usage]: no repository codeberg:acme/other (or it is private)
 tln: error[usage]: 'foo:acme/other' has the unknown prefix 'foo:'. The prefixes are github:, codeberg:, pubsolar: and codefloe:.
 tln: error[usage]: 'codeberg:lib' is not a package name: use a short name, owner/repo or host/path
 tln: error[usage]: 'codeberg:acme/other' is not on github.com: tln installs tools from github.com only.

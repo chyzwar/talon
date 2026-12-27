@@ -1,0 +1,5 @@
+R-HO4 R-HO5 R-DI2 R-DI3 R-DI4 R-DI5 R-DI11 R-HO12 R-HO13 R-HO15 R-AD2 R-AD22 (slice 353c): `tln add` of packages of Forgejo hosts with `direct`.
+Run 1: 1 request of the release list, 1 download (one at a time, the user agent of tln), and the Codeberg URL is written. The newest release is 2.0.0.
+Run 2: a GitHub name, a git.pub.solar name and a codeberg.org name in one command. The page of codeberg.org is used again with no request (no ETag: 10 minutes). The keys of `talon.toml` have the prefix.
+Run 3: the name is in the header: no request for it. Run 4: a second series with `--as`: the page of the cache, no request.
+Then the stops, all exit 2, and nothing is written to the header: a repository that is not there, a release with no package file, a repository with no release, and a file that is a link to another host (R-HO5, a warning). Last run: a GitHub name is good and the second name is not there: nothing is written.

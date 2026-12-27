@@ -1,0 +1,3 @@
+[dependencies]
+text = "codeberg:acme/text@^1.1"
+csv = "pubsolar:acme/csv@^0.2"

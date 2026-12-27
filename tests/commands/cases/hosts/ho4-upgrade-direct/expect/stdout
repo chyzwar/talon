@@ -1,0 +1,15 @@
+== upgrade text --no-check --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ text: codeberg:acme/text 1.0.0 -> 2.0.0 new series
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== upgrade text csv far --no-check --file u1/main.roc
+fixed: example.org has no index without a registry
+check: skipped
+$PROJECT/u1/main.roc
+  ~ text: codeberg:acme/text 1.0.0 -> 2.0.0 new series
+  ~ csv: pubsolar:acme/csv 0.2.0 -> 0.2.3
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0

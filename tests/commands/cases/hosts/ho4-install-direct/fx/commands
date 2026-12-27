@@ -1,0 +1,5 @@
+install --frozen --no-check --file u1/main.roc
+install --no-check --file u1/main.roc
+install --frozen --no-check --file u1/main.roc
+install --no-check --file u2/main.roc
+install --no-check --file u3/main.roc

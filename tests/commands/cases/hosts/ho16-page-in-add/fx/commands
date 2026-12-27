@@ -1,0 +1,3 @@
+add codeberg:acme/text --no-check --file u1/main.roc
+add codeberg:acme/text --no-check --json --file u1/main.roc
+add pubsolar:acme/csv --no-check --file u1/main.roc

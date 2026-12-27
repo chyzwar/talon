@@ -1,0 +1,1 @@
+R-HO4 R-DI11 R-UP1 R-UP3 R-UP10 R-SP6 R-SP7 (slice 353c): `tln upgrade` with `direct`: the codeberg.org entry goes to the new series 2.0.0, the git.pub.solar entry to 0.2.3, and the example.org entry stays with its `fixed:` line. The names hold the compiler, because `--no-check` does not move it. 1 request for each repository in the free set.

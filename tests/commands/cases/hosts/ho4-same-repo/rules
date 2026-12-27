@@ -1,0 +1,3 @@
+R-HO4 R-DI2 R-HO5 R-HO1 (slice 353c): the same `acme/x` on github.com, codeberg.org and git.pub.solar is 3 packages with 3 release lists. Each host has other versions: github.com 1.2.0; codeberg.org 1.1.0 and 2.0.0; git.pub.solar 1.3.0.
+Runs 1 and 2 (`outdated`, `update`) on a header with the 3 packages: each entry gets the newest version of its own host in its series, and its URL has its own host. Runs 3 and 4: the same with the 2 Forgejo hosts only.
+Each list is read 1 time and is kept in the dir of its host.

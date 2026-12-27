@@ -1,0 +1,3 @@
+update --offline --no-check --dry-run --file u1/main.roc
+outdated --offline --file u1/main.roc
+add codeberg:acme/yaml --offline --no-check --file u1/main.roc

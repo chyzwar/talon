@@ -1,0 +1,25 @@
+== outdated --file u1/main.roc
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  gx       1.0.0    1.2.0   1.2.0               -
+  cx       1.0.0    1.1.0   2.0.0 (new series)  -
+  px       1.0.0    1.3.0   1.3.0               -
+exit 0
+== update --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ gx: acme/x 1.0.0 -> 1.2.0
+  ~ cx: codeberg:acme/x 1.0.0 -> 1.1.0
+  ~ px: pubsolar:acme/x 1.0.0 -> 1.3.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== outdated --json --file u2/main.roc
+{"schema":1,"command":"outdated","ok":true,"data":{"members":[{"file":"$PROJECT/u2/main.roc","packages":[{"alias":"cx","name":"codeberg:acme/x","current":"1.0.0","wanted":"1.1.0","latest":"2.0.0","new_series":true,"nightly_range":{"state":"unread"}},{"alias":"px","name":"pubsolar:acme/x","current":"1.0.0","wanted":"1.3.0","latest":"1.3.0","new_series":false,"nightly_range":{"state":"unread"}}],"fixed":[]}]},"error":null}
+exit 0
+== update --no-check --file u2/main.roc
+check: skipped
+$PROJECT/u2/main.roc
+  ~ cx: codeberg:acme/x 1.0.0 -> 1.1.0
+  ~ px: pubsolar:acme/x 1.0.0 -> 1.3.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0

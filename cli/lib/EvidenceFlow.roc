@@ -8,6 +8,7 @@ import Facts
 import Fail
 import Fx
 import Github
+import HostApi
 import Ident
 import Install
 import Matrix
@@ -215,13 +216,20 @@ pins_of! = |fx, pkgs, hashes| if hashes.is_empty() {
 	)
 }
 
-# Step 5: the cached `.roc-version` of each package that has a GitHub release URL (one `read_files!`, the same path once, none for no path). No request, never (R-DI1).
+# Step 5: the cached `.roc-version` of each package that has a release URL of a host of the host table (one `read_files!`, the same path once, none for no path). No request, never (R-DI1).
 hints_of! : Fx, Roots, List(Active) => List((Str, Try(Str, [None])))
 hints_of! = |fx, roots, active| {
 	refs = active.keep_oks(
-		|a| match Github.hint_ref(a.url) {
-			Ok(found) => Github.hint_file({ roots, owner: found.owner, repo: found.repo, tag: found.tag }).map_ok(|path| (a.hash, path)).map_err(|_| Skip)
-			Err(_) => Err(Skip)
+		|a| {
+			file = match Github.hint_ref(a.url) {
+				Ok(found) => Github.hint_file({ roots, owner: found.owner, repo: found.repo, tag: found.tag })
+				# Slice 353c: the kept file of a Forgejo host.
+				Err(NoRef) => match HostApi.hint_ref(a.url) {
+					Ok(found) => HostApi.hint_file({ roots, host: found.host, owner: found.owner, repo: found.repo, tag: found.tag })
+					Err(NoRef) => Err(BadPart)
+				}
+			}
+			file.map_ok(|path| (a.hash, path)).map_err(|_| Skip)
 		},
 	)
 	paths = unique(refs.map(|(_, path)| path))
@@ -233,10 +241,7 @@ hints_of! = |fx, roots, active| {
 			|(hash, path)| (
 				hash,
 				match reads.find_first(|(p, _)| p == path) {
-					Ok((_, Ok(text))) => match Github.hint({ status: 200, body: text }) {
-						Ok(id) => Ok(id)
-						Err(_) => Err(None)
-					}
+					Ok((_, Ok(text))) => Github.kept_hint(text).map_err(|_| None)
 					_ => Err(None)
 				},
 			),

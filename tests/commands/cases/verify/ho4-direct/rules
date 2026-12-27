@@ -1,0 +1,2 @@
+R-CM11 R-HO4 R-DI11 (slice 353c): `tln verify` with `direct` reads the release lists of codeberg.org and git.pub.solar and ends well; example.org is an anchor with its `fixed:` line. No project file is written.
+Run 1: no check. Run 2: with the probes; the pages of the cache are used, so it sends no list request.

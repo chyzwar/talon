@@ -1,0 +1,9 @@
+add codeberg:acme/text --no-check --file u1/main.roc
+add acme/json pubsolar:acme/csv@^0.2 codeberg:acme/text@^1 --no-check --file u2/main.roc
+add codeberg:acme/text --no-check --json --dry-run --file u1/main.roc
+add codeberg:acme/text@^1 --as old --no-check --file u1/main.roc
+add codeberg:acme/gone --no-check --file u1/main.roc
+add codeberg:acme/docs --no-check --file u1/main.roc
+add codeberg:acme/empty --no-check --file u1/main.roc
+add codeberg:acme/linked --no-check --file u1/main.roc
+add acme/json codeberg:acme/gone --no-check --file u1/main.roc

@@ -1,0 +1,1 @@
+R-RG9 R-HO3 R-HO4 (slice 353c, question Q760-3): GUARD, green before and after the slice. A run that starts with a registry and falls back to `direct` keeps the state of today until slice 353d: the codeberg.org entry is an anchor, no request goes to codeberg.org, and `add` of a codeberg.org name stops with exit 2 before any request.

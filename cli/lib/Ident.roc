@@ -72,11 +72,8 @@ Ident := {
 	## R-ID3: the full name of a URL form `github.com/<owner>/<repo>/releases/download/<tag>/<prefix>`: `owner/repo` with no file prefix, else `owner/repo/<shown prefix>` (slice 279b). The `group` of a registry row (Registry R-AP15) has this form too. `NoName`: another form.
 	## Slice 353a (R-HO1): the same form of another host of the host table has its prefix (`codeberg:owner/repo`). The host text must be the exact text of the table, because a group is compared as text (`same_form`).
 	form_name : Str -> Try(Str, [NoName])
-	form_name = |form| match form.split_on("/") {
-		[first, owner, repo, "releases", "download", tag, prefix] if Ident.safe_part(owner) and Ident.safe_part(repo) and !tag.is_empty() => match Host.of_url("https://${form}") {
-			Ok(got) if got.host.host == first => Ok(Host.name_of({ host: got.host, repo: got.repo, shown: if (prefix.is_empty()) Err(None) else Ok(Ident.shown(prefix)) }))
-			_ => Err(NoName)
-		}
+	form_name = |form| match Host.release_of("https://${form}") {
+		Ok({ host, owner, repo, file, .. }) if Ident.safe_part(owner) and Ident.safe_part(repo) => Ok(Host.name_of({ host, repo: "${owner}/${repo}", shown: if (file.is_empty()) Err(None) else Ok(Ident.shown(file)) }))
 		_ => Err(NoName)
 	}
 

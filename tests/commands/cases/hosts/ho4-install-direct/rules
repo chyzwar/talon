@@ -1,0 +1,2 @@
+R-HO4 R-DI11 R-I8 R-SP19 R-SP20 R-SP21 R-LF1 (slice 353c): `tln install` with `direct`. u1: the codeberg.org entry is outside the range of its key, so it moves; the key `csv` names a git.pub.solar package that no header has, so it is added. `--frozen` before it: exit 14 and no request; after it: exit 0 and no request.
+u2: the header is good: no request to a code host. u3: a key names a repository that is not there: exit 2, nothing is written.

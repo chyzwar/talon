@@ -1,4 +1,5 @@
 import Clock
+import Host
 import Ident
 import JsonDoc
 import Ranges
@@ -28,7 +29,7 @@ Index :: [].{
 	## | --- | --- |
 	## | `tag_name` | The tag (a text) |
 	## | `draft`, `prerelease` | `true` skips the release (R-DI3) |
-	## | `published_at` | `YYYY-MM-DDTHH:MM:SSZ`: the release time (R-DI10). Not read for a skipped release. |
+	## | `published_at` | `YYYY-MM-DDTHH:MM:SS` with `Z` or an offset: the release time (R-DI10). Not read for a skipped release. |
 	## | `assets` | The list of `{ name, size, browser_download_url }`. The other fields of an object are not read. |
 	##
 	## A release is a candidate when:
@@ -41,7 +42,7 @@ Index :: [].{
 	## | 4 | It is not a re-release (R-DI15): no URL of `known` has the same group and the same version with another hash | R-DI15 |
 	##
 	## A page that is not a JSON array of objects, or a release with no text `tag_name`, or a release that passes the test 1 to 3 and has no
-	## `published_at` that `Clock.parse_utc` reads, is `Err(BadPage(n))`, with `n` the 1-based number of the page.
+	## `published_at` that `Clock.parse_offset` reads, is `Err(BadPage(n))`, with `n` the 1-based number of the page.
 	##
 	## Warnings, in the order of the releases (the texts are proposals, R-OUT2):
 	##
@@ -50,8 +51,12 @@ Index :: [].{
 	## | 2 or more package assets of one prefix (P4, slice 279b) | `<owner>/<repo> <tag>: the release has 2 package assets with the prefix <prefix> (<hash>, <hash>). They are not candidates.`, bare: `... with no prefix ...`. Slice 330 (Design Q734 (3), H1): a second line in the same text, `  Give each package asset its own file prefix, for example <name>-<hash>.tar.zst.` The count and the hashes are in the order of the assets. |
 	## | A name that a URL must percent-encode (P7, slice 279b, Q279-9) | `<owner>/<repo> <tag>: the asset <name> has a character that a URL must percent-encode. It is not a package asset.` |
 	## | Re-release | `<owner>/<repo> <tag>: the release has the hash <new>, but Talon knows <known URL> with the hash <old>. It is not a candidate.` |
-	candidates : { owner : Str, repo : Str, pages : List(Str), known : List(Str) } -> Try({ list : List(Candidate), warnings : List(Str) }, [BadPage(U64)])
-	candidates = |facts| read_pages({ owner: facts.owner, repo: facts.repo, known: facts.known, derived: Err(None) }, facts.pages)
+	##
+	## Slice 353c (R-HO4, R-HO5, R-DI5, R-DI10): `host` is the host of the repository; absent: `Host.github`. The URL of a candidate is `Host.asset_url`. The name in a warning is that of `Host.name_of`. A time is read with `Clock.parse_offset`.
+	## On a Forgejo host a package asset is a link, and no candidate, when its `type` is there and is not `attachment`, or when its `browser_download_url` is not on that host and in that repository (no letter case of the owner and the repository). One warning for each, before the others of its release:
+	## `<name> <tag>: the asset <file> is a link to another place. It is not a package asset.`
+	candidates : { owner : Str, repo : Str, pages : List(Str), known : List(Str), host ?: Host } -> Try({ list : List(Candidate), warnings : List(Str) }, [BadPage(U64)])
+	candidates = |facts| read_pages({ host: facts.?host ?? Host.github, owner: facts.owner, repo: facts.repo, known: facts.known, derived: Err(None) }, facts.pages)
 
 	## Slice 314c2a (N16, docs/slices/314c2-tln.md): the candidates of the tool `name` from the pages of the GitHub list (`tln tool install`, `tool update`, the `[tools]` step, `add --tool`, `direct`). These have no kind.
 	## For a name `owner/repo/<shown>` where `<shown>` is the derived name (`AppName.of_repo`): in each release, the files with a real prefix whose shown name is `<shown>` are the candidates, as `candidates` gives them. When the release has none, the bare files (1 or 2) are candidates,
@@ -60,7 +65,7 @@ Index :: [].{
 	tool_candidates : { owner : Str, repo : Str, pages : List(Str), known : List(Str), name : Str } -> Try({ list : List(Candidate), warnings : List(Str) }, [BadPage(U64)])
 	tool_candidates = |facts| {
 		derived = if (Ident.app_name("${facts.owner}/${facts.repo}") == Ok(facts.name)) Ok(facts.name) else Err(None)
-		read_pages({ owner: facts.owner, repo: facts.repo, known: facts.known, derived }, facts.pages).map_ok(|found| { ..found, list: Index.of_name(found.list, facts.name) })
+		read_pages({ host: Host.github, owner: facts.owner, repo: facts.repo, known: facts.known, derived }, facts.pages).map_ok(|found| { ..found, list: Index.of_name(found.list, facts.name) })
 	}
 
 	## Slice 318 (docs/slices/318-unknown-repo-app.md, rule UR1 to UR4; a PROPOSAL, for the review of the human): the candidates that `tln tool install` and `tln x` SEND to the registry for a repository that it does not know (R-AD35 step 3). `FullName.read_real!` calls it in place of `candidates` for a tool command.
@@ -81,7 +86,7 @@ Index :: [].{
 			Ok(shown) if facts.name == "${facts.owner}/${facts.repo}" or facts.name == shown => Ok(shown)
 			_ => Err(None)
 		}
-		read_pages({ owner: facts.owner, repo: facts.repo, known: facts.known, derived }, facts.pages).map_ok(|found| { ..found, list: Index.of_name(found.list, facts.name) })
+		read_pages({ host: Host.github, owner: facts.owner, repo: facts.repo, known: facts.known, derived }, facts.pages).map_ok(|found| { ..found, list: Index.of_name(found.list, facts.name) })
 	}
 
 	## Slice 221 (R-PUB2, R-DI4): the package assets of one release object (the pairs of its JSON object): the assets named `<prefix><hash>.tar.zst` (slice 279b), in the order of the assets. `hash` has no prefix. `tln publish` reads one release, not a page.
@@ -212,6 +217,13 @@ Index :: [].{
 		if (host == "github.com") Indexed else Fixed(host)
 	}
 
+	## Slice 353c (R-HO4, R-DI11): `host_kind` in a run with `direct`: a host of the host table that is not GitHub has an index too (its own API), so it is `Indexed`. The host text must be the exact text of the table. A host that is not in the table stays `Fixed`.
+	direct_kind : Str -> [Indexed, Fixed(Str)]
+	direct_kind = |url| match (Index.host_kind(url), Host.of_url(url)) {
+		(Fixed(text), Ok({ host, .. })) if host.host == text => Indexed
+		(kind, _) => kind
+	}
+
 	## The text that `tln update`, `tln upgrade` and `tln outdated` print for a `Fixed` host (R-DI11, the text of the design):
 	## `fixed: <host> has no index without a registry`.
 	fixed_line : Str -> Str
@@ -251,7 +263,7 @@ entry_of = |facts, newest, same| match newest {
 }
 
 # `derived` is the derived name of the repository when the read is for that tool (slice 314c2a, N16), else `Err(None)`.
-Ctx : { owner : Str, repo : Str, known : List(Str), derived : Try(Str, [None]) }
+Ctx : { host : Host, owner : Str, repo : Str, known : List(Str), derived : Try(Str, [None]) }
 
 Found : { list : List(Index.Candidate), warnings : List(Str) }
 
@@ -286,14 +298,18 @@ read_release = |ctx, found, doc| match doc {
 }
 
 read_assets : Ctx, Found, List((Str, JsonDoc)), Str -> Try(Found, [Bad])
-read_assets = |ctx, found, pairs, tag| {
-	name = "${ctx.owner}/${ctx.repo} ${tag}"
-	base = "https://github.com/${ctx.owner}/${ctx.repo}/releases/download/${tag}"
+read_assets = |ctx, found, all_pairs, tag| {
+	repo = "${ctx.owner}/${ctx.repo}"
+	name = "${Host.name_of({ host: ctx.host, repo, shown: Err(None) })} ${tag}"
+	url_of = |file| Host.asset_url({ host: ctx.host, repo, tag, file })
+	# Slice 353c (R-HO5): the links go out first, so a link does not count as a second asset of a prefix.
+	(pairs, links) = without_links(ctx, all_pairs)
+	linked = links.map(|file| "${name}: the asset ${file} is a link to another place. It is not a package asset.")
 	# Slice 329b (Design Q735 V3, V6, R-DI4): the prefix of an asset is its stable prefix (`Ident.of_url`, `VersionPrefix.strip` with the version of the release). An asset whose URL is no release URL keeps its raw prefix (it gives no candidate).
-	assets = package_assets(pairs).map(|a| { ..a, prefix: Ident.of_url("${base}/${a.name}").map_ok(|i| i.prefix) ?? a.prefix })
+	assets = package_assets(pairs).map(|a| { ..a, prefix: Ident.of_url(url_of(a.name)).map_ok(|i| i.prefix) ?? a.prefix })
 	# Q279-9 (P7): a name that a URL must percent-encode.
 	encoded = asset_names(pairs).keep_if(|n| asset_kind(n) == Encode).map(|n| "${name}: the asset ${n} has a character that a URL must percent-encode. It is not a package asset.")
-	start = { ..found, warnings: found.warnings.concat(encoded) }
+	start = { ..found, warnings: found.warnings.concat(linked).concat(encoded) }
 	# R-DI4 (slice 279b): one candidate for each prefix with exactly one asset, in the order of the first asset of each prefix.
 	prefixes = assets.fold([], |seen, a| if (seen.contains(a.prefix)) seen else seen.append(a.prefix))
 	# N16: the read is for the app that the repository names, and no file of this release has its real prefix: the bare files can be that app.
@@ -307,7 +323,7 @@ read_assets = |ctx, found, pairs, tag| {
 			same = assets.keep_if(|a| a.prefix == prefix)
 			as_app = bare_app and prefix.is_empty()
 			if same.len() == 1 or (as_app and same.len() == 2) {
-				same.fold_try(acc, |found_now, one| read_asset({ known: ctx.known, name, base, tag, as_app }, pairs, found_now, one))
+				same.fold_try(acc, |found_now, one| read_asset({ known: ctx.known, name, url: url_of(one.name), tag, as_app }, pairs, found_now, one))
 			} else {
 				hashes = Str.join_with(same.map(|a| a.hash), ", ")
 				which = if (prefix.is_empty()) "with no prefix" else "with the prefix ${prefix}"
@@ -318,15 +334,15 @@ read_assets = |ctx, found, pairs, tag| {
 }
 
 # One package asset that can be a candidate: it is added to the list, or it gives the warning of a re-release. `as_app`: a bare file that is read as the app of the repository (`Ident.app_of_url`, N16).
-read_asset : { known : List(Str), name : Str, base : Str, tag : Str, as_app : Bool }, List((Str, JsonDoc)), Found, { name : Str, prefix : Str, hash : Str, size : U64 } -> Try(Found, [Bad])
+read_asset : { known : List(Str), name : Str, url : Str, tag : Str, as_app : Bool }, List((Str, JsonDoc)), Found, { name : Str, prefix : Str, hash : Str, size : U64 } -> Try(Found, [Bad])
 read_asset = |rel, pairs, acc, one| {
-	url = "${rel.base}/${one.name}"
+	url = rel.url
 	identity = if (rel.as_app) Ident.app_of_url(url).map_err(|_| Foreign) else Ident.of_url(url)
 	match identity {
 		Err(Foreign) => Ok(acc)
 		Ok(ident) => {
 			published_at = match field(pairs, "published_at") {
-				Ok(Text(t)) => Clock.parse_utc(t).map_err(|BadTime| Bad)?
+				Ok(Text(t)) => Clock.parse_offset(t).map_err(|BadTime| Bad)?
 				_ => return Err(Bad)
 			}
 			match re_release(rel.known, ident) {
@@ -335,6 +351,37 @@ read_asset = |rel, pairs, acc, one| {
 			}
 		}
 	}
+}
+
+# Slice 353c (R-HO5): the pairs of a release with no link in `assets`, and the names of the links that have the name of a package asset, in order. GitHub has no links.
+without_links : Ctx, List((Str, JsonDoc)) -> (List((Str, JsonDoc)), List(Str))
+without_links = |ctx, pairs| match (ctx.host.kind, field(pairs, "assets")) {
+	(Forgejo, Ok(Arr(items))) => {
+		links = items.keep_if(|item| is_link(ctx, item))
+		kept = pairs.map(|(key, value)| if (key == "assets") (key, Arr(items.drop_if(|item| is_link(ctx, item)))) else (key, value))
+		(kept, package_assets([("assets", Arr(links))]).map(|a| a.name))
+	}
+	_ => (pairs, [])
+}
+
+# Slice 353c (R-HO5): a `type` that is not `attachment`, or a `browser_download_url` that is not on the host and in the repository of the list. An absent field says nothing.
+is_link : Ctx, JsonDoc -> Bool
+is_link = |ctx, item| match item {
+	Obj(asset) => {
+		other_type = match field(asset, "type") {
+			Ok(Text(kind)) => kind != "attachment"
+			_ => Bool.False
+		}
+		other_place = match field(asset, "browser_download_url") {
+			Ok(Text(url)) => match Host.of_url(url) {
+				Ok(got) => got.host.host != ctx.host.host or !got.repo.caseless_ascii_equals("${ctx.owner}/${ctx.repo}")
+				Err(NoHost) => Bool.True
+			}
+			_ => Bool.False
+		}
+		other_type or other_place
+	}
+	_ => Bool.False
 }
 
 field : List((Str, JsonDoc)), Str -> Try(JsonDoc, [NotFound])

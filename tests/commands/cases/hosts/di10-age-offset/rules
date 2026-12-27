@@ -1,0 +1,2 @@
+R-DI10 R-C7 R-C12 R-C15 R-DT4 (slice 353c): release times with an offset. The limit of 7 days is 2026-10-08T12:00:00Z. text 1.1.0 is from `13:00:00+02:00` (11:00Z): old enough. csv 0.2.3 is from `11:00:00-02:00` (13:00Z): too young. A reader that ignores the offset gives the opposite for both.
+Run 1: only text moves. Run 2: the pattern `pubsolar:acme/*` lets csv move too. Run 3: `acme/*` is a pattern of GitHub: as run 1. Run 4: `--snapshot` with that time and no age limit: as run 1.

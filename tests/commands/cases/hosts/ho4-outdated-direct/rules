@@ -1,0 +1,1 @@
+R-HO4 R-DI11 R-CM6 R-J3 R-HO13 (slice 353c): `tln outdated` with `direct`: the rows of the codeberg.org and git.pub.solar entries, and the `fixed:` line only for example.org. `--json` has the names with their prefix. 1 request for each repository; the second run uses the pages of the cache.

@@ -1,0 +1,9 @@
+text: codeberg:acme/text 2.0.0 is in the header
+Run tln update text to move it.
+dry run: nothing was written
+tln: error[usage]: no repository codeberg:acme/gone (or it is private)
+tln: error[usage]: no release of codeberg:acme/docs matches 'latest'.
+tln: error[usage]: no release of codeberg:acme/empty matches 'latest'.
+warning: codeberg:acme/linked 1.0.0: the asset u2J5ZhgwXSYn55Ac7xti1xFYVGz78yhBDqfZY2ZtFR6.tar.zst is a link to another place. It is not a package asset.
+tln: error[usage]: no release of codeberg:acme/linked matches 'latest'.
+tln: error[usage]: no repository codeberg:acme/gone (or it is private)

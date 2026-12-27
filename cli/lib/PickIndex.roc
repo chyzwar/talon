@@ -8,6 +8,7 @@ import Fx
 import Github
 import Help
 import Host
+import HostApi
 import Ident
 import Index
 import PickLoop
@@ -20,7 +21,7 @@ import semver.Semver
 PickIndex :: [].{
 
 	# The pages of each repo that a free variable or a want needs (R-SP1: a held variable needs no index call), as candidates (R-DI3 to R-DI5).
-	# Slice 206 (R-DI14, R-IX6): the index of the run (`request.index`). `Direct`: the GitHub pages. `Answer`: the release rows of the closure answer (`ClosureIndex.candidates`), with no call.
+	# Slice 206 (R-DI14, R-IX6): the index of the run (`request.index`). `Direct`: the pages of the host of the name (`repo_of`). `Answer`: the release rows of the closure answer (`ClosureIndex.candidates`), with no call.
 	# Slice 206d (Design Q461): with `Answer`, the registry's release of a `Label` value (a `known` URL with the same group form and version and another hash) is no candidate (`ClosureIndex.drop_labels`).
 	# `Offline(origin)`: the kept copies of the registry reads (`ClosureIndex.offline!`) for the group forms of the `known` URLs of the name. In both offline forms one line `index: cached at <oldest>` (R-DI12).
 	index! : Fx, ResolveBase.Request, List(Str), List(Str) => Try(List(ResolveBase.Candidates), Fail)
@@ -57,7 +58,7 @@ PickIndex :: [].{
 		var $repos = []
 		var $found = no_candidates
 		var $oldest = Err(None)
-		# Slice 279b (R-ID3, Q279-5): `owner/repo` and `owner/repo/<shown>` read one release list. Each repo is read once in a run.
+		# Slice 279b (R-ID3, Q279-5): `owner/repo` and `owner/repo/<shown>` read one release list. Each repo of each host is read once in a run.
 		var $lists = no_lists
 		for name in names {
 			match request.index {
@@ -75,23 +76,28 @@ PickIndex :: [].{
 					$found = $found.append({ name, list: got.list, missing: got.missing, missing_forms: got.missing_forms, pages: [], rows: got.rows })
 				}
 				Direct => {
-					(owner, repo) = match Ident.github_repo(name) {
-						Ok(r) => (r.owner, r.repo)
-						Err(NotGithub) if Host.other_host(name) => return Err(FullName.not_on_github(name))
-						Err(NotGithub) => return Err(Fail.new(Usage, "'${name}' is not on github.com: an index of other hosts needs a registry (--registry)"))
+					# Slice 353c (R-HO4): the other hosts of the host table have an index only in a run with `direct`.
+					(host, owner, repo) = match repo_of(name) {
+						Ok(r) if r.host.kind == Github or ResolveBase.is_direct(request) => (r.host, r.owner, r.repo)
+						Ok(_) => return Err(FullName.not_on_github(name))
+						Err(NoRepo) => return Err(Fail.new(Usage, "'${name}' is not on github.com: an index of other hosts needs a registry (--registry)"))
 					}
-					key = "${owner}/${repo}"
+					key = Host.name_of({ host, repo: "${owner}/${repo}", shown: Err(None) })
 					read = match $lists.find_first(|l| l.key == key) {
 						Ok(l) => l
 						Err(_) => {
-							fetched = Github.releases!(fx, { net: request.net, roots: request.roots, owner, repo, now: request.?real ?? request.now, offline: request.offline })?
+							real = request.?real ?? request.now
+							fetched = match host.kind {
+								Github => Github.releases!(fx, { net: request.net, roots: request.roots, owner, repo, now: real, offline: request.offline })?
+								Forgejo => HostApi.releases!(fx, { host, roots: request.roots, owner, repo, now: real, offline: request.offline })?
+							}
 							match fetched.source {
 								Cached(t) => {
 									$oldest = older($oldest, t)
 								}
 								_ => {}
 							}
-							match Index.candidates({ owner, repo, pages: fetched.pages, known }) {
+							match Index.candidates({ host, owner, repo, pages: fetched.pages, known }) {
 								Ok({ list, warnings }) => {
 									for w in warnings {
 										fx.err!("warning: ${w}\n")
@@ -341,6 +347,16 @@ no_candidates = []
 
 no_lists : List({ key : Str, list : List(Index.Candidate), missing : Bool, pages : List(Str) })
 no_lists = []
+
+# Slice 353c (R-HO4): the host, the owner and the repository of a name of a host of the host table. `NoRepo`: any other text.
+repo_of : Str -> Try({ host : Host, owner : Str, repo : Str }, [NoRepo])
+repo_of = |name| match Host.of_name(name) {
+	Ok(got) => match got.repo.split_on("/") {
+		[owner, repo] => Ok({ host: got.host, owner, repo })
+		_ => Err(NoRepo)
+	}
+	Err(_) => Err(NoRepo)
+}
 
 # The smaller of 2 copy times (R-DI12: the line names the oldest copy).
 older : Try(U64, [None]), U64 -> Try(U64, [None])

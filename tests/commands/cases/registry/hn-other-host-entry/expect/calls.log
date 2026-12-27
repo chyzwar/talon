@@ -53,9 +53,11 @@ programs gh
 http_get https://api.github.com/repos/acme/json/releases?per_page=100
   User-Agent: tln/<tln-version>
 write_atomic $HOME/.cache/roc/talon/index/github/acme/json/1.json $HOME/.cache/roc/talon/index/github/acme/json/1.meta
-random
-list_dirs $HOME/.cache/roc/packages
-read_files $HOME/.cache/roc/packages/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq/main.roc $HOME/.cache/roc/packages/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc/main.roc $HOME/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/parser
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/parser/releases?limit=50
+  User-Agent: tln/<tln-version>
 args
 env_all
 tty

@@ -1,0 +1,4 @@
+R-HO4 R-DI1 R-DI11 R-SP2 R-SP3 R-SP5 R-HO12 R-J3 (slice 353c): `tln update` with `direct` on a header with 2 GitHub entries, a codeberg.org entry, a git.pub.solar entry (tag `v0.2.0`) and an entry of example.org, which is in no table and stays an anchor with its `fixed:` line.
+Run 1: only `text` is free: 1 request, to codeberg.org. Run 2: another series (the page of the cache). Run 3: `--json`: the names have their prefix. Run 4: each entry moves in its series; `far` stays.
+json 2.1.0 (GitHub) has a dependency on `https://codeberg.org/acme/deep/...`: the archive is read, and no release list of `acme/deep` (R-DI1: no request for a transitive package).
+Run 5: the named anchor stays. Run 6: the range of a key of `talon.toml` for a Codeberg entry, and a GitHub anchor with `=`.

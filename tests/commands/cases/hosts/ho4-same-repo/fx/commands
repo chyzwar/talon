@@ -1,0 +1,4 @@
+outdated --file u1/main.roc
+update --no-check --file u1/main.roc
+outdated --json --file u2/main.roc
+update --no-check --file u2/main.roc

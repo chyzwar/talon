@@ -7,12 +7,7 @@ resolved at log:50, 0 probes
 dry run: nothing was written
 exit 0
 == install --no-check --dry-run --registry direct --file u1/main.roc
-check: skipped
-$PROJECT/u1/main.roc
-  ~ json: acme/json 2.0.0 -> 2.1.0
-resolved at 2026-10-15T12:00:00Z, 0 probes
-dry run: nothing was written
-exit 0
+exit 2
 == update --no-check --dry-run --file u1/main.roc
 parser: fixed: not in the registry index
 note: platform changes: acme/pfx 0.1.0 -> acme/pfx 0.1.1

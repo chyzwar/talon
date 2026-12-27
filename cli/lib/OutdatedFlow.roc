@@ -96,7 +96,9 @@ flow! = |fx, args| {
 	loaded = ResolveLoad.load!(fx, asked)?
 	set = { ..InstallFlow.setting_of(asked, loaded)?, selected: Fetch.selected({ held: "", default: loaded.config.default_roc ?? "" }), none: ResolveBase.no_rank(asked, loaded) }
 	# R-WS7: one `Vars.build` over all members, as `ResolveLoad.prepared!`, so a key of one member limits the group for every member.
-	built = Vars.build({ members: loaded.members, priority: loaded.intent.resolution.priority })?
+	all = Vars.build({ members: loaded.members, priority: loaded.intent.resolution.priority })?
+	# Slice 353c (R-HO4): in a run with `direct` the entries of the other hosts of the host table have an index.
+	built = if (ResolveBase.is_direct(set)) { ..all, vars: Vars.in_direct(all.vars) } else all
 	settings = ResolveBase.settings_of(set, loaded)
 	current = start.project.file ?? ""
 	named = loaded.members.keep_if(|m| m.file == current)

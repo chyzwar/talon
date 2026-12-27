@@ -1,0 +1,11 @@
+== outdated --file u1/main.roc
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  csv      0.2.0    0.2.3   0.2.3               -
+  fixed: example.org has no index without a registry
+exit 0
+== outdated --json --file u1/main.roc
+{"schema":1,"command":"outdated","ok":true,"data":{"members":[{"file":"$PROJECT/u1/main.roc","packages":[{"alias":"json","name":"github:acme/json","current":"2.0.0","wanted":"2.1.0","latest":"2.1.0","new_series":false,"nightly_range":{"state":"unread"}},{"alias":"text","name":"codeberg:acme/text","current":"1.0.0","wanted":"1.1.0","latest":"2.0.0","new_series":true,"nightly_range":{"state":"unread"}},{"alias":"csv","name":"pubsolar:acme/csv","current":"0.2.0","wanted":"0.2.3","latest":"0.2.3","new_series":false,"nightly_range":{"state":"unread"}}],"fixed":["example.org"]}]},"error":null}
+exit 0

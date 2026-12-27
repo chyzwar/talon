@@ -40,6 +40,11 @@ unlock $HOME/.cache/roc/talon/projects.json
 path_roc
 read_files $HOME/.cache/roc/talon/path-roc.json
 read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/other
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/other/releases?limit=50
+  User-Agent: tln/<tln-version>
 args
 args
 args

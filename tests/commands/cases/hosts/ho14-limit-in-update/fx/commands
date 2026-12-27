@@ -1,0 +1,4 @@
+update --no-check --file u1/main.roc
+update --no-check --file u1/main.roc
+update csv --no-check --file u1/main.roc
+update text --no-check --file u1/main.roc

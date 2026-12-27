@@ -1,0 +1,2 @@
+[patch]
+text = { path = "./.talon/patches/text/main.roc", base = "24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL" }

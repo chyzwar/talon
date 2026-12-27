@@ -1,0 +1,2 @@
+R-HO14 R-HO4 R-DI13 R-LF4 (slice 353c): a 429 in the middle of a command. Run 1: the page of `text` is read and kept, then the list of `flow` answers 429: exit 15, the wait file of codeberg.org is written, no request to git.pub.solar follows, and the header does not change.
+Run 2: the page of `text` is in the cache, and `flow` gets no request: the same text with the same time. Run 3: git.pub.solar does not wait: `csv` moves. Run 4: `text` moves from the page of the cache while codeberg.org waits: no request.

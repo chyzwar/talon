@@ -222,6 +222,15 @@ Vars :: [].{
 		)
 	}
 
+	## Slice 353c (R-HO4, R-DI11): the variables of a run with `direct` and no registry (`ResolveBase.is_direct`): `host` is `Index.direct_kind` of the first use. With a registry no caller uses it, so an entry of a Forgejo host stays `Fixed` (until slice 353d).
+	in_direct : List(Var) -> List(Var)
+	in_direct = |vars| vars.map(
+		|v| match v.uses.first() {
+			Ok(use) => { ..v, host: Index.direct_kind(use.url) }
+			Err(_) => v
+		},
+	)
+
 	## The names that the picker of `tln update -i` lists (R-SP14, prompt R-NI2): the first alias of each variable that `Update` with no names frees, in the order of `vars`. The nightly
 	## is not in the list (R-RP1).
 	picker : List(Var) -> List(Str)

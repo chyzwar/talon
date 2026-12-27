@@ -79,7 +79,10 @@ PickFlow :: [].{
 
 	## Slice 039: `free` are the values of the compiler slot (`NightlyFlow.Plan.free`). Slice 039b: `optional` are the optional compilers (`NightlyFlow.Plan.optional`). Slice 039c: `newest` is N (`NightlyFlow.Plan.newest`).
 	prepare! : Fx, ResolveBase.Request, Loaded, { vars : List(Vars.Var), wants : List(Vars.Want) }, Settings, Try(U64, [None]), Try(Str, [None]), Try(List(Str), [Held]), Try(Str, [NoneKnown]), { ids : List(Str), sizes : List({ id : Str, size : U64 }) } => Try(PickFlow.Ready, Fail)
-	prepare! = |fx, asked_request, loaded, built, settings, snapshot, held, free, newest, optional| {
+	prepare! = |fx, asked_request, loaded, given, settings, snapshot, held, free, newest, optional| {
+		# Slice 353c (R-HO4): in a run with `direct` the entries of the other hosts of the host table have an index. After a fall back they stay anchors.
+		direct = ResolveBase.is_direct(asked_request)
+		built = if (direct) { ..given, vars: Vars.in_direct(given.vars) } else given
 		# Slice 352 (CLI R-AD34, Design R-I8, Q753): the short keys of `talon.toml` go in the one `?short=` request of the names. A want of the member with the key of a new name is not sent: slice 351 takes it out (`Vars.wants_of_add` row 1).
 		current = asked_request.project.file ?? ""
 		added = PickAsk.add_keys(asked_request, loaded)
@@ -134,8 +137,8 @@ PickFlow :: [].{
 		# Slice 352 (CLI R-AD40): the full name of each short key with one match that stays a want, written with the other keys.
 		asked = { ..asked_fresh, keys: Vars.full_name_writes(built.wants, got.matches).keep_if(|k| wants.any(|w| w.key == k.key and w.from.starts_with("${k.path}:"))) }
 		stale = live_wants!(fx, request, wants)?
-		# Slice 353a (R-HO3, R-RG4): a new name or a live want of another host stops before the first request: its name goes to no registry and not to GitHub.
-		match asked.fresh.map(|f| f.name).concat(stale.live.keep_oks(|w| w.name.map_err(|_| None))).find_first(Host.other_host) {
+		# Slice 353a (R-HO3, R-RG4): a new name or a live want of another host stops before the first request: its name goes to no registry and not to GitHub. Slice 353c (R-HO4): with `direct` its host is asked.
+		match if (direct) Err(NotFound) else asked.fresh.map(|f| f.name).concat(stale.live.keep_oks(|w| w.name.map_err(|_| None))).find_first(Host.other_host) {
 			Ok(name) => return Err(FullName.not_on_github(name))
 			Err(_) => {}
 		}
@@ -159,7 +162,7 @@ PickFlow :: [].{
 		told_all = |fail| Fail.with_ingested(fail, queried.request.?told ?? [])
 		# Slice 206d2 (R-SP23, R-DI11): a fixed anchor of the closure answer is never movable.
 		held_anchors = IndexQuery.held_anchors({ scoped, anchors: queried.anchors })
-		# Slice 353a (R-HO3, R-DI11): an entry of another host is an anchor. Its name is not read from a registry or from GitHub.
+		# Slice 353a (R-HO3, R-DI11): an entry of a host with no index is an anchor. Its name is read from no index.
 		free_names = scoped.keep_if(|s| s.free and s.variable.host == Indexed).keep_oks(|s| s.variable.name.map_err(|_| None))
 		want_names = stale.live.keep_oks(|w| w.name.map_err(|_| None))
 		repos = free_names.concat(want_names).concat(asked.fresh.map(|f| f.name)).fold(ResolveBase.no_names, |found, name| if (found.contains(name)) found else found.append(name))

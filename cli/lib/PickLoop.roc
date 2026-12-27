@@ -14,6 +14,7 @@ import Fallback
 import Fx
 import Gather
 import Github
+import HostApi
 import Ident
 import Launch
 import Matrix
@@ -242,15 +243,23 @@ PickLoop :: [].{
 	##
 	## | `index` | Calls | Hints |
 	## | --- | --- | --- |
-	## | `Direct` | `Github.hint!` for each item of `PairOrder.asks(pairs)`, in order (as slice 068b) | `Ok(compiler)` of an answer that has one; a failure or no hint gives no item |
+	## | `Direct` | `Github.hint!` for each item of `PairOrder.asks(pairs)`, in order (as slice 068b). With `direct` (slice 353c, R-HO4: `ResolveBase.is_direct`) then `HostApi.hint!` for each item of `PairOrder.host_asks(pairs)`. Absent: false | `Ok(compiler)` of an answer that has one; a failure or no hint gives no item |
 	## | `Answer(a)` | None: no `.roc-version` request and no cache file (R-DI14) | for each release URL of `pairs` (each once, in order) with `ClosureIndex.hint(a.answer, url)` `Ok`: one item |
 	## | `Offline(_)` | None | None: the evidence is the local facts only (R-IX6) |
-	hints! : Fx, { net : Net.Settings, roots : Roots, offline : Bool, index : ClosureIndex.Source }, List(OracleBase.Pair) => List({ id : Str, hint : Try(Str, [None]) })
+	hints! : Fx, { net : Net.Settings, roots : Roots, offline : Bool, index : ClosureIndex.Source, direct ?: Bool }, List(OracleBase.Pair) => List({ id : Str, hint : Try(Str, [None]) })
 	hints! = |fx, facts, pairs| match facts.index {
 		Direct => {
 			var $hints = []
 			for ask in PairOrder.asks(pairs) {
 				match Github.hint!(fx, { net: facts.net, roots: facts.roots, owner: ask.owner, repo: ask.repo, tag: ask.tag, offline: facts.offline }) {
+					Ok(Ok(compiler)) => {
+						$hints = $hints.append({ id: ask.id, hint: Ok(compiler) })
+					}
+					_ => {}
+				}
+			}
+			for ask in (if (facts.?direct ?? Bool.False) PairOrder.host_asks(pairs) else []) {
+				match HostApi.hint!(fx, { host: ask.host, roots: facts.roots, owner: ask.owner, repo: ask.repo, tag: ask.tag, offline: facts.offline }) {
 					Ok(Ok(compiler)) => {
 						$hints = $hints.append({ id: ask.id, hint: Ok(compiler) })
 					}
@@ -499,7 +508,7 @@ probe_round! = |fx, request, setup, probed, known, pairs| {
 # Slice 206e3 (R-AL4, R-EF1 rank 6, Q395): with an `Answer` index, `PairOrder.order_shared` with the `hints` of the answer.
 hinted! : Fx, ResolveBase.Request, List(OracleBase.Pair) => List(OracleBase.Pair)
 hinted! = |fx, request, pairs| {
-	hints = PickLoop.hints!(fx, { net: request.net, roots: request.roots, offline: request.offline, index: request.index }, pairs)
+	hints = PickLoop.hints!(fx, { net: request.net, roots: request.roots, offline: request.offline, index: request.index, direct: ResolveBase.is_direct(request) }, pairs)
 	match request.index {
 		Answer(a) => PairOrder.order_shared({ pairs, hints, shared: a.answer.hints })
 		_ => PairOrder.order({ pairs, hints })

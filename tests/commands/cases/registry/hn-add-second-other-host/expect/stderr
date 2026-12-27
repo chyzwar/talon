@@ -1,2 +1,2 @@
 tln: error[usage]: 'codeberg:acme/y' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
-tln: error[usage]: 'codeberg:acme/y' is not on github.com: tln finds packages on github.com only. Put the release URL in the header.
+tln: error[usage]: no GitHub repository acme/x (a private repository needs a token)

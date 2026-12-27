@@ -1,0 +1,9 @@
+== update --file u1/main.roc
+exit 12
+== why flow --file u1/main.roc
+$PROJECT/u1/main.roc
+  codeberg:acme/flow 1.0.0 (direct)
+    flow
+exit 0
+== update --offline --file u1/main.roc
+exit 12

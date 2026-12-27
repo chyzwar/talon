@@ -3,14 +3,16 @@ import Fail
 import Fx
 import Github
 import Host
+import Ident
 import Item
 import JsonDoc
 import Net
+import Registry
 import Roots
 import Text
 
 ## Polite transport for the code hosts of the host table that are not GitHub (kind `Forgejo`; slice 353b, docs/slices/353b-polite-transport.md, rules R-HO9, R-HO12 to R-HO16).
-## The release list with its cache, the answers that stop a command, and the wait file. No command calls `releases!` before slice 353c. `Fetch.packages!` uses the wait file and `download_stop` for its downloads.
+## The release list with its cache, the answers that stop a command, and the wait file. `PickIndex` calls `releases!` and `PickLoop` calls `hint!`, in a run with `direct` only (slice 353c, R-HO4). `Fetch.packages!` uses the wait file and `download_stop` for its downloads.
 HostApi :: [].{
 
 	## An answer that stops the requests to a host: `until` (seconds since the epoch) and the reason: `Limit` (R-HO14) or `Page` (R-HO16, a bot check or a login page).
@@ -53,29 +55,7 @@ HostApi :: [].{
 
 	## R-HO14, R-HO16: does an answer of the API stop the requests to its host? The rows and the order are in section 3 of the slice file.
 	stop : { status : U16, headers : List((Str, Str)), body : Str, now : U64 } -> Try(HostApi.Stop, [None])
-	stop = |facts| {
-		header = |name| Github.header_value(facts.headers, name)
-		empty = empty_windows(facts.headers)
-		none_left = header("x-ratelimit-remaining").map_ok(|text| text.trim()) == Ok("0")
-		retry = header("retry-after")
-		limited = match facts.status {
-			429 => Bool.True
-			403 => retry.is_ok() or none_left or !empty.is_empty()
-			503 => retry.is_ok()
-			_ => Bool.False
-		}
-		if limited {
-			times = [
-				retry.map_err(|_| None).map_ok(|text| retry_time(text.trim(), facts.now)),
-				if (none_left) header("x-ratelimit-reset").map_err(|_| None).map_ok(|text| U64.from_str(text.trim()).map_err(|_| None)) else Err(None),
-			].keep_oks(|time| time).keep_oks(|time| time)
-			Ok({ until: until_of(times.concat(empty.keep_oks(|t| t).map(|t| facts.now.plus_saturated(t))), facts.now), why: Limit })
-		} else if (facts.status >= 300 and facts.status < 400) or facts.status >= 500 or JsonDoc.parse(facts.body).is_ok() {
-			Err(None)
-		} else {
-			Ok({ until: facts.now + page_wait, why: Page })
-		}
-	}
+	stop = |facts| stop_with(facts, JsonDoc.parse(facts.body).is_ok())
 
 	## R-HO14, R-HO16: the same for a download. `outcome` is `Download.outcome`. `text` is the archive as text (`NotText`: not UTF-8, as a real archive, or no file).
 	download_stop : { outcome : [Done, Http(Try(U16, [Unknown])), Failed], text : Try(Str, [NotText]), now : U64 } -> Try(HostApi.Stop, [None])
@@ -84,6 +64,28 @@ HostApi :: [].{
 		(Done, Ok(text)) if text.trim().starts_with("<") => Ok({ until: facts.now + page_wait, why: Page })
 		_ => Err(None)
 	}
+
+	## Slice 353c (R-DI8): the URL of the `.roc-version` file of a tag: `<api>/repos/<owner>/<repo>/raw/.roc-version?ref=<tag>` (question Q760-1). The tag is percent-encoded (`Registry.encode`).
+	hint_url : { host : Host, owner : Str, repo : Str, tag : Str } -> Str
+	hint_url = |facts| "${facts.host.api}/repos/${facts.owner}/${facts.repo}/raw/.roc-version?ref=${Registry.encode(facts.tag)}"
+
+	## Slice 353c (R-DI8): the cache file of the hint of a tag: `<index>/<host name>/<owner>/<repo>/<tag>.roc-version`. `BadPart`: an owner, a repository or a tag that is not a safe path part.
+	hint_file : { roots : Roots, host : Host, owner : Str, repo : Str, tag : Str } -> Try(Str, [BadPart])
+	hint_file = |facts| match HostApi.index_dir({ roots: facts.roots, host: facts.host, owner: facts.owner, repo: facts.repo }) {
+		Ok(dir) if Ident.safe_part(facts.tag) => Ok(Text.join(dir, "${facts.tag}.roc-version"))
+		_ => Err(BadPart)
+	}
+
+	## Slice 353c: the parts of a release URL of a Forgejo host with a tag that can have a hint: `Host.release_of` with a file and with safe path parts, as `Github.hint_ref`. `NoRef`: GitHub, another host, another form.
+	hint_ref : Str -> Try({ host : Host, owner : Str, repo : Str, tag : Str }, [NoRef])
+	hint_ref = |url| match Host.release_of(url) {
+		Ok({ host, owner, repo, tag, file }) if host.kind == Forgejo and !file.is_empty() and Ident.safe_part(owner) and Ident.safe_part(repo) and Ident.safe_part(tag) => Ok({ host, owner, repo, tag })
+		_ => Err(NoRef)
+	}
+
+	## Slice 353c (R-HO14, R-HO16): does the answer to a hint request stop the requests to the host? As `stop`, but the file is not JSON: only a body that starts with `<` (after white space) is a web page.
+	hint_stop : { status : U16, headers : List((Str, Str)), body : Str, now : U64 } -> Try(HostApi.Stop, [None])
+	hint_stop = |facts| stop_with(facts, !facts.body.trim().starts_with("<"))
 
 	## R-HO13: `Github.plan` with another age for a page with no ETag: 600 s. A page with an ETag: 60 s.
 	plan : { cached : Try({ etag : Try(Str, [None]), mtime : U64 }, [Missing]), now : U64, offline : Bool } -> [Use, Revalidate(Str), Fetch, Missing]
@@ -156,6 +158,49 @@ HostApi :: [].{
 		}
 		Ok({ pages: state.pages, source })
 	}
+
+	## Slice 353c (R-DI8, R-HO12 to R-HO16): the `.roc-version` hint of a tag. The steps, the cache file and the result are those of `Github.hint!`, with `hint_file` and `hint_url`. Before the request: `waits!`. A host that waits, and an answer that stops the host (`hint_stop`, with its wait file), are a failure of kind `Network`: nothing is kept.
+	## The caller (`PickLoop.hints!`) takes a failure as no hint, so it does not stop the command.
+	hint! : Fx, { host : Host, roots : Roots, owner : Str, repo : Str, tag : Str, offline : Bool } => Try(Try(Str, [NoHint]), Fail)
+	hint! = |fx, facts| Github.hint_with!(
+		fx,
+		{
+			who: facts.host.host,
+			file: HostApi.hint_file({ roots: facts.roots, host: facts.host, owner: facts.owner, repo: facts.repo, tag: facts.tag }),
+			url: HostApi.hint_url({ host: facts.host, owner: facts.owner, repo: facts.repo, tag: facts.tag }),
+			offline: facts.offline,
+		},
+		|url| ask!(fx, { host: facts.host, roots: facts.roots }, { url, etag: Err(None), stop_of: HostApi.hint_stop }),
+	)
+}
+
+# An answer of a host and the time of the request.
+Answer : { status : U16, headers : List((Str, Str)), body : Str, now : U64 }
+
+# R-HO14, R-HO16: `HostApi.stop` and `HostApi.hint_stop`. `is_data`: the body can be the data that the request asked for (else it is a web page).
+stop_with : Answer, Bool -> Try(HostApi.Stop, [None])
+stop_with = |facts, is_data| {
+	header = |name| Github.header_value(facts.headers, name)
+	empty = empty_windows(facts.headers)
+	none_left = header("x-ratelimit-remaining").map_ok(|text| text.trim()) == Ok("0")
+	retry = header("retry-after")
+	limited = match facts.status {
+		429 => Bool.True
+		403 => retry.is_ok() or none_left or !empty.is_empty()
+		503 => retry.is_ok()
+		_ => Bool.False
+	}
+	if limited {
+		times = [
+			retry.map_err(|_| None).map_ok(|text| retry_time(text.trim(), facts.now)),
+			if (none_left) header("x-ratelimit-reset").map_err(|_| None).map_ok(|text| U64.from_str(text.trim()).map_err(|_| None)) else Err(None),
+		].keep_oks(|time| time).keep_oks(|time| time)
+		Ok({ until: until_of(times.concat(empty.keep_oks(|t| t).map(|t| facts.now.plus_saturated(t))), facts.now), why: Limit })
+	} else if (facts.status >= 300 and facts.status < 400) or facts.status >= 500 or is_data {
+		Err(None)
+	} else {
+		Ok({ until: facts.now + page_wait, why: Page })
+	}
 }
 
 # R-HO14: the wait of a limit with no usable time, the longest wait, and the wait of a web page (R-HO16), in seconds.
@@ -222,7 +267,7 @@ pages_from! = |fx, run, state, n, url| {
 				Revalidate(e) => Ok(e)
 				_ => Err(None)
 			}
-			answer = ask!(fx, run, url, etag)?
+			answer = ask!(fx, { host: run.host, roots: run.roots }, { url, etag, stop_of: HostApi.stop })?
 			files = Github.page_files({ dir: run.dir, n })
 			match Github.page_answer({ base: run.host.api, files, cached, etag, answer }) {
 				Ok(got) => next_page!(fx, run, { ..state, pages: state.pages.append(got.body), writes: state.writes.concat(got.writes) }, n, got.next)
@@ -242,18 +287,21 @@ next_page! = |fx, run, state, n, next| match next {
 }
 
 # One request, when the host does not wait (R-HO14). An answer that stops the host goes to the wait file. There is no token before slice 353f, and no second try.
-ask! : Fx, Run, Str, Try(Str, [None]) => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
-ask! = |fx, run, url, etag| {
-	stopped = |stop| Fail.new(Network, HostApi.stop_text({ host: run.host, stop }))
-	waits = HostApi.waits!(fx, { roots: run.roots, hosts: [run.host] })
+# `stop_of` is `HostApi.stop` for the release list, `HostApi.hint_stop` for a hint.
+ask! : Fx, { host : Host, roots : Roots }, { url : Str, etag : Try(Str, [None]), stop_of : (Answer -> Try(HostApi.Stop, [None])) } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
+ask! = |fx, at, asked| {
+	url = asked.url
+	stop_of = asked.stop_of
+	stopped = |stop| Fail.new(Network, HostApi.stop_text({ host: at.host, stop }))
+	waits = HostApi.waits!(fx, { roots: at.roots, hosts: [at.host] })
 	match waits.held {
 		[{ stop, .. }, ..] => Err(stopped(stop))
-		[] => match fx.http_get!({ url, headers: Net.headers({ token: Err(None), etag }) }) {
+		[] => match fx.http_get!({ url, headers: Net.headers({ token: Err(None), etag: asked.etag }) }) {
 			Err(why) => Err(Github.network_failure({ url, why }))
-			Ok(answer) => match HostApi.stop({ status: answer.status, headers: answer.headers, body: answer.body, now: waits.now }) {
+			Ok(answer) => match stop_of({ status: answer.status, headers: answer.headers, body: answer.body, now: waits.now }) {
 				Err(None) => Ok(answer)
 				Ok(stop) => {
-					HostApi.keep_stops!(fx, { roots: run.roots, stops: [{ host: run.host, stop }] })
+					HostApi.keep_stops!(fx, { roots: at.roots, stops: [{ host: at.host, stop }] })
 					Err(stopped(stop))
 				}
 			}

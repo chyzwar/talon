@@ -1,0 +1,36 @@
+== add codeberg:acme/text --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + text: codeberg:acme/text 2.0.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add acme/json pubsolar:acme/csv@^0.2 codeberg:acme/text@^1 --no-check --file u2/main.roc
+check: skipped
+$PROJECT/u2/main.roc
+  + json: acme/json 2.1.0
+  + csv: pubsolar:acme/csv 0.2.3
+  + text: codeberg:acme/text 1.1.0
+$PROJECT/u2/talon.toml: csv = "^0.2"
+$PROJECT/u2/talon.toml: text = "^1"
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add codeberg:acme/text --no-check --json --dry-run --file u1/main.roc
+{"schema":1,"command":"add","ok":true,"data":{"snapshot":"2026-10-15T12:00:00Z","probes":0,"downloads":0,"dry_run":true,"header_added":false,"check":null,"build":null,"added":[],"moved":[],"kept":[{"alias":"text","name":"codeberg:acme/text","version":"2.0.0"}],"pinned":null,"toml":[],"renamed":[],"notes":[],"written":[]},"error":null}
+exit 0
+== add codeberg:acme/text@^1 --as old --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + old: codeberg:acme/text 1.1.0
+$PROJECT/u1/talon.toml: old = "^1"
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add codeberg:acme/gone --no-check --file u1/main.roc
+exit 2
+== add codeberg:acme/docs --no-check --file u1/main.roc
+exit 2
+== add codeberg:acme/empty --no-check --file u1/main.roc
+exit 2
+== add codeberg:acme/linked --no-check --file u1/main.roc
+exit 2
+== add acme/json codeberg:acme/gone --no-check --file u1/main.roc
+exit 2
