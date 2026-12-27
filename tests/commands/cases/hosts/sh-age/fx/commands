@@ -1,0 +1,7 @@
+add sourcehut:~acme/age --no-check --dry-run --file u1/main.roc
+outdated --file u2/main.roc
+add sourcehut:~acme/age@1.3.0 --no-check --dry-run --file u1/main.roc
+env:HOME={w}/home2 add sourcehut:~acme/age --no-check --dry-run --file u1/main.roc
+add sourcehut:~acme/age --snapshot 2026-10-01T00:00:00Z --no-check --dry-run --file u1/main.roc
+add sourcehut:~acme/later --no-check --dry-run --file u1/main.roc
+add sourcehut:~acme/age@1.4.0-rc1 --no-check --dry-run --file u1/main.roc

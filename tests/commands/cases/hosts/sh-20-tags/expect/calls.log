@@ -1,0 +1,260 @@
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/.wait
+clock
+http_get https://git.sr.ht/~acme/many/refs/rss.xml
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.json $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.meta
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.meta $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.json
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/words
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/.wait
+clock
+http_get https://git.sr.ht/~acme/words/refs/rss.xml
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/git.sr.ht/~acme/words/1.json $HOME/.cache/roc/talon/index/git.sr.ht/~acme/words/1.meta
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/fewer
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/.wait
+clock
+http_get https://git.sr.ht/~acme/fewer/refs/rss.xml
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/git.sr.ht/~acme/fewer/1.json $HOME/.cache/roc/talon/index/git.sr.ht/~acme/fewer/1.meta
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u1/main.roc
+list_dirs $PROJECT/u1
+list_dirs $PROJECT
+read_files $PROJECT/u1/main.roc
+canonical $PROJECT/u1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u1/main.roc $PROJECT/u1/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.meta $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.json
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc/main.roc
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+read_files $PROJECT/t1/main.roc
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.meta $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.json
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.meta $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.json
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/words
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/~acme/words/1.meta $HOME/.cache/roc/talon/index/git.sr.ht/~acme/words/1.json
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u2/main.roc
+list_dirs $PROJECT/u2
+list_dirs $PROJECT
+read_files $PROJECT/u2/main.roc
+canonical $PROJECT/u2/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u2/main.roc $PROJECT/u2/talon.toml $HOME/.config/talon/config.toml
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.0123456789abcdef.tmp/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst https://git.sr.ht/~acme/many/refs/download/0.1.0/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst
+clock
+read_files $HOME/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.0123456789abcdef.tmp/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst
+list_dirs $HOME/.cache/roc/toolchains
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.0123456789abcdef.tmp /fake/bin/roc unbundle 2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst
+rename $HOME/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.0123456789abcdef.tmp/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN $HOME/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN
+delete $HOME/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN/main.roc $HOME/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u4/main.roc
+list_dirs $PROJECT/u4
+list_dirs $PROJECT
+read_files $PROJECT/u4/main.roc
+canonical $PROJECT/u4/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u4/main.roc $PROJECT/u4/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.meta $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.json
+list_dirs $HOME/.cache/roc/talon/index/github/acme/pfx
+programs gh
+http_get https://api.github.com/repos/acme/pfx/releases?per_page=100
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/github/acme/pfx/1.json $HOME/.cache/roc/talon/index/github/acme/pfx/1.meta
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u4/main.roc
+list_dirs $PROJECT/u4
+list_dirs $PROJECT
+read_files $PROJECT/u4/main.roc
+canonical $PROJECT/u4/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u4/main.roc $PROJECT/u4/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.meta $HOME/.cache/roc/talon/index/git.sr.ht/~acme/many/1.json
+list_dirs $HOME/.cache/roc/talon/index/github/acme/pfx
+read_files $HOME/.cache/roc/talon/index/github/acme/pfx/1.meta $HOME/.cache/roc/talon/index/github/acme/pfx/1.json
+args
+env_all
+tty
+env_all
+clock
+cwd
+canonical $PROJECT/u5/main.roc
+list_dirs $PROJECT/u5
+list_dirs $PROJECT
+read_files $PROJECT/u5/main.roc
+canonical $PROJECT/u5/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/u5/main.roc $PROJECT/u5/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.sr.ht/~acme/fewer
+read_files $HOME/.cache/roc/talon/index/git.sr.ht/~acme/fewer/1.meta $HOME/.cache/roc/talon/index/git.sr.ht/~acme/fewer/1.json
+list_dirs $HOME/.cache/roc/talon/index/github/acme/pfx
+read_files $HOME/.cache/roc/talon/index/github/acme/pfx/1.meta $HOME/.cache/roc/talon/index/github/acme/pfx/1.json

@@ -15,6 +15,7 @@ import Roots
 import Scope
 import Selector
 import Setup
+import SrhtFeed
 import Temp
 import Text
 import ToolsJson
@@ -135,7 +136,8 @@ ToolInstall :: [].{
 	## | 3 | `Exact`: no age rule. `young` is true when the first candidate (the newest of that version) is younger than `min_age` (`published_at + min_age > now`). The order is `Index.order(.., Highest)`. | R-T9 |
 	## | 4 | Else: the candidates that `min-release-age` hides are dropped (`Age.hides`: a pattern of `exclude` that matches `name` keeps a young one; for a derived name the pattern compares the repository, `AppName.repo_of`, slice 314c2a), then `Index.tool_entry`: the URL form of the newest one, with no release lines (slice 345, Q746-1). Then `Index.order(.., Highest)`. `kept` is the note of the first one. | R-T9, R-C7, R-C15, R-C16, R-DI6 |
 	## | 5 | Nothing is left after step 4: kind `Usage`, `no release of <name> is old enough for min-release-age` | R-T9 |
-	pick : { name : Str, list : List(Index.Candidate), selector : Try(Selector, [None]), now : U64, min_age : U64, exclude : List(Str) } -> Try(Picked, Fail)
+	## Slice 353l (R-HO20): `pages` are the pages of the list. For a repository of sourcehut whose list can be cut off (`SrhtFeed.cut_note`) the texts of step 2 say it, and give the build from source.
+	pick : { name : Str, list : List(Index.Candidate), selector : Try(Selector, [None]), now : U64, min_age : U64, exclude : List(Str), pages ?: List(Str) } -> Try(Picked, Fail)
 	pick = |facts| {
 		kept = match facts.selector {
 			# Slice 281a (Q662, Q281-8 (a)): no selector keeps a pre-release, also not a named one (the empty range list admits no pre-release).
@@ -144,10 +146,12 @@ ToolInstall :: [].{
 			_ => facts.list.keep_if(|c| Ranges.admits({ ranges: [], version: c.ident.version }))
 		}
 		if kept.is_empty() {
+			cut = SrhtFeed.cut_note({ name: facts.name, pages: facts.?pages ?? [] })
+			more = if (cut.is_empty()) "" else ".${cut} ${from_source(facts.name)}<tag>"
 			return match facts.selector {
-				Ok(Exact(version)) => Err(usage("${facts.name} has no release ${version}"))
-				Ok(Range(text)) => Err(usage("${facts.name} has no release in ${text}"))
-				_ => Err(usage("${facts.name} has no release"))
+				Ok(Exact(version)) => Err(usage("${facts.name} has no release ${version}${more}"))
+				Ok(Range(text)) => Err(usage("${facts.name} has no release in ${text}${more}"))
+				_ => Err(usage("${facts.name} has no release${more}"))
 			}
 		}
 		young = |c| c.published_at + facts.min_age > facts.now
@@ -380,21 +384,24 @@ ToolInstall :: [].{
 	## | `Err` | `<name> has no release with a package. tln does not build from source by itself. Run: tln tool install --git <repo>@<branch>` |
 	no_candidate : { name : Str, newest : Try(Str, [None]), branch : Try(Str, [None]) } -> Fail
 	no_candidate = |facts| {
-		git_of = |name| "tln does not build from source by itself. Run: tln tool install --git ${name}@"
 		git = git_of(facts.name)
 		match (Host.of_name(facts.name), facts.newest, facts.branch) {
-			(Ok({ host, repo, .. }), newest, _) if host.kind != Github => {
+			(Ok({ host, .. }), newest, _) if host.kind != Github => {
 				(what, ref) = match newest {
 					Ok(tag) => ("an app bundle", tag)
 					Err(None) => ("a package", "<branch>")
 				}
-				usage("${facts.name} has no release with ${what}. ${git_of(Host.name_of({ host, repo, shown: Err(None) }))}${ref}")
+				usage("${facts.name} has no release with ${what}. ${from_source(facts.name)}${ref}")
 			}
 			(_, Ok(tag), _) => usage("${facts.name} has no release with an app bundle. ${git}${tag}")
 			(_, Err(None), Ok(branch)) => usage("${facts.name} has no release. ${git}${branch}")
 			(_, Err(None), Err(None)) => usage("${facts.name} has no release, and its default branch is not known. ${git}<branch>")
 		}
 	}
+
+	## Slice 353l (R-T10, R-HO20): `no_candidate` for a repository of sourcehut with no candidate at all: what a tag needs, then the build from source.
+	no_tag : { name : Str, pages : List(Str) } -> Fail
+	no_tag = |facts| usage("${SrhtFeed.nothing_listed(facts)} ${from_source(facts.name)}<branch>")
 
 	## R-T10: the tag of the newest candidate by `published_at` (the first one wins a tie). `Err(None)` for no candidate.
 	newest_tag : List(Index.Candidate) -> Try(Str, [None])
@@ -481,6 +488,19 @@ ToolInstall :: [].{
 
 build_timeout : U64
 build_timeout = 3600
+
+# R-T10: the end of the texts that offer the build from source. The ref comes after it.
+git_of : Str -> Str
+git_of = |name| "tln does not build from source by itself. Run: tln tool install --git ${name}@"
+
+# Slice 353g: `git_of` with the repository of a name: a source is a repository.
+from_source : Str -> Str
+from_source = |name| git_of(
+	match Host.of_name(name) {
+		Ok({ host, repo, .. }) => Host.name_of({ host, repo, shown: Err(None) })
+		Err(_) => name
+	},
+)
 
 usage : Str -> Fail
 usage = |message| Fail.new(Usage, message)

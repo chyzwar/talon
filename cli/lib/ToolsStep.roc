@@ -318,7 +318,7 @@ ToolsStep :: [].{
 		read = ToolFlow.release_pages_for!(fx, ctx.args, facts)?
 		list = read.list
 		shown = ToolsPlan.visible({ list, snapshot: ctx.snapshot })
-		picked = ToolInstall.pick({ name: run.name, list: shown, selector: run.selector, now: ctx.now, min_age: ctx.min_age, exclude: ctx.exclude })?
+		picked = ToolInstall.pick({ name: run.name, list: shown, selector: run.selector, now: ctx.now, min_age: ctx.min_age, exclude: ctx.exclude, pages: read.pages })?
 		newest = match picked.order.first() {
 			Ok(first) => first
 			Err(_) => return Err(Fail.new(Internal, "no release was picked"))

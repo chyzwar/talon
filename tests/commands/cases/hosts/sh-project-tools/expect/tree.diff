@@ -1,0 +1,61 @@
+--- home/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
++++ home/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-14-38a3029",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg/main.roc
++++ home/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-14-38a3029",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/talon/index/git.sr.ht/~acme/foo/1.json
++++ home/.cache/roc/talon/index/git.sr.ht/~acme/foo/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"1.1.0","published_at":"2026-09-01T12:00:00Z","draft":false,"prerelease":false,"assets":[{"name":"foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst","size":0}]},{"tag_name":"1.0.0","published_at":"2026-07-01T12:00:00Z","draft":false,"prerelease":false,"assets":[{"name":"foo-GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst","size":0}]}]
+\ No newline at end of file
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/p1/main.roc","last_use":1792065600},{"path":"$PROJECT/p2/main.roc","last_use":1792065600},{"path":"$PROJECT/p3/main.roc","last_use":1792065600},{"path":"$PROJECT/p4/main.roc","last_use":1792065600},{"path":"$PROJECT/p5/main.roc","last_use":1792065600}]}
+--- home/.cache/roc/talon/x/3843521abff1a653ea017d42ff716f723dcf20e023b7370fa7d4e047449f69a3/manifest.json
++++ home/.cache/roc/talon/x/3843521abff1a653ea017d42ff716f723dcf20e023b7370fa7d4e047449f69a3/manifest.json
+@@ -0,0 +1 @@
++{"format":1,"name":"sourcehut:~acme/two","source":{"kind":"release","version":"1.0.0","url":"https://git.sr.ht/~acme/two/refs/download/1.0.0/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"bundle":"G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg","last_run":"2026-10-15T12:00:00Z"}
+--- home/.cache/roc/talon/x/3843521abff1a653ea017d42ff716f723dcf20e023b7370fa7d4e047449f69a3/two
++++ home/.cache/roc/talon/x/3843521abff1a653ea017d42ff716f723dcf20e023b7370fa7d4e047449f69a3/two
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.cache/roc/talon/x/6120e10996417d4c0336b5839cb8f713a8e8b896f3dc240c6f338ff3ff7d5f1c/foo
++++ home/.cache/roc/talon/x/6120e10996417d4c0336b5839cb8f713a8e8b896f3dc240c6f338ff3ff7d5f1c/foo
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.cache/roc/talon/x/6120e10996417d4c0336b5839cb8f713a8e8b896f3dc240c6f338ff3ff7d5f1c/manifest.json
++++ home/.cache/roc/talon/x/6120e10996417d4c0336b5839cb8f713a8e8b896f3dc240c6f338ff3ff7d5f1c/manifest.json
+@@ -0,0 +1 @@
++{"format":1,"name":"sourcehut:~acme/foo","source":{"kind":"release","version":"1.1.0","url":"https://git.sr.ht/~acme/foo/refs/download/1.1.0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"bundle":"AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY","last_run":"2026-10-15T12:00:00Z"}
+--- home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
++++ home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
+@@ -0,0 +1 @@
++2026-10-15T12:00:00Z
+--- project/p1/talon.toml
++++ project/p1/talon.toml
+@@ -1,2 +1,2 @@
+ [tools]
+-foo = { ref = "sourcehut:~acme/foo@^1" }
++foo = { ref = "sourcehut:~acme/foo@^1", url = "https://git.sr.ht/~acme/foo/refs/download/1.1.0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+--- project/p3/talon.toml
++++ project/p3/talon.toml
+@@ -1,2 +1,2 @@
+ [tools]
+-foo = { ref = "sourcehut:~acme/foo@^1", url = "https://git.sr.ht/~acme/foo/refs/download/1.0.0/foo-GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst" }
++foo = { ref = "sourcehut:~acme/foo@^1", url = "https://git.sr.ht/~acme/foo/refs/download/1.1.0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }

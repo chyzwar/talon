@@ -31,12 +31,8 @@ shown_text = |shown| match shown {
 # `<host> <kind> <repo> <shown>`, `none`, or `unknown <prefix>`.
 of_name_view = |name| match Host.of_name(name) {
 	Ok(got) => {
-		kind = match got.host.kind {
-			Github => "github"
-			Forgejo => "forgejo"
-			Gitlab => "gitlab"
-			Git => "git"
-		}
+		# Slice 353l: `own` is a kind that is none of these.
+		kind = if (got.host.kind == Github) "github" else if (got.host.kind == Forgejo) "forgejo" else if (got.host.kind == Gitlab) "gitlab" else if (got.host.kind == Git) "git" else "own"
 		"${got.host.host} ${kind} ${got.repo} ${shown_text(got.shown)}"
 	}
 	Err(UnknownPrefix(p)) => "unknown ${p}"
@@ -53,7 +49,7 @@ expect {
 		("codeberg:acme/x/engine", "codeberg.org forgejo acme/x engine"),
 		("pubsolar:acme/x", "git.pub.solar forgejo acme/x -"),
 		("codefloe:acme/x", "codefloe.com forgejo acme/x -"),
-		("sourcehut:~acme/x", "git.sr.ht git ~acme/x -"),
+		("sourcehut:~acme/x", "git.sr.ht own ~acme/x -"),
 		("tangled:acme.example/x", "tangled.org git acme.example/x -"),
 	]
 	bad = rows.keep_if(|(name, want)| of_name_view(name) != want).map(|(name, _)| "${name}: ${of_name_view(name)}")

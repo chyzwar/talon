@@ -1,0 +1,7 @@
+note: git.sr.ht is not in the registry: tln reads it directly
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/foo 1.1.0 with nightly-2026-10-14-38a3029
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/two 1.0.0 with nightly-2026-10-14-38a3029
+tln: error[input]: $PROJECT/p2/talon.toml:2: tools.foo.ref: 'sourcehut:acme/foo' is not a package name. Write sourcehut:~acme/foo.
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/odd that tln cannot read: the answer is not XML. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/odd/refs/rss.xml)

@@ -3,6 +3,7 @@ import GitRef
 import Host
 import HostApi
 import Probe
+import Text
 
 ## The program `git` for a source on a host with no archive API: git.sr.ht, tangled.org and each `host/path` (kind `Git` of `Host`; slice 353h, docs/slices/353h-git-program.md, rules R-HO24 to R-HO29). Pure: the arguments and the
 ## environment of each `git` process, and what its output means. `GitFetch` starts the processes with `Fx.probes!` (one at a time, with a time limit).
@@ -201,22 +202,7 @@ GitProgram :: [].{
 
 	## R-HO28: a text of a server for the screen: each control character (C0, DEL and C1) is a space, and at most 200 bytes.
 	clean : Str -> Str
-	clean = |text| {
-		# At most 5 bytes give one byte of the result that counts, so the start of a long text is enough.
-		start = { out: List.with_capacity(1024), c2: Bool.False }
-		read = text.to_utf8().take_first(1000).fold(
-			start,
-			|acc, byte| if acc.c2 {
-				# A C1 character is the byte C2 and a byte from 80 to 9F.
-				{ out: if (byte >= 128 and byte <= 159) acc.out.append(32) else acc.out.append(194).append(byte), c2: Bool.False }
-			} else if byte == 194 {
-				{ ..acc, c2: Bool.True }
-			} else {
-				{ ..acc, out: acc.out.append(if (byte < 32 or byte == 127) 32 else byte) }
-			},
-		)
-		Str.from_utf8_lossy(cut(read.out, 200))
-	}
+	clean = Text.clean
 }
 
 # The start of the only base that the test hook takes.
@@ -286,11 +272,4 @@ status_after = |text, front| if text.starts_with(front) {
 	U16.from_str(rest.split_first(" ").map_ok(|parts| parts.before) ?? rest).map_err(|_| None)
 } else {
 	Err(None)
-}
-
-# At most `most` bytes, and no part of a character at the end.
-cut : List(U8), U64 -> List(U8)
-cut = |bytes, most| match bytes.get(most) {
-	Ok(byte) if byte >= 128 and byte <= 191 and most > 0 => cut(bytes, most - 1)
-	_ => bytes.take_first(most)
 }

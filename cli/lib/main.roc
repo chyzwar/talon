@@ -227,6 +227,7 @@ package
 		ShareRound,
 		ShortNames,
 		Smoke,
+		SrhtFeed,
 		Strip,
 		Successor,
 		SuccessorFlow,

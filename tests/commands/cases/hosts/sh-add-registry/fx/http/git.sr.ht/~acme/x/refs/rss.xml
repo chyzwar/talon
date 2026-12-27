@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rss version="2.0"><channel><title>~acme/x refs</title><link>https://git.sr.ht/~acme/x/refs</link><description>Git refs for ~acme/x</description><language>en</language><item><title>v2.0.0</title><description>x
+
+FvurZfqoaDrU88tV2HLaPJ6LiLcGRxed3fBFg7twMRYR.tar.zst
+</description><author>hidden-tagger@mail.invalid (Hidden Tagger)</author><link>https://git.sr.ht/~acme/x/refs/v2.0.0</link><guid>https://git.sr.ht/~acme/x/refs/v2.0.0</guid><pubDate>Sun, 20 Sep 2026 00:23:19 +0000</pubDate></item><item><title>v1.0.0</title><description>x
+
+2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst
+</description><author>hidden-tagger@mail.invalid (Hidden Tagger)</author><link>https://git.sr.ht/~acme/x/refs/v1.0.0</link><guid>https://git.sr.ht/~acme/x/refs/v1.0.0</guid><pubDate>Wed, 01 Jul 2026 12:00:00 +0000</pubDate></item></channel></rss>

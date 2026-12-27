@@ -1,0 +1,11 @@
+outdated --file u1/main.roc
+update --no-check --dry-run --json --quiet --file u1/main.roc
+update text@^2 --no-check --dry-run --file u1/main.roc
+update --no-check --file u1/main.roc
+upgrade text --no-check --file u1/main.roc
+install --no-check --file u1/main.roc
+outdated --offline --file u2/main.roc
+add sourcehut:~acme/yaml --offline --no-check --file u2/main.roc
+env:HOME={w}/home2 outdated --file u2/main.roc
+env:HOME={w}/home3 outdated --file u2/main.roc
+env:HOME={w}/home4 outdated --file u3/main.roc

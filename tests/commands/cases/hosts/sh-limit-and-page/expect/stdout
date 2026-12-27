@@ -1,0 +1,17 @@
+== add sourcehut:~acme/busy --no-check --file u1/main.roc
+exit 15
+== add sourcehut:~acme/text --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home2 add sourcehut:~acme/robot --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home2 add sourcehut:~acme/text --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home3 add sourcehut:~acme/robot403 --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home3 add sourcehut:~acme/text --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home4 add sourcehut:~acme/robot418 --no-check --file u1/main.roc
+exit 15
+== install --no-check --file u2/main.roc
+nothing to change
+exit 0

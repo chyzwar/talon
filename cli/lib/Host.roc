@@ -8,18 +8,20 @@
 ## | `pubsolar` | `git.pub.solar` | `Forgejo` |
 ## | `codefloe` | `codefloe.com` | `Forgejo` |
 ## | `gitlab` | `gitlab.com` | `Gitlab` |
-## | `sourcehut` | `git.sr.ht` | `Git` |
+## | `sourcehut` | `git.sr.ht` | `Sourcehut` |
 ## | `tangled` | `tangled.org` | `Git` |
 ##
 ## Kind `Git` (slice 353h, R-HO24): Talon uses the program `git` for a source of the host. It reads no release list and sends no token there. A host that is not in the table has this kind too, for a git source only (`source_of`).
 ##
 ## Kind `Gitlab` (slice 353j, docs/slices/353j-gitlab.md, R-HO30 to R-HO35): the path of a project can have more than 2 parts. Talon reads its releases from its own API, as those of a Forgejo host. Where a doc of `cli/lib` says "a Forgejo host" for the reading of releases, for a download, for a token or for a compiler channel, gitlab.com is meant too (`api_host_of_url`).
 ##
+## Kind `Sourcehut` (slice 353l, docs/slices/353l-sourcehut-releases.md, R-HO17 to R-HO20): Talon reads the tags of a repository from its feed (`HostApi`, `SrhtFeed`) and makes the URL of a release file. For a source to build, a token and a compiler channel it is as `Git`.
+##
 ## A host name is compared as a whole, with no letter case. A prefix is lower case only. The words `roc`, `talon`, `http`, `https`, `file` and the channel words of R-CH3 are never a prefix.
 Host := {
 	prefix : Try(Str, [None]),
 	host : Str,
-	kind : [Github, Forgejo, Gitlab, Git],
+	kind : [Github, Forgejo, Gitlab, Sourcehut, Git],
 	api : Str,
 }.{
 	is_eq : _
@@ -77,7 +79,7 @@ Host := {
 		Ok({ host, repo, shown: Err(None) }) => {
 			cut = Host.cut_path(repo)?
 			by_git = match host.kind {
-				Git | Gitlab => Bool.True
+				Git | Gitlab | Sourcehut => Bool.True
 				Github | Forgejo => Bool.False
 			}
 			if (by_git and !repo.split_on("/").all(good_part)) Err(NoRepo) else Ok({ host, owner: cut.owner, repo: cut.repo })
@@ -97,7 +99,7 @@ Host := {
 				repo = path.split_on("/-/").first() ?? ""
 				if (project_path(repo)) Ok({ host, repo }) else Err(NoHost)
 			}
-			Github | Forgejo | Git => match path.split_on("/") {
+			Github | Forgejo | Sourcehut | Git => match path.split_on("/") {
 				[owner, repo, ..] if !owner.is_empty() and !repo.is_empty() => Ok({ host, repo: "${owner}/${repo}" })
 				_ => Err(NoHost)
 			}
@@ -113,11 +115,12 @@ Host := {
 	hosts = table
 
 	## Slice 353c (R-HO5, R-DI5): the URL of a release file. It is the only place that makes a release URL of a host of the table: `https://<host>/<owner>/<repo>/releases/download/<tag>/<file>` for `Github` and `Forgejo`,
-	## and `https://<host>/<path>/-/releases/<tag>/downloads/<file>` for `Gitlab` (slice 353j, R-HO32: the permanent link of a file). A later host with another path (sourcehut, slice 353l) gets its form here and in `release_of`. No part is checked or changed. `repo` is `owner/repo`.
+	## and `https://<host>/<path>/-/releases/<tag>/downloads/<file>` for `Gitlab` (slice 353j, R-HO32: the permanent link of a file). Slice 353l (R-HO17): `https://<host>/~<user>/<repo>/refs/download/<tag>/<file>` for `Sourcehut`. A later host with another path gets its form here and in `release_of`. No part is checked or changed. `repo` is `owner/repo`.
 	asset_url : { host : Host, repo : Str, tag : Str, file : Str } -> Str
 	asset_url = |facts| {
 		tail = match facts.host.kind {
 			Gitlab => "-/releases/${facts.tag}/downloads/${facts.file}"
+			Sourcehut => "refs/download/${facts.tag}/${facts.file}"
 			# Slice 353h: Talon makes no release URL of the kind `Git`.
 			Github | Forgejo | Git => "releases/download/${facts.tag}/${facts.file}"
 		}
@@ -145,28 +148,33 @@ Host := {
 				}
 				_ => Err(NoRelease)
 			}
+			# Slice 353l (R-HO17): the owner has its `~`, as in a name.
+			Sourcehut => match path.split_on("/") {
+				[owner, repo, "refs", "download", tag, file] if owner.starts_with("~") and owner != "~" and !repo.is_empty() and !tag.is_empty() => Ok({ host: found, owner, repo, tag, file })
+				_ => Err(NoRelease)
+			}
 			# Slice 353h: no release URL has this form.
 			Git => Err(NoRelease)
 		}
 	}
 
-	## Slice 353d (R-ID2): is it the exact host text of a host of the table whose release URLs Talon reads? Slice 353h: not a host of the kind `Git`, so a header URL there is compared as text, as before.
+	## Slice 353d (R-ID2): is it the exact host text of a host of the table whose release URLs Talon reads? Slice 353h: not a host of the kind `Git` or `Sourcehut` (slice 353l), so a header URL there is compared as text, as before.
 	is_host : Str -> Bool
 	is_host = |text| table.any(
 		|h| h.host == text and (
 			match h.kind {
 				Github | Forgejo | Gitlab => Bool.True
-				Git => Bool.False
+				Sourcehut | Git => Bool.False
 			}
 		),
 	)
 
-	## Slice 353b (R-HO12, R-HO15): the host of a URL when it is a host of the table with an API that is not GitHub (kinds `Forgejo` and `Gitlab`). `NoApiHost`: GitHub, a host of the kind `Git`, and a host that is not in the table (also a look-alike: the whole host name is compared).
+	## Slice 353b (R-HO12, R-HO15): the host of a URL when it is a host of the table with an API that is not GitHub (kinds `Forgejo` and `Gitlab`), or of the kind `Sourcehut`, whose feed is its API (slice 353l). `NoApiHost`: GitHub, a host of the kind `Git`, and a host that is not in the table (also a look-alike: the whole host name is compared).
 	api_host_of_url : Str -> Try(Host, [NoApiHost])
 	api_host_of_url = |url| {
 		host = Host.host_of_url(url) ? |_| NoApiHost
 		match host.kind {
-			Forgejo | Gitlab => Ok(host)
+			Forgejo | Gitlab | Sourcehut => Ok(host)
 			Github | Git => Err(NoApiHost)
 		}
 	}
@@ -192,7 +200,7 @@ Host := {
 		}
 		match parts.host.kind {
 			Github => path
-			Forgejo | Gitlab | Git => "${prefix_text(parts.host)}${path}"
+			Forgejo | Gitlab | Sourcehut | Git => "${prefix_text(parts.host)}${path}"
 		}
 	}
 
@@ -289,7 +297,7 @@ table = [
 	{ prefix: Ok("pubsolar"), host: "git.pub.solar", kind: Forgejo, api: "https://git.pub.solar/api/v1" },
 	{ prefix: Ok("codefloe"), host: "codefloe.com", kind: Forgejo, api: "https://codefloe.com/api/v1" },
 	{ prefix: Ok("gitlab"), host: "gitlab.com", kind: Gitlab, api: "https://gitlab.com/api/v4" },
-	{ prefix: Ok("sourcehut"), host: "git.sr.ht", kind: Git, api: "" },
+	{ prefix: Ok("sourcehut"), host: "git.sr.ht", kind: Sourcehut, api: "https://git.sr.ht" },
 	{ prefix: Ok("tangled"), host: "tangled.org", kind: Git, api: "" },
 ]
 

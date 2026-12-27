@@ -1,0 +1,16 @@
+== update json@^9 --no-check --file u1/main.roc
+exit 10
+== update json@^9 --no-check --file u2/main.roc
+exit 10
+== update json@^9 --no-check --file u3/main.roc
+exit 10
+== update json@^9 text --no-check --file u2/main.roc
+exit 15
+== env:HOME={w}/home2 update json@^9 --no-check --file u4/main.roc
+exit 10
+== env:HOME={w}/home2 update json@^9 --no-check --file u4/main.roc
+exit 10
+== install json@^9 --no-check --file u2/main.roc
+exit 10
+== install --no-check --file u5/main.roc
+exit 10

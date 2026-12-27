@@ -1,0 +1,9 @@
+check: passed
+build: passed
+$PROJECT/t2/main.roc
+  + roc: nightly-2026-10-12-2a2a2a2
+resolved at 2026-10-15T12:00:00Z, 4 probes
+created main.roc
+created .github/workflows/ci.yml
+tln: error[usage]: sourcehut:~acme/plain has no release that tln can read. A tag must be annotated and have the package file name on its own line. You can also put the full release URL in the header.
+tln: error[usage]: 'git.sr.ht/~acme/wpf' is not a platform name: use owner/repo, owner/repo/<package> or owner/repo@1.2.3

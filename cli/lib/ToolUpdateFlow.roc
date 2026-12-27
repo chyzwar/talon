@@ -266,9 +266,9 @@ update_item! = |fx, args, facts, tool| match ToolUpdate.way(tool) {
 # A release tool: the newest release in `min-release-age`, as `tool install app@latest` (R-T9, R-B2, R-T26).
 release_item! : Fx, Args, ToolBuild.Facts, ToolsJson.Tool => Try(Item, Fail)
 release_item! = |fx, args, facts, tool| {
-	list = ToolFlow.release_list_for!(fx, args, facts)?
+	{ list, pages } = ToolFlow.release_pages_for!(fx, args, facts)?
 	selector = Ok(Selector.Latest)
-	picked = ToolInstall.pick({ name: facts.name, list, selector, now: facts.now, min_age: facts.min_age, exclude: facts.exclude })?
+	picked = ToolInstall.pick({ name: facts.name, list, selector, now: facts.now, min_age: facts.min_age, exclude: facts.exclude, pages })?
 	newest = match picked.order.first() {
 		Ok(first) => first
 		Err(_) => return Err(Fail.new(Internal, "no release was picked"))

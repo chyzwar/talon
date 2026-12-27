@@ -1,0 +1,4 @@
+cwd:t1 init --platform sourcehut:~acme/wpf
+cwd:t2 env:HOME={w}/home2 init --registry direct --json --platform sourcehut:~acme/wpf@0.1.0
+cwd:t3 env:HOME={w}/home3 init --platform sourcehut:~acme/plain
+cwd:t3 env:HOME={w}/home3 init --platform git.sr.ht/~acme/wpf

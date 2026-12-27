@@ -44,7 +44,7 @@ Channel :: [].{
 	## Slice 353a (R-CH4, R-HO1): a `source` as Talon holds it, `owner/repo`: `github:owner/repo` is that name too.
 	## Slice 353i (R-CH18): a source of a Forgejo host is held with its prefix (`codeberg:owner/repo`). The owner and the repository follow `source_check` on each host. Any other text is `BadSource`.
 	## Slice 353j2 (R-HO35): a source of a host of the kind `Gitlab` has all groups of the project (`gitlab:group/sub/repo`): 2 parts or more, each with the rule of `source_check`.
-	## A host of the kind `Git` (slice 353h) has no release list, so it is `BadSource`: no source that Talon holds is on such a host.
+	## A host of the kind `Git` (slice 353h) or `Sourcehut` (slice 353l) has no release with a compiler, so it is `BadSource`: no source that Talon holds is on such a host.
 	held_source : Str -> Try(Str, [BadSource])
 	held_source = |text| match Host.of_name(text) {
 		Ok({ host, repo, shown: Err(None) }) if has_channels(host) => {
@@ -61,14 +61,14 @@ Channel :: [].{
 	shape_of = |source| match Channel.repo_of(source).host.kind {
 		Github => "github-release"
 		Gitlab => "gitlab-release"
-		Forgejo | Git => "forgejo-release"
+		Forgejo | Sourcehut | Git => "forgejo-release"
 	}
 
 	## Slice 353i (R-CH18, TW24): the source in a text: `github.com/<owner>/<repo>`, or the name `<prefix>:<owner>/<repo>` of another host.
 	place : Str -> Str
 	place = |source| match Channel.repo_of(source).host.kind {
 		Github => "github.com/${source}"
-		Forgejo | Gitlab | Git => source
+		Forgejo | Gitlab | Sourcehut | Git => source
 	}
 
 	## Slice 353i (R-CH18): the host, the owner and the repository of a source as Talon holds it. A source with no prefix is one of github.com, also when the owner has a `.` (then it is no name of `Host.of_name`).
@@ -85,7 +85,7 @@ Channel :: [].{
 	on_github : Str -> Bool
 	on_github = |source| match Channel.repo_of(source).host.kind {
 		Github => Bool.True
-		Forgejo | Gitlab | Git => Bool.False
+		Forgejo | Gitlab | Sourcehut | Git => Bool.False
 	}
 
 	## R-CH4, Design Q614 item 2: the form of `tag-prefix`: 1 to 40 characters of `a-z 0-9 . _ -`, and the last one is `-`.
@@ -1028,7 +1028,7 @@ Channel :: [].{
 has_channels : Host -> Bool
 has_channels = |host| match host.kind {
 	Github | Forgejo | Gitlab => Bool.True
-	Git => Bool.False
+	Sourcehut | Git => Bool.False
 }
 
 # Slice 353i (T3): the form of a source for each host of the table that can have a channel.

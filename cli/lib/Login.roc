@@ -12,12 +12,12 @@ Login :: [].{
 	## Where a token came from: a variable, `hosts.json`, or `gh auth token`.
 	Source : [Var(Str), Stored, Gh]
 
-	## R-HO7, R-HO24: the hosts that take a token, in the order of the host table. A host of the kind `Git` takes none: Talon sends no API request to it.
+	## R-HO7, R-HO24: the hosts that take a token, in the order of the host table. A host of the kind `Git` or `Sourcehut` takes none: Talon sends no API request to it.
 	hosts : List(Host)
 	hosts = Host.hosts.keep_if(
 		|host| match host.kind {
 			Github | Forgejo | Gitlab => Bool.True
-			Git => Bool.False
+			Sourcehut | Git => Bool.False
 		},
 	)
 
@@ -27,7 +27,7 @@ Login :: [].{
 	## | --- | --- |
 	## | `github.com` | `GITHUB_TOKEN` (left out when `GITHUB_SERVER_URL` is set and is not exactly `https://github.com`), `GH_TOKEN`. With `TALON_GITHUB_API`: `Off` |
 	## | A Forgejo host, a GitLab host | `TALON_TOKEN_<PREFIX>` of that host only. Never `GITLAB_TOKEN` or `CI_JOB_TOKEN`: the first can have write rights, the second is there in each job, also of another instance (slice 353j, R-HO34) |
-	## | A host of the kind `Git` | None: `Off` |
+	## | A host of the kind `Git` or `Sourcehut` | None: `Off` |
 	plan : { host : Host, env : List((Str, Str)) } -> Plan
 	plan = |facts| {
 		value : Str -> Try(Str, [Unset])
@@ -38,7 +38,7 @@ Login :: [].{
 		off = match facts.host.kind {
 			Github => value("TALON_GITHUB_API").is_ok()
 			Forgejo | Gitlab => Bool.False
-			Git => Bool.True
+			Sourcehut | Git => Bool.True
 		}
 		names = match facts.host.kind {
 			Github => match value("GITHUB_SERVER_URL") {
@@ -49,7 +49,7 @@ Login :: [].{
 				Ok(short) => ["TALON_TOKEN_${short.with_ascii_uppercased()}"]
 				Err(None) => []
 			}
-			Git => []
+			Sourcehut | Git => []
 		}
 		if off {
 			Off
@@ -135,14 +135,14 @@ Login :: [].{
 		_ => Err(Fail.new(Usage, "tln logout takes one host: tln logout <host>"))
 	}
 
-	## The page of a host that makes and deletes tokens. This function, `lead` and `check_url` are for a host of `hosts`: for the kind `Git` they have the page of the host and no request.
+	## The page of a host that makes and deletes tokens. This function, `lead` and `check_url` are for a host of `hosts`: for the kinds `Git` and `Sourcehut` they have the page of the host and no request.
 	page : Host -> Str
 	page = |host| match host.kind {
 		Github => "https://github.com/settings/tokens"
 		Forgejo => "https://${host.host}/user/settings/applications"
 		# Slice 353j (R-HO34): the address fills the form of the page.
 		Gitlab => "https://${host.host}/-/user_settings/personal_access_tokens?name=tln&scopes=read_api"
-		Git => "https://${host.host}"
+		Sourcehut | Git => "https://${host.host}"
 	}
 
 	## The 2 lines before the prompt (stderr).
@@ -152,7 +152,7 @@ Login :: [].{
 			Github => "It needs no scope."
 			Forgejo => "It needs the scope read:repository only, and access to public repositories only."
 			Gitlab => "It needs the scope read_api only. A fine-grained token needs no permission for public projects."
-			Git => "tln sends no token to this host."
+			Sourcehut | Git => "tln sends no token to this host."
 		}
 		"Make a token at ${Login.page(host)}\n${scope}\n"
 	}
@@ -163,7 +163,7 @@ Login :: [].{
 		Github => "${host.api}/rate_limit"
 		Forgejo => "${host.api}/user"
 		Gitlab => "${host.api}/namespaces?per_page=1"
-		Git => "https://${host.host}"
+		Sourcehut | Git => "https://${host.host}"
 	}
 
 	## R-HO23: what the answer to the request of `check_url` says about the token. A stop of `HostApi.stop` comes before it. `body`: the body of the answer. A Forgejo token with no scope for `/user` is good: 403 in JSON.

@@ -1,0 +1,11 @@
+add sourcehut:~acme/gone --no-check --file u1/main.roc
+add sourcehut:~acme/renamed --no-check --file u1/main.roc
+add sourcehut:~acme/broken --no-check --file u1/main.roc
+add sourcehut:~acme/atom --no-check --file u1/main.roc
+add sourcehut:~acme/json --no-check --file u1/main.roc
+add sourcehut:~acme/words --no-check --file u1/main.roc
+add sourcehut:~acme/cut --no-check --file u1/main.roc
+add sourcehut:~acme/untitled --no-check --file u1/main.roc
+add sourcehut:~acme/undated --no-check --file u1/main.roc
+add sourcehut:~acme/empty --no-check --file u1/main.roc
+add sourcehut:~acme/odd --no-check --file u1/main.roc

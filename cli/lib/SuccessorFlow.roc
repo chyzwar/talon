@@ -121,7 +121,7 @@ SuccessorFlow :: [].{
 								a.answer
 							}
 							$request = { ..$request, index: Answer({ origin: a.origin, answer: { ..answer, repos: with_repos(answer.repos, $repos) } }) }
-							counted = PickIndex.counted!(fx, $request, [end], facts.known)?
+							counted = PickIndex.counted!(fx, $request, [end], facts.known, Stop)?
 							counted.found.first().map_ok(|c| c.list) ?? []
 						}
 						_ => ClosureIndex.candidates({ releases: ClosureIndex.live({ releases: end_rows, held: facts.known }), artifacts: [], name: end })

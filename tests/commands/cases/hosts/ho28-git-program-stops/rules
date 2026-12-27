@@ -16,6 +16,6 @@ R-HO1 R-HO14 R-HO16 R-HO24 R-HO25 R-HO26 R-HO27 R-HO28 R-CC2 R-DI12 (slice 353h)
 | 12 | `roc install --git git.example.org/other/roc@main` | The host waits: no process | R-HO14 |
 | 13 | `tool install --git tangled:acme.example/gapp@main` | A web page in place of the answer: 10 minutes. The text of the server has a control character: it is not on the screen | R-HO16, R-HO28 |
 | 14 | `tool install --git sourcehut:acme/gapp@main` | The name has no `~`: the text gives the right form | R-HO1 |
-| 15 | `tool install sourcehut:~acme/gapp` | No `--git`: tln reads no releases of the host. No request | R-HO24 |
+| 15 | `tool install tangled:acme.example/gapp` | No `--git`: tln reads no releases of the host. No request | R-HO24 |
 | 16 | `tool rebuild short` | The `commit` in `tools.json` is a short sha: exit 19, no process of git | R-HO26, R-T7 |
 | 17 | `tool rebuild dash` | The `commit` starts with `-`: the same, so it is never an option of git | R-HO26, R-T7 |

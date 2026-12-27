@@ -1,0 +1,19 @@
+install --no-check --file u1/main.roc
+update --no-check --file u1/main.roc
+outdated --file u2/main.roc
+update gone --no-check --file u2/main.roc
+update text --no-check --file u1/main.roc
+upgrade text --no-check --file u1/main.roc
+update json text --no-check --file u6/main.roc
+update json --no-check --file u7/main.roc
+add acme/csv --no-check --file u1/main.roc
+install --no-check --file u5/main.roc
+env:HOME={w}/home2 update --no-check --file u3/main.roc
+env:HOME={w}/home2 update --no-check --file u3/main.roc
+env:HOME={w}/home2 install --no-check --file u4/main.roc
+install --frozen --no-check --file u4/main.roc
+update --no-check --file u8/main.roc
+outdated --file u8/main.roc
+env:HOME={w}/home2 outdated --file u3/main.roc
+outdated --file u9/main.roc
+cwd:ws outdated

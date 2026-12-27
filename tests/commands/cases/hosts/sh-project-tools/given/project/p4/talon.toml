@@ -1,0 +1,2 @@
+[tools]
+two = { ref = "sourcehut:~acme/two@^1", url = "https://git.sr.ht/~acme/two/refs/download/1.0.0/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst" }

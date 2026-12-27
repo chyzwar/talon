@@ -1,0 +1,2 @@
+index: cached at 2026-10-15T11:59:00Z
+tln: error[network]: the index of sourcehut:~acme/yaml has no cached page and --offline is set. Run the command without --offline.

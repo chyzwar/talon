@@ -1,0 +1,3 @@
+R-HO14 R-HO16 R-HO19 R-FE2 R-EC2 (slice 353l): the download of a release file of sourcehut fails. Exit 15, and no header changes.
+Run 1: 404 (the tag has the line, but the file is not attached yet): the failure of the download, no wait file. Run 2: 429: the wait file. Run 3: the next command sends no request.
+Run 4 (home2): a web page with the status 200 in place of the file: sourcehut sends each file itself, so it is a bot check: the wait file, and no package is kept.

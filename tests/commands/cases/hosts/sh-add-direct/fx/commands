@@ -1,0 +1,8 @@
+env:TALON_TOKEN_SOURCEHUT=abc add sourcehut:~acme/text --no-check --file u1/main.roc
+add acme/json sourcehut:~acme/mix/engine@^1 --no-check --file u2/main.roc
+add sourcehut:~acme/mix --no-check --file u1/main.roc
+add sourcehut:~acme/text@9.9.9 --no-check --file u3/main.roc
+add sourcehut:~acme/plain --no-check --file u1/main.roc
+add sourcehut:acme/text --no-check --file u1/main.roc
+add git.sr.ht/~acme/text --no-check --file u1/main.roc
+add https://git.sr.ht/~acme/text --no-check --file u1/main.roc

@@ -1,0 +1,7 @@
+note: git.sr.ht is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + text: sourcehut:~acme/text 2.0.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+tln: error[usage]: 'sourcehut:~acme/text' is not on github.com, and the snapshot log:5 has packages of github.com only. Use a UTC time for the snapshot, or put the release URL in the header.

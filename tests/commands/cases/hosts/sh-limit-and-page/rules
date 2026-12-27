@@ -1,0 +1,3 @@
+R-HO14 R-HO16 R-HO18 R-EC2 (slice 353l): a limit and a bot check of git.sr.ht. Each writes the wait file, and the next command sends no request. Exit 15.
+Runs 1 and 2 (home): 429 with `Retry-After: 1800`: the time is 12:30, and the text names no login (sourcehut has none in tln). Runs 3 and 4 (home2): a web page with the status 200 in place of the feed: a wait of 10 minutes. Runs 5 and 6 (home3): the same with 403. Run 7 (home4): with 418, and the page starts with white space and a comment.
+Run 8 (home): the packages of the header are in the cache: `install` needs no request and is not stopped.

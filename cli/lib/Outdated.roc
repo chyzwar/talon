@@ -151,12 +151,14 @@ Outdated :: [].{
 	##   fixed: example.org has no index without a registry
 	## ```
 	text : Outdated.Member -> Str
-	text = |member| Outdated.text_moved(member, [], [])
+	text = |member| Outdated.text_moved(member, [], [], Bool.False)
 
 	## Slice 252 (section 7a, a proposal): `text` with the `Moved` items. The `latest` cell of a row whose name has a successor ends with ` (moved to <successor>)`, after ` (new series)`.
-	text_moved : Outdated.Member, List(Outdated.Moved), List(Outdated.Pin) -> Str
-	text_moved = |member, moved, pins| {
-		shown = if (member.rows.is_empty()) ["  all packages are up to date\n"] else table_lines(member.file, member.rows, moved, pins)
+	## Slice 353l: `unread` is true when a repository of the member could not be read (a warning names it). Then the line of no row is `  all other packages are up to date`.
+	text_moved : Outdated.Member, List(Outdated.Moved), List(Outdated.Pin), Bool -> Str
+	text_moved = |member, moved, pins, unread| {
+		up_to_date = if (unread) "  all other packages are up to date\n" else "  all packages are up to date\n"
+		shown = if (member.rows.is_empty()) [up_to_date] else table_lines(member.file, member.rows, moved, pins)
 		fixed = member.fixed.map(|host| "  ${Index.fixed_line(host)}\n")
 		"${member.file}\n${Str.join_with(shown.concat(fixed), "")}"
 	}

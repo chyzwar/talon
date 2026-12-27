@@ -86,7 +86,7 @@ flow! = |fx, args, plan| {
 	index = ToolFlow.index_for(args, facts, machine.registry)
 	# Slice 314c2a (N13): the log check of a tool finds the row of the release in `releases` and in `apps`.
 	rows = listed.rows.concat(listed.apps)
-	picking = ToolInstall.pick({ name, list, selector: plan.ref.selector, now: facts.now, min_age: facts.min_age, exclude: facts.exclude })
+	picking = ToolInstall.pick({ name, list, selector: plan.ref.selector, now: facts.now, min_age: facts.min_age, exclude: facts.exclude, pages: listed.pages })
 	picked = if (chosen.has_app) picking? else picking.map_err(|_| ToolFlow.no_app({ name, list }))?
 	newest = newest_of(picked)?
 	check = Online({ first: newest.ident.version, listed: list.map(|c| c.ident.version) })

@@ -16,6 +16,7 @@ import PickLoop
 import Ranges
 import ResolveBase
 import Roots
+import SrhtFeed
 import Vars
 import semver.Semver
 
@@ -25,10 +26,15 @@ PickIndex :: [].{
 	# The pages of each repo that a free variable or a want needs (R-SP1: a held variable needs no index call), as candidates (R-DI3 to R-DI5).
 	# Slice 206 (R-DI14, R-IX6): the index of the run (`request.index`). `Direct`, and a name of a Forgejo host with each index (slice 353d): the pages of the host of the name (`repo_of`). `Answer`: the release rows of the closure answer (`ClosureIndex.candidates`), with no call.
 	# Slice 206d (Design Q461): with `Answer`, the registry's release of a `Label` value (a `known` URL with the same group form and version and another hash) is no candidate (`ClosureIndex.drop_labels`).
+	# Slice 353l (section 4.4 of docs/slices/353l-sourcehut-releases.md, Q353l-3): `Warn`: a repository of sourcehut whose list cannot be read gives one warning, and its names are `missing`, so their entries stay. `Hold`: the same with no warning (the second search, R-SP16). `Stop`: the failure stops the command. Each other host: always `Stop`.
 	# `Offline(origin)`: the kept copies of the registry reads (`ClosureIndex.offline!`) for the group forms of the `known` URLs of the name. In both offline forms one line `index: cached at <oldest>` (R-DI12).
 	index! : Fx, ResolveBase.Request, List(Str), List(Str) => Try(List(ResolveBase.Candidates), Fail)
-	index! = |fx, request, names, known| {
-		got = counted!(fx, request, names, known)?
+	index! = |fx, request, names, known| PickIndex.index_with!(fx, request, names, known, Stop)
+
+	# Slice 353l: `index!` with the choice for a list of sourcehut that cannot be read (`gather!`).
+	index_with! : Fx, ResolveBase.Request, List(Str), List(Str), [Warn, Hold, Stop] => Try(List(ResolveBase.Candidates), Fail)
+	index_with! = |fx, request, names, known, unread| {
+		got = counted!(fx, request, names, known, unread)?
 		PickIndex.cached_line!(fx, got.oldest)
 		Ok(got.found)
 	}
@@ -43,21 +49,23 @@ PickIndex :: [].{
 	# Slice 250 (R-PA13, R-C6): the lookup of one exact release by its hash (the base of a patch) is no pick: the rows are not filtered by `yanked`.
 	lookup! : Fx, ResolveBase.Request, List(Str) => Try(List(ResolveBase.Candidates), Fail)
 	lookup! = |fx, request, names| {
-		got = gather!(fx, request, names, [], Bool.False)?
+		got = gather!(fx, request, names, [], Bool.False, Stop)?
 		PickIndex.cached_line!(fx, got.oldest)
 		Ok(got.found)
 	}
 
 	# Slice 250 (Design Q630-4): `index!` and the count of the yanked rows that were dropped for each name of a kept copy (`Offline`). The other indexes give no count here (the flow counts an answer itself).
 	# Slice 252 (R-PU28, Q252-8): `repos` are the `repos` items of the kept copies that it read (`Offline`). The other indexes give none here (an answer has its own `repos`).
+	# Slice 353l: `unread` are the names whose repository could not be read (`Warn` and `Hold`).
 	# `oldest` is the time of the oldest copy or cached page that it read (R-DI12). It prints no line: the caller prints it (`cached_line!`).
-	counted! : Fx, ResolveBase.Request, List(Str), List(Str) => Try({ found : List(ResolveBase.Candidates), yanked : List({ name : Str, count : U64, groups : List({ form : Str, series : Str, count : U64 }) }), repos : List(Wire.Repo), oldest : Try(U64, [None]) }, Fail)
-	counted! = |fx, request, names, known| gather!(fx, request, names, known, Bool.True)
+	counted! : Fx, ResolveBase.Request, List(Str), List(Str), [Warn, Hold, Stop] => Try({ found : List(ResolveBase.Candidates), yanked : List({ name : Str, count : U64, groups : List({ form : Str, series : Str, count : U64 }) }), repos : List(Wire.Repo), unread : List(Str), oldest : Try(U64, [None]) }, Fail)
+	counted! = |fx, request, names, known, unread| gather!(fx, request, names, known, Bool.True, unread)
 
-	gather! : Fx, ResolveBase.Request, List(Str), List(Str), Bool => Try({ found : List(ResolveBase.Candidates), yanked : List({ name : Str, count : U64, groups : List({ form : Str, series : Str, count : U64 }) }), repos : List(Wire.Repo), oldest : Try(U64, [None]) }, Fail)
-	gather! = |fx, request, names, known, filter| {
+	gather! : Fx, ResolveBase.Request, List(Str), List(Str), Bool, [Warn, Hold, Stop] => Try({ found : List(ResolveBase.Candidates), yanked : List({ name : Str, count : U64, groups : List({ form : Str, series : Str, count : U64 }) }), repos : List(Wire.Repo), unread : List(Str), oldest : Try(U64, [None]) }, Fail)
+	gather! = |fx, request, names, known, filter, unread| {
 		var $yanked = []
 		var $repos = []
+		var $unread = ResolveBase.no_names
 		var $found = no_candidates
 		var $oldest = Err(None)
 		# Slice 279b (R-ID3, Q279-5): `owner/repo` and `owner/repo/<shown>` read one release list. Each repo of each host is read once in a run.
@@ -90,7 +98,15 @@ PickIndex :: [].{
 					read = match $lists.find_first(|l| l.key == key) {
 						Ok(l) => l
 						Err(_) => {
-							got = PickIndex.host_list!(fx, { net: request.net, roots: request.roots, host, owner, repo, name, now: request.?real ?? request.now, offline: request.offline, known })?
+							got = match PickIndex.host_list!(fx, { net: request.net, roots: request.roots, host, owner, repo, name, now: request.?real ?? request.now, offline: request.offline, known }) {
+								Ok(listed) => listed
+								Err(fail) if unread != Stop and host.kind == Sourcehut and (fail.kind == Network or fail.kind == Usage) => {
+									mine = names_in(key, names)
+									$unread = $unread.concat(mine)
+									{ list: [], warnings: if (unread == Warn) [unread_text({ key, names: mine, fail })] else [], missing: Bool.True, pages: [], oldest: Err(None) }
+								}
+								Err(fail) => return Err(fail)
+							}
 							match got.oldest {
 								Ok(t) => {
 									$oldest = older($oldest, t)
@@ -111,7 +127,7 @@ PickIndex :: [].{
 				}
 			}
 		}
-		Ok({ found: $found, yanked: $yanked, repos: $repos, oldest: $oldest })
+		Ok({ found: $found, yanked: $yanked, repos: $repos, unread: $unread, oldest: $oldest })
 	}
 
 	## Slice 353d: the release list of one repository from its own host, as candidates (R-DI2 to R-DI5, R-HO4), for the pick and for `init`. `missing` is true for `--offline` with no kept page, `oldest` the time of a kept page (R-DI12). It prints nothing.
@@ -261,15 +277,15 @@ PickIndex :: [].{
 		var $rows = no_rows
 		var $facts = ResolveBase.no_facts
 		for f in fresh {
-			cands = match found.find_first(|c| c.name == f.name) {
+			(cands, pages) = match found.find_first(|c| c.name == f.name) {
 				Ok(c) => {
 					# R-DI12: a new group with no cached page fails with exit 15, not as "no release".
 					if (c.missing) return Err(Github.no_page_failure(f.name))
-					c.list
+					(c.list, c.pages)
 				}
-				Err(_) => []
+				Err(_) => ([], [])
 			}
-			got = choose!(fx, request, f, cands)?
+			got = choose!(fx, request, f, cands, pages)?
 			first = got.first
 			read = got.read
 			kind = match read {
@@ -287,14 +303,14 @@ PickIndex :: [].{
 # What `choose!` gives for a new name: the candidates of its URL form, the newest admitted one with its header (`read_admitted!`), and the note of the other URL forms (R-DI6).
 Chosen : { first : Index.Candidate, read : List(ResolveBase.Fact), list : List(Index.Candidate), note : Try(Str, [None]) }
 
-# Slice 345 (R-DI6, Design Q746): the URL form of a new name, from its candidates `cands`.
+# Slice 345 (R-DI6, Design Q746): the URL form of a new name, from its candidates `cands`. `pages` are the pages of its list, for the text of a failure (R-HO20).
 #
 # | Index | URL form | A bare app |
 # | --- | --- | --- |
 # | A registry (`f.group`) | The group that R-AD35 step 5 chose from the R-AP1 answer. The release lines are not applied to `cands`: the closure answer can have only a part of a line (R-AP17) | An app is not in the releases of a registry |
 # | `direct`, and a Forgejo host with each index (slice 353d) | The release lines of `cands` (`Index.new_entry`) | The header says it. Its whole URL form is left out and the choice is made again (Q746-2, Q746-7). When no admitted candidate is left, or only apps are, the first choice stays |
-choose! : Fx, ResolveBase.Request, ResolveBase.Fresh, List(Index.Candidate) => Try(Chosen, Fail)
-choose! = |fx, request, f, cands| {
+choose! : Fx, ResolveBase.Request, ResolveBase.Fresh, List(Index.Candidate), List(Str) => Try(Chosen, Fail)
+choose! = |fx, request, f, cands, pages| {
 	entry = match f.?group {
 		Ok(group) => { list: cands.keep_if(|c| Ident.same_form(c.ident.group.form, group.form)), note: group.note }
 		Err(_) => match Index.new_entry({ name: f.name, list: cands, range: f.range }) {
@@ -304,7 +320,12 @@ choose! = |fx, request, f, cands| {
 	}
 	match Index.newest_admitted({ list: entry.list, range: f.range }) {
 		# Slice 263 (R-DI7, R-AD25): the header of the newest candidate that the selector admits, never a release outside the range.
-		Err(None) => return Err(Add.no_release({ name: f.name, selector: f.selector, text: f.text, versions: cands.map(|c| c.ident.version) }))
+		# Slice 353l (R-HO20): on sourcehut the text says what a tag needs, and that the list can be cut off.
+		Err(None) if cands.is_empty() and SrhtFeed.is_name(f.name) => return Err(Fail.new(Usage, SrhtFeed.nothing_for_header({ name: f.name, pages })))
+		Err(None) => {
+			fail = Add.no_release({ name: f.name, selector: f.selector, text: f.text, versions: cands.map(|c| c.ident.version) })
+			return Err({ ..fail, message: "${fail.message}${SrhtFeed.header_note({ name: f.name, pages })}" })
+		}
 		# Slice 279b (R-DI6, Q279-4, P8): `owner/repo` with no bare package stops.
 		Ok(newest) if !newest.ident.prefix.is_empty() and Host.is_repo_name(f.name) => return Err(Fail.new(Usage, Index.prefixed_stop({ name: f.name, list: cands, newest })))
 		Ok(_) => {}
@@ -314,12 +335,25 @@ choose! = |fx, request, f, cands| {
 	if (request.index == Direct or Host.other_host(f.name)) and is_bare_app(chosen) {
 		rest = Index.without_form(cands, got.first.ident.group.form)
 		if (Index.newest_admitted({ list: rest, range: f.range }).is_err()) return Ok(chosen)
-		next = choose!(fx, request, f, rest)?
+		next = choose!(fx, request, f, rest, pages)?
 		Ok(if (is_bare_app(next)) chosen else next)
 	} else {
 		Ok(chosen)
 	}
 }
+
+# Slice 353l (TW24): the warning for a repository `key` of sourcehut that cannot be read, with its `names` (`names_in`).
+unread_text : { key : Str, names : List(Str), fail : Fail } -> Str
+unread_text = |facts| "tln cannot read the releases of ${facts.key}, so it does not change ${Str.join_with(facts.names, ", ")}: ${facts.fail.message}"
+
+# Each of `names` that is in the repository `key`.
+names_in : Str, List(Str) -> List(Str)
+names_in = |key, names| names.keep_if(
+	|name| match Host.of_name(name) {
+		Ok({ host, repo, .. }) => Host.name_of({ host, repo, shown: Err(None) }) == key
+		Err(_) => Bool.False
+	},
+)
 
 # Q746-2: the header of the newest admitted candidate is an app, and its file has no prefix.
 is_bare_app : Chosen -> Bool

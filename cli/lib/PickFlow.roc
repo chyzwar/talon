@@ -35,6 +35,7 @@ import Ref
 import ResolveBase
 import SafeRoc
 import Scope
+import SrhtFeed
 import SuccessorFlow
 import UnknownValues
 import Vars
@@ -175,7 +176,7 @@ PickFlow :: [].{
 		free_names = scoped.keep_if(|s| s.free and s.variable.host == Indexed).keep_oks(|s| s.variable.name.map_err(|_| None))
 		want_names = stale.live.keep_oks(|w| w.name.map_err(|_| None))
 		repos = free_names.concat(want_names).concat(asked.fresh.map(|f| f.name)).fold(ResolveBase.no_names, |found, name| if (found.contains(name)) found else found.append(name))
-		counted = PickIndex.counted!(fx, queried.request, repos, known).map_err(told_all)?
+		counted = PickIndex.counted!(fx, queried.request, repos, known, unread_of(request, asked)).map_err(told_all)?
 		# Slice 252 (R-PU28, Design Q632): a named entry whose repository has a successor follows it (`SuccessorFlow.follow!`): the variable gets the name and the URL form of the successor, and the index of the run gets its releases.
 		(keep, user) = match queried.second {
 			Ok(q) => (q.keep, q.user)
@@ -522,6 +523,10 @@ movable_names = |scoped, found| scoped
 	.keep_oks(|s| s.variable.name.map_err(|_| None))
 	.fold(ResolveBase.no_names, |names, name| if (names.contains(name) or found.any(|c| c.name == name)) names else names.append(name))
 
+# Slice 353l (section 4.4, Q353l-3): what a list of sourcehut that cannot be read does. `update` and `upgrade` with no name warn, and the entry stays. A command that names an entry, `install` and `add` stop. This is the first search: the second one always holds the entry (`second_index!`).
+unread_of : ResolveBase.Request, Asked -> [Warn, Hold, Stop]
+unread_of = |request, asked| if (request.command != Install and asked.names.is_empty() and asked.picks.is_empty()) Warn else Stop
+
 PickInput : PickLoop.Input
 
 # Slice 250 (Design Q630-4, R-PH13): the failure of an empty domain counts the yanked rows that `ClosureIndex.live` dropped for its name (`Pick.with_yanked`). The count is read from the closure answer; no answer, no count.
@@ -564,7 +569,7 @@ with_yanked_count = |fail, facts| match (fail.kind, facts.index) {
 	_ => fail
 }
 
-# R-SL12, U3 of slice 009: the failure "has no release that satisfies" of a variable with a selector (`update X@sel`) names the close versions of its repository.
+# R-SL12, U3 of slice 009: the failure "has no release that satisfies" of a variable with a selector (`update X@sel`) names the close versions of its repository. Slice 353l (R-HO20): on sourcehut also that the list can be cut off.
 with_close_versions : Fail, { scoped : List(Vars.Scoped), asked : Asked, found : List(Candidates) } -> Fail
 with_close_versions = |fail, facts| {
 	first_alias = |s| s.variable.uses.first().map_ok(|u| u.alias) ?? ""
@@ -573,11 +578,11 @@ with_close_versions = |fail, facts| {
 	match (hit, fail.kind) {
 		(Ok(s), NoTuple) => match (pick_of(s), s.variable.name) {
 			(Ok(p), Ok(name)) => {
-				versions = match facts.found.find_first(|c| c.name == name) {
-					Ok(c) => c.list.map(|x| x.ident.version)
-					Err(_) => []
+				(versions, pages) = match facts.found.find_first(|c| c.name == name) {
+					Ok(c) => (c.list.map(|x| x.ident.version), c.pages)
+					Err(_) => ([], [])
 				}
-				Fail.new(NoTuple, "${fail.message}${Add.close_note({ selector: Ok(p.selector), versions })}")
+				Fail.new(NoTuple, "${fail.message}${Add.close_note({ selector: Ok(p.selector), versions })}${SrhtFeed.header_note({ name, pages })}")
 			}
 			_ => fail
 		}
@@ -784,6 +789,7 @@ offline_notes! = |fx, request, scoped, found| match request.index {
 }
 
 # Slice 206d2 (R-SP24, Registry R-AP16, R-AP19, R-AL8, Design Q404, Q460): the index of the second search. With no registry answer: the release lists of the movable names that have no page yet (R-DI1), as before. The same when no movable name is in a registry (slice 353d: Forgejo hosts only): no second query.
+# Slice 353l (Q353l-3): the names of the second search are entries that the user did not name (the first search read the named ones). A list of sourcehut that cannot be read holds its entry, with no warning: the user sees the failure of the first search.
 # With a registry answer: one second closure query (`LogSnapshot.second!`), once per command (Design Q466: `kept` is the second answer of an earlier search of the command, for example before a ladder drop, and is used again with no request) with the groups of the movable variables (`IndexQuery.second_groups`). The candidates of the movable names come from the second answer (after the hide).
 # The second search reads its facts from the records of both answers (the second first), so the facts of a moved release need no archive read. The request that `finish!` gets keeps the first answer (R-DT5: the first `log_size`).
 second_index! : Fx, ResolveBase.Request, PickFlow.Ready, Try(Wire.Answer, [NotRead]) => Try({ request : ResolveBase.Request, found : List(Candidates), second : Try(Wire.Answer, [NotRead]) }, Fail)
@@ -797,12 +803,12 @@ second_index! = |fx, request, ready, kept| match (ready.second, request.index) {
 			.keep_if(|s| s.movable)
 			.keep_oks(|s| s.variable.name.map_err(|_| None))
 			.fold(ResolveBase.no_names, |list, name| if (list.contains(name)) list else list.append(name))
-		more = anchored(PickIndex.index!(fx, { ..request, index: Answer({ origin: q.origin, answer }) }, names, ready.known)?, q.anchors)
+		more = anchored(PickIndex.index_with!(fx, { ..request, index: Answer({ origin: q.origin, answer }) }, names, ready.known, Hold)?, q.anchors)
 		both = LogSnapshot.merged({ first: a.answer, second: answer })
 		Ok({ request: { ..request, index: Answer({ origin: a.origin, answer: both }) }, found: joined(ready.found, more), second: Ok(answer) })
 	}
 	_ => {
-		more = PickIndex.index!(fx, request, movable_names(ready.scoped, ready.found), ready.known)?
+		more = PickIndex.index_with!(fx, request, movable_names(ready.scoped, ready.found), ready.known, Hold)?
 		Ok({ request, found: ready.found.concat(more), second: kept })
 	}
 }

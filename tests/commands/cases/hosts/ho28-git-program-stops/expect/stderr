@@ -12,6 +12,6 @@ tln: error[network]: cannot read https://git.example.org/acme/gapp: git.example.
 tln: error[network]: cannot read https://git.example.org/other/roc: git.example.org limits requests. tln sends it no request until 2026-10-15T12:01:00Z
 tln: error[network]: cannot read https://tangled.org/acme.example/gapp: tangled.org sent a web page in place of data (a bot check or a login page). tln does not solve it, and sends it no request until 2026-10-15T12:10:00Z
 tln: error[usage]: 'sourcehut:acme/gapp' is not a package name. Write sourcehut:~acme/gapp.
-tln: error[usage]: tln does not read the releases of git.sr.ht. It can build an app from source: tln tool install --git sourcehut:~acme/gapp@<branch>
+tln: error[usage]: tln does not read the releases of tangled.org. It can build an app from source: tln tool install --git tangled:acme.example/gapp@<branch>
 tln: error[input]: '3b9f7c1d' is not the whole sha of a commit of git.example.net/acme/short
 tln: error[input]: '--upload-pack=touch x' is not the whole sha of a commit of git.example.net/acme/dash

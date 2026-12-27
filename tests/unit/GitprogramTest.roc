@@ -289,9 +289,9 @@ expect {
 
 # R-HO24: Talon reads no release list of a host of the kind `Git`, so its URL has no index.
 expect {
-	source = at("sourcehut:~acme/x", "")
+	source = at("tangled:acme.example/x", "")
 	fail = HostApi.no_list({ host: source.host, owner: source.owner, repo: source.repo })
-	Index.direct_kind("https://git.sr.ht/~acme/x/releases/download/1.0.0/a.tar.zst") == Fixed("git.sr.ht") and fail.message == "tln does not read the releases of git.sr.ht. It can build an app from source: tln tool install --git sourcehut:~acme/x@<branch>"
+	Index.direct_kind("https://tangled.org/acme.example/x/releases/download/1.0.0/a.tar.zst") == Fixed("tangled.org") and fail.message == "tln does not read the releases of tangled.org. It can build an app from source: tln tool install --git tangled:acme.example/x@<branch>"
 }
 
 # R-HO3 R-HO24 R-RG4: is it the name of a repository that is not on github.com? No name, hash or commit of such a tool goes to a registry. A bad name with a `/` is outside too.

@@ -1,0 +1,17 @@
+note: git.sr.ht is not in the registry: tln reads it directly
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/foo 1.0.0 with nightly-2026-10-14-38a3029
+note: foo 1.0.0 is installed. tln did not check it online for yanks and advisories.
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/foo 1.1.0 with nightly-2026-10-14-38a3029
+note: git.sr.ht is not in the registry: tln reads it directly
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/foo 1.1.0 with nightly-2026-10-14-38a3029
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/two 1.0.0 with nightly-2026-10-14-38a3029
+tln: error[usage]: sourcehut:~acme/plain has no release that tln can read. A tag must be annotated and have the package file name on its own line. tln does not build from source by itself. Run: tln tool install --git sourcehut:~acme/plain@<branch>
+tln: error[usage]: no repository sourcehut:~acme/gone (or it is private)
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/odd that tln cannot read: the answer is not XML. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/odd/refs/rss.xml)
+tln: error[usage]: 'sourcehut:acme/foo' is not a package name. Write sourcehut:~acme/foo.
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/foo git main@3b9f7c1d with nightly-2026-10-14-38a3029

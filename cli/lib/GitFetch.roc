@@ -36,7 +36,7 @@ GitFetch :: [].{
 	needs_curl : GitRef.Source -> Bool
 	needs_curl = |source| match source.host.kind {
 		Github | Forgejo => Bool.True
-		Gitlab | Git => Bool.False
+		Gitlab | Sourcehut | Git => Bool.False
 	}
 
 	## R-R1, R-R3, R-T23, R-RG3: the commit of the ref now. `now` is the real clock, for the reset time of a limit of github.com.
@@ -47,7 +47,7 @@ GitFetch :: [].{
 		answer = match source.host.kind {
 			Github => github_commit!(fx, { net: facts.net, roots: facts.roots, url })?
 			Forgejo => HostApi.commit!(fx, { net: facts.net, host: source.host, roots: facts.roots, url })?
-			Gitlab | Git => return git_commit!(fx, facts.roots, source)
+			Gitlab | Sourcehut | Git => return git_commit!(fx, facts.roots, source)
 		}
 		GitRef.commit_of({ source, url, now: facts.now, status: answer.status, headers: answer.headers, body: answer.body })
 	}
@@ -59,7 +59,7 @@ GitFetch :: [].{
 		polite = match host.kind {
 			Github => Bool.False
 			Forgejo => Bool.True
-			Gitlab | Git => return git_archive!(fx, facts)
+			Gitlab | Sourcehut | Git => return git_archive!(fx, facts)
 		}
 		if (polite) HostApi.before_download!(fx, { roots: facts.roots, host, what: facts.what, url: facts.url })?
 		done = RocInstall.spawn_one!(fx, { argv: Download.command({ program: Curl, url: facts.url, dest: facts.dest }), cwd: Err(Inherit) }, 8)

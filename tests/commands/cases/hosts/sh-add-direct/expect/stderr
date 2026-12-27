@@ -1,0 +1,6 @@
+tln: error[usage]: sourcehut:~acme/mix 1.0.0 has only prefixed packages: sourcehut:~acme/mix/engine, sourcehut:~acme/mix/draw. Name one of them.
+tln: error[usage]: no release of sourcehut:~acme/text matches '9.9.9'. Close versions: 2.0.0, 1.1.0, 1.0.0.
+tln: error[usage]: sourcehut:~acme/plain has no release that tln can read. A tag must be annotated and have the package file name on its own line. You can also put the full release URL in the header.
+tln: error[usage]: 'sourcehut:acme/text' is not a package name. Write sourcehut:~acme/text.
+tln: error[usage]: 'git.sr.ht/~acme/text' is not a package name. Write sourcehut:~acme/text.
+tln: error[usage]: 'https://git.sr.ht/~acme/text' is not a package name. Write sourcehut:~acme/text.

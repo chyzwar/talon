@@ -1,0 +1,4 @@
+R-HO18 R-HO9 R-HO16 R-RG6 R-EC2 (slice 353l): the answers to the feed request that stop `add`. No run writes a header, a page of the cache or a wait file, and the next run asks git.sr.ht again.
+Run 1: 404 with a web page (a repository that does not exist, or is private): exit 2, and no bot check. Run 2: 302 of a repository with a new name: exit 15, the `Location` is not followed. Run 3: 500 with a web page: exit 15, the status.
+Runs 4 to 10, exit 15: a form that tln does not know. The text says what tln expects and what it found: an Atom feed, JSON, a plain text, a feed that is cut off, a tag with no title, a tag with a file line and no date that tln can read, an XML that has no channel.
+Run 11: the tag with the bad date has no file line: the feed is good.

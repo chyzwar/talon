@@ -1,0 +1,13 @@
+tool install sourcehut:~acme/foo@1.0.0
+tool list
+x sourcehut:~acme/foo --offline -- a b
+tool update
+tool install sourcehut:~acme/foo/foo
+tool list --json
+add --tool sourcehut:~acme/foo --file p1/main.roc
+x sourcehut:~acme/two -- c
+tool install sourcehut:~acme/plain
+tool install sourcehut:~acme/gone
+tool install sourcehut:~acme/odd
+tool install sourcehut:acme/foo
+tool install --git sourcehut:~acme/foo@main

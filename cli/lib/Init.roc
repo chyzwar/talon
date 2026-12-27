@@ -30,6 +30,7 @@ import RocInstall
 import Roots
 import ShareHook
 import Selector
+import SrhtFeed
 import Start
 import Text
 import Update
@@ -253,6 +254,10 @@ start_url! = |fx, facts, downloads| {
 	for w in listed.warnings {
 		fx.err!("warning: ${w}\n")
 	}
+	# Slice 353l (R-HO20): an empty list of sourcehut is not about the age of a release.
+	if listed.list.is_empty() and SrhtFeed.is_name(facts.name) {
+		return Err(Fail.new(Usage, SrhtFeed.nothing_for_header({ name: facts.name, pages: listed.pages })))
+	}
 	selected = Fetch.selected({ held: "", default: config.default_roc ?? "" })
 	rules = { name: facts.name, version: facts.version, now: facts.now, min_age: config.min_release_age ?? 172800, exclude: config.min_release_age_exclude }
 	direct = match setting {
@@ -262,6 +267,11 @@ start_url! = |fx, facts, downloads| {
 	host_notes = InstallPlan.host_notes({ registry: setting != Direct, names: [facts.name], entries: [] })
 	found = match first_release!(fx, { net: facts.net, roots: facts.roots, selected, downloads, direct }, rules, listed.list) {
 		Ok(got) => got
+		Err(NoneLeft(message)) if facts.version.is_ok() => {
+			# Slice 353l (R-HO20): the version can be older than the list.
+			note = SrhtFeed.header_note({ name: facts.name, pages: listed.pages })
+			return Err(Fail.new(Usage, if (note.is_empty()) message else "${message}.${note}"))
+		}
 		Err(Stop(message)) | Err(NoneLeft(message)) => return Err(Fail.new(Usage, message))
 	}
 	match found.choice.aged {
@@ -300,16 +310,16 @@ is_bare_app = |first| first.choice.candidate.ident.prefix.is_empty() and (
 )
 
 # The release list of the platform from its own host: GitHub with `direct`, a Forgejo host with each setting (slice 353d). A Forgejo host with `--offline` and no kept page is the failure of `add` (exit 15). The line `index: cached at <time>` (R-DI12) is not printed here: the flow of step 6 reads the same list and prints it once.
-host_list! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, { host : Host, repo : Str, shown : Try(Str, [None]) } => Try({ list : List(Index.Candidate), warnings : List(Str) }, Fail)
+host_list! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, { host : Host, repo : Str, shown : Try(Str, [None]) } => Try({ list : List(Index.Candidate), warnings : List(Str), pages : List(Str) }, Fail)
 host_list! = |fx, facts, named| {
 	{ owner, repo } = Host.cut_path(named.repo) ? |_| not_a_name(facts.name)
 	got = PickIndex.host_list!(fx, { net: facts.net, roots: facts.roots, host: named.host, owner, repo, name: facts.name, now: facts.?real ?? facts.now, offline: facts.offline, known: [] })?
 	if (got.missing and named.host.kind != Github) return Err(Github.no_page_failure(facts.name))
-	Ok({ list: Index.of_name(got.list, facts.name), warnings: got.warnings })
+	Ok({ list: Index.of_name(got.list, facts.name), warnings: got.warnings, pages: got.pages })
 }
 
 # Slice 206i (R-IN1, R-IN9, Q560, Q565): with a registry the list is the R-AP1 read of `add` (`FullName.read!`: the guard, the ingest of a 404). A name with no release is the failure of R-IN9 (2) for a version, else R-AD35 step 2.
-registry_list! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, Str, Str => Try({ list : List(Index.Candidate), warnings : List(Str) }, Fail)
+registry_list! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, Str, Str => Try({ list : List(Index.Candidate), warnings : List(Str), pages : List(Str) }, Fail)
 registry_list! = |fx, facts, origin, setting| {
 	typed = match facts.version {
 		Ok(version) => Ok({ selector: Exact(version), text: version })
@@ -317,8 +327,8 @@ registry_list! = |fx, facts, origin, setting| {
 	}
 	read = FullName.read_real!(fx, { net: facts.net, roots: facts.roots, origin, version: Help.version, now: facts.now, real: facts.?real ?? facts.now, offline: facts.offline, name: facts.name, selector: typed, snapshot: Err(None), known: [], source: setting, send: Bool.False })?
 	match read {
-		Found(releases) => Ok({ list: ClosureIndex.candidates({ releases: releases.releases.keep_if(|r| !r.yanked), artifacts: [], name: facts.name }), warnings: [] })
-		NoMatch => Ok({ list: [], warnings: [] })
+		Found(releases) => Ok({ list: ClosureIndex.candidates({ releases: releases.releases.keep_if(|r| !r.yanked), artifacts: [], name: facts.name }), warnings: [], pages: [] })
+		NoMatch => Ok({ list: [], warnings: [], pages: [] })
 		SourceBuild => Err(Fail.new(Internal, "${facts.name}: a source build is not read from the registry"))
 	}
 }

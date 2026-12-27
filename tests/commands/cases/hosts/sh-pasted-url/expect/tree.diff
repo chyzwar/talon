@@ -1,0 +1,69 @@
+--- home/.cache/roc/packages/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL/main.roc
++++ home/.cache/roc/packages/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL/main.roc
+@@ -0,0 +1 @@
++package [Lib] {}
+--- home/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN/main.roc
++++ home/.cache/roc/packages/2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN/main.roc
+@@ -0,0 +1 @@
++package [Lib] {}
+--- home/.cache/roc/talon/index/github/acme/csv/1.json
++++ home/.cache/roc/talon/index/github/acme/csv/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"1.0.0","draft":false,"prerelease":false,"published_at":"2026-07-01T12:00:00Z","assets":[{"name":"4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst","size":1000,"browser_download_url":"https://github.com/acme/csv/releases/download/1.0.0/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst"}]}]
+--- home/.cache/roc/talon/index/github/acme/json/1.json
++++ home/.cache/roc/talon/index/github/acme/json/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"2.1.0","draft":false,"prerelease":false,"published_at":"2026-09-01T12:00:00Z","assets":[{"name":"5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst","size":1000,"browser_download_url":"https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst"}]},{"tag_name":"2.0.0","draft":false,"prerelease":false,"published_at":"2026-07-01T12:00:00Z","assets":[{"name":"7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst","size":1000,"browser_download_url":"https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst"}]}]
+\ No newline at end of file
+--- home/.cache/roc/talon/index/github/acme/pfx/1.json
++++ home/.cache/roc/talon/index/github/acme/pfx/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"0.1.0","draft":false,"prerelease":false,"published_at":"2026-07-01T12:00:00Z","assets":[{"name":"6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst","size":1000,"browser_download_url":"https://github.com/acme/pfx/releases/download/0.1.0/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst"}]}]
+\ No newline at end of file
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/u1/main.roc","last_use":1792065600},{"path":"$PROJECT/u2/main.roc","last_use":1792065600},{"path":"$PROJECT/u4/main.roc","last_use":1792065600},{"path":"$PROJECT/u5/main.roc","last_use":1792065600},{"path":"$PROJECT/u6/main.roc","last_use":1792065600},{"path":"$PROJECT/u7/main.roc","last_use":1792065600},{"path":"$PROJECT/u8/main.roc","last_use":1792065600},{"path":"$PROJECT/u9/main.roc","last_use":1792065600},{"path":"$PROJECT/ws/a/main.roc","last_use":1792065600},{"path":"$PROJECT/ws/b/main.roc","last_use":1792065600}]}
+--- project/u1/main.roc
++++ project/u1/main.roc
+@@ -1,8 +1,9 @@
+ app [main!] {
+ 	pf: platform "https://github.com/acme/pfx/releases/download/0.1.0/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst",
+-	json: "https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst",
++	json: "https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst",
+ 	text: "https://git.sr.ht/~acme/text/refs/download/1.0.0/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst",
+ 	roc: "nightly-2026-10-14-38a3029",
++	csv: "https://github.com/acme/csv/releases/download/1.0.0/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst",
+ }
+ 
+ main! = |_args| Ok({})
+--- project/u3/main.roc
++++ project/u3/main.roc
+@@ -1,6 +1,6 @@
+ app [main!] {
+ 	pf: platform "https://github.com/acme/pfx/releases/download/0.1.0/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst",
+-	json: "https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst",
++	json: "https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst",
+ 	robot: "https://git.sr.ht/~acme/robot/refs/download/1.0.0/2B3sC6U2dWkVUK2VY2gJS5Wej9YCDo3ZYq2e7tMWUCNp.tar.zst",
+ 	roc: "nightly-2026-10-14-38a3029",
+ }
+--- project/u7/main.roc
++++ project/u7/main.roc
+@@ -1,6 +1,6 @@
+ app [main!] {
+ 	pf: platform "https://github.com/acme/pfx/releases/download/0.1.0/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst",
+-	json: "https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst",
++	json: "https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst",
+ 	text: "https://git.sr.ht/~acme/text/refs/download/1.0.0/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst",
+ 	roc: "nightly-2026-10-14-38a3029",
+ }
+--- project/u8/main.roc
++++ project/u8/main.roc
+@@ -1,6 +1,6 @@
+ app [main!] {
+ 	pf: platform "https://github.com/acme/pfx/releases/download/0.1.0/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst",
+-	json: "https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst",
++	json: "https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst",
+ 	two: "https://git.sr.ht/~acme/two/refs/download/1.0.0/2B3sC6U2dWkVUK2VY2gJS5Wej9YCDo3ZYq2e7tMWUCNp.tar.zst",
+ 	engine: "https://git.sr.ht/~acme/two/refs/download/1.0.0/engine-AJn26sZEXCwpyJNwjCgzYyLBXVC8HdvXhGWVD6bknvkq.tar.zst",
+ 	roc: "nightly-2026-10-14-38a3029",

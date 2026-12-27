@@ -47,7 +47,7 @@ HostToken :: [].{
 		Look => match (HostsJson.token(doc!()?, facts.host.host), facts.host.kind) {
 			(Ok(token), _) => Ok(Ok({ token, source: Stored }))
 			(Err(None), Github) => Ok(ask_gh!(fx).map_ok(|token| { token, source: Gh }))
-			(Err(None), Forgejo) | (Err(None), Gitlab) | (Err(None), Git) => Ok(Err(None))
+			(Err(None), Forgejo) | (Err(None), Gitlab) | (Err(None), Sourcehut) | (Err(None), Git) => Ok(Err(None))
 		}
 	}
 

@@ -1,0 +1,8 @@
+update json@^9 --no-check --file u1/main.roc
+update json@^9 --no-check --file u2/main.roc
+update json@^9 --no-check --file u3/main.roc
+update json@^9 text --no-check --file u2/main.roc
+env:HOME={w}/home2 update json@^9 --no-check --file u4/main.roc
+env:HOME={w}/home2 update json@^9 --no-check --file u4/main.roc
+install json@^9 --no-check --file u2/main.roc
+install --no-check --file u5/main.roc

@@ -148,6 +148,7 @@ A package or a tool on another host has a prefix in its name. Talon reads its re
 | GitHub | `owner/repo` or `github:owner/repo` |
 | codeberg.org, git.pub.solar, codefloe.com | `codeberg:owner/repo`, `pubsolar:owner/repo`, `codefloe:owner/repo` |
 | gitlab.com | `gitlab:group/project`, with all subgroups: `gitlab:group/sub/project`. One package of a project with more than one: `gitlab:group/project/-/name` |
+| git.sr.ht (SourceHut) | `sourcehut:~user/repo`, with the `~` |
 
 **Install a tool.**
 
@@ -268,6 +269,21 @@ There is no `tln publish` on gitlab.com: Talon reads the releases of the project
 Do not link a job artifact: GitLab deletes artifacts after some time. Never change the file of a version. Talon does not use a link whose `url` is on another host.
 
 For a compiler channel (`tln roc channel add`), do the same for each archive and for its file `<asset>.sha256`. The tag of a build is `<tag-prefix><YYYY-MM-DD>-<sha>`.
+
+### For package authors on SourceHut
+
+Support for SourceHut releases is new and was not tested on the live site. If it does not work for you, [open an issue](https://github.com/roc-talon/talon/issues).
+
+1. Make an annotated tag with the version. Put the name that `roc bundle` gives on its own line in the message, because Talon finds the file there:
+
+   ```sh
+   git tag -a 1.2.0 -m "json 1.2.0" -m "<hash>.tar.zst"
+   git push origin 1.2.0
+   ```
+
+2. Attach the file to the tag immediately: on the page of the tag, or with `hut git artifact upload <hash>.tar.zst --rev 1.2.0`.
+
+Talon sees only the 20 newest tags of a repository. Do not move a released tag, do not change its file and do not rename the repository. The release time that `min-release-age` uses is the time in the tag, which the author sets.
 
 ### Selectors (`name@<selector>`)
 

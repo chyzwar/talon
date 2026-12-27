@@ -1,0 +1,3 @@
+version	0	Roc compiler version nightly-2026-10-14-38a3029	-	-
+unbundle EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst	0	-	-	dir:{cwd}/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc;copy:{cwd}/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc/main.roc={w}/fx/pkgs/lib.roc
+EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst https://git.sr.ht	0	-	-	file:{out}

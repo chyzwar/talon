@@ -1,0 +1,3 @@
+R-HO4 R-HO18 R-HO19 R-RG4 R-PT3 R-PT9 R-TF1 R-I1 (slice 353l): `[tools]` of a project with tools of sourcehut, with a registry.
+Run 1: `install`: the range takes 1.1.0, and the lock has the URL `/refs/download/<tag>/<file>`. Run 2: `install --frozen`: no request. Run 3: `update --tool` moves 1.0.0 to 1.1.0. Run 4: `install --frozen` of a tool that is not in the cache: no feed, 1 download from the URL, the build. Run 5: a name with no `~` in the file: exit 19, no request.
+Run 6: `update --tool` when the feed fails: exit 15, and talon.toml does not change. No request to the registry has the text `sr.ht`, `sourcehut` or `~acme`.

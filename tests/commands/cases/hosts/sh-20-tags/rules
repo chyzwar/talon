@@ -1,0 +1,4 @@
+R-HO18 R-HO20 R-T10 R-IN9 (slice 353l): the feed has the 20 newest tags only. When it has 20 tags and no release matches, the text says so and names a way out. No request for a second page.
+Run 1: a version that the 20 tags do not have: exit 2. Run 2: a range. Run 3: 20 tags with no file line: both texts. Run 4: 19 tags: today's text only. Run 5: a version that is in the feed: the release, no text. Run 6: `init --platform` with a version. Run 7: `tool install` with a version: the way out is `--git`. Run 8: `tool install` with no file line.
+Run 9: the full release URL of an old tag in a header, as the text says: `install` downloads it with no feed.
+Runs 10 and 11: `update <name>@<selector>` of an entry of the header, a range and a version that the 20 tags do not have: the text too, and no file changes. Run 12: the same with 19 tags: today's text only.

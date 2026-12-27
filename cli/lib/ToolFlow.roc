@@ -112,8 +112,8 @@ ToolFlow :: [].{
 	## Slice 092 (R-PT20 step 1, Q9): `release_list_for!` with the texts of the pages of the R-DI2 list that it read (the asset digests of the check come from them, no other call).
 	## Slice 206f (R-SC3, R-SC4, R-AD35, Design Q547): `release_list_for!` for `tln tool install` and `tln x`: with a registry (`IndexQuery.setting` of `--registry`, `TALON_REGISTRY` and `registry` of `config.toml`) the list is the R-AP1 read of `FullName.read!`, else the GitHub list.
 	## Slice 314c2a (N12): `rows` are the `releases` and `apps` the `apps` of the answer (an app whose file has no prefix). `list` has the candidates of `releases` only: `app_for!` adds those of `apps`. `direct` has no row.
-	release_list_with_for! : Fx, Args, ToolBuild.Facts, { selector : Try(Selector, [None]), registry : Try({ text : Str, at : Str }, [Unset]) } => Try({ list : List(Index.Candidate), rows : List(Release.Row), apps : List(Release.Row) }, Fail)
-	release_list_with_for! = |fx, args, facts, via| release_list_with!(fx, args, facts, via).map_ok(|got| { list: got.list, rows: got.rows, apps: got.apps })
+	release_list_with_for! : Fx, Args, ToolBuild.Facts, { selector : Try(Selector, [None]), registry : Try({ text : Str, at : Str }, [Unset]) } => Try({ list : List(Index.Candidate), pages : List(Str), rows : List(Release.Row), apps : List(Release.Row) }, Fail)
+	release_list_with_for! = |fx, args, facts, via| release_list_with!(fx, args, facts, via)
 
 	## Slice 261d (R-LV1, Q261d-1): the log check of the release at `url` (the first app of `tool install` and `x`), before the platform fetch and the build. No registry in the setting: no check.
 	log_check_for! : Fx, Args, ToolBuild.Facts, { registry : Try({ text : Str, at : Str }, [Unset]), log_key : Try({ text : Str, path : Str, line : U64 }, [Unset]), rows : List(Release.Row) }, Str => Try({}, Fail)
@@ -260,7 +260,7 @@ flow! = |fx, args, plan| {
 			Err(NoMatch) => {}
 		}
 	}
-	picking = ToolInstall.pick({ name: facts.name, list, selector: plan.ref.selector, now: facts.now, min_age: facts.min_age, exclude: facts.exclude })
+	picking = ToolInstall.pick({ name: facts.name, list, selector: plan.ref.selector, now: facts.now, min_age: facts.min_age, exclude: facts.exclude, pages: listed.pages })
 	picked = if (chosen.has_app) picking? else picking.map_err(|_| ToolFlow.no_app({ name: facts.name, list }))?
 	newest = match picked.order.first() {
 		Ok(first) => first
@@ -413,6 +413,8 @@ release_list! = |fx, args, facts| {
 		fx.err!("warning: ${w}\n")
 	}
 	if listed.list.is_empty() {
+		# Slice 353l (R-HO20): sourcehut.
+		if (host.kind == Sourcehut) return Err(ToolInstall.no_tag({ name: facts.name, pages: fetched.pages }))
 		# Slice 353e (R-T10): the failure for a Forgejo host names no branch, so no request asks for it.
 		branch = if (host.kind == Github) default_branch!(fx, args, facts)? else Err(None)
 		return Err(ToolInstall.no_candidate({ name: facts.name, newest: Err(None), branch }))

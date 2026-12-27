@@ -1,0 +1,10 @@
+tln: error[usage]: no release of sourcehut:~acme/many matches '0.1.0'. Close versions: 1.0.19, 1.0.18. tln sees only the 20 newest tags of a sourcehut repository. You can also put the full release URL in the header.
+tln: error[usage]: no release of sourcehut:~acme/many matches '^3'. Close versions: 1.0.19, 1.0.18. tln sees only the 20 newest tags of a sourcehut repository. You can also put the full release URL in the header.
+tln: error[usage]: sourcehut:~acme/words has no release that tln can read. A tag must be annotated and have the package file name on its own line. tln sees only the 20 newest tags of a sourcehut repository. You can also put the full release URL in the header.
+tln: error[usage]: no release of sourcehut:~acme/fewer matches '0.1.0'. Close versions: 1.0.18.
+tln: error[usage]: sourcehut:~acme/many has no release 0.1.0. tln sees only the 20 newest tags of a sourcehut repository. You can also put the full release URL in the header.
+tln: error[usage]: sourcehut:~acme/many has no release 0.1.0. tln sees only the 20 newest tags of a sourcehut repository. tln does not build from source by itself. Run: tln tool install --git sourcehut:~acme/many@<tag>
+tln: error[usage]: sourcehut:~acme/words has no release that tln can read. A tag must be annotated and have the package file name on its own line. tln sees only the 20 newest tags of a sourcehut repository. tln does not build from source by itself. Run: tln tool install --git sourcehut:~acme/words@<branch>
+tln: error[no_tuple]: no tuple works: many has no release that satisfies ^3 (2 releases, 2 outside the ranges, 0 too new) Close versions: 1.0.19, 1.0.18. tln sees only the 20 newest tags of a sourcehut repository. You can also put the full release URL in the header.
+tln: error[no_tuple]: no tuple works: many has no release that satisfies =0.1.0 (2 releases, 2 outside the ranges, 0 too new) Close versions: 1.0.19, 1.0.18. tln sees only the 20 newest tags of a sourcehut repository. You can also put the full release URL in the header.
+tln: error[no_tuple]: no tuple works: fewer has no release that satisfies ^3 (1 releases, 1 outside the ranges, 0 too new) Close versions: 1.0.18.

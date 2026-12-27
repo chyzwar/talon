@@ -1,0 +1,10 @@
+add sourcehut:~acme/text --no-check --dry-run --json --file p1/main.roc
+add sourcehut:~acme/text@^1 --no-check --file p1/main.roc
+add sourcehut:~acme/x --no-check --file p1/main.roc
+install --no-check --dry-run --file p3/main.roc
+outdated --file p2/main.roc
+update --no-check --file p2/main.roc
+upgrade text --no-check --dry-run --file p2/main.roc
+audit --file p2/main.roc
+add sourcehut:~acme/text --snapshot log:5 --no-check --dry-run --file p3/main.roc
+update --snapshot log:5 --no-check --dry-run --file p2/main.roc

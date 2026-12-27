@@ -266,7 +266,7 @@ cut_form = |form| {
 			Ok({ before, after }) if !before.is_empty() => Ok({ host: host.host, repo: before, rest: [after] })
 			_ => Err(NoRepo)
 		}
-		Github | Forgejo | Git => match cut.after.split_on("/") {
+		Github | Forgejo | Sourcehut | Git => match cut.after.split_on("/") {
 			[owner, repo, .. as rest] if !owner.is_empty() and !repo.is_empty() => Ok({ host: host.host, repo: "${owner}/${repo}", rest })
 			_ => Err(NoRepo)
 		}

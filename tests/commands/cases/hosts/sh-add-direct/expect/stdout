@@ -1,0 +1,26 @@
+== env:TALON_TOKEN_SOURCEHUT=abc add sourcehut:~acme/text --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + text: sourcehut:~acme/text 2.0.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add acme/json sourcehut:~acme/mix/engine@^1 --no-check --file u2/main.roc
+check: skipped
+$PROJECT/u2/main.roc
+  + json: acme/json 2.1.0
+  + engine: sourcehut:~acme/mix/engine 1.0.0
+$PROJECT/u2/talon.toml: engine = "^1"
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add sourcehut:~acme/mix --no-check --file u1/main.roc
+exit 2
+== add sourcehut:~acme/text@9.9.9 --no-check --file u3/main.roc
+exit 2
+== add sourcehut:~acme/plain --no-check --file u1/main.roc
+exit 2
+== add sourcehut:acme/text --no-check --file u1/main.roc
+exit 2
+== add git.sr.ht/~acme/text --no-check --file u1/main.roc
+exit 2
+== add https://git.sr.ht/~acme/text --no-check --file u1/main.roc
+exit 2

@@ -1,0 +1,40 @@
+== add sourcehut:~acme/age --no-check --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + age: sourcehut:~acme/age 1.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== outdated --file u2/main.roc
+$PROJECT/u2/main.roc
+  package  current  wanted  latest  compiler range
+  age      1.0.0    1.1.0   1.1.0   -
+exit 0
+== add sourcehut:~acme/age@1.3.0 --no-check --dry-run --file u1/main.roc
+note: age 1.3.0 was released 0h ago, less than min-release-age (2d) ago. It is used because the version is named.
+check: skipped
+$PROJECT/u1/main.roc
+  + age: sourcehut:~acme/age 1.3.0
+$PROJECT/u1/talon.toml: age = "=1.3.0"
+note: age is pinned to =1.3.0: tln update keeps it there, and tln upgrade age moves it. To start at 1.3.0 with no pin, add --no-pin.
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== env:HOME={w}/home2 add sourcehut:~acme/age --no-check --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + age: sourcehut:~acme/age 1.2.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== add sourcehut:~acme/age --snapshot 2026-10-01T00:00:00Z --no-check --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + age: sourcehut:~acme/age 1.0.0
+resolved at 2026-10-01T00:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== add sourcehut:~acme/later --no-check --dry-run --file u1/main.roc
+exit 10
+== add sourcehut:~acme/age@1.4.0-rc1 --no-check --dry-run --file u1/main.roc
+exit 2

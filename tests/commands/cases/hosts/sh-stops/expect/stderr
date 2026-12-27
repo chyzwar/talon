@@ -1,0 +1,10 @@
+tln: error[usage]: no repository sourcehut:~acme/gone (or it is private)
+tln: error[network]: git.sr.ht says that the repository sourcehut:~acme/renamed has moved. Use its new name
+tln: error[network]: git.sr.ht answered 500 for https://git.sr.ht/~acme/broken/refs/rss.xml
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/atom that tln cannot read: the first element is <feed>, not <rss>. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/atom/refs/rss.xml)
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/json that tln cannot read: the answer is not XML. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/json/refs/rss.xml)
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/words that tln cannot read: the answer is not XML. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/words/refs/rss.xml)
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/cut that tln cannot read: the feed is cut off. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/cut/refs/rss.xml)
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/untitled that tln cannot read: a tag has no <title>. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/untitled/refs/rss.xml)
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/undated that tln cannot read: the tag 1.1.0 has no <pubDate> that tln can read. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/undated/refs/rss.xml)
+tln: error[network]: git.sr.ht sent a tag list for sourcehut:~acme/empty that tln cannot read: the feed has no <channel>. tln expects an RSS feed with one <item> for each tag (https://git.sr.ht/~acme/empty/refs/rss.xml)

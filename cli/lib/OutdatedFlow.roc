@@ -69,7 +69,7 @@ OutdatedFlow :: [].{
 					fx.out!(Out.json_ok({ command: args.typed, data: ShareHook.with_index_notes(AuditResolve.with_owners(Out.with_fell_member(Outdated.data_moved(done.members, done.moved, done.pins), done.fell), done.owners), done.ran) }))
 				} else {
 					for member in done.members {
-						fx.out!(Outdated.text_moved(member, done.moved, done.pins))
+						fx.out!(Outdated.text_moved(member, done.moved, done.pins, done.unread.contains(member.file)))
 					}
 				}
 				if !args.quiet and !args.json {
@@ -88,7 +88,7 @@ OutdatedFlow :: [].{
 Pending : { file : Str, rows : List({ row : Outdated.Row, hash : Str }), fixed : List(Str) }
 
 # Steps 2 to 8 of the table above.
-flow! : Fx, Args => Try({ members : List(Outdated.Member), moved : List(Outdated.Moved), pins : List(Outdated.Pin), owners : List(JsonDoc), ran : Try(Fail.Ran, [None]), fell : Try({ registry : Str, cause : Str }, [None]) }, Fail)
+flow! : Fx, Args => Try({ members : List(Outdated.Member), moved : List(Outdated.Moved), pins : List(Outdated.Pin), owners : List(JsonDoc), ran : Try(Fail.Ran, [None]), fell : Try({ registry : Str, cause : Str }, [None]), unread : List(Str) }, Fail)
 flow! = |fx, args| {
 	start = Install.begin!(fx, args)?
 	Known.record!(fx, { roots: start.roots, files: Install.canonical_files!(fx, start.project), now: start.now })?
@@ -124,12 +124,12 @@ flow! = |fx, args| {
 	reported = report!(fx, request, { names, built, shown, vars, settings, listed, helds }).map_err(|fail| ShareHook.attach(fail, ran, Bool.False))?
 	# Slice 254 (R-PU30, Q254-5): the owner notes, after the table text is built and before the index notes; printed in `run!` as a warning (Q254-4).
 	owners = AuditResolve.owner_docs(request, loaded.members.keep_if(|m| shown.contains(m.file)), Err(NotRead))
-	Ok({ members: reported.members, moved: reported.moved, pins: Outdated.pins_of(vars), owners, ran, fell: ResolveBase.fell_of(request) })
+	Ok({ members: reported.members, moved: reported.moved, pins: Outdated.pins_of(vars), owners, ran, fell: ResolveBase.fell_of(request), unread: reported.unread })
 }
 
 # Steps 9 to the end of the table above: the candidates, the compiler list and the facts of the rows that are behind.
 # Slice 252 (R-PU28, Q252-9, section 7a): `moved` are the names with a successor, from the `repos` items of the answer (or of the kept copies with `--offline`). Their rows are shown also when they are not behind.
-report! : Fx, ResolveBase.Request, { names : List(Str), built : { vars : List(Vars.Var), wants : List(Vars.Want) }, shown : List(Str), vars : List(Vars.Var), settings : ResolveBase.Settings, listed : Try(List(Nightlies.Release), [NotRead]), helds : List((Str, Str)) } => Try({ members : List(Outdated.Member), moved : List(Outdated.Moved) }, Fail)
+report! : Fx, ResolveBase.Request, { names : List(Str), built : { vars : List(Vars.Var), wants : List(Vars.Want) }, shown : List(Str), vars : List(Vars.Var), settings : ResolveBase.Settings, listed : Try(List(Nightlies.Release), [NotRead]), helds : List((Str, Str)) } => Try({ members : List(Outdated.Member), moved : List(Outdated.Moved), unread : List(Str) }, Fail)
 report! = |fx, request, ctx| {
 	names = ctx.names
 	built = ctx.built
@@ -137,7 +137,8 @@ report! = |fx, request, ctx| {
 	vars = ctx.vars
 	settings = ctx.settings
 	listed = ctx.listed
-	counted = PickIndex.counted!(fx, request, names, built.vars.join_map(|v| v.uses.map(|u| u.url)))?
+	# Slice 353l (Q353l-3): a repository of sourcehut that cannot be read gives a warning, and its entries have no row.
+	counted = PickIndex.counted!(fx, request, names, built.vars.join_map(|v| v.uses.map(|u| u.url)), Warn)?
 	PickIndex.cached_line!(fx, counted.oldest)
 	found = counted.found
 	repos = match request.index {
@@ -170,7 +171,9 @@ report! = |fx, request, ctx| {
 	local = Facts.load!(fx, { roots: request.roots, keys: hashes.join_map(|hash| domain.map(|id| { hash, nightly: id, target: "any" })) })?
 	ranged = evidence_of(request.index, listed_d, local)
 	members = pending.map(|p| { file: p.file, rows: p.rows.map(|r| { ..r.row, range: Outdated.range_of({ hash: r.hash, domain, facts: ranged.facts, epochs: ranged.epochs, held: held_of(p.file) }) }), fixed: p.fixed })
-	Ok({ members, moved })
+	# Slice 353l: the members with an entry whose repository could not be read.
+	unread = shown.keep_if(|file| vars.any(|v| v.uses.any(|u| u.file == file) and (indexed_name(v).map_ok(|name| counted.unread.contains(name)) ?? Bool.False)))
+	Ok({ members, moved, unread })
 }
 
 # Slice 269c3 (Q269c3-4): both lists, the release list first (`Nightlies.list_lines_stable_first!`). A list that cannot be read is empty, as `PickLoop.releases!`.

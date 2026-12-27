@@ -12,9 +12,11 @@ import Login
 import Net
 import Registry
 import Roots
+import SrhtFeed
 import Text
 
 ## Polite transport for the code hosts of the host table that are not GitHub (kinds `Forgejo` and `Gitlab`; slice 353b, docs/slices/353b-polite-transport.md, rules R-HO9, R-HO12 to R-HO16; slice 353j, docs/slices/353j-gitlab.md, rules R-HO31 and R-HO33).
+## Slice 353l (docs/slices/353l-sourcehut-releases.md, R-HO17 to R-HO19): also for the kind `Sourcehut`. Its release list is the feed of the tags of a repository, with no token.
 ## The release list with its cache, the answers that stop a command, and the wait file. `PickIndex` (packages) and `ToolFlow` (tools) call `list!`, and `PickLoop` calls `hint!`, in each run, also with a registry (slices 353c to 353e, R-HO4). `Fetch.packages!` uses the wait file and `download_answer` for its downloads.
 ## `GitFetch` uses `commit!`, the wait file and `download_stop` for a source that Talon builds (slice 353g). `RocInstall` uses `before_download!` and `after_download!` for a compiler of a channel (slice 353i).
 HostApi :: [].{
@@ -24,9 +26,11 @@ HostApi :: [].{
 
 	## R-HO12: the first request of a repository: `<api>/repos/<owner>/<repo>/releases?limit=50`.
 	## Slice 353j (R-HO31): for the kind `Gitlab`: `<api>/projects/<path>/releases?per_page=100`, with the path as one percent-encoded part (`Registry.encode`).
+	## Slice 353l (R-HO17): for the kind `Sourcehut`: `<api>/~<user>/<repo>/refs/rss.xml`, the newest tags.
 	list_url : { host : Host, owner : Str, repo : Str } -> Str
 	list_url = |facts| match facts.host.kind {
 		Gitlab => "${project_url(facts)}/releases?per_page=100"
+		Sourcehut => "${facts.host.api}/${Host.path_of(facts)}/refs/rss.xml"
 		Github | Forgejo | Git => "${facts.host.api}/repos/${facts.owner}/${facts.repo}/releases?limit=50"
 	}
 
@@ -39,7 +43,7 @@ HostApi :: [].{
 		match facts.host.kind {
 			_ if facts.owner.starts_with(".") => Err(BadPart)
 			Gitlab => if (Host.path_of(facts).split_on("/").any(|part| part.starts_with("-") or part.starts_with("."))) Err(BadPart) else Ok(Text.join(dir, "-"))
-			Github | Forgejo | Git => if (Ident.safe_part(facts.owner)) Ok(dir) else Err(BadPart)
+			Github | Forgejo | Sourcehut | Git => if (Ident.safe_part(facts.owner)) Ok(dir) else Err(BadPart)
 		}
 	}
 
@@ -74,6 +78,24 @@ HostApi :: [].{
 	stop : { status : U16, headers : List((Str, Str)), body : Str, now : U64 } -> Try(HostApi.Stop, [None])
 	stop = |facts| stop_with(facts, JsonDoc.parse(facts.body).is_ok())
 
+	## Slice 353l (R-HO16): `stop` for the feed of a host of the kind `Sourcehut`. Only a text with the root `html` is a web page. A 404 is no stop: that server sends a web page with it.
+	feed_stop : { status : U16, headers : List((Str, Str)), body : Str, now : U64 } -> Try(HostApi.Stop, [None])
+	feed_stop = |facts| stop_with(facts, facts.status == 404 or SrhtFeed.to_page(facts.body) != Err(WebPage))
+
+	## Slice 353l (R-HO18): the answer to a list request in the form that `Index` reads and that goes to the cache. For the kind `Sourcehut` a body with status 200 is changed (`SrhtFeed.to_page`) before it goes to the disk: the feed has the email of the author. A form that is not known: kind `Network` (exit 15). Each other answer stays.
+	readable : { host : Host, name : Str, url : Str }, { status : U16, headers : List((Str, Str)), body : Str } -> Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
+	readable = |facts, answer| if facts.host.kind != Sourcehut or answer.status != 200 {
+		Ok(answer)
+	} else {
+		no_form = |why| Err(Fail.new(Network, "${facts.host.host} sent a tag list for ${facts.name} that tln cannot read: ${why}. tln expects an RSS feed with one <item> for each tag (${facts.url})"))
+		match SrhtFeed.to_page(answer.body) {
+			Ok(body) => Ok({ ..answer, body })
+			Err(Unknown(why)) => no_form(why)
+			# `feed_stop` comes first, so this row has no use.
+			Err(WebPage) => no_form("the answer is a web page")
+		}
+	}
+
 	## R-HO14, R-HO16: the same for a download. `outcome` is `Download.outcome`. `text` is the archive as text (`NotText`: not UTF-8, as a real archive, or no file).
 	download_stop : { outcome : [Done, Http(Try(U16, [Unknown])), Failed], text : Try(Str, [NotText]), now : U64 } -> Try(HostApi.Stop, [None])
 	download_stop = |facts| match (facts.outcome, facts.text) {
@@ -83,7 +105,7 @@ HostApi :: [].{
 	}
 
 	## Slice 353j (R-HO16, R-HO33, Q767-16): what the answer to a download means for a host of this kind. `Stopped`: `download_stop`, the wait file is written. `WebPage`: a web page came with a good status from a GitLab host: this download fails (`web_page`), and there is no wait file. `Other`: the outcome of the download itself counts.
-	download_answer : { kind : [Github, Forgejo, Gitlab, Git], outcome : [Done, Http(Try(U16, [Unknown])), Failed], text : Try(Str, [NotText]), now : U64 } -> [Stopped(HostApi.Stop), WebPage, Other]
+	download_answer : { kind : [Github, Forgejo, Gitlab, Sourcehut, Git], outcome : [Done, Http(Try(U16, [Unknown])), Failed], text : Try(Str, [NotText]), now : U64 } -> [Stopped(HostApi.Stop), WebPage, Other]
 	download_answer = |facts| match HostApi.download_stop({ outcome: facts.outcome, text: facts.text, now: facts.now }) {
 		Ok({ why: Page, .. }) if facts.kind == Gitlab => WebPage
 		Ok(found) => Stopped(found)
@@ -101,7 +123,8 @@ HostApi :: [].{
 		ref = Registry.encode(facts.tag)
 		match facts.host.kind {
 			Gitlab => "${project_url(facts)}/repository/files/%2Eroc-version/raw?ref=${ref}"
-			Github | Forgejo | Git => "${facts.host.api}/repos/${facts.owner}/${facts.repo}/raw/.roc-version?ref=${ref}"
+			# Slice 353l: no request has the URL of the kind `Sourcehut` (`hint_ref`).
+			Github | Forgejo | Sourcehut | Git => "${facts.host.api}/repos/${facts.owner}/${facts.repo}/raw/.roc-version?ref=${ref}"
 		}
 	}
 
@@ -112,10 +135,10 @@ HostApi :: [].{
 		_ => Err(BadPart)
 	}
 
-	## Slice 353c: the parts of a release URL of a host with an API that is not GitHub (`Host.api_host_of_url`) with a tag that can have a hint: `Host.release_of` with a file and with safe path parts, as `Github.hint_ref`. `NoRef`: GitHub, another host, another form.
+	## Slice 353c: the parts of a release URL of a host with an API that is not GitHub (`Host.api_host_of_url`) with a tag that can have a hint: `Host.release_of` with a file and with safe path parts, as `Github.hint_ref`. `NoRef`: GitHub, another host, another form. Slice 353l: also a host of the kind `Sourcehut`: it has only a web page for the file.
 	hint_ref : Str -> Try({ host : Host, owner : Str, repo : Str, tag : Str }, [NoRef])
 	hint_ref = |url| match Host.release_of(url) {
-		Ok({ host, owner, repo, tag, file }) if Host.api_host_of_url(url).is_ok() and !file.is_empty() and Ident.safe_path(owner) and Ident.safe_part(repo) and Ident.safe_part(tag) => Ok({ host, owner, repo, tag })
+		Ok({ host, owner, repo, tag, file }) if host.kind != Sourcehut and Host.api_host_of_url(url).is_ok() and !file.is_empty() and Ident.safe_path(owner) and Ident.safe_part(repo) and Ident.safe_part(tag) => Ok({ host, owner, repo, tag })
 		_ => Err(NoRef)
 	}
 
@@ -200,13 +223,14 @@ HostApi :: [].{
 		}
 	}
 
-	## Slice 353e (R-HO4): the release list of a repository from its own host: `Github.releases!` for `github.com`, `releases!` for a Forgejo host and a GitLab host. The one place that selects the reader. A tool, a package and a compiler channel (slice 353i) use it.
+	## Slice 353e (R-HO4): the release list of a repository from its own host: `Github.releases!` for `github.com`, `releases!` for a Forgejo host, a GitLab host and sourcehut. The one place that selects the reader. A tool, a package and a compiler channel (slice 353i) use it.
 	## `pages`: read no more than this number of pages. Left out: each page. `typed`: the name that the caller has for the repository, for the text of a 404 (slice 353j).
 	## Slice 353j (R-HO31, Q767-12): each page of a GitLab host goes through `GitlabPage.to_page` here, after the read. The kept page is the body as it came.
 	list! : Fx, { net : Net.Settings, host : Host, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool, pages ?: U64, typed ?: Str } => Try({ pages : List(Str), source : [Live, Cached(U64), Missing] }, Fail)
 	list! = |fx, facts| match facts.host.kind {
 		Github => Github.releases!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, pages: facts.?pages ?? 0 })
-		Forgejo => HostApi.releases!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, pages: facts.?pages ?? 0 })
+		# Slice 353l: `releases!` changes the feed to a page before it keeps it.
+		Forgejo | Sourcehut => HostApi.releases!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, pages: facts.?pages ?? 0 })
 		Gitlab => {
 			found = HostApi.releases!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, pages: facts.?pages ?? 0, typed: facts.?typed ?? "" })?
 			Ok({ ..found, pages: found.pages.map(|text| GitlabPage.to_page({ host: facts.host, repo: Host.path_of(facts), text })) })
@@ -381,14 +405,16 @@ pages_from! = |fx, run, state, n, url| {
 				Revalidate(e) => Ok(e)
 				_ => Err(None)
 			}
-			answer = ask!(fx, { net: run.net, host: run.host, roots: run.roots }, { url, etag, stop_of: HostApi.stop })?
+			got = ask!(fx, { net: run.net, host: run.host, roots: run.roots }, { url, etag, stop_of: if (run.host.kind == Sourcehut) HostApi.feed_stop else HostApi.stop })?
+			answer = HostApi.readable({ host: run.host, name: run.name, url }, got)?
 			files = Github.page_files({ dir: run.dir, n })
 			match Github.page_answer({ base: run.host.api, files, cached, etag, answer }) {
-				Ok(got) => next_page!(fx, run, { ..state, pages: state.pages.append(got.body), writes: state.writes.concat(got.writes) }, n, got.next)
+				Ok(page) => next_page!(fx, run, { ..state, pages: state.pages.append(page.body), writes: state.writes.concat(page.writes) }, n, page.next)
 				Err(Foreign(next)) => Err(Github.foreign_next({ who: run.host.host, base: run.host.api, next, url }))
 				Err(Status(404)) => Err(HostApi.no_repo({ name: run.name, typed: run.typed }))
 				# Slice 353j (R-HO31, TW24): a moved project. `Location` has only its number, and tln follows no redirect of an API request (R-HO9).
-				Err(Status(301)) if run.host.kind == Gitlab => Err(Fail.new(Network, "${run.host.host} says that the repository ${run.name} has moved. Use its new name"))
+				# Slice 353l: sourcehut, for each kind of redirect.
+				Err(Status(status)) if (status == 301 and run.host.kind == Gitlab) or ([301, 302, 307, 308].contains(status) and run.host.kind == Sourcehut) => Err(Fail.new(Network, "${run.host.host} says that the repository ${run.name} has moved. Use its new name"))
 				Err(Status(status)) => Err(Github.answered({ who: run.host.host, url, status }))
 			}
 		}
@@ -403,8 +429,8 @@ next_page! = |fx, run, state, n, next| match next {
 }
 
 # One request, when the host does not wait (R-HO14). An answer that stops the host goes to the wait file. There is no second try.
-# Slice 353f (R-HO7, R-HO11): first the token of the host (`HostToken.find!`), then the wait file. A 401 to a request with a token comes before `stop_of`: the token is the problem, also when the body is a web page. Slice 353j (R-HO34): a 403 in JSON to a request with a token that has too few rights (`Login.verdict`; slice 358: also a fine-grained token) comes after it: a limit can be a 403 too. The text of a limit has the login hint when there is no token.
-# `stop_of` is `HostApi.stop` for the release list, `HostApi.hint_stop` for a hint.
+# Slice 353f (R-HO7, R-HO11): first the token of the host (`HostToken.find!`), then the wait file. A 401 to a request with a token comes before `stop_of`: the token is the problem, also when the body is a web page. Slice 353j (R-HO34): a 403 in JSON to a request with a token that has too few rights (`Login.verdict`; slice 358: also a fine-grained token) comes after it: a limit can be a 403 too. The text of a limit has the login hint when there is no token and the host takes one (`Login.hosts`).
+# `stop_of` is `HostApi.stop` for the release list (`HostApi.feed_stop` for the feed of sourcehut), `HostApi.hint_stop` for a hint.
 ask! : Fx, { net : Try(Net.Settings, [None]), host : Host, roots : Roots }, { url : Str, etag : Try(Str, [None]), stop_of : (Answer -> Try(HostApi.Stop, [None])) } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
 ask! = |fx, at, asked| {
 	url = asked.url
@@ -414,7 +440,7 @@ ask! = |fx, at, asked| {
 		Err(None) => Err(None)
 	}
 	stopped = |stop| {
-		hint = if (stop.why == Limit and at.net.is_ok() and used.is_err()) Login.hint(at.host) else ""
+		hint = if (stop.why == Limit and at.net.is_ok() and used.is_err() and Login.hosts.contains(at.host)) Login.hint(at.host) else ""
 		Fail.new(Network, "${HostApi.stop_text({ host: at.host, stop })}${hint}")
 	}
 	waits = HostApi.waits!(fx, { roots: at.roots, hosts: [at.host] })

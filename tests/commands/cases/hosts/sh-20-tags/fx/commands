@@ -1,0 +1,12 @@
+add sourcehut:~acme/many@0.1.0 --no-check --file u1/main.roc
+add sourcehut:~acme/many@^3 --no-check --file u1/main.roc
+add sourcehut:~acme/words --no-check --file u1/main.roc
+add sourcehut:~acme/fewer@0.1.0 --no-check --file u1/main.roc
+add sourcehut:~acme/many@1.0.19 --no-check --dry-run --file u1/main.roc
+cwd:t1 init --platform sourcehut:~acme/many@0.1.0
+tool install sourcehut:~acme/many@0.1.0
+tool install sourcehut:~acme/words
+install --no-check --file u2/main.roc
+update many@^3 --no-check --file u4/main.roc
+update many@0.1.0 --no-check --file u4/main.roc
+update fewer@^3 --no-check --file u5/main.roc

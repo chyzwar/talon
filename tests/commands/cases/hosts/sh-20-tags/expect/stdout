@@ -1,0 +1,32 @@
+== add sourcehut:~acme/many@0.1.0 --no-check --file u1/main.roc
+exit 2
+== add sourcehut:~acme/many@^3 --no-check --file u1/main.roc
+exit 2
+== add sourcehut:~acme/words --no-check --file u1/main.roc
+exit 2
+== add sourcehut:~acme/fewer@0.1.0 --no-check --file u1/main.roc
+exit 2
+== add sourcehut:~acme/many@1.0.19 --no-check --dry-run --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + many: sourcehut:~acme/many 1.0.19
+$PROJECT/u1/talon.toml: many = "=1.0.19"
+note: many is pinned to =1.0.19: tln update keeps it there, and tln upgrade many moves it. To start at 1.0.19 with no pin, add --no-pin.
+resolved at 2026-10-15T12:00:00Z, 0 probes
+dry run: nothing was written
+exit 0
+== cwd:t1 init --platform sourcehut:~acme/many@0.1.0
+exit 2
+== tool install sourcehut:~acme/many@0.1.0
+exit 2
+== tool install sourcehut:~acme/words
+exit 2
+== install --no-check --file u2/main.roc
+nothing to change
+exit 0
+== update many@^3 --no-check --file u4/main.roc
+exit 10
+== update many@0.1.0 --no-check --file u4/main.roc
+exit 10
+== update fewer@^3 --no-check --file u5/main.roc
+exit 10

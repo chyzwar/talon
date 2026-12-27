@@ -302,7 +302,7 @@ expect {
 		("the API", host("https://gitlab.com/api/v4/projects/1/packages/generic/x/1/a"), "gitlab.com"),
 		("a Forgejo host", host("https://codeberg.org/acme/x/releases/download/1.2.0/a"), "codeberg.org"),
 		("github.com", host("https://github.com/acme/x/releases/download/1.2.0/a"), "none"),
-		("sourcehut", host("https://git.sr.ht/~acme/x/a"), "none"),
+		("sourcehut", host("https://git.sr.ht/~acme/x/a"), "git.sr.ht"),
 		("a look-alike", host("https://gitlab.com.evil.com/group/x/a"), "none"),
 		("another instance", host("https://gitlab.example.org/group/x/a"), "none"),
 	]) == []

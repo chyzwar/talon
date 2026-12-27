@@ -103,10 +103,10 @@ store! = |fx, args, host, from_stdin| {
 	Ok({ lines: Login.stored_lines({ host, path, hidden }), data: Login.stored_data({ host, hidden }) })
 }
 
-# Step 4. GitHub has no wait file: no call. A host of the kind `Git` does not come here (`Login.hosts`).
+# Step 4. GitHub has no wait file: no call. A host of the kind `Git` or `Sourcehut` does not come here (`Login.hosts`).
 wait! : Fx, Roots, Host => Try({ now : U64, found : Bool }, Fail)
 wait! = |fx, roots, host| match host.kind {
-	Github | Git => Ok({ now: 0, found: Bool.False })
+	Github | Sourcehut | Git => Ok({ now: 0, found: Bool.False })
 	Forgejo | Gitlab => {
 		waits = HostApi.waits!(fx, { roots, hosts: [host] })
 		match waits.held {
@@ -155,7 +155,7 @@ check! = |fx, { roots, host, now, token }| {
 		Err(why) => return Err(Login.not_stored(Login.no_answer({ url, why })))
 	}
 	stop = match host.kind {
-		Github | Git => Err(None)
+		Github | Sourcehut | Git => Err(None)
 		Forgejo | Gitlab => HostApi.stop({ status: answer.status, headers: answer.headers, body: answer.body, now })
 	}
 	match stop {

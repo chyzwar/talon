@@ -1,0 +1,11 @@
+# One row for each build, in order. The last 6 rows are run 10: git (ls-remote, init, fetch, rev-parse, archive) and its build.
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	refs	-
+0	-	-
+0	-	-
+0	sha	-
+0	-	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}

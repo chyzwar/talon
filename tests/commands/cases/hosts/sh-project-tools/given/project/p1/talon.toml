@@ -1,0 +1,2 @@
+[tools]
+foo = { ref = "sourcehut:~acme/foo@^1" }

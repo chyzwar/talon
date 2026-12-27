@@ -26,7 +26,7 @@ exit 15
 exit 15
 == tool install --git sourcehut:acme/gapp@main
 exit 2
-== tool install sourcehut:~acme/gapp
+== tool install tangled:acme.example/gapp
 exit 2
 == tool rebuild short
 exit 19

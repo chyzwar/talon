@@ -1,0 +1,57 @@
+== add sourcehut:~acme/text --no-check --dry-run --json --file p1/main.roc
+{"schema":1,"command":"add","ok":true,"data":{"snapshot":"log:50","log_size":50,"probes":0,"downloads":0,"dry_run":true,"header_added":false,"check":"skipped","build":"skipped","added":[{"alias":"text","name":"sourcehut:~acme/text","version":"2.0.0"}],"moved":[],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":["git.sr.ht is not in the registry: tln reads it directly"],"written":[]},"error":null}
+exit 0
+== add sourcehut:~acme/text@^1 --no-check --file p1/main.roc
+note: git.sr.ht is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + text: sourcehut:~acme/text 1.1.0
+$PROJECT/p1/talon.toml: text = "^1"
+resolved at log:50, 0 probes
+exit 0
+== add sourcehut:~acme/x --no-check --file p1/main.roc
+check: skipped
+$PROJECT/p1/main.roc
+  + x: sourcehut:~acme/x 2.0.0
+resolved at log:50, 0 probes
+exit 0
+== install --no-check --dry-run --file p3/main.roc
+note: git.sr.ht is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p3/main.roc
+  + text: sourcehut:~acme/text 1.1.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== outdated --file p2/main.roc
+$PROJECT/p2/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+exit 0
+== update --no-check --file p2/main.roc
+check: skipped
+$PROJECT/p2/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ text: sourcehut:~acme/text 1.0.0 -> 1.1.0
+resolved at log:50, 0 probes
+exit 0
+== upgrade text --no-check --dry-run --file p2/main.roc
+check: skipped
+$PROJECT/p2/main.roc
+  ~ text: sourcehut:~acme/text 1.1.0 -> 2.0.0 new series
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== audit --file p2/main.roc
+audit: 2 packages checked (registry)
+0 findings, 0 warnings, 0 ignored.
+note: not checked: sourcehut:~acme/text 1.1.0: tln audit does not read the releases of git.sr.ht
+exit 0
+== add sourcehut:~acme/text --snapshot log:5 --no-check --dry-run --file p3/main.roc
+exit 2
+== update --snapshot log:5 --no-check --dry-run --file p2/main.roc
+text: fixed: not in the registry index
+nothing to change
+dry run: nothing was written
+exit 0

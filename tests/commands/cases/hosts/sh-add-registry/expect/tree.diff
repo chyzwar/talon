@@ -1,0 +1,42 @@
+--- home/.cache/roc/talon/index/git.sr.ht/~acme/text/1.json
++++ home/.cache/roc/talon/index/git.sr.ht/~acme/text/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"2.0.0","published_at":"2026-09-20T00:23:19Z","draft":false,"prerelease":false,"assets":[{"name":"EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst","size":0}]},{"tag_name":"1.1.0","published_at":"2026-09-01T12:00:00Z","draft":false,"prerelease":false,"assets":[{"name":"BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst","size":0}]},{"tag_name":"1.0.0","published_at":"2026-07-01T12:00:00Z","draft":false,"prerelease":false,"assets":[{"name":"24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst","size":0}]}]
+\ No newline at end of file
+--- home/.cache/roc/talon/index/git.sr.ht/~acme/x/1.json
++++ home/.cache/roc/talon/index/git.sr.ht/~acme/x/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"v2.0.0","published_at":"2026-09-20T00:23:19Z","draft":false,"prerelease":false,"assets":[{"name":"FvurZfqoaDrU88tV2HLaPJ6LiLcGRxed3fBFg7twMRYR.tar.zst","size":0}]},{"tag_name":"v1.0.0","published_at":"2026-07-01T12:00:00Z","draft":false,"prerelease":false,"assets":[{"name":"2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst","size":0}]}]
+\ No newline at end of file
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/p1/main.roc","last_use":1792065600},{"path":"$PROJECT/p2/main.roc","last_use":1792065600},{"path":"$PROJECT/p3/main.roc","last_use":1792065600}]}
+--- project/p1/main.roc
++++ project/p1/main.roc
+@@ -2,6 +2,8 @@
+ 	pf: platform "https://github.com/acme/pfx/releases/download/0.1.0/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst",
+ 	json: "https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst",
+ 	roc: "nightly-2026-10-14-38a3029",
++	text: "https://git.sr.ht/~acme/text/refs/download/1.1.0/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst",
++	x: "https://git.sr.ht/~acme/x/refs/download/v2.0.0/FvurZfqoaDrU88tV2HLaPJ6LiLcGRxed3fBFg7twMRYR.tar.zst",
+ }
+ 
+ main! = |_args| Ok({})
+--- project/p1/talon.toml
++++ project/p1/talon.toml
+@@ -0,0 +1,2 @@
++[dependencies]
++text = "^1"
+--- project/p2/main.roc
++++ project/p2/main.roc
+@@ -1,7 +1,7 @@
+ app [main!] {
+ 	pf: platform "https://github.com/acme/pfx/releases/download/0.1.0/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL.tar.zst",
+-	json: "https://github.com/acme/json/releases/download/2.0.0/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21.tar.zst",
+-	text: "https://git.sr.ht/~acme/text/refs/download/1.0.0/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst",
++	json: "https://github.com/acme/json/releases/download/2.1.0/5UVYbRk4zTJP7MLG5AAaTwK2TmX3U1bdndvNzddMyTaV.tar.zst",
++	text: "https://git.sr.ht/~acme/text/refs/download/1.1.0/BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst",
+ 	roc: "nightly-2026-10-14-38a3029",
+ }
+ 

@@ -69,6 +69,30 @@ Clock :: [].{
 		_ => Err(BadTime)
 	}
 
+	## Slice 353l (R-HO19): the date of a feed: `Thu, 15 Oct 2026 12:00:00 +0200`, as seconds since the epoch.
+	## The form: an optional name of the day with a `,` (not compared with the date), 1 or 2 digits of the day, the English month, 4 digits of the year, `HH:MM:SS`, and the zone: `GMT`, `UTC`, `+hhmm` or `-hhmm`. Any other text is `BadTime`.
+	parse_rfc822 : Str -> Try(U64, [BadTime])
+	parse_rfc822 = |text| {
+		words = text.trim().split_on(" ")
+		date = match words {
+			[day_name, .. as rest] if day_name.ends_with(",") => rest
+			_ => words
+		}
+		match date {
+			[day, month, year, time, zone] => {
+				index = month_names.find_first_index(|name| name == month) ? |_| BadTime
+				two_digits = if (day.count_utf8_bytes() == 1) "0${day}" else day
+				offset = match zone.to_utf8() {
+					_ if zone == "GMT" or zone == "UTC" => "Z"
+					[sign, h1, h2, m1, m2] => Str.from_utf8_lossy([sign, h1, h2, ':', m1, m2])
+					_ => return Err(BadTime)
+				}
+				Clock.parse_offset("${year}-${pad(index.to_i64_wrap() + 1, 2)}-${two_digits}T${time}${offset}")
+			}
+			_ => Err(BadTime)
+		}
+	}
+
 	## The reverse of `parse_utc` (slice 003): seconds since the epoch as `YYYY-MM-DDTHH:MM:SSZ`. `1792152000` is `2026-10-16T12:00:00Z`.
 	## It is for the times that a message shows (R-DI12, R-DI13).
 	format_utc : U64 -> Str

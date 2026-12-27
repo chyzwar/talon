@@ -12,6 +12,6 @@ tool install --git git.example.org/acme/gapp@main
 roc install --git git.example.org/other/roc@main
 tool install --git tangled:acme.example/gapp@main
 tool install --git sourcehut:acme/gapp@main
-tool install sourcehut:~acme/gapp
+tool install tangled:acme.example/gapp
 tool rebuild short
 tool rebuild dash

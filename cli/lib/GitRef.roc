@@ -99,7 +99,7 @@ GitRef :: [].{
 	no_ref = |facts| {
 		form = match facts.host.kind {
 			Github => facts.github
-			Forgejo | Gitlab | Git => "${on_host(facts.host, Host.path_of(facts))}@ref"
+			Forgejo | Gitlab | Sourcehut | Git => "${on_host(facts.host, Host.path_of(facts))}@ref"
 		}
 		Fail.new(Usage, "'${facts.operand}' has no ref: use ${form}")
 	}
@@ -120,7 +120,7 @@ GitRef :: [].{
 	checked : GitRef.Source -> Try(GitRef.Source, Fail)
 	checked = |source| match source.host.kind {
 		Github | Forgejo => Ok(source)
-		Gitlab | Git => if (is_ref_name(source.ref)) Ok(source) else Err(Fail.new(Usage, "'${source.ref}' is not the name of a branch or a tag"))
+		Gitlab | Sourcehut | Git => if (is_ref_name(source.ref)) Ok(source) else Err(Fail.new(Usage, "'${source.ref}' is not the name of a branch or a tag"))
 	}
 
 	## The request that fixes a ref to a commit (question Q1: the design says "a branch or tag is fixed to a commit at install time" and does not name the request): `<api>/repos/<owner>/<repo>/commits/<ref>`.
@@ -131,7 +131,7 @@ GitRef :: [].{
 	commit_url = |facts| match facts.source.host.kind {
 		Github => "${repo_api(facts)}/commits/${facts.source.ref}"
 		Forgejo => "${repo_api(facts)}/commits?sha=${Registry.encode(facts.source.ref)}&limit=1&stat=false&verification=false&files=false"
-		Gitlab | Git => GitRef.repo_url(facts.source)
+		Gitlab | Sourcehut | Git => GitRef.repo_url(facts.source)
 	}
 
 	## The headers of the commit request to github.com: `Net.headers({ token, etag: Err(None) })` (the request goes to the GitHub API, so it has the token as the release list has it: R-RG3, review Q1; R-DI9 excludes only an archive and `.roc-version`), then
@@ -175,7 +175,7 @@ GitRef :: [].{
 					status => Err(Github.status_failure({ url: facts.url, status }))
 				}
 			}
-			Forgejo | Gitlab | Git => match facts.status {
+			Forgejo | Gitlab | Sourcehut | Git => match facts.status {
 				200 => match first_sha(facts.body) {
 					Ok(sha) if is_answer_to(source.ref, sha) => Ok(sha)
 					_ => Err(no_sha(source.host.host))
@@ -194,7 +194,7 @@ GitRef :: [].{
 	build_id : { source : GitRef.Source, sha : Str } -> Str
 	build_id = |facts| match facts.source.host.kind {
 		Github => GitRef.sha_id(facts.sha)
-		Forgejo | Gitlab | Git => "git-${facts.source.host.prefix ?? facts.source.host.host}-${sha8(facts.sha)}"
+		Forgejo | Gitlab | Sourcehut | Git => "git-${facts.source.host.prefix ?? facts.source.host.host}-${sha8(facts.sha)}"
 	}
 
 	## R-R3: the source archive: `<api>/repos/<owner>/<repo>/tarball/<sha>` with the full sha. `<api>` redirects to `codeload.github.com`. A Forgejo host (R-HO21): `<api of the host>/repos/<owner>/<repo>/archive/<sha>.tar.gz`. `api` is as in `commit_url`. A host of the kind `Git` has no URL of an archive (`git archive` makes it): the URL of the repository, for the texts.
@@ -204,7 +204,7 @@ GitRef :: [].{
 		match facts.source.host.kind {
 			Github => "${base}/tarball/${facts.sha}"
 			Forgejo => "${base}/archive/${facts.sha}.tar.gz"
-			Gitlab | Git => GitRef.repo_url(facts.source)
+			Gitlab | Sourcehut | Git => GitRef.repo_url(facts.source)
 		}
 	}
 
@@ -292,7 +292,7 @@ repo_api : { api : Str, source : GitRef.Source } -> Str
 repo_api = |facts| {
 	api = match facts.source.host.kind {
 		Github => facts.api
-		Forgejo | Gitlab | Git => facts.source.host.api
+		Forgejo | Gitlab | Sourcehut | Git => facts.source.host.api
 	}
 	"${api}/repos/${facts.source.owner}/${facts.source.repo}"
 }

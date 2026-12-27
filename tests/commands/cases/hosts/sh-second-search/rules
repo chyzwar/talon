@@ -1,0 +1,5 @@
+R-SP16 R-DI1 R-HO18 R-EC2 (slice 353l, Q353l-3): `update json@^9` matches nothing, so the second search (R-SP16) reads the lists of the entries that are not named. An entry of sourcehut whose feed fails is held there, with no warning: the user sees the text and the exit code of `json`. No header changes.
+Run 1: `json` is the only entry: the usual text, exit 10. Run 2: also `text`, whose feed has a form that tln does not know: the same text and exit code. Run 3: also `gone`, whose feed is 404: the same.
+Run 4: `text` is named too: its failure stops the command, exit 15.
+Run 5 (home2): also `robot`, whose feed is a bot check: the text of run 1, and the wait file. Run 6 (home2): again: the same text, and no request to git.sr.ht.
+Run 7: `install json@^9` of run 2: the same text and exit code, no warning. Run 8: `install` with no name, when `talon.toml` has `json = "^9"`: the same.

@@ -1,0 +1,3 @@
+header Content-Type: application/rss+xml
+header Server: nginx
+header ETag: "f1"

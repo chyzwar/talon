@@ -1,0 +1,14 @@
+--- home/.cache/roc/talon/index/git.sr.ht/.wait
++++ home/.cache/roc/talon/index/git.sr.ht/.wait
+@@ -0,0 +1,2 @@
++until 1792065660
++why limit
+--- home/.cache/roc/talon/index/git.sr.ht/~acme/text/1.json
++++ home/.cache/roc/talon/index/git.sr.ht/~acme/text/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"2.0.0","published_at":"2026-09-20T00:23:19Z","draft":false,"prerelease":false,"assets":[{"name":"EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst","size":0}]},{"tag_name":"1.1.0","published_at":"2026-09-01T12:00:00Z","draft":false,"prerelease":false,"assets":[{"name":"BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst","size":0}]},{"tag_name":"1.0.0","published_at":"2026-07-01T12:00:00Z","draft":false,"prerelease":false,"assets":[{"name":"24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst","size":0}]}]
+\ No newline at end of file
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/u1/main.roc","last_use":1792065600}]}

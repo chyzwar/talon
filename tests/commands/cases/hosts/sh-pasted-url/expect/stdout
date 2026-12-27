@@ -1,0 +1,74 @@
+== install --no-check --file u1/main.roc
+nothing to change
+exit 0
+== update --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== outdated --file u2/main.roc
+$PROJECT/u2/main.roc
+  package  current  wanted  latest  compiler range
+  json     2.0.0    2.1.0   2.1.0   -
+exit 0
+== update gone --no-check --file u2/main.roc
+exit 2
+== update text --no-check --file u1/main.roc
+exit 15
+== upgrade text --no-check --file u1/main.roc
+exit 15
+== update json text --no-check --file u6/main.roc
+exit 15
+== update json --no-check --file u7/main.roc
+check: skipped
+$PROJECT/u7/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add acme/csv --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + csv: acme/csv 1.0.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== install --no-check --file u5/main.roc
+exit 15
+== env:HOME={w}/home2 update --no-check --file u3/main.roc
+check: skipped
+$PROJECT/u3/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== env:HOME={w}/home2 update --no-check --file u3/main.roc
+nothing to change
+exit 0
+== env:HOME={w}/home2 install --no-check --file u4/main.roc
+exit 15
+== install --frozen --no-check --file u4/main.roc
+the header satisfies talon.toml
+exit 0
+== update --no-check --file u8/main.roc
+check: skipped
+$PROJECT/u8/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== outdated --file u8/main.roc
+$PROJECT/u8/main.roc
+  all other packages are up to date
+exit 0
+== env:HOME={w}/home2 outdated --file u3/main.roc
+$PROJECT/u3/main.roc
+  all other packages are up to date
+exit 0
+== outdated --file u9/main.roc
+$PROJECT/u9/main.roc
+  all packages are up to date
+exit 0
+== cwd:ws outdated
+$PROJECT/ws/a/main.roc
+  all packages are up to date
+$PROJECT/ws/b/main.roc
+  all other packages are up to date
+exit 0
