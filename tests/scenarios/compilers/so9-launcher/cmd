@@ -9,7 +9,7 @@ MT=$(if stat -c %Y "$TLN" > /dev/null 2>&1; then stat -c %Y "$TLN"; else stat -f
 D=$TALON_TEST_DIR
 mkdir -p $D/a $D/b
 cp "$TLN" $D/a/roc
-{ printf '#!/bin/sh\necho version >> "%s/b.log"\necho "Roc compiler version nightly-2026-10-13-91fa0c2"\nexit 0\n' "$D"; head -c "$SIZE" /dev/zero | tr '\0' '#'; } | head -c "$SIZE" > $D/b/roc
+{ printf '#!/bin/sh\necho version >> "%s/b.log"\necho "Roc compiler version nightly-2026-10-13-91fa0c2"\nexit 0\n' "$D"; head -c "$SIZE" /dev/zero | tr '\0' '#' 2> /dev/null; } | head -c "$SIZE" > $D/b/roc
 chmod +x $D/b/roc
 touch -t 202311142213.20 $D/a/roc
 touch -t 202311142221.40 $D/b/roc
