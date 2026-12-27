@@ -1,0 +1,7 @@
+index: cached at 2026-10-15T12:00:00Z
+tln: error[network]: codeberg.org gave a next page outside https://codeberg.org/api/v1 (host codeberg.org.example.org) for https://codeberg.org/api/v1/repos/acme/evil/releases?limit=50
+tln: error[usage]: 'codeberg:../x' is not a codeberg.org repository name
+tln: error[usage]: no repository codeberg:acme/gone (or it is private)
+tln: error[network]: codefloe.com answered 301 for https://codefloe.com/api/v1/repos/acme/moved/releases?limit=50
+tln: error[network]: codefloe.com answered 401 for https://codefloe.com/api/v1/repos/acme/auth/releases?limit=50
+tln: error[network]: cannot reach https://codefloe.com/api/v1/repos/acme/slow/releases?limit=50: no answer in 20 s. Use --offline to work with the cached index.

@@ -1,4 +1,6 @@
 import Fail
+import Help
+import Host
 
 ## The download adapter, pure part (CLI 7.5, R-DA1 to R-DA7, R-HF4): which program, its command line, the meaning of its
 ## exit, and the check of a package URL (CLI 7.1, R-FE8). The children are run by `Fx.spawn_all!`.
@@ -33,33 +35,48 @@ Download :: [].{
 	}
 
 	## The command line of one download (R-DA3), as the program name and its arguments, with no quoting. `dest` is the temp
-	## file (R-DA4). There is no header and no token (R-DA3, R-DI9).
+	## file (R-DA4). There is no header and no token (R-DA3, R-DI9). Slice 353b: a URL on a host of the table that is not GitHub has the name and version of tln (R-HO15) and no second try (R-HO14).
 	##
 	## | Program | Command line |
 	## | --- | --- |
 	## | `Curl` | `curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --retry 2 --connect-timeout 30 --output <dest> <url>` |
 	## | `Wget` | `wget --quiet --tries=3 --timeout=30 --output-document=<dest> <url>` |
+	## | `Curl`, a Forgejo host | The same with `--user-agent tln/<version>` in place of `--retry 2` |
+	## | `Wget`, a Forgejo host | `wget --quiet --tries=1 --timeout=30 --user-agent=tln/<version> --output-document=<dest> <url>` |
 	command : { program : Program, url : Str, dest : Str } -> List(Str)
-	command = |facts| match facts.program {
-		Curl => [
-			"curl",
-			"--fail",
-			"--location",
-			"--silent",
-			"--show-error",
-			"--proto",
-			"=https,http",
-			"--proto-redir",
-			"=https",
-			"--retry",
-			"2",
-			"--connect-timeout",
-			"30",
-			"--output",
-			facts.dest,
-			facts.url,
-		]
-		Wget => ["wget", "--quiet", "--tries=3", "--timeout=30", "--output-document=${facts.dest}", facts.url]
+	command = |facts| {
+		agent = "tln/${Help.version}"
+		polite = Host.forgejo_of_url(facts.url).is_ok()
+		match facts.program {
+			Curl => ["curl", "--fail", "--location", "--silent", "--show-error", "--proto", "=https,http", "--proto-redir", "=https"]
+				.concat(if (polite) ["--user-agent", agent] else ["--retry", "2"])
+				.concat(["--connect-timeout", "30", "--output", facts.dest, facts.url])
+			Wget => ["wget", "--quiet", if (polite) "--tries=1" else "--tries=3", "--timeout=30"]
+				.concat(if (polite) ["--user-agent=${agent}"] else [])
+				.concat(["--output-document=${facts.dest}", facts.url])
+		}
+	}
+
+	## Slice 353b (R-HO12): the rounds of a list of downloads. Each round is one `spawn_all!` (limit 8, R-DA5) and starts after the end of the round before it. A URL on a host of the table that is not GitHub is in a round
+	## with no other URL of that host: its n-th URL is in round n. All other URLs are in round 1. The order of the list stays in each round. No URL: no round.
+	rounds : List(Str) -> List(List(Str))
+	rounds = |urls| Download.rounds_of(urls, |url| url)
+
+	## `rounds` for items that have a URL (`url_of`).
+	rounds_of : List(a), (a -> Str) -> List(List(a))
+	rounds_of = |items, url_of| {
+		placed = items.fold(
+			{ seen: [], out: [] },
+			|acc, item| match Host.forgejo_of_url(url_of(item)) {
+				Err(NotForgejo) => { seen: acc.seen, out: acc.out.append((0, item)) }
+				Ok(host) => { seen: acc.seen.append(host.host), out: acc.out.append((acc.seen.count_if(|name| name == host.host), item)) }
+			},
+		).out
+		last = placed.map(|(round, _)| round).max()
+		match last {
+			Err(ListWasEmpty) => []
+			Ok(top) => U64.to(0, top).fold([], |all, n| all.append(placed.keep_if(|(round, _)| round == n).map(|(_, item)| item)))
+		}
 	}
 
 	## The meaning of the end of a download child (R-DA7). `last_line` is the last line of its stderr.

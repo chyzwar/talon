@@ -1,0 +1,10 @@
+--- home/.cache/roc/talon/index/codeberg.org/.wait
++++ home/.cache/roc/talon/index/codeberg.org/.wait
+@@ -0,0 +1,2 @@
++until 1792065720
++why limit
+--- home/.cache/roc/talon/index/git.pub.solar/acme/x/1.json
++++ home/.cache/roc/talon/index/git.pub.solar/acme/x/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"v0.3.0"}]
+\ No newline at end of file

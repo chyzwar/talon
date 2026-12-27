@@ -1,0 +1,14 @@
+--- home/.cache/roc/talon/index/codeberg.org/acme/two/1.json
++++ home/.cache/roc/talon/index/codeberg.org/acme/two/1.json
+@@ -0,0 +1 @@
++[{"tag_name":"v0.3.0"}]
+\ No newline at end of file
+--- home/.cache/roc/talon/index/codeberg.org/acme/two/1.meta
++++ home/.cache/roc/talon/index/codeberg.org/acme/two/1.meta
+@@ -0,0 +1 @@
++next https://codeberg.org/api/v1/repos/acme/two/releases?limit=50&page=2
+--- home/.cache/roc/talon/index/codeberg.org/acme/two/2.json
++++ home/.cache/roc/talon/index/codeberg.org/acme/two/2.json
+@@ -0,0 +1 @@
++[{"tag_name":"v0.2.1"}]
+\ No newline at end of file

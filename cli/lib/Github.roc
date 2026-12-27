@@ -66,16 +66,20 @@ Github :: [].{
 	## The directory of the cache pages of a repository: `<index>/github/<owner>/<repo>` (R-DI2, CLI 6.1), with `<index>` the path of `Item.Index`. It is the only way to make this dir.
 	## `owner` and `repo` come from a URL in a header or from a typed name, so a part that is not a safe path part (`Ident.safe_part`) gives no path: `Err(BadPart)` (slice 076, R-ID3).
 	index_dir : { roots : Roots, owner : Str, repo : Str } -> Try(Str, [BadPart])
-	index_dir = |facts| if Ident.safe_part(facts.owner) and Ident.safe_part(facts.repo) {
-		Ok(Text.join(Roots.item(facts.roots, Item.Index), "github/${facts.owner}/${facts.repo}"))
-	} else {
-		Err(BadPart)
-	}
+	index_dir = |facts| Github.repo_dir({ roots: facts.roots, host: "github", owner: facts.owner, repo: facts.repo })
 
 	## Slice 076, R-EC2 (bad ref), R-RG6: the failure of `releases!` for an `owner` or a `repo` that `index_dir` refuses (an owner `..`, a repo with `/`, an empty part). No call is made before it. Kind `Usage` (exit 2), the text is a proposal (TW24):
 	## `'<owner>/<repo>' is not a GitHub repository name`.
 	bad_repo : { owner : Str, repo : Str } -> Fail
 	bad_repo = |facts| Fail.new(Usage, "'${facts.owner}/${facts.repo}' is not a GitHub repository name")
+
+	## Slice 353b: `index_dir` for the dir `host` of the index: `<index>/<host>/<owner>/<repo>`. `github.com` has the dir `github`, another host has its name (`HostApi.index_dir`).
+	repo_dir : { roots : Roots, host : Str, owner : Str, repo : Str } -> Try(Str, [BadPart])
+	repo_dir = |facts| if Ident.safe_part(facts.owner) and Ident.safe_part(facts.repo) {
+		Ok(Text.join(Roots.item(facts.roots, Item.Index), "${facts.host}/${facts.owner}/${facts.repo}"))
+	} else {
+		Err(BadPart)
+	}
 
 	## The two files of page `n` (1-based) in `dir` (a proposal for the form of the cache, R-OUT2): `<dir>/<n>.json` holds the body of the answer as it came,
 	## `<dir>/<n>.meta` holds `meta_text`. Talon writes the body first, then the meta, so a page has an ETag only with its body.
@@ -111,10 +115,17 @@ Github :: [].{
 			},
 	)
 
+	## The value of a header, with the name in any case (`name` is lower case).
+	header_value : List((Str, Str)), Str -> Try(Str, [NotFound])
+	header_value = |headers, name| match headers.find_first(|(n, _)| n.with_ascii_lowercased() == name) {
+		Ok((_, value)) => Ok(value)
+		Err(NotFound) => Err(NotFound)
+	}
+
 	## The URL of the next page (R-DI2) from the response headers: the `Link` header (the name in any case) holds links `<url>; rel="next"`, split by commas.
 	## The `rel="next"` link gives `Ok(url)`. No `Link` header, or no `rel="next"` link: `Err(None)`.
 	next_link : List((Str, Str)) -> Try(Str, [None])
-	next_link = |headers| match header_value(headers, "link") {
+	next_link = |headers| match Github.header_value(headers, "link") {
 		Err(NotFound) => Err(None)
 		Ok(value) => match value.split_on(",").keep_oks(next_target).first() {
 			Ok(url) => Ok(url)
@@ -143,11 +154,15 @@ Github :: [].{
 	## | An older page with no ETag | no | `Fetch` |
 	## | No page | no | `Fetch` |
 	plan : { cached : Try(Cached, [Missing]), now : U64, offline : Bool } -> [Use, Revalidate(Str), Fetch, Missing]
-	plan = |facts| match facts.cached {
+	plan = |facts| Github.plan_within({ cached: facts.cached, now: facts.now, offline: facts.offline, young: 60 })
+
+	## Slice 353b: `plan` with another age: a page is young for `young` seconds.
+	plan_within : { cached : Try(Cached, [Missing]), now : U64, offline : Bool, young : U64 } -> [Use, Revalidate(Str), Fetch, Missing]
+	plan_within = |facts| match facts.cached {
 		Err(Missing) => if (facts.offline) Missing else Fetch
 		Ok(page) => {
 			age = if (page.mtime >= facts.now) 0 else facts.now - page.mtime
-			if facts.offline or age < 60 {
+			if facts.offline or age < facts.young {
 				Use
 			} else {
 				match page.etag {
@@ -163,11 +178,11 @@ Github :: [].{
 	## Any other answer is `Err(NotLimited)`.
 	rate_limit : { status : U16, headers : List((Str, Str)), now : U64 } -> Try({ reset : Try(U64, [Unknown]) }, [NotLimited])
 	rate_limit = |facts| {
-		remaining = header_value(facts.headers, "x-ratelimit-remaining")
-		retry = header_value(facts.headers, "retry-after")
+		remaining = Github.header_value(facts.headers, "x-ratelimit-remaining")
+		retry = Github.header_value(facts.headers, "retry-after")
 		limited = (facts.status == 403 or facts.status == 429) and (remaining == Ok("0") or retry != Err(NotFound))
 		if limited {
-			reset = match header_value(facts.headers, "x-ratelimit-reset").map_err(|_| Unknown).map_ok(|t| U64.from_str(t.trim())) {
+			reset = match Github.header_value(facts.headers, "x-ratelimit-reset").map_err(|_| Unknown).map_ok(|t| U64.from_str(t.trim())) {
 				Ok(Ok(at)) => Ok(at)
 				_ => match retry.map_err(|_| Unknown).map_ok(|t| U64.from_str(t.trim())) {
 					Ok(Ok(seconds)) => Ok(facts.now + seconds)
@@ -209,13 +224,21 @@ Github :: [].{
 
 	## The failure for an answer that is not 200, 304 or a rate limit (question Q2): kind `Network` (exit 15), `GitHub answered <status> for <url>`.
 	status_failure : { url : Str, status : U16 } -> Fail
-	status_failure = |facts| Fail.new(Network, "GitHub answered ${facts.status.to_str()} for ${facts.url}")
+	status_failure = |facts| Github.answered({ who: "GitHub", url: facts.url, status: facts.status })
+
+	## Slice 353b: `status_failure` with the name of the host. The body of the answer is never in the text (a 401 body of Codeberg has the token).
+	answered : { who : Str, url : Str, status : U16 } -> Fail
+	answered = |facts| Fail.new(Network, "${facts.who} answered ${facts.status.to_str()} for ${facts.url}")
 
 	## Slice 355: the failure for a `next` URL of an answer that is not on the API base (`on_base`): kind `Network` (exit 15),
 	## `GitHub gave a next page outside <base> (host <host>) for <url>`. `url` is the URL of the request whose answer had the link.
 	## `<host>` is the host and port of `next`, with no name before `@`, no path and no query (empty for a `next` with no `://`).
 	foreign_next_failure : { base : Str, next : Str, url : Str } -> Fail
-	foreign_next_failure = |facts| {
+	foreign_next_failure = |facts| Github.foreign_next({ who: "GitHub", base: facts.base, next: facts.next, url: facts.url })
+
+	## Slice 353b: `foreign_next_failure` with the name of the host.
+	foreign_next : { who : Str, base : Str, next : Str, url : Str } -> Fail
+	foreign_next = |facts| {
 		host = match facts.next.split_first("://") {
 			Ok(parts) => {
 				path_cut = parts.after.split_on("/").first() ?? ""
@@ -225,12 +248,64 @@ Github :: [].{
 			}
 			Err(NotFound) => ""
 		}
-		Fail.new(Network, "GitHub gave a next page outside ${facts.base} (host ${host}) for ${facts.url}")
+		Fail.new(Network, "${facts.who} gave a next page outside ${facts.base} (host ${host}) for ${facts.url}")
 	}
 
 	## The line that a command prints once when it works offline (R-DI12): `index: cached at <time>`, with `<time>` from `Clock.format_utc`.
 	offline_line : U64 -> Str
 	offline_line = |time| "index: cached at ${Clock.format_utc(time)}"
+
+	## A page of the cache: its meta, the time of its last answer and its body.
+	Page : { etag : Try(Str, [None]), next : Try(Str, [None]), mtime : U64, body : Str }
+
+	## Page `n` from the cache (one `read_files!`): its meta and its body. A page with no meta entry in `listing` (no call), with no body, or with a `next` that is not on the API base `base`
+	## (slice 355) is not cached.
+	cached_page! : Fx, { dir : Str, listing : List({ name : Str, is_dir : Bool, mtime : U64 }), base : Str, n : U64 } => Try(Page, [Missing])
+	cached_page! = |fx, facts| {
+		files = Github.page_files({ dir: facts.dir, n: facts.n })
+		match facts.listing.find_first(|e| e.name == Text.last_segment(files.meta)) {
+			Err(NotFound) => Err(Missing)
+			Ok(entry) => match fx.read_files!([files.meta, files.body]) {
+				[Ok(text), Ok(body)] => {
+					meta = Github.parse_meta(text)
+					damaged = match meta.next {
+						Ok(there) => !Github.on_base({ base: facts.base, url: there })
+						Err(None) => Bool.False
+					}
+					if (damaged) Err(Missing) else Ok({ etag: meta.etag, next: meta.next, mtime: entry.mtime, body })
+				}
+				_ => Err(Missing)
+			}
+		}
+	}
+
+	## Slice 353b: what an answer that is no limit gives for a page (step 3 of `releases!`). `etag` is the one of the request. `writes` are the cache files of the page.
+	## A 200: the new body and the next page; its files only for a JSON array (G3: another body is not cached, so the next call asks again). A 304 to a request with an ETag: the cached page, with a new meta file.
+	## `Foreign(next)`: a 200 whose next page is not on the API base (slice 355). `Status`: each other status.
+	page_answer : { base : Str, files : { body : Str, meta : Str }, cached : Try(Page, [Missing]), etag : Try(Str, [None]), answer : { status : U16, headers : List((Str, Str)), body : Str } } -> Try({ body : Str, next : Try(Str, [None]), writes : List({ path : Str, content : Str }) }, [Foreign(Str), Status(U16)])
+	page_answer = |facts| match (facts.answer.status, facts.cached) {
+		(200, _) => {
+			etag = Github.header_value(facts.answer.headers, "etag").map_err(|_| None)
+			next = Github.next_link(facts.answer.headers)
+			body = facts.answer.body
+			match next {
+				Ok(there) if !Github.on_base({ base: facts.base, url: there }) => Err(Foreign(there))
+				_ => {
+					writes = if (is_list(body)) [{ path: facts.files.body, content: body }, { path: facts.files.meta, content: Github.meta_text({ etag, next }) }] else []
+					Ok({ body, next, writes })
+				}
+			}
+		}
+		(304, Ok(c)) if facts.etag != Err(None) => Ok({ body: c.body, next: c.next, writes: [{ path: facts.files.meta, content: Github.meta_text({ etag: c.etag, next: c.next }) }] })
+		(status, _) => Err(Status(status))
+	}
+
+	## The older of the time of the pages before and the time of one more page (`oldest` of an offline run).
+	older : Try(U64, [None]), U64 -> U64
+	older = |before, mtime| match before {
+		Ok(t) if t < mtime => t
+		_ => mtime
+	}
 
 	## The pages of the release list of one repository (R-DI2, R-DI12, R-DI13). `now` is the real clock (`Fx.clock!`). The result:
 	##
@@ -331,8 +406,6 @@ Token : [Unresolved, Resolved(Try(Str, [None]))]
 
 State : { pages : List(Str), writes : List({ path : Str, content : Str }), oldest : Try(U64, [None]), token : Token, gone : Bool, moved : Bool }
 
-CachedPage : { etag : Try(Str, [None]), next : Try(Str, [None]), mtime : U64, body : Str }
-
 # The steps 1 to 4 of `releases!` (the list, the pages, the write). `audit` is the form of `audit_list!`.
 fetch! : Fx, { net : Net.Settings, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool, limit : U64, audit : Bool } => Try(State, Fail)
 fetch! = |fx, facts| {
@@ -388,13 +461,6 @@ ask_hint! = |fx, facts, path| {
 	}
 }
 
-# The value of a header, with the name in any case.
-header_value : List((Str, Str)), Str -> Try(Str, [NotFound])
-header_value = |headers, name| match headers.find_first(|(n, _)| n.with_ascii_lowercased() == name) {
-	Ok((_, value)) => Ok(value)
-	Err(NotFound) => Err(NotFound)
-}
-
 # The URL of one link of a `Link` header, when it is `<url>; rel="next"`.
 next_target : Str -> Try(Str, [NotFound])
 next_target = |part| {
@@ -402,27 +468,6 @@ next_target = |part| {
 	match link.split_first(">") {
 		Ok(found) => if (link.starts_with("<") and found.after.contains("rel=\"next\"")) Ok(found.before.drop_prefix("<")) else Err(NotFound)
 		Err(NotFound) => Err(NotFound)
-	}
-}
-
-# Page `n` from the cache: its meta and its body. A page with no meta entry, with no body, or with a `next` that is not on the API base
-# (slice 355) is not cached.
-cached_page! : Fx, Run, U64 => Try(CachedPage, [Missing])
-cached_page! = |fx, run, n| {
-	files = Github.page_files({ dir: run.dir, n })
-	match run.listing.find_first(|e| e.name == Text.last_segment(files.meta)) {
-		Err(NotFound) => Err(Missing)
-		Ok(entry) => match fx.read_files!([files.meta, files.body]) {
-			[Ok(meta_text), Ok(body)] => {
-				meta = Github.parse_meta(meta_text)
-				damaged = match meta.next {
-					Ok(there) => !Github.on_base({ base: run.net.api, url: there })
-					Err(None) => Bool.False
-				}
-				if (damaged) Err(Missing) else Ok({ etag: meta.etag, next: meta.next, mtime: entry.mtime, body })
-			}
-			_ => Err(Missing)
-		}
 	}
 }
 
@@ -443,16 +488,12 @@ token_of! = |fx, net, state| match state {
 # The pages from page `n` (at `url`) to the last one.
 pages_from! : Fx, Run, State, U64, Str => Try(State, Fail)
 pages_from! = |fx, run, state, n, url| {
-	cached = cached_page!(fx, run, n)
+	cached = Github.cached_page!(fx, { dir: run.dir, listing: run.listing, base: run.net.api, n })
 	step = Github.plan({ cached: cached.map_ok(|c| { etag: c.etag, mtime: c.mtime }), now: run.now, offline: run.offline })
 	match (step, cached) {
 		(Missing, _) => Ok(state)
 		(Use, Ok(c)) => {
-			oldest = match state.oldest {
-				Ok(t) => if (t < c.mtime) t else c.mtime
-				Err(None) => c.mtime
-			}
-			next_page!(fx, run, { ..state, pages: state.pages.append(c.body), oldest: Ok(oldest) }, n, c.next)
+			next_page!(fx, run, { ..state, pages: state.pages.append(c.body), oldest: Ok(Github.older(state.oldest, c.mtime)) }, n, c.next)
 		}
 		(Use, Err(Missing)) => Ok(state)
 		_ => {
@@ -469,30 +510,20 @@ pages_from! = |fx, run, state, n, url| {
 			}
 			match Github.rate_limit({ status: answer.status, headers: answer.headers, now: run.now }) {
 				Ok({ reset }) => Err(Github.rate_limit_failure({ reset: reset }))
-				Err(NotLimited) => match (answer.status, cached) {
-					(200, _) => {
-						new_etag = header_value(answer.headers, "etag").map_err(|_| None)
-						next = Github.next_link(answer.headers)
-						# Slice 355: before a write and before `limit` stops the paging (`next_page!`).
-						match next {
-							Ok(there) if !Github.on_base({ base: run.net.api, url: there }) => return Err(Github.foreign_next_failure({ base: run.net.api, next: there, url }))
-							_ => {}
-						}
-						# G3: a body that is not a JSON array is not cached, so the next call asks again.
-						writes = if (is_list(answer.body) and !state.moved) [{ path: files.body, content: answer.body }, { path: files.meta, content: Github.meta_text({ etag: new_etag, next }) }] else []
-						next_page!(fx, run, { ..asked, pages: asked.pages.append(answer.body), writes: asked.writes.concat(writes) }, n, next)
+				# Slice 355: a foreign next page stops before a write and before `limit` stops the paging (`next_page!`).
+				Err(NotLimited) => match Github.page_answer({ base: run.net.api, files, cached, etag, answer }) {
+					Ok(got) => {
+						writes = if (state.moved) [] else got.writes
+						next_page!(fx, run, { ..asked, pages: asked.pages.append(got.body), writes: asked.writes.concat(writes) }, n, got.next)
 					}
-					(304, Ok(c)) if etag != Err(None) => {
-						writes = [{ path: files.meta, content: Github.meta_text({ etag: c.etag, next: c.next }) }]
-						next_page!(fx, run, { ..asked, pages: asked.pages.append(c.body), writes: asked.writes.concat(writes) }, n, c.next)
-					}
-					(404, _) if run.audit and n == 1 => Ok({ ..asked, gone: Bool.True })
-					(status, _) if run.audit and n == 1 and !state.moved and [301, 302, 307, 308].contains(status) => match header_value(answer.headers, "location") {
+					Err(Foreign(next)) => Err(Github.foreign_next_failure({ base: run.net.api, next, url }))
+					Err(Status(404)) if run.audit and n == 1 => Ok({ ..asked, gone: Bool.True })
+					Err(Status(status)) if run.audit and n == 1 and !state.moved and [301, 302, 307, 308].contains(status) => match Github.header_value(answer.headers, "location") {
 						Ok(there) if Github.on_base({ base: run.net.api, url: there }) => pages_from!(fx, { ..run, listing: [] }, { ..asked, moved: Bool.True }, 1, there)
 						_ => Err(Github.status_failure({ url, status }))
 					}
-					(404, _) => Err(Github.missing_repo({ owner: run.owner, repo: run.repo }))
-					(status, _) => Err(Github.status_failure({ url, status }))
+					Err(Status(404)) => Err(Github.missing_repo({ owner: run.owner, repo: run.repo }))
+					Err(Status(status)) => Err(Github.status_failure({ url, status }))
 				}
 			}
 		}

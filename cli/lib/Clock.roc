@@ -34,6 +34,17 @@ Clock :: [].{
 		}
 	}
 
+	## Slice 353b (R-HO14): the date of a `Retry-After` header in the one form that a server may send (RFC 9110, 5.6.7), for example `Thu, 15 Oct 2026 12:00:00 GMT`, as seconds since the Unix epoch.
+	## The name of the day is not compared with the date. Any other text (also the 2 old forms of the RFC) is `BadTime`.
+	parse_http : Str -> Try(U64, [BadTime])
+	parse_http = |text| match text.split_on(" ") {
+		[day_name, day, month, year, time, "GMT"] if ["Mon,", "Tue,", "Wed,", "Thu,", "Fri,", "Sat,", "Sun,"].contains(day_name) => match month_names.find_first_index(|name| name == month) {
+			Ok(index) => Clock.parse_utc("${year}-${pad(index.to_i64_wrap() + 1, 2)}-${day}T${time}Z")
+			Err(NotFound) => Err(BadTime)
+		}
+		_ => Err(BadTime)
+	}
+
 	## The reverse of `parse_utc` (slice 003): seconds since the epoch as `YYYY-MM-DDTHH:MM:SSZ`. `1792152000` is `2026-10-16T12:00:00Z`.
 	## It is for the times that a message shows (R-DI12, R-DI13).
 	format_utc : U64 -> Str
@@ -70,6 +81,9 @@ Clock :: [].{
 		}
 	}
 }
+
+month_names : List(Str)
+month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 # Decimal digits only. A sign or a space is not a digit.
 number : List(U8) -> Try(I64, [BadTime])

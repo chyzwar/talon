@@ -1,0 +1,4 @@
+== codeberg:acme/x
+exit 15
+== codeberg:acme/y
+exit 15

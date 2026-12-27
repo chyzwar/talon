@@ -1,0 +1,2 @@
+R-HO16 R-HO14 R-DI13 (slice 353b): a web page with status 200 in place of the release list (tests/commands/L2HostApi.roc). Run 1: one request, exit 15, the wait file has 10 minutes, and nothing of the page is in the cache or on the screen.
+Run 2: another repository of the host, which has a good answer: no request, the same text.

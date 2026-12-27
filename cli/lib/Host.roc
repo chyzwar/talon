@@ -38,6 +38,13 @@ Host := {
 		}
 	}
 
+	## Slice 353b (R-HO12, R-HO15): the host of a URL when it is a host of the table that is not GitHub. `NotForgejo`: GitHub, and a host that is not in the table (also a look-alike: the whole host name is compared).
+	forgejo_of_url : Str -> Try(Host, [NotForgejo])
+	forgejo_of_url = |url| match Host.of_url(url) {
+		Ok({ host, .. }) if host.kind == Forgejo => Ok(host)
+		_ => Err(NotForgejo)
+	}
+
 	## R-HO1: the name as Talon holds it and prints it: `owner/repo[/<shown>]` for GitHub, `<prefix>:owner/repo[/<shown>]` for another host of the table.
 	name_of : { host : Host, repo : Str, shown : Try(Str, [None]) } -> Str
 	name_of = |parts| {

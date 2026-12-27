@@ -234,7 +234,7 @@ Why a pasted token and not a browser login: a token works on each Forgejo instan
 | --- | --- |
 | R-HO12 | One request at a time for each host, downloads included. Different hosts can work at the same time. (GitHub keeps its 8 downloads, R-DA5) |
 | R-HO13 | Cache: as R-DI2. A page with an `ETag` is read again after 60 s with `If-None-Match`. A page with no `ETag` is used for 10 minutes. (If Forgejo gives an `ETag` is n.c.) |
-| R-HO14 | On 429, or on 403 with `Retry-After` or a remaining count of 0, Talon stops with exit code 15 and names the time and `tln login <host>`. It keeps the time in `talon/index/<host>/wait` (60 s when the answer has no time). Until then, no `tln` sends a request to that host. No automatic second try, and no `--retry` for `curl` on these hosts |
+| R-HO14 | On 429, or on 403 with `Retry-After` or a remaining count of 0, Talon stops with exit code 15 and names the time and `tln login <host>`. It keeps the time in `talon/index/<host>/.wait` (60 s when the answer has no time). Until then, no `tln` sends a request to that host. No automatic second try, and no `--retry` for `curl` on these hosts |
 | R-HO15 | `User-Agent: tln/<version>` on each request, also on downloads. No name of a user, a project or a machine. Never the text of a browser |
 | R-HO16 | Bot check: an answer to an API request that is HTML or not JSON stops the command with exit code 15: `codeberg.org sent a web page in place of data (a bot check or a login page). Talon does not solve it. Try later, or run: tln login codeberg`. It counts as R-HO14 with 10 minutes. Nothing goes in the cache. A download that starts with `<` in place of the archive mark gets the same text, not `integrity` |
 

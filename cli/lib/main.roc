@@ -66,6 +66,7 @@ package
 		HeldRoc,
 		Help,
 		Host,
+		HostApi,
 		Ident,
 		Index,
 		IndexNotes,

@@ -1,0 +1,9 @@
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/x
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/x/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/.wait
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/y
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock

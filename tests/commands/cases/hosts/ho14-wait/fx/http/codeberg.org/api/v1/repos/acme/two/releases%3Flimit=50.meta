@@ -1,0 +1,3 @@
+header Link: <https://codeberg.org/api/v1/repos/acme/two/releases?limit=50&page=2>; rel="next",<https://codeberg.org/api/v1/repos/acme/two/releases?limit=50&page=2>; rel="last"
+header ratelimit-policy: "baseline";q=2000;w=600
+header ratelimit: "baseline";r=1962;t=600

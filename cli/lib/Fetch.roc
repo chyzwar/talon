@@ -2,6 +2,8 @@ import Compiler
 import Download
 import Fail
 import Fx
+import Host
+import HostApi
 import Ident
 import Item
 import Launch
@@ -114,6 +116,10 @@ Fetch :: [].{
 		}
 	}
 
+	## Slice 353b (R-HO14, R-HO16): the failure of a download from a host that waits, or whose answer stops the requests to it: kind `Network` (exit 15), `download of <what> failed: <HostApi.stop_text> (<url>)`.
+	download_stopped : { plan : Plan, host : Host, stop : HostApi.Stop } -> Fail
+	download_stopped = |facts| Fail.new(Network, "download of ${facts.plan.what} failed: ${HostApi.stop_text({ host: facts.host, stop: facts.stop })} (${facts.plan.url})")
+
 	## Slice 244d: the URL of a download failure that is a 404 (the text of `download_failed`), else `Err(None)`. `tln audit` makes a leaf of such a package.
 	gone_url : Fail -> Try(Str, [None])
 	gone_url = |fail| match fail.message.split_first(" failed: 404 (") {
@@ -158,13 +164,14 @@ Fetch :: [].{
 	## | 3 | The URLs that are left, with `offline`: each is `offline_missing`, and nothing else runs. |
 	## | 4 | One `programs!(["curl", "wget"])`, then `Download.choose` with `want: downloader`. A failure is the result of each URL that is left. |
 	## | 5 | For each URL that is left: `make_dirs!` of `temp` (one call). Then one `spawn_all!` with `limit: 8` (R-DA5) and one job for each URL: `Download.command` with `dest: archive`, `cwd: Err(Inherit)`. |
+	## | 5b | Slice 353b (R-HO12, R-HO14, R-HO16), only with a URL on a host of the table that is not GitHub: the one `spawn_all!` of step 5 is one for each round of `Download.rounds`. Before a round with such a host: `HostApi.waits!` of its hosts (one `read_files!`, one `clock!`); a URL of a host that waits does not start (`download_stopped`), and a round with no job has no more call. After it, when a URL of such a host started: `clock!`, one `read_files!` of the archives of these hosts that arrived (none: no call), `HostApi.download_stop`, and one `write_atomic!` of the wait files when a host stopped. |
 	## | 6 | Only when a download ended with `Done` (a run with no download, or with all downloads failed, makes none of the calls of this row). The program (`program_of!`, R-FE4, slice 060): `Program(p)` is `p`, no call. `Choose`: one `list_dirs!` of `<cache>/toolchains` (`Launch.toolchains!`), then `OnPath.file!` (the calls of slice 022b) only when the list has no nightly or release, then `Fetch.unbundler` (the id), then `Launch.program!` (a `link-` id: one `read_files!` of its `.talon.json`). `Err(NoCompiler)` is `Compiler.failure(NoCompiler)` (kind `Environment`, exit 18) for each URL that was downloaded: nothing is spawned, step 8 still deletes the temp dirs. Then one `spawn_all!` with `limit: 8` and one job for each URL that was downloaded: `[<program>, "unbundle", "<hash>.tar.zst"]` with `cwd: Ok(temp)`. `Exited(0)` is a success. Slice 072b (R-SO14): when `Fetch.unbundler` gives `Err(NoCompiler)` and `none` is `Download`, the calls of `NoRank.ensure!` come after the calls above, then `Launch.program!` (no call for a nightly id) with the id of its result. |
 	## | 7 | For each unbundled URL: `rename!({ from: extracted, to: item })`. `Ok` is `Fetched`. `Err(Exists)` is `Fetched`: another process won, Talon drops its copy (R-FE3). Any other error is a failure of kind `Environment`, `cannot move <extracted> to <item>: <err>`. |
 	## | 8 | One `delete!` of the `temp` of each URL that got a `temp` (success or failure, question Q10). |
 	##
 	## An index page or a package needs no lock (R-CC11). There is no `ask!`. A failed URL does not stop the others.
 	## Slice 294 (R-DA11, R-DA13, R-DA14): `wait` (`WaitFlow.Flags`) lets the downloads draw one display for all the packages (`WaitFlow.look_read!`, only when a download is pending). The final line comes after the downloads, before
-	## `roc unbundle`; a failed download erases the row. Left out: no drawing.
+	## `roc unbundle`; a failed download erases the row. Left out: no drawing. Slice 353b: each round of step 5b is one wait with its own display and final line.
 	packages! : Fx, { roots : Roots, urls : List(Str), offline : Bool, unbundler : Fetch.Unbundler, downloader : [Auto, Curl, Wget, Bad(Str)], wait ?: { quiet : Bool, json : Bool, bird : Bool, env : List((Str, Str)) } } => List(Try([Present, Fetched], Fail))
 	packages! = |fx, facts| Fetch.packages_with!(fx, facts).results
 
@@ -279,7 +286,7 @@ run! = |fx, facts, states, look| {
 			result = match fx.make_dirs!(plans.map(|p| p.temp)) {
 				Err(err) => { states: fail_pending(states, Fail.new(Environment, "cannot make the temp dirs in ${facts.roots.pkgs}: ${Str.inspect(err)}")), unpacked: Err(None) }
 				Ok(_) => {
-					unbundled = states |> download!(fx, program, plans, look) |> unbundle!(fx, { roots: facts.roots, unbundler: facts.unbundler })
+					unbundled = states |> download!(fx, { program, roots: facts.roots, look }, plans) |> unbundle!(fx, { roots: facts.roots, unbundler: facts.unbundler })
 					{ states: rename!(unbundled.states, fx), unpacked: unbundled.unpacked }
 				}
 			}
@@ -289,35 +296,102 @@ run! = |fx, facts, states, look| {
 	}
 }
 
-# Step 5: one `spawn_all!` with a job for each pending URL.
-# Slice 294 (R-DA13, R-DA14): one display for all the downloads, then the final line, or the erase when a download failed.
-download! : List(State), Fx, Download.Program, List(Fetch.Plan), [Off, Line({ ascii : Bool, color : Bool, width : U64, strips : Bool })] => List(State)
-download! = |states, fx, program, plans, look| {
-	jobs = plans.map(|p| { argv: Download.command({ program, url: p.url, dest: p.archive }), cwd: Err(Inherit) })
-	items = plans.map(|p| { name: p.what, total: Err(Unknown), path: p.archive })
-	results = WaitFlow.downloads!(fx, look, { jobs, limit: 8, items })
+Look : [Off, Line({ ascii : Bool, color : Bool, width : U64, strips : Bool })]
+
+# One pending URL: its place in the list, and its host when it is a Forgejo host of the table (slice 353b).
+Work : { at : U64, plan : Fetch.Plan, host : Try(Host, [NotForgejo]) }
+
+Held : List({ host : Host, stop : HostApi.Stop })
+
+# Step 5 and 5b: one `spawn_all!` for each round, with a job for each URL of the round. With no Forgejo host there is one round.
+download! : List(State), Fx, { program : Download.Program, roots : Roots, look : Look }, List(Fetch.Plan) => List(State)
+download! = |states, fx, facts, plans| {
+	works = plans.map_with_index(|plan, at| { at, plan, host: Host.forgejo_of_url(plan.url) })
+	var $news = []
+	for round in Download.rounds_of(works, |w| w.plan.url) {
+		$news = $news.concat(round!(fx, facts, round))
+	}
+	fill(states, $news.sort_by(|n| n.at).map(|n| n.state))
+}
+
+# One round: the wait files, the downloads, the stops.
+round! : Fx, { program : Download.Program, roots : Roots, look : Look }, List(Work) => List({ at : U64, state : State })
+round! = |fx, facts, works| {
+	hosts = works.keep_oks(|w| w.host)
+	held = if (hosts.is_empty()) [] else HostApi.waits!(fx, { roots: facts.roots, hosts }).held
+	waiting = works.keep_oks(|w| stop_of(held, w).map_ok(|stopped| { at: w.at, state: Failed(Fetch.download_stopped({ plan: w.plan, host: stopped.host, stop: stopped.stop })) }))
+	started = works.keep_if(|w| stop_of(held, w).is_err())
+	if started.is_empty() {
+		waiting
+	} else {
+		waiting.concat(spawn!(fx, facts, started))
+	}
+}
+
+# The stop of the host of a URL, when it is in the list.
+stop_of : Held, Work -> Try({ host : Host, stop : HostApi.Stop }, [None])
+stop_of = |held, work| match work.host {
+	Ok(host) => held.find_first(|h| h.host.host == host.host).map_err(|_| None)
+	Err(NotForgejo) => Err(None)
+}
+
+# The `spawn_all!` of a round and the results.
+# Slice 294 (R-DA13, R-DA14): one display for the downloads, then the final line, or the erase when a download failed.
+spawn! : Fx, { program : Download.Program, roots : Roots, look : Look }, List(Work) => List({ at : U64, state : State })
+spawn! = |fx, facts, works| {
+	program = facts.program
+	jobs = works.map(|w| { argv: Download.command({ program, url: w.plan.url, dest: w.plan.archive }), cwd: Err(Inherit) })
+	items = works.map(|w| { name: w.plan.what, total: Err(Unknown), path: w.plan.archive })
+	results = WaitFlow.downloads!(fx, facts.look, { jobs, limit: 8, items })
+	ended = works.map2(results, |work, result| { work, result, outcome: Download.outcome({ program, ended: result.ended, last_line: result.stderr_last }) })
+	stops = stops!(fx, facts.roots, ended.map(|e| { work: e.work, outcome: e.outcome }))
 	ms = results.fold(0, |top, r| if (r.ms > top) r.ms else top)
-	all_done = results.all(|r| Download.outcome({ program, ended: r.ended, last_line: r.stderr_last }) == Done)
-	if look != Off {
-		if all_done {
-			name = match plans {
-				[one] => one.what
-				_ => "${plans.len().to_str()} packages"
+	if facts.look != Off {
+		if stops.is_empty() and ended.all(|e| e.outcome == Done) {
+			name = match works {
+				[one] => one.plan.what
+				_ => "${works.len().to_str()} packages"
 			}
-			WaitFlow.ended!(fx, look, Download({ name, done: WaitFlow.final_size!(fx, items.map(|i| { total: i.total, path: i.path })), total: Err(Unknown), ms }))
+			WaitFlow.ended!(fx, facts.look, Download({ name, done: WaitFlow.final_size!(fx, items.map(|i| { total: i.total, path: i.path })), total: Err(Unknown), ms }))
 		} else {
-			WaitFlow.erase!(fx, look, ms)
+			WaitFlow.erase!(fx, facts.look, ms)
 		}
 	}
-	news = plans.map2(
-		results,
-		|p, r| match Download.outcome({ program, ended: r.ended, last_line: r.stderr_last }) {
-			Done => Pending(p)
-			Http(status) => Failed(Fetch.download_failed({ plan: p, program, ended: r.ended, outcome: Http(status), last_line: r.stderr_last }))
-			Failed => Failed(Fetch.download_failed({ plan: p, program, ended: r.ended, outcome: Failed, last_line: r.stderr_last }))
+	ended.map(
+		|e| {
+			plan = e.work.plan
+			failed = |outcome| Failed(Fetch.download_failed({ plan, program, ended: e.result.ended, outcome, last_line: e.result.stderr_last }))
+			state = match (stop_of(stops, e.work), e.outcome) {
+				(Ok(stopped), _) => Failed(Fetch.download_stopped({ plan, host: stopped.host, stop: stopped.stop }))
+				(Err(None), Done) => Pending(plan)
+				(Err(None), Http(status)) => failed(Http(status))
+				(Err(None), Failed) => failed(Failed)
+			}
+			{ at: e.work.at, state }
 		},
 	)
-	fill(states, news)
+}
+
+# Slice 353b (R-HO14, R-HO16): the Forgejo hosts that a round stopped, and their wait files. A round has one URL of each such host. No such URL: no call.
+stops! : Fx, Roots, List({ work : Work, outcome : [Done, Http(Try(U16, [Unknown])), Failed] }) => Held
+stops! = |fx, roots, ended| {
+	asked = ended.keep_oks(|e| e.work.host.map_ok(|host| { host, archive: e.work.plan.archive, outcome: e.outcome }))
+	if asked.is_empty() {
+		[]
+	} else {
+		now = fx.clock!()
+		arrived = asked.keep_if(|a| a.outcome == Done).map(|a| a.archive)
+		texts = if (arrived.is_empty()) [] else arrived.map2(fx.read_files!(arrived), |archive, read| { archive, text: read.map_err(|_| NotText) })
+		text_of = |archive| match texts.find_first(|t| t.archive == archive) {
+			Ok(found) => found.text
+			Err(NotFound) => Err(NotText)
+		}
+		stops = asked.keep_oks(|a| HostApi.download_stop({ outcome: a.outcome, text: text_of(a.archive), now }).map_ok(|stop| { host: a.host, stop }))
+		if !stops.is_empty() {
+			HostApi.keep_stops!(fx, { roots, stops })
+		}
+		stops
+	}
 }
 
 # Step 6: the program (`Choose`: `Launch.toolchains!`, and only with no installed nightly or release `OnPath.file!`), then one `spawn_all!` with `roc unbundle` for each URL that was downloaded.

@@ -1,0 +1,3 @@
+R-HO14 R-HO16 R-HO12 R-DA7 R-FE2 (slice 353b): downloads that a Forgejo host stops, with `Fetch.packages!`. The clock is 2026-10-15T12:00:00Z.
+Run 1: the first download of codeberg.org gives 429 (curl exit 22): exit 15, a wait of 60 s. The second download of codeberg.org does not start, and has the same reason. The package of GitHub is fetched. Run 2: a new run, codeberg.org waits: no download, exit 15.
+Run 3: git.pub.solar sends a web page with status 200 in place of the archive: exit 15 with the text of the bot check, not exit 16, `roc unbundle` does not run, a wait of 10 minutes.

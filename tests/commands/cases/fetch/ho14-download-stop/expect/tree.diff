@@ -1,0 +1,15 @@
+--- home/.cache/roc/packages/J3fdXfd44AGuuqZMdge6UxcjrCJBwHzF2uiQxbu2ZCnr/main.roc
++++ home/.cache/roc/packages/J3fdXfd44AGuuqZMdge6UxcjrCJBwHzF2uiQxbu2ZCnr/main.roc
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.cache/roc/talon/index/codeberg.org/.wait
++++ home/.cache/roc/talon/index/codeberg.org/.wait
+@@ -0,0 +1,2 @@
++until 1792065660
++why limit
+--- home/.cache/roc/talon/index/git.pub.solar/.wait
++++ home/.cache/roc/talon/index/git.pub.solar/.wait
+@@ -0,0 +1,2 @@
++until 1792066200
++why page

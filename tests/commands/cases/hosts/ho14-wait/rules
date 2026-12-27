@@ -1,0 +1,3 @@
+R-HO14 R-HO12 R-DI12 R-DI13 (slice 353b): the wait file `talon/index/<host>/.wait` with the fake Fx (tests/commands/L2HostApi.roc). The clock is 2026-10-15T12:00:00Z.
+Run 1: page 2 gives 429 with `Retry-After: 120`: exit 15, no second try, page 1 is not written, the wait file is. Run 2: another repository of codeberg.org: no request, the same text. Run 3: git.pub.solar has a wait file that is over: the request goes.
+Run 4: codeberg.org waits and a page is young: it is used, the wait file is not read. Run 5: --offline: the old page is used, the wait file is not read. Run 6: the same old page with no --offline: no request, exit 15.

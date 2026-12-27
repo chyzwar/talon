@@ -1,0 +1,2 @@
+header ratelimit-policy: "baseline";q=2000;w=600
+header ratelimit: "baseline";r=1962;t=600

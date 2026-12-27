@@ -1,0 +1,2 @@
+status 301
+header Location: /api/v1/repos/acme/new/releases?limit=50

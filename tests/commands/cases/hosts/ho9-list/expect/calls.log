@@ -1,0 +1,49 @@
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/two
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/two/releases?limit=50
+  User-Agent: tln/<tln-version>
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/two/releases?limit=50&page=2
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/two/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/two/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/two/2.json $HOME/.cache/roc/talon/index/codeberg.org/acme/two/2.meta
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/two
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/two/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/two/1.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/two/2.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/two/2.json
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/two
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/two/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/two/1.json
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/two/2.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/two/2.json
+list_dirs $HOME/.cache/roc/talon/index/git.pub.solar/acme/tag
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/acme/tag/1.meta $HOME/.cache/roc/talon/index/git.pub.solar/acme/tag/1.json
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/tag/releases?limit=50
+  User-Agent: tln/<tln-version>
+  If-None-Match: "v1"
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/acme/tag/1.meta
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/evil
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/evil/releases?limit=50
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/gone
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/gone/releases?limit=50
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.cache/roc/talon/index/codefloe.com/acme/moved
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+http_get https://codefloe.com/api/v1/repos/acme/moved/releases?limit=50
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.cache/roc/talon/index/codefloe.com/acme/auth
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+http_get https://codefloe.com/api/v1/repos/acme/auth/releases?limit=50
+  User-Agent: tln/<tln-version>
+list_dirs $HOME/.cache/roc/talon/index/codefloe.com/acme/slow
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+http_get https://codefloe.com/api/v1/repos/acme/slow/releases?limit=50
+  User-Agent: tln/<tln-version>
