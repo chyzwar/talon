@@ -40,13 +40,5 @@ import("/_boink/boot.js").then(() => {
   }));
 }, () => {});
 
-// S-115: when the browser blocks the storage, `window.sessionStorage` throws, and Boink 0.0.7 then never answers a read: the page
-// would load for ever. An object that throws at the read gives the error that Boink handles. This script runs before the app.
-try {
-  window.sessionStorage;
-} catch (error) {
-  Object.defineProperty(window, "sessionStorage", { value: new Proxy({}, { get() { throw error; } }) });
-}
-
 // The copy buttons show when this script runs; they need nothing from the app.
 document.documentElement.classList.add("live");

@@ -1,5 +1,4 @@
 <script lang="roc">
-import core.Query
 import Api
 import Load
 import Card
@@ -10,13 +9,13 @@ import InstallRow
 
 <main id="main" class="mx-auto w-full max-w-7xl px-4 sm:px-8 py-14 sm:py-20">
 	<boink:title>Talon: packages and platforms for Roc</boink:title>
-	<boink:effect key={root.home.marker("home")} on={|_, ctx| if root.home.needs("home") { ctx.at(root.home).latest!("home", |io, w| Load.home!("home", io, w)) }} />
+	{#if Load.pending(root.home, "home")}<boink:effect at={root.home} run={|io, w| Load.home!("home", io, w)} />{/if}
 	<section id="recent" aria-labelledby="recent-title">
 		<div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
 			<h2 id="recent-title" class="font-title text-3xl font-bold">Recently published</h2>
 			<a href="/search?sort=newest" class="link inline-flex min-h-11 items-center">All, newest first</a>
 		</div>
-		{#match root.home.get("home")}
+		{#match Load.state(root.home, "home")}
 			{:case Ready(h)}
 				<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{#each h.recent as c (c.name)}<Card card={c} level={3} />{/each}

@@ -95,7 +95,7 @@ Readme :: [].{
 			}
 		}
 
-	## S-93: the guard before the parse. `Md.parse` 0.0.7 needs quadratic time for many texts, and it is recursive.
+	## S-93: the guard before the parse. `Md.parse` 0.0.9 needs quadratic time for many texts, and it is recursive.
 	fits : Str -> Bool
 	fits = |text|
 		text.count_utf8_bytes() <= Readme.max_bytes and {
@@ -104,7 +104,7 @@ Readme :: [].{
 		}
 
 	## S-93, 4.3: an upper bound of the work of `Md.parse` and `of_blocks`, in one pass over the bytes. Each count is at least what the parser counts.
-	## One unit of work is about 10 ns of the native probe. The weights are measured with Boink 0.0.7 and nightly 12-16 (`research/slice-325/guard/`):
+	## One unit of work is about 10 ns of the native probe. The weights are measured with Boink 0.0.7, and checked with 0.0.9 (slice 361), and nightly 12-16 (`research/slice-325/guard/`):
 	## after an upgrade of one of them, run `cal.mjs` and `worst.mjs` there again.
 	measure : Str -> { work : U64, depth : U64, cells : U64 }
 	measure = |text| {

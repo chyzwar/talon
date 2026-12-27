@@ -1,5 +1,6 @@
 <script lang="roc">
-import core.Query
+import core.Io
+import core.Loaded
 import lib.Search
 import Api
 import Load
@@ -19,14 +20,14 @@ key = |url| RoutesLayout.key_of(RoutesLayout.query_of(url))
 ## What the page shows: the results of the URL; or the last results while the new ones load; or the skeleton; or the problem.
 Shown : [Results({ found : Api.Found, query : Search.Query, busy : Bool }), Skeleton, Trouble(Api.Problem)]
 
-shown : Query(Api.Found, Api.Problem), Str, Str -> Shown
+shown : Loaded(Str, Api.Found, Api.Problem), Str, Str -> Shown
 shown = |cache, url, grid| {
 	k = key(url)
-	match cache.last(k) {
+	match cache.at(k).ready() {
 		Ok(found) => Results({ found, query: query(url), busy: cache.loading(k) })
-		Err(_) => match cache.get(k) {
+		Err(_) => match Load.state(cache, k) {
 			Failed(e) => Trouble(e)
-			_ => match cache.last(grid) {
+			_ => match cache.at(grid).ready() {
 				Ok(found) => Results({ found, query: RoutesLayout.query_of("/search${grid}"), busy: Bool.True })
 				Err(_) => Skeleton
 			}
@@ -75,13 +76,21 @@ is_empty = |s| match s {
 	Results(r) => r.found.all == 0
 	_ => Bool.False
 }
+
+## The new page number, after the effect of the focus: that effect reads the old one.
+turned! : U64, Io({}), Writer(U64) => Try({}, [Canceled])
+turned! = |page, io, w| {
+	io.yield!()?
+	Load.put!(page, w)
+}
 </script>
 
 <main id="main" class="mx-auto w-full max-w-7xl px-4 sm:px-8 pt-8 pb-16 sm:pt-12">
 	<boink:title>{Look.title(query(nav.url))}</boink:title>
-	<boink:effect key={root.found.marker(key(nav.url))} on={|_, ctx| if root.found.needs(key(nav.url)) { ctx.at(root.found).latest!("search", |io, w| Load.found!(key(nav.url), io, w)) }} />
-	<boink:effect key={if (root.found.last(key(nav.url)).is_ok()) key(nav.url) else ""} on={|_, _ctx| if root.found.last(key(nav.url)).is_ok() { root.grid = key(nav.url) }} />
-	<boink:effect key={query(nav.url).page} on={|_, ctx| if root.page != 0 and root.page != query(nav.url).page and root.sent != nav.url { ctx.focus!("#results-title") }; root.page = query(nav.url).page} />
+	{#if Load.pending(root.found, key(nav.url))}<boink:effect key={key(nav.url)} at={root.found} run={|io, w| Load.found!(key(nav.url), io, w)} />{/if}
+	{#if root.found.at(key(nav.url)).ready().is_ok()}<boink:effect at={root.grid} run={|_io, w| Load.put!(key(nav.url), w)} />{/if}
+	<boink:effect key={query(nav.url).page.to_str()} do={|ctx| if root.page != 0 and root.page != query(nav.url).page and root.sent != nav.url { ctx.focus!("#results-title") }} />
+	<boink:effect at={root.page} run={|io, w| turned!(query(nav.url).page, io, w)} />
 	<h1 id="results-title" tabindex="-1" class="font-title text-3xl font-bold break-words outline-none sm:text-4xl">{head(shown(root.found, nav.url, root.grid), nav.url)}</h1>
 	<p role="status" class="sr-only">{status(shown(root.found, nav.url, root.grid))}</p>
 	{#if !is_empty(shown(root.found, nav.url, root.grid))}

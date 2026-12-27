@@ -1,5 +1,7 @@
 <script lang="roc">
-import core.Query
+import core.Io
+import core.Loaded
+import core.Writer
 import Api
 import Load
 import NotFound
@@ -12,27 +14,36 @@ full = |owner, repo, shown| match shown {
 	Err(_) => "${owner}/${repo}"
 }
 
-title : Query(Api.Pkg, Api.Problem), Str, Str -> Str
-title = |cache, key, name| match cache.get(key) {
+title : Loaded(Str, Api.Pkg, Api.Problem), Str, Str -> Str
+title = |cache, key, name| match cache.at(key) {
 	Ready(p) => "${p.card.name} - Talon"
 	Failed(Absent) => "Not found - Talon"
 	_ => "${name} - Talon"
 }
 
 ## S-124: the page of this URL waited for its README, and it is here.
-came : Str, Query(Api.Readme, Api.Problem), Str -> Bool
-came = |awaited, cache, url| awaited == Router.path(url) and !cache.needs(awaited)
+came : Str, Loaded(Str, Api.Readme, Api.Problem), Str -> Bool
+came = |awaited, cache, url| awaited == Router.path(url) and !Load.pending(cache, awaited)
+
+wait! : Str, Io({}), { readmes : Writer(Loaded(Str, Api.Readme, Api.Problem)), awaited : Writer(Str) } => Try({}, [Canceled])
+wait! = |path, io, w| {
+	w.awaited.write!(|_| path)
+	Load.readme!(path, io, w.readmes)
+}
 </script>
 
 <div class="contents">
 	<boink:title>{title(root.pkgs, Router.path(nav.url), full(params.owner, params.repo, params.shown))}</boink:title>
-	<boink:effect key={root.pkgs.marker(Router.path(nav.url))} on={|_, ctx| if root.pkgs.needs(Router.path(nav.url)) { ctx.at(root.pkgs).latest!("package", |io, w| Load.pkg!(Router.path(nav.url), io, w)) }} />
-	{#match root.pkgs.get(Router.path(nav.url))}
+	{#if Load.pending(root.pkgs, Router.path(nav.url))}<boink:effect key={Router.path(nav.url)} at={root.pkgs} run={|io, w| Load.pkg!(Router.path(nav.url), io, w)} />{/if}
+	{#match Load.state(root.pkgs, Router.path(nav.url))}
 		{:case Ready(p)}
 			<div class="contents">
-				<boink:effect key={if (p.readme == Loading) root.readmes.marker(Router.path(nav.url)) else ""} on={|_, ctx| if p.readme == Loading and root.readmes.needs(Router.path(nav.url)) { root.awaited = Router.path(nav.url); ctx.at(root.readmes).latest!("readme", |io, w| Load.readme!(Router.path(nav.url), io, w)) }} />
-				<boink:effect key={if (came(root.awaited, root.readmes, nav.url)) "came" else ""} on={|_, ctx| if came(root.awaited, root.readmes, nav.url) { root.awaited = ""; ctx.port_send!("readme", "") }} />
-				<Package p={p} readme={Load.shown_readme(p.readme, root.readmes.get(Router.path(nav.url)))}><button type="button" id="retry-readme" class="btn btn-strong" onclick={|_| root.readmes = root.readmes.remove(Router.path(nav.url))}>Try again</button></Package>
+				{#if p.readme == Loading and Load.pending(root.readmes, Router.path(nav.url))}<boink:effect key={Router.path(nav.url)} at={readmes: root.readmes, awaited: root.awaited} run={|io, w| wait!(Router.path(nav.url), io, w)} />{/if}
+				{#if came(root.awaited, root.readmes, nav.url)}
+					<boink:effect key={""} do={|ctx| ctx.port_send!("readme", "")} />
+					<boink:effect key={""} at={root.awaited} run={|_io, w| Load.put!("", w)} />
+				{/if}
+				<Package p={p} readme={Load.shown_readme(p.readme, Load.state(root.readmes, Router.path(nav.url)))}><button type="button" id="retry-readme" class="btn btn-strong" onclick={|_| root.readmes = root.readmes.remove(Router.path(nav.url))}>Try again</button></Package>
 			</div>
 		{:case Failed(Absent)}<NotFound />
 		{:case Failed(e)}

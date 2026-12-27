@@ -1,8 +1,8 @@
 app [main!] {
-	core: "https://github.com/Karakatiza666/roc-boink/releases/download/0.0.7/roc-boink-core-HANZqx1L1K1ni4MJ7zGrCUty9kJnqCPEcZqb1Li5JR97.tar.zst",
-	html: "https://github.com/Karakatiza666/roc-boink/releases/download/0.0.7/roc-boink-html-EiVHtUFJEwpGyPN1ezJYqgmpHwK5FPVd5NfFvm7tUdu.tar.zst",
+	core: "https://github.com/Karakatiza666/roc-boink/releases/download/0.0.9/roc-boink-core-9hqsWxPftiNhrMC8VG1Sbwwc3pF58W48726KHk7h1jtR.tar.zst",
+	html: "https://github.com/Karakatiza666/roc-boink/releases/download/0.0.9/roc-boink-html-8sfhjHvUthUeEJP5YSrSJTmRo2YY6WeEHp693E1RwpkU.tar.zst",
 	lib: "lib/main.roc",
-	md: "https://github.com/Karakatiza666/roc-boink/releases/download/0.0.7/roc-boink-markdown-791iNqybrSg7j7CS2HrzKN1b6QMTAx8p6VgAvcNiqFpZ.tar.zst",
+	md: "https://github.com/Karakatiza666/roc-boink/releases/download/0.0.9/roc-boink-markdown-4e9x3XLchFbJG5pBLimBgNMgzCSFBHeGceMKcGzApM2Q.tar.zst",
 	records: "../packages/records/main.roc",
 }
 
@@ -35,7 +35,7 @@ main! = |args| {
 		if mode == "md" {
 			echo!("${size} ${blocks.len().to_str()}\n")
 		} else {
-			doc = Readme.of_blocks(blocks, { owner: "o", repo: "r", tag: "1.0", prefixed: Bool.False })
+			doc = Readme.of_blocks(blocks, { owner: "o", repo: "r", tag: "1.0" })
 			json = if (mode == "map") "" else Encoding.Json.to_str(doc)
 			page = if (mode == "page") Html.render(ReadmeView.view(doc), {}) else ""
 			echo!("${size} ${doc.blocks.len().to_str()} cut ${Str.inspect(doc.cut)} json ${json.count_utf8_bytes().to_str()} html ${page.count_utf8_bytes().to_str()}\n")

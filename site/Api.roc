@@ -90,7 +90,7 @@ Api :: [].{
 
 	## Why a page has no data. `Absent`: there is no such package.
 	## Only the browser makes `NewVersion` and `Outdated` (S-114, S-115): it cannot read the answer. `NewVersion`: the page loads again now.
-	Problem : [Offline, Broken, Absent, NewVersion, Outdated]
+	Problem : [Offline, Broken, Absent, NewVersion, Outdated, Canceled]
 
 	Part : [NoPart, HomePart(Api.Home), FoundPart(Api.Found), PkgPart(Api.Pkg), ProblemPart(Api.Problem)]
 

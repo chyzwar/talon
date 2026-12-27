@@ -162,6 +162,14 @@ const tests = {
     ok('nothing of this kind: a link to all', await p.until("document.querySelector('main').innerText.includes('Show all')"));
     await p.ev(`${q}.focus(); ${q}.select()`); await p.type('template');
     ok('typing keeps the filter', await p.until(`${at} === '/search?q=template&kind=platforms' && ${cards} > 0`));
+    // Slice 361: the field keeps its text when its URL comes; the space at the end is not in the URL.
+    await p.ev(`${q}.focus(); ${q}.select()`); await p.type('sqlite ');
+    ok('the field keeps its text when the URL follows', await p.until(`${at} === '/search?q=sqlite&kind=platforms'`) && (await sleep(300), await p.ev(`document.activeElement === ${q} && ${q}.value === 'sqlite ' && ${q}.selectionStart === 7`)));
+    // Slice 361: text that stood still on another page and was not sent is not a search.
+    await p.open('/'); await p.until('window.app?.hydration?.hydrated !== undefined'); await sleep(200);
+    await p.ev(`${q}.focus(); 1`); await p.type('sqlite'); await sleep(400);
+    await p.ev(`document.querySelector('a[href*="kind=packages"]').click()`); await p.until("location.pathname === '/search'"); await sleep(600);
+    ok('text that was not sent does not follow a link', await p.ev(`${at} === '/search?kind=packages' && ${q}.value === ''`), await p.ev(at));
     clean('typing', p);
     await p.close();
   },
