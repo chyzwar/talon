@@ -1,0 +1,4 @@
+tool update cfoo env:TALON_INTERACTIVE=0
+tool remove cfoo
+tool update env:TALON_INTERACTIVE=0
+tool update

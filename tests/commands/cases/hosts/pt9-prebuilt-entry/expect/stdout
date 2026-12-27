@@ -1,0 +1,8 @@
+== run go cwd:p1
+exit 0
+== x foo cwd:p1 -- c
+exit 0
+== x bar cwd:p1 -- d
+exit 0
+== x two cwd:p2 -- e
+exit 0

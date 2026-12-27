@@ -1,5 +1,6 @@
 import records.Release as WireRelease
 import ClosureIndex
+import Host
 import Ident
 import Index
 import Text
@@ -102,10 +103,13 @@ AppName :: [].{
 		}
 	}
 
-	## The repository `owner/repo` of a derived name `owner/repo/<derived>`. Any other name is the result as it is. A pattern of `min-release-age-exclude` has the form `owner/repo` (R-C12): for the derived name it compares the repository, because the two names are one tool (N15).
+	## The repository `owner/repo` of a derived name `owner/repo/<derived>`, on each host of the host table (slice 353e: `codeberg:owner/repo/<derived>` gives `codeberg:owner/repo`). Any other name is the result as it is. A pattern of `min-release-age-exclude` has the form `owner/repo` (R-C12): for the derived name it compares the repository, because the two names are one tool (N15).
 	repo_of : Str -> Str
-	repo_of = |name| match Ident.github_repo(name) {
-		Ok({ owner, repo }) if AppName.of_repo("${owner}/${repo}") == Ok(name) => "${owner}/${repo}"
-		_ => name
+	repo_of = |name| match Host.of_name(name) {
+		Ok(got) => {
+			base = Host.name_of({ host: got.host, repo: got.repo, shown: Err(None) })
+			if (AppName.of_repo(base) == Ok(name)) base else name
+		}
+		Err(_) => name
 	}
 }

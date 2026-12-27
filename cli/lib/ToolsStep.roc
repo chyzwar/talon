@@ -3,6 +3,7 @@ import BuildSkip
 import Clock
 import Fail
 import Fx
+import Host
 import Ident
 import Index
 import JsonDoc
@@ -36,12 +37,12 @@ import XCacheIo
 ## | Step | Does | Rule |
 ## | --- | --- | --- |
 ## | 1 | `platform!` (one call), `BuildSkip.target` | R-X2 |
-## | 2 | `XCacheIo.entries!` (its doc table), once | R-B9, R-PT9 |
+## | 2 | `XCacheIo.entries!` (its doc table), once. Then `host_notes!` for the chosen entries (slice 353e) | R-B9, R-PT9, R-HO4 |
 ## | 3 | For each chosen entry, in the order of the file (a failure stops the run, nothing is written): `Frozen`, and `Install` for an entry with a `url`: `ensure!` for the `url`. `Install` for an entry with no `url`, `Update`, `Upgrade`: `pick!`, then (a release that is not the `url` already) `chosen!` and `ensure!` | R-PT4 to R-PT6 |
 ## | 4 | With a change of `talon.toml` and no `--dry-run`: one `read_files!` of the file, `Guard.check_all`, one `write_atomic!` (`ResolveBase.write_checked!`). One write for all entries | R-CC7, R-CC1, R-PT5 |
 ## | 5 | The lines on stdout (`lines`) | R-OUT2 |
 ##
-## `pick!` (R-PT4): `ToolFlow.release_list_for!`, `ToolsPlan.visible`, `ToolInstall.pick`, `ToolFlow.notes_for!`. `chosen!`: when the first candidate has an `x` entry (`ToolsPlan.cached`) no more call, else `ToolFlow.first_app_for!` (the fetch of the bundles).
+## `pick!` (R-PT4): `ToolFlow.release_pages_for!`, `ToolsPlan.visible`, `ToolInstall.pick`, `ToolFlow.notes_for!`. `chosen!`: when the first candidate has an `x` entry (`ToolsPlan.cached`) no more call, else `ToolFlow.first_app_for!` (the fetch of the bundles).
 ## `ensure!` (R-PT6): a hit of `ToolsPlan.cached` ends it (no fetch, no build). Else `ToolFlow.bundle_for!` (when the bundle was not read), `ToolFlow.platform_for!` (R-PT16), `ToolFlow.choose_for!` (R-X1, R-DL7), `ToolBuild.built!`, `random!`, `XCacheIo.write!`, `delete!` of the temp dir (also after a failure, R-CC2).
 ## Slice 092: a new `url` (and a `url` that stays) gets the check of R-PT20 after `chosen!` and before `ensure!` (`locks!`, `ToolBinFlow.check!`); its `bin` table is in the same write (`Put` with `bin`, or `Bin`). Slice 093: `ensure!` takes a prebuilt entry with the `bin` value first (`ToolBinFlow.hit`), then the download of `ToolBinFlow.use!`, then the build.
 ToolsStep :: [].{
@@ -126,6 +127,7 @@ ToolsStep :: [].{
 		if (chosen.is_empty()) return Ok({ rows: [], changes: [] })
 		machine = ToolsStep.machine!(fx)?
 		var $found = XCacheIo.entries!(fx, ctx.roots, machine.os)?
+		ToolsStep.host_notes!(fx, ctx, chosen.map(|entry| ToolsToml.app_of(entry.ref)))
 		var $gate = Err(NotAsked)
 		var $rows = []
 		var $changes = []
@@ -141,6 +143,10 @@ ToolsStep :: [].{
 		}
 		Ok({ rows: $rows, changes: $changes })
 	}
+
+	## Slice 353e (R-HO4, Q762-7): the note for each Forgejo host of `names` that no `url` of `[tools]` is on (`ToolFlow.host_notes!`). An entry with a `url` gives no note, because its host is there already.
+	host_notes! : Fx, ToolsStep.Ctx, List(Str) => {}
+	host_notes! = |fx, ctx, names| ToolFlow.host_notes!(fx, ctx.args, { net: ctx.net, registry: ctx.?registry ?? Err(Unset), names, held: ctx.tools.keep_oks(|entry| entry.url) })
 
 	## Step 4 (R-CC7, R-CC1, R-PT5): the changes in one write. The file is read again, the spans of the changed keys are compared with the first read, the new text is made from the text that was read again. No change, or `--dry-run`: no call.
 	write! : Fx, ToolsStep.Ctx, List(ToolsStep.Change) => Try({}, Fail)
@@ -339,16 +345,18 @@ ToolsStep :: [].{
 	}
 
 	## R-PT6, R-PT15, R-PT16: the `x` entry of a release. A hit of `ToolsPlan.cached` is done (no fetch, no build). Else the bundle (read when `bundle` is `Err`), the platform, the compiler, the build and the entry. A build that does not pass is the failure of `ToolInstall.build_failed` (nothing is written).
-	## Slice 093 (R-PT9, R-PT21, R-PT22): step 1 is `ToolBinFlow.hit` (a prebuilt entry with the `bin` value wins, Q237). Step 2: `ToolBinUse.use` gives `Download`: `ToolBinFlow.use!` (exit 16 stops; a download error is the warning and the build). `key` is the key of `[tools]`, `bin` the `bin` of the entry.
+	## Slice 093 (R-PT9, R-PT21, R-PT22): step 1 is `ToolBinFlow.hit` (a prebuilt entry with the `bin` value wins, Q237). Step 2: `ToolBinUse.use` gives `Download`: `ToolBinFlow.use!` (exit 16 stops; a download error is the warning and the build). `key` is the key of `[tools]`, `bin` the `bin` of the entry (`ToolBinUse.of_release`: not used for a tool of a Forgejo host, slice 353e).
 	ensure! : Fx, ToolsStep.Ctx, { key : Str, facts : ToolBuild.Facts, rel : Release, bundle : Try(ToolBuild.Bundle, [Read]), found : List(XCache.Found), bin : Try(ToolBin.Lock, [Unset]) } => Try({ built : Bool, would : Bool, added : List(XCache.Found), binary : ToolsStep.Got }, Fail)
 	ensure! = |fx, ctx, run| {
-		facts = run.facts
+		# Slice 353e (R-HO4): the `url` decides, not only the `ref`: the hash of a file of a Forgejo host never goes to the registry.
+		facts = if (Host.forgejo_of_url(run.rel.url).is_ok()) { ..run.facts, origin: Err(None) } else run.facts
+		bin = ToolBinUse.of_release({ url: run.rel.url, bin: run.bin })
 		none = { built: Bool.False, would: Bool.False, added: [], binary: NoBinary }
-		if ToolBinFlow.hit({ found: run.found, bundle: run.rel.hash, target: facts.target, bin: run.bin, machine: ctx.machine_bins }).is_ok() {
+		if ToolBinFlow.hit({ found: run.found, bundle: run.rel.hash, target: facts.target, bin, machine: ctx.machine_bins }).is_ok() {
 			return Ok(none)
 		}
 		if (ctx.dry_run) return Ok({ ..none, would: Bool.True })
-		match ToolBinUse.use({ machine: ctx.machine_bins, bin: run.bin, target: facts.target, offline: ctx.args.offline }) {
+		match ToolBinUse.use({ machine: ctx.machine_bins, bin, target: facts.target, offline: ctx.args.offline }) {
 			Download(sha256) => match ToolBinFlow.use!(fx, ToolsStep.env_of(ctx, { os: facts.os, target: facts.target }), { key: run.key, name: facts.name, version: run.rel.version, url: run.rel.url, hash: run.rel.hash, sha256 })? {
 				Ok(made) => return Ok({ ..none, added: [made], binary: Prebuilt })
 				Err(Failed) => {}

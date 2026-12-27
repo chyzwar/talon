@@ -1,0 +1,6 @@
+# The first rule whose needle is in the arguments answers. There is no rule for `gh`: a run of it is exit 99.
+version	0	Roc compiler version nightly-2026-10-14-38a3029	-	-
+unbundle 24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst	0	-	-	dir:{cwd}/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL;copy:{cwd}/24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL/main.roc={w}/fx/src/cb-lib-1.0.0.src
+unbundle AQmLxpDyCQjrkJWNY4WyvAtW6tJXq4EWYi41GwswnV8Z.tar.zst	0	-	-	dir:{cwd}/AQmLxpDyCQjrkJWNY4WyvAtW6tJXq4EWYi41GwswnV8Z;copy:{cwd}/AQmLxpDyCQjrkJWNY4WyvAtW6tJXq4EWYi41GwswnV8Z/main.roc={w}/fx/src/cb-young-1.0.0.src
+unbundle CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst	0	-	-	dir:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA;copy:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc={w}/fx/src/platform.src
+curl --fail	0	-	-	file:{out}

@@ -1,0 +1,13 @@
+note: codeberg.org is not in the registry: tln reads it directly
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building codeberg:acme/foo 1.0.0 with nightly-2026-10-14-38a3029
+tln: error[usage]: foo is a tool of codeberg:acme/foo in $PROJECT/p1/talon.toml. Pass --as <key> for another key, or run: tln remove --tool foo
+note: git.pub.solar is not in the registry: tln reads it directly
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building pubsolar:acme/foo 1.0.0 with nightly-2026-10-14-38a3029
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building codeberg:acme/foo 1.1.0 with nightly-2026-10-14-38a3029
+note: codeberg.org is not in the registry: tln reads it directly
+tln: error[usage]: snapshot log:5 needs a registry: direct has no log. Use a UTC time, for example 2026-10-12T00:00:00Z.
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building codeberg:acme/two 1.0.0 with nightly-2026-10-14-38a3029

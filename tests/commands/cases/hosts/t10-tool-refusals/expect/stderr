@@ -1,0 +1,8 @@
+note: codeberg.org is not in the registry: tln reads it directly
+tln: error[usage]: codeberg:acme/lib has no release with an app bundle. tln installs a tool of codeberg.org from a release only.
+tln: error[usage]: codeberg:acme/none has no release with a package. tln installs a tool of codeberg.org from a release only.
+tln: error[usage]: no repository codeberg:acme/gone (or it is private)
+tln: error[usage]: no release of codeberg:acme/young is old enough for min-release-age
+tln: error[network]: the index of codeberg:acme/foo has no cached page and --offline is set. Run the command without --offline.
+warning: codeberg:acme/link 1.0.0: the asset link-G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst is a link to another place. It is not a package asset.
+tln: error[usage]: codeberg:acme/link has no release with a package. tln installs a tool of codeberg.org from a release only.

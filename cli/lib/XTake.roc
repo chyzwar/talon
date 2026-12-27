@@ -50,7 +50,7 @@ XTake :: [].{
 	Taken : Try(ToolBuild.Done, [NoMatch])
 
 	## Steps 1 to 4 online. `list` are the candidates of the release list, `newest` is the first candidate of `ToolInstall.pick`.
-	online! : Fx, Args, { facts : ToolBuild.Facts, selector : Try(Selector, [None]), list : List(Index.Candidate), newest : Index.Candidate, index : [Direct, Registry], log : { base : Try(Str, [None]), config : Try({ text : Str, path : Str, line : U64 }, [Unset]), rows : List(Release.Row) } } => Try(Taken, Fail)
+	online! : Fx, Args, { facts : ToolBuild.Facts, selector : Try(Selector, [None]), list : List(Index.Candidate), newest : Index.Candidate, index : XCmd.Index, log : { base : Try(Str, [None]), config : Try({ text : Str, path : Str, line : U64 }, [Unset]), rows : List(Release.Row) } } => Try(Taken, Fail)
 	online! = |fx, args, run| {
 		facts = run.facts
 		found = XCacheIo.entries!(fx, facts.roots, facts.os)?

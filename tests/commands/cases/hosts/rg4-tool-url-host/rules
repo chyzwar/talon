@@ -1,0 +1,2 @@
+R-HO4 R-RG4 R-PT2 R-PT6 R-T30 (slice 353e, Q762-1, reading R353e-7): the `url` decides which host a tool has, not only the `ref`. Two tools with a `ref` of github.com: `foo` has a hand-written `url` on codeberg.org, `bar` (the control) has a `url` on github.com. Each app pins a compiler that is not installed, so the compat facts of its hash are of use, and `config.toml` has a registry.
+The run: `install`: the compat facts of `bar` are read from the registry. No request to the registry has the hash or the URL of `foo`. Each of the two is built with the installed compiler.

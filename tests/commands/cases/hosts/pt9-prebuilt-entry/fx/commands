@@ -1,0 +1,4 @@
+run go cwd:p1
+x foo cwd:p1 -- c
+x bar cwd:p1 -- d
+x two cwd:p2 -- e

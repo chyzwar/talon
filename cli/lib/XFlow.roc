@@ -156,7 +156,7 @@ offline! = |fx, args, plan, run| {
 }
 
 # Step 5 (R-C6, R-B3): the note for a build that is used, and the line when it is older than the newest release.
-note_reuse! : Fx, { via : [TakeOver, RunCached, RunInstalled], key : Str, name : Str, have : Str, newest : Str, index : [Direct, Registry] } => {}
+note_reuse! : Fx, { via : [TakeOver, RunCached, RunInstalled], key : Str, name : Str, have : Str, newest : Str, index : XCmd.Index } => {}
 note_reuse! = |fx, run| {
 	match XCmd.reuse_note(run.index) {
 		Ok(text) => fx.err!("note: ${text}\n")

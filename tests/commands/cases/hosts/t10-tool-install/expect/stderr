@@ -1,0 +1,15 @@
+warning: codeberg:acme/foo 1.1.0: the asset foo-AQmLxpDyCQjrkJWNY4WyvAtW6tJXq4EWYi41GwswnV8Z.tar.zst is a link to another place. It is not a package asset.
+note: codeberg.org is not in the registry: tln reads it directly
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building codeberg:acme/foo 1.1.0 with nightly-2026-10-14-38a3029
+warning: codeberg:acme/foo 1.1.0: the asset foo-AQmLxpDyCQjrkJWNY4WyvAtW6tJXq4EWYi41GwswnV8Z.tar.zst is a link to another place. It is not a package asset.
+tln: error[usage]: foo is the binary name of codeberg:acme/foo already. Use --as <name> to install pubsolar:acme/foo under another binary name.
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building pubsolar:acme/foo 1.0.0 with nightly-2026-10-14-38a3029
+note: codefloe.com is not in the registry: tln reads it directly
+trying 1 installed compiler release
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building codefloe:acme/bar 0.3.0 with nightly-2026-10-14-38a3029
+built with nightly-2026-10-14-38a3029 (pin: nightly-2026-10-11-1a2b3c4)
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building codeberg:acme/two/two 1.0.0 with nightly-2026-10-14-38a3029

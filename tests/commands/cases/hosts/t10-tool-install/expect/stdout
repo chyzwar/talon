@@ -1,0 +1,20 @@
+== tool install codeberg:acme/foo
+installed foo 1.1.0 (codeberg:acme/foo)
+exit 0
+== tool install codeberg:acme/foo
+foo 1.1.0 is installed
+exit 0
+== tool install pubsolar:acme/foo
+exit 2
+== tool install pubsolar:acme/foo --as foo2 --registry direct
+installed foo2 1.0.0 (pubsolar:acme/foo)
+exit 0
+== tool install codefloe:acme/bar env:TALON_INTERACTIVE=0
+installed bar 0.3.0 (codefloe:acme/bar)
+exit 0
+== tool install codeberg:acme/two/two
+installed two 1.0.0 (codeberg:acme/two/two)
+exit 0
+== tool list --json
+{"schema":1,"command":"tool list","ok":true,"data":{"tools":[{"tool":"foo","name":"codeberg:acme/foo","source":{"kind":"release","version":"1.1.0","url":"https://codeberg.org/acme/foo/releases/download/1.1.0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst"},"nightly":"nightly-2026-10-14-38a3029","target":"x64musl","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z"},{"tool":"foo2","name":"pubsolar:acme/foo","source":{"kind":"release","version":"1.0.0","url":"https://git.pub.solar/acme/foo/releases/download/1.0.0/foo-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst"},"nightly":"nightly-2026-10-14-38a3029","target":"x64musl","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z"},{"tool":"bar","name":"codefloe:acme/bar","source":{"kind":"release","version":"0.3.0","url":"https://codefloe.com/acme/bar/releases/download/0.3.0/bar-4yUwFgumMQiw7gVYVnMSCTXy4LBkVmyhCUrdQHexZGRu.tar.zst"},"nightly":"nightly-2026-10-14-38a3029","target":"x64musl","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z"},{"tool":"two","name":"codeberg:acme/two/two","source":{"kind":"release","version":"1.0.0","url":"https://codeberg.org/acme/two/releases/download/1.0.0/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst"},"nightly":"nightly-2026-10-14-38a3029","target":"x64musl","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z"}]},"error":null}
+exit 0

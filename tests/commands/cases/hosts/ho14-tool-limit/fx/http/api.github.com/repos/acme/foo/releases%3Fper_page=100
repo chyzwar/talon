@@ -1,0 +1,4 @@
+[
+{"tag_name": "1.2.0", "draft": false, "prerelease": false, "published_at": "2026-09-01T12:00:00Z", "assets": [{"id": 1, "name": "foo-AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst", "size": 1048576, "browser_download_url": "https://github.com/acme/foo/releases/download/1.2.0/foo-AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst"}]},
+{"tag_name": "1.0.0", "draft": false, "prerelease": false, "published_at": "2026-08-01T14:00:00+02:00", "assets": [{"id": 1, "name": "foo-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst", "size": 1048576, "browser_download_url": "https://github.com/acme/foo/releases/download/1.0.0/foo-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst"}]}
+]

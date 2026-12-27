@@ -1,0 +1,8 @@
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building codeberg:acme/foo 1.0.0 with nightly-2026-10-14-38a3029
+note: no yank and advisory data: codeberg.org is not in the registry
+using cached foo 1.0.0 (1.1.0 is available: tln x codeberg:acme/foo@latest)
+note: no yank and advisory data without a registry
+using cached foo 1.0.0 (1.1.0 is available: tln x codeberg:acme/foo@latest)
+tln: error[network]: no installed or cached build of acme/foo matches, and --offline is set. Run the command without --offline.
+using cached foo 1.0.0, not checked online

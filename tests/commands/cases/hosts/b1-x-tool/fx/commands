@@ -1,0 +1,5 @@
+x codeberg:acme/foo@1.0.0 -- a b
+x codeberg:acme/foo
+x codeberg:acme/foo env:TALON_REGISTRY=direct
+x acme/foo --offline
+x codeberg:acme/foo --offline --yes

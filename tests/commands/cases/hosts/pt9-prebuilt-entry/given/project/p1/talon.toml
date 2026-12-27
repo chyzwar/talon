@@ -1,0 +1,6 @@
+[tools]
+foo = { ref = "codeberg:acme/foo@^1", url = "https://codeberg.org/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst", bin = { x64musl = "965751c042127bf8ceb4dd497fee710d0f8b6218b6ba0d9f991d5fb537c4ccf7" } }
+bar = { ref = "acme/bar@^1", url = "https://github.com/acme/bar/releases/download/1.0.0/HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS.tar.zst", bin = { x64musl = "eeec043dda78e0092b4c2c550ac50dc03202e221cb58db1ee4bfe39b6ea8eb7c" } }
+
+[scripts]
+go = ["bar a", "foo b"]

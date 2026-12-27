@@ -1,0 +1,17 @@
+== audit --file p6/main.roc
+audit: 3 packages checked (registry)
+yanked  fmt 1.0.0  acme/fmt  "bad build"  tool: fmt
+1 finding, 0 warnings, 0 ignored.
+fix: fmt: tln update --tool fmt.
+note: not checked: codeberg:acme/foo 1.0.0: tln audit does not read the releases of codeberg.org
+exit 21
+== audit --registry direct --file p6/main.roc
+audit: 3 packages checked (direct)
+repo missing  pf 0.1.0    acme/pfx   the repository is deleted or private  header: pf
+repo missing  json 2.0.0  acme/json  the repository is deleted or private  header: json
+repo missing  fmt 1.0.0   acme/fmt   the repository is deleted or private  tool: fmt
+3 findings, 0 warnings, 0 ignored.
+fix: pf: tln remove pf, then tln add another package, or add the item to [audit] ignore. json: tln remove json, then tln add another package, or add the item to [audit] ignore. fmt: tln update --tool fmt.
+note: not checked: codeberg:acme/foo 1.0.0: tln audit does not read the releases of codeberg.org
+note: no yank and advisory data without a registry
+exit 21

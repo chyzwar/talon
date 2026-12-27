@@ -1,0 +1,2 @@
+tln: error[findings]: findings that fail: acme/fmt@1.0.0:yanked. To accept one, add it to [audit] ignore in talon.toml
+tln: error[findings]: findings that fail: acme/pfx@0.1.0:repo-missing, acme/json@2.0.0:repo-missing, acme/fmt@1.0.0:repo-missing. To accept one, add it to [audit] ignore in talon.toml

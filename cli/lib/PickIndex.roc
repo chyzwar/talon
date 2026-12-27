@@ -81,7 +81,7 @@ PickIndex :: [].{
 				}
 				Direct => {
 					# Slice 353c (R-HO4): the Forgejo hosts are read in a run that `ResolveBase.reads_hosts` allows.
-					(host, owner, repo) = match repo_of(name) {
+					(host, owner, repo) = match Host.repo_parts(name) {
 						Ok(r) if r.host.kind == Github or ResolveBase.reads_hosts(request) => (r.host, r.owner, r.repo)
 						Ok(_) => return Err(FullName.not_on_github(name))
 						Err(NoRepo) => return Err(Fail.new(Usage, "'${name}' is not on github.com: an index of other hosts needs a registry (--registry)"))
@@ -117,10 +117,7 @@ PickIndex :: [].{
 	## Slice 353d: the release list of one repository from its own host, as candidates (R-DI2 to R-DI5, R-HO4), for the pick and for `init`. `missing` is true for `--offline` with no kept page, `oldest` the time of a kept page (R-DI12). It prints nothing.
 	host_list! : Fx, { net : Net.Settings, roots : Roots, host : Host, owner : Str, repo : Str, name : Str, now : U64, offline : Bool, known : List(Str) } => Try({ list : List(Index.Candidate), warnings : List(Str), missing : Bool, pages : List(Str), oldest : Try(U64, [None]) }, Fail)
 	host_list! = |fx, facts| {
-		fetched = match facts.host.kind {
-			Github => Github.releases!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })?
-			Forgejo => HostApi.releases!(fx, { host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })?
-		}
+		fetched = HostApi.list!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })?
 		oldest = match fetched.source {
 			Cached(t) => Ok(t)
 			_ => Err(None)
@@ -359,16 +356,6 @@ no_candidates = []
 
 no_lists : List({ key : Str, list : List(Index.Candidate), missing : Bool, pages : List(Str) })
 no_lists = []
-
-# Slice 353c (R-HO4): the host, the owner and the repository of a name of a host of the host table. `NoRepo`: any other text.
-repo_of : Str -> Try({ host : Host, owner : Str, repo : Str }, [NoRepo])
-repo_of = |name| match Host.of_name(name) {
-	Ok(got) => match got.repo.split_on("/") {
-		[owner, repo] => Ok({ host: got.host, owner, repo })
-		_ => Err(NoRepo)
-	}
-	Err(_) => Err(NoRepo)
-}
 
 # The smaller of 2 copy times (R-DI12: the line names the oldest copy).
 older : Try(U64, [None]), U64 -> Try(U64, [None])

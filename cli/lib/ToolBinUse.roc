@@ -1,4 +1,5 @@
 import Fail
+import Host
 import JsonDoc
 import TalonFile
 import ToolBin
@@ -61,6 +62,10 @@ ToolBinUse :: [].{
 		Ok(sha256) if !facts.offline and ToolBin.allowed({ machine: facts.machine, bin: facts.bin }) => Download(sha256)
 		_ => Build
 	}
+
+	## Slice 353e (Q762-12, R-PT20, R-PT21): the `bin` value that counts for the release `url`. A tool of a Forgejo host has none: no attestation was checked for it, so it is built from source.
+	of_release : { url : Str, bin : Try(ToolBin.Lock, [Unset]) } -> Try(ToolBin.Lock, [Unset])
+	of_release = |facts| if (Host.forgejo_of_url(facts.url).is_ok()) Err(Unset) else facts.bin
 
 	## R-PT21, R-DA4: the check of the download. Equal: `Ok`. Not equal: a failure of kind `Integrity` (exit 16) that names the target, both values and the way on (a proposal, TW24):
 	## `the <target> binary of <key> <version> has the sha256 <got>, but talon.toml has <want>. Talon deleted the file. To build from source, remove <target> from bin of <key> in talon.toml.`

@@ -1,0 +1,10 @@
+== x codeberg:acme/foo@1.0.0 -- a b
+exit 0
+== x codeberg:acme/foo
+exit 0
+== x codeberg:acme/foo env:TALON_REGISTRY=direct
+exit 0
+== x acme/foo --offline
+exit 15
+== x codeberg:acme/foo --offline --yes
+exit 0

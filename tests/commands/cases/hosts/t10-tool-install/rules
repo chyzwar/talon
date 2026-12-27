@@ -1,0 +1,12 @@
+R-T1 R-T10 R-T11 R-T12 R-TF2 R-HO3 R-HO4 R-RG4 R-AP4 R-OUT2 (slice 353e, Q762-1, Q762-4, Q762-7): `tool install` of apps of the three Forgejo hosts, with a registry in config.toml.
+No request of the case goes to the registry `http://127.0.0.1:9`: no name, URL or hash of a tool of these hosts is in a request to it.
+
+| Run | Words | Result |
+| --- | --- | --- |
+| 1 | `tool install codeberg:acme/foo` | the list of codeberg.org; the line of a new host; built from source; key `foo`, name `codeberg:acme/foo` |
+| 2 | the same | `foo` is present; the kept list is less than 10 minutes old: no request, no line, no build |
+| 3 | `tool install pubsolar:acme/foo` | the key `foo` is of another app: exit 2, nothing is built or written |
+| 4 | run 3 with `--as foo2 --registry direct` | installed as `foo2`. git.pub.solar is new, but with `direct` there is no line |
+| 5 | `tool install codefloe:acme/bar` | the compiler of the pin is not installed: the build with the installed one passes (step 3 of R-T30). The compat facts of the registry are NOT read before it (for a tool of github.com they are: `tool/t30a-registry-pass`) |
+| 6 | `tool install codeberg:acme/two/two` | the bundle has the file name with no prefix; the full name of the app. No line: a tool of codeberg.org is installed |
+| 7 | `tool list --json` | the names have their host prefix |

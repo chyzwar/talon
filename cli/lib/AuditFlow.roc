@@ -11,6 +11,7 @@ import Common
 import Fail
 import Fx
 import Github
+import Host
 import Help
 import IndexQuery
 import InstallFlow
@@ -72,11 +73,12 @@ go! = |fx, args| {
 	}
 }
 
+# Slice 353e (R-HO4, R-PT8, Q762-2): the hash of a tool of a Forgejo host is not in the query. The tool stays in the entries of the report (not checked).
 # The registry: the guard (a refused repository is a `repo-missing` finding and its hashes stay out of the query, Q620 item 9), one closure query, the walk from the records.
 registry! : Fx, { read : ReadState, set : ResolveBase.Request, query : ResolveBase.Query, tools : List({ key : Str, url : Str }) } => Try(State, Fail)
 registry! = |fx, ctx| {
 	read = ctx.read
-	entries = read.loaded.members.join_map(|m| m.locked.rows.map(|r| r.value)).concat(ctx.tools.map(|t| t.url))
+	entries = read.loaded.members.join_map(|m| m.locked.rows.map(|r| r.value)).concat(ctx.tools.map(|t| t.url).drop_if(|url| Host.forgejo_of_url(url).is_ok()))
 	sources = IndexQuery.sources({ groups: [], entries })
 	refused = if (sources.is_empty()) [] else PrivacyGuard.collect!(fx, { net: ctx.set.net, roots: ctx.set.roots, sources, offline: Bool.False, frozen: Bool.False })?
 	kept = entries.keep_if(|u| AuditDirect.repo_of(u).map_ok(|r| refused.contains("${r.owner}/${r.repo}")) != Ok(Bool.True))

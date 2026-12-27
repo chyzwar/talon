@@ -1,0 +1,1 @@
+{"format":1,"name":"acme/bar","source":{"kind":"prebuilt","version":"1.0.0","url":"https://github.com/acme/bar/releases/download/1.0.0/HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS-x64musl"},"target":"x64musl","sha256":"eeec043dda78e0092b4c2c550ac50dc03202e221cb58db1ee4bfe39b6ea8eb7c","bundle":"HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS","last_run":"2026-10-01T12:00:00Z"}

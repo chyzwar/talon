@@ -1,0 +1,3 @@
+R-B1 R-B3 R-C6 R-X2 R-HO4 R-RG4 R-AP1 R-OUT2 (slice 353e, Q762-1, Q762-3): `tln x` of an app of codeberg.org with a registry. No request of the case goes to the registry `http://127.0.0.1:9`: no name, URL or hash of a tool of these hosts is in a request to it.
+Run 1: `x codeberg:acme/foo@1.0.0 -- a b`: built from source into `talon/x/`, then it runs. No line of a new host (the output of `x` is the output of the app). Run 2: `x codeberg:acme/foo`: the cached 1.0.0 runs; the note says why there is no yank data, and 1.1.0 is available.
+Run 3: run 2 with `--registry direct`: the note of `direct`. Run 4: `x acme/foo --offline`: the build of codeberg.org is not one of github.com: no match, exit 15. Run 5: `x codeberg:acme/foo --offline --yes`: the cached build runs.

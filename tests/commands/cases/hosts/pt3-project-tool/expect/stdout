@@ -1,0 +1,32 @@
+== add --tool codeberg:acme/foo@^1.0.0 --snapshot 2026-09-01T00:00:00Z --file p1/main.roc
+added tool foo 1.0.0 (codeberg:acme/foo)
+$PROJECT/p1/talon.toml: tools.foo = { ref = "codeberg:acme/foo@^1.0.0", url = "https://codeberg.org/acme/foo/releases/download/1.0.0/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst" }
+exit 0
+== add --tool pubsolar:acme/foo --file p1/main.roc
+exit 2
+== add --tool pubsolar:acme/foo --as pfoo --file p1/main.roc
+added tool pfoo 1.0.0 (pubsolar:acme/foo)
+$PROJECT/p1/talon.toml: tools.pfoo = { ref = "pubsolar:acme/foo@^1.0.0", url = "https://git.pub.solar/acme/foo/releases/download/1.0.0/ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+exit 0
+== update --tool foo --file p1/main.roc
+moved tool foo 1.0.0 to 1.1.0 (codeberg:acme/foo)
+$PROJECT/p1/talon.toml: tools.foo = { ref = "codeberg:acme/foo@^1.0.0", url = "https://codeberg.org/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --no-check --file p2/main.roc
+pf: fixed: not in the registry index
+locked tool foo 1.1.0 (codeberg:acme/foo)
+$PROJECT/p2/talon.toml: tools.foo = { ref = "codeberg:acme/foo@^1", url = "https://codeberg.org/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --frozen --file p2/main.roc
+the header satisfies talon.toml
+exit 0
+== add --tool codeberg:acme/two --snapshot log:5 --file p1/main.roc
+exit 2
+== upgrade --tool foo --file p3/main.roc
+moved tool foo 1.0.0 to 1.1.0 (codeberg:acme/foo)
+$PROJECT/p3/talon.toml: tools.foo = { ref = "codeberg:acme/foo@~1.1", url = "https://codeberg.org/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --frozen --file p4/main.roc
+the header satisfies talon.toml
+built tool two 1.0.0 (codeberg:acme/two)
+exit 0

@@ -372,13 +372,24 @@ ToolInstall :: [].{
 	## | `Ok(tag)` | any | `<name> has no release with an app bundle. tln does not build from source by itself. Run: tln tool install --git <name>@<tag>` |
 	## | `Err` | `Ok(b)` | `<name> has no release. tln does not build from source by itself. Run: tln tool install --git <name>@<b>` |
 	## | `Err` | `Err` | `<name> has no release, and its default branch is not known. tln does not build from source by itself. Run: tln tool install --git <name>@<branch>` |
+	##
+	## Slice 353e (TW24, Q762-5): a name of a Forgejo host gets no `--git` command, and `branch` is not read:
+	##
+	## | `newest` | Message |
+	## | --- | --- |
+	## | `Ok(tag)` | `<name> has no release with an app bundle. tln installs a tool of <host> from a release only.` |
+	## | `Err` | `<name> has no release with a package. tln installs a tool of <host> from a release only.` |
 	no_candidate : { name : Str, newest : Try(Str, [None]), branch : Try(Str, [None]) } -> Fail
 	no_candidate = |facts| {
 		git = "tln does not build from source by itself. Run: tln tool install --git ${facts.name}@"
-		match (facts.newest, facts.branch) {
-			(Ok(tag), _) => usage("${facts.name} has no release with an app bundle. ${git}${tag}")
-			(Err(None), Ok(branch)) => usage("${facts.name} has no release. ${git}${branch}")
-			(Err(None), Err(None)) => usage("${facts.name} has no release, and its default branch is not known. ${git}<branch>")
+		match (Host.of_name(facts.name), facts.newest, facts.branch) {
+			(Ok({ host, .. }), newest, _) if host.kind != Github => {
+				what = if (newest.is_ok()) "an app bundle" else "a package"
+				usage("${facts.name} has no release with ${what}. tln installs a tool of ${host.host} from a release only.")
+			}
+			(_, Ok(tag), _) => usage("${facts.name} has no release with an app bundle. ${git}${tag}")
+			(_, Err(None), Ok(branch)) => usage("${facts.name} has no release. ${git}${branch}")
+			(_, Err(None), Err(None)) => usage("${facts.name} has no release, and its default branch is not known. ${git}<branch>")
 		}
 	}
 

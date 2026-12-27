@@ -1,0 +1,6 @@
+R-T13 R-T14 R-T25 R-T30 R-AP4 R-HO4 R-RG4 R-TF2 (slice 353e, Q762-1, Q762-10): `tool update` of tools of github.com and codeberg.org, with a registry. The entry of github.com in tools.json has no prefix, as each older `tln` wrote it.
+`foo` is `acme/foo` of github.com and `cfoo` is `acme/foo` of codeberg.org. The new release of each of the two pins a compiler that is not installed. The bundles of `two` have the file name with no prefix.
+Run 1: `tool update cfoo` (no person): the list comes from codeberg.org. NO request to the registry: exit 13.
+Run 2: `tool remove cfoo`.
+Run 3: `tool update` (no person): `foo` goes to 1.2.0 of github.com: the compat facts of its hash are read (the one request to the registry of this case) and have a pass on the installed compiler. `two` goes to 1.0.0 of codeberg.org, from source. In tools.json `foo` keeps a name with no prefix and `two` gets the derived name of its host.
+Run 4: `tool update`: nothing is newer.

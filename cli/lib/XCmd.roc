@@ -51,11 +51,16 @@ XCmd :: [].{
 	no_data : Str
 	no_data = "no yank and advisory data without a registry"
 
-	## Slice 250 (R-B3, R-C6, CLI R-AU4, Design Q630): STUB. The note of a reused build for the index of the command: `Direct` gives `Ok(no_data)`, `Registry` gives `Err(None)` (the registry has the yank data, the advisories are P3 and have no note).
-	reuse_note : [Direct, Registry] -> Try(Str, [None])
+	## The index of the release list of a tool, for the note of a reused build. `OtherHost(<host>)` (slice 353e): the setting is a registry, and the tool is of a Forgejo host, which the registry does not have.
+	Index : [Direct, Registry, OtherHost(Str)]
+
+	## Slice 250 (R-B3, R-C6, CLI R-AU4, Design Q630): the note of a reused build for the index of the command: `Direct` gives `Ok(no_data)`, `Registry` gives `Err(None)` (the registry has the yank data, the advisories are P3 and have no note).
+	## Slice 353e (TW24, Q762-3): `OtherHost(<host>)` gives `no yank and advisory data: <host> is not in the registry`.
+	reuse_note : XCmd.Index -> Try(Str, [None])
 	reuse_note = |index| match index {
 		Direct => Ok(no_data)
 		Registry => Err(None)
+		OtherHost(host) => Ok("no yank and advisory data: ${host} is not in the registry")
 	}
 
 	## R-B3: the line when the build that is used is older than the newest release. `have` is its version, `newest` the newest release, `key` the binary name, `name` the full name.

@@ -6,3 +6,4 @@ Runs: `add` (direct, registry), `add codeberg:lib` (no short name: no `?short=`)
 RED before the slice: GitHub is asked for the owner `codeberg:acme` (or `foo:acme`), and the registry gets `?short=codeberg:lib`.
 Slice 353c (R-HO4): run 4 (`add codeberg:acme/other`, `direct`) sends 1 request to codeberg.org now; the repository is not there: exit 2.
 Slice 353d (R-HO4, Q761): with a registry too, `add codeberg:acme/other` and the value of p2 send 1 request to codeberg.org after the closure query; the repository is not there: exit 2. No registry request has the name.
+Slice 353e (R-HO4, R-T10, Q762): `tool install codeberg:acme/other`, `x codeberg:acme/other` and the `[tools]` ref `codeberg:acme/app` of p5 (`direct` and registry) send 1 request to codeberg.org each; the repository is not there: exit 2. No registry request has the name. The runs with `--git` stay as they are (slice 353g).

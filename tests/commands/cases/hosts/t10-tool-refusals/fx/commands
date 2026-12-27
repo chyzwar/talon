@@ -1,0 +1,6 @@
+tool install codeberg:acme/lib
+tool install codeberg:acme/none
+tool install codeberg:acme/gone
+tool install codeberg:acme/young
+tool install codeberg:acme/foo --offline
+tool install codeberg:acme/link

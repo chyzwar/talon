@@ -1,0 +1,7 @@
+tool install codeberg:acme/foo
+tool install codeberg:acme/foo
+tool install pubsolar:acme/foo
+tool install pubsolar:acme/foo --as foo2 --registry direct
+tool install codefloe:acme/bar env:TALON_INTERACTIVE=0
+tool install codeberg:acme/two/two
+tool list --json

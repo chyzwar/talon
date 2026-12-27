@@ -1,0 +1,13 @@
+== tool update
+exit 15
+== tool update foo
+exit 15
+== tool update gfoo
+updated gfoo 1.0.0 to 1.2.0 (acme/foo)
+exit 0
+== x codeberg:acme/foo -- a b
+exit 0
+== x codeberg:acme/two
+exit 15
+== tool install codeberg:acme/two
+exit 15

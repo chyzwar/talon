@@ -1,0 +1,4 @@
+R-T10 R-T11 R-HO4 R-HO5 R-IX6 R-C7 R-EC1 (slice 353e, Q762-5): what `tool install` says when a Forgejo host has no build for it. No text gives `--git` (slice 353g), and no request asks for the default branch.
+Run 1: `codeberg:acme/lib`: its release has only a package (known after the download): exit 2. Run 2: `codeberg:acme/none`: the repository has no release: exit 2. Run 3: `codeberg:acme/gone`: 404: exit 2. Run 4: `codeberg:acme/young`: 1 day old: exit 2.
+Run 5: `codeberg:acme/foo --offline` with no kept list: exit 15, no request. Run 6: `codeberg:acme/link`: the only bundle is a link to another place (R-HO5): no release.
+There is no `registry` in config.toml, so the built-in default is set: it gets no request, so there is no fall back (R-RG9) and the line of a new host is printed when a list was read.

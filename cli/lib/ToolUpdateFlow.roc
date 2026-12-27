@@ -117,9 +117,8 @@ run! = |fx, args, cmd, kind| {
 		}
 		return Ok([])
 	}
-	# Slice 296 (R-T30 step 2, R-AP4): the registry of the compat read of the app hash.
-	base = { ..machine.facts, origin: ToolFlow.origin_for(args, machine.facts, machine.registry) }
-	planned = plan!(fx, args, base, tools, kind)?
+	base = machine.facts
+	planned = plan!(fx, args, base, { tools, kind, registry: machine.registry })?
 	(items, installed) = match evidenced!(fx, kind, base, planned) {
 		Ok(known) => known
 		Err(fail) => {
@@ -170,7 +169,7 @@ evidenced! = |fx, kind, base, items| {
 			match item {
 				# Slice 315 (U2, U3): no pin, so the releases first, each newest first.
 				Build(job) if unpinned(job) => {
-					found = ToolCompilerFlow.known_asked!(fx, { roots: base.roots, origin: base.?origin ?? Err(None), now: base.now, ids, pf: closure(job).pf, target: closure(job).target, digest: ToolCompiler.digest({ bundle: job.bundle.hash, hashes: job.bundle.hashes }), facts, bundle: job.bundle.hash })
+					found = ToolCompilerFlow.known_asked!(fx, { roots: base.roots, origin: job.facts.?origin ?? Err(None), now: base.now, ids, pf: closure(job).pf, target: closure(job).target, digest: ToolCompiler.digest({ bundle: job.bundle.hash, hashes: job.bundle.hashes }), facts, bundle: job.bundle.hash })
 					id = match found.known {
 						[first, ..] => first.id
 						[] => ""
@@ -179,7 +178,7 @@ evidenced! = |fx, kind, base, items| {
 				}
 				# Slice 269c2 (Q269c2-1 (b), R-T17): the line of the pin of the job first, then the other line.
 				Build(job) if missing(job) => {
-					found = ToolCompilerFlow.known!(fx, { roots: base.roots, origin: base.?origin ?? Err(None), now: base.now, ids: ToolCompiler.candidates_for({ installed, pin: Ok(job.id) }), pf: closure(job).pf, target: closure(job).target, digest: ToolCompiler.digest({ bundle: job.bundle.hash, hashes: job.bundle.hashes }), facts, bundle: job.bundle.hash })
+					found = ToolCompilerFlow.known!(fx, { roots: base.roots, origin: job.facts.?origin ?? Err(None), now: base.now, ids: ToolCompiler.candidates_for({ installed, pin: Ok(job.id) }), pf: closure(job).pf, target: closure(job).target, digest: ToolCompiler.digest({ bundle: job.bundle.hash, hashes: job.bundle.hashes }), facts, bundle: job.bundle.hash })
 					match found {
 						[{ id, rank: _ }, ..] => Build({ ..job, id, known: found })
 						[] => item
@@ -193,12 +192,14 @@ evidenced! = |fx, kind, base, items| {
 }
 
 # Step 2: each tool in order, with no build yet (D8). A failure deletes the scratch dirs that are made.
-plan! : Fx, Args, ToolBuild.Facts, List(ToolsJson.Tool), Kind => Try(List(Item), Fail)
-plan! = |fx, args, base, tools, kind| {
+# Slice 296 (R-T30 step 2, R-AP4): `origin` of the facts is the registry of the compat read of the app hash. Slice 353e (R-HO4): it is of each tool, because a tool of a Forgejo host has none.
+plan! : Fx, Args, ToolBuild.Facts, { tools : List(ToolsJson.Tool), kind : Kind, registry : Try({ text : Str, at : Str }, [Unset]) } => Try(List(Item), Fail)
+plan! = |fx, args, base, run| {
 	var $items = []
-	for tool in tools {
-		facts = ToolManageFlow.facts_of(base, tool)
-		planned = match kind {
+	for tool in run.tools {
+		own = ToolManageFlow.facts_of(base, tool)
+		facts = { ..own, origin: ToolFlow.origin_for(args, own, run.registry) }
+		planned = match run.kind {
 			Rebuild => rebuild_item!(fx, args, facts, tool)
 			Update => update_item!(fx, args, facts, tool)
 		}

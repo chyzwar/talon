@@ -1,0 +1,1 @@
+R-AU1 R-PT8 R-HO4 R-RG4 (slice 353e, Q762-2): `audit` of a project with a tool of github.com and a tool of codeberg.org, with a registry. The hash of the tool of codeberg.org is not in the closure query; the hash of the tool of github.com is (as in `audit/au1-tool`). The output says that the tool of codeberg.org is not checked. Run 2: `--registry direct`.

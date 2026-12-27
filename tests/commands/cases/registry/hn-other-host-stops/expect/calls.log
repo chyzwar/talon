@@ -65,6 +65,11 @@ clock
 platform
 read_files $HOME/.local/share/talon/tools.json
 read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/other
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/other/releases?limit=50
+  User-Agent: tln/<tln-version>
 args
 env_all
 tty
@@ -81,6 +86,11 @@ platform
 read_files $HOME/.local/share/talon/tools.json
 read_files $HOME/.config/talon/config.toml
 list_dirs $HOME/.cache/roc/talon/x
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/other
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/other/releases?limit=50
+  User-Agent: tln/<tln-version>
 args
 env_all
 tty
@@ -165,6 +175,11 @@ list_dirs $HOME/.cache/roc/packages
 read_files $HOME/.cache/roc/packages/7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21/main.roc $HOME/.cache/roc/packages/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc/main.roc $HOME/.cache/roc/packages/6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL/main.roc
 platform
 list_dirs $HOME/.cache/roc/talon/x
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/app
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/app/releases?limit=50
+  User-Agent: tln/<tln-version>
 args
 env_all
 tty
@@ -191,6 +206,11 @@ http_send POST http://127.0.0.1:9/v1/closure timeout=20
   <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","7vqcxRy8v7AeYcCSstUq6Pjx8PuvoVvxdmhXvUYjTa21","EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc"]}
 platform
 list_dirs $HOME/.cache/roc/talon/x
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/app
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/app/releases?limit=50
+  User-Agent: tln/<tln-version>
 args
 env_all
 tty

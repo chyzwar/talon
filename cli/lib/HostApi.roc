@@ -12,7 +12,7 @@ import Roots
 import Text
 
 ## Polite transport for the code hosts of the host table that are not GitHub (kind `Forgejo`; slice 353b, docs/slices/353b-polite-transport.md, rules R-HO9, R-HO12 to R-HO16).
-## The release list with its cache, the answers that stop a command, and the wait file. `PickIndex` calls `releases!` and `PickLoop` calls `hint!`, in a run with `direct` only (slice 353c, R-HO4). `Fetch.packages!` uses the wait file and `download_stop` for its downloads.
+## The release list with its cache, the answers that stop a command, and the wait file. `PickIndex` (packages) and `ToolFlow` (tools) call `list!`, and `PickLoop` calls `hint!`, in each run, also with a registry (slices 353c to 353e, R-HO4). `Fetch.packages!` uses the wait file and `download_stop` for its downloads.
 HostApi :: [].{
 
 	## An answer that stops the requests to a host: `until` (seconds since the epoch) and the reason: `Limit` (R-HO14) or `Page` (R-HO16, a bot check or a login page).
@@ -128,6 +128,13 @@ HostApi :: [].{
 	keep_stops! = |fx, facts| {
 		_ = fx.write_atomic!(facts.stops.map(|s| { path: HostApi.wait_file({ roots: facts.roots, host: s.host }), content: HostApi.wait_text(s.stop) }))
 		{}
+	}
+
+	## Slice 353e (R-HO4): the release list of a repository from its own host: `Github.releases!` for `github.com`, `releases!` for a Forgejo host. The one place that selects the reader. A tool and a package use it.
+	list! : Fx, { net : Net.Settings, host : Host, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool } => Try({ pages : List(Str), source : [Live, Cached(U64), Missing] }, Fail)
+	list! = |fx, facts| match facts.host.kind {
+		Github => Github.releases!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })
+		Forgejo => HostApi.releases!(fx, { host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })
 	}
 
 	## The release list of one repository. The arguments, the result and the steps are those of `Github.releases!`, with the changes of section 4 of the slice file. `now` is the real clock, for the age of a page.

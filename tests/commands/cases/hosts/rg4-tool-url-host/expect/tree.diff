@@ -1,0 +1,61 @@
+--- home/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
++++ home/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-11-1a2b3c4",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/packages/HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS/main.roc
++++ home/.cache/roc/packages/HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-11-1a2b3c4",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/talon/compat.tsv
++++ home/.cache/roc/talon/compat.tsv
+@@ -0,0 +1,4 @@
++format	1
++fact	AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY	nightly-2026-10-14-38a3029	any	pass		
++fact	CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA	nightly-2026-10-14-38a3029	x64musl	pass		5cfeb056a8a4d90d7b64f5200909d3781af75594d6febe71730eb33d066f1210
++fact	CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA	nightly-2026-10-14-38a3029	x64musl	pass		e7403a1c48a7efa41ab59efb6287f475786f13b9dcb4a00befa3ab22b1b5321e
+--- home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/3c66a2ad920f3a085e4cf17ac2f6d291.json
++++ home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/3c66a2ad920f3a085e4cf17ac2f6d291.json
+@@ -0,0 +1 @@
++{"hints": [], "runs": [{"error_digest": null, "from": "nightly-2026-10-14-38a3029", "hash": "HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS", "result": "pass", "source": "bot", "target": "x64musl", "to": "nightly-2026-10-14-38a3029"}]}
+\ No newline at end of file
+--- home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/3c66a2ad920f3a085e4cf17ac2f6d291.meta
++++ home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/3c66a2ad920f3a085e4cf17ac2f6d291.meta
+@@ -0,0 +1,2 @@
++url /v1/artifacts/HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS/compat
++max-age 300
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/p1/main.roc","last_use":1792065600}]}
+--- home/.cache/roc/talon/x/5dc5bc4c20ff6391a4fc8dc0855096060515e99b2515c6c248d93f4c496278ab/bar
++++ home/.cache/roc/talon/x/5dc5bc4c20ff6391a4fc8dc0855096060515e99b2515c6c248d93f4c496278ab/bar
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.cache/roc/talon/x/5dc5bc4c20ff6391a4fc8dc0855096060515e99b2515c6c248d93f4c496278ab/manifest.json
++++ home/.cache/roc/talon/x/5dc5bc4c20ff6391a4fc8dc0855096060515e99b2515c6c248d93f4c496278ab/manifest.json
+@@ -0,0 +1 @@
++{"format":1,"name":"acme/bar","source":{"kind":"release","version":"1.0.0","url":"https://github.com/acme/bar/releases/download/1.0.0/HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"bundle":"HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS","last_run":"2026-10-15T12:00:00Z"}
+--- home/.cache/roc/talon/x/d52701fbab0d7ce345ea57b1163a2206ccf49d5c69f4e1fa88aadb44a4332f5f/foo
++++ home/.cache/roc/talon/x/d52701fbab0d7ce345ea57b1163a2206ccf49d5c69f4e1fa88aadb44a4332f5f/foo
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.cache/roc/talon/x/d52701fbab0d7ce345ea57b1163a2206ccf49d5c69f4e1fa88aadb44a4332f5f/manifest.json
++++ home/.cache/roc/talon/x/d52701fbab0d7ce345ea57b1163a2206ccf49d5c69f4e1fa88aadb44a4332f5f/manifest.json
+@@ -0,0 +1 @@
++{"format":1,"name":"acme/foo","source":{"kind":"release","version":"1.1.0","url":"https://codeberg.org/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"bundle":"AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY","last_run":"2026-10-15T12:00:00Z"}
+--- home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
++++ home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
+@@ -0,0 +1 @@
++2026-10-15T12:00:00Z

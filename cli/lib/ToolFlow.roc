@@ -15,9 +15,11 @@ import FullName
 import Github
 import Help
 import Host
+import HostApi
 import Ident
 import Index
 import IndexQuery
+import InstallPlan
 import Item
 import Launch
 import LogCheck
@@ -42,6 +44,7 @@ import ToolCompilerFlow
 import ToolInstall
 import ToolKind
 import ToolsJson
+import XCmd
 import XTake
 
 ## The command `tln tool install owner/app` for a release (slice 046, CLI 6.4, R-CM16, R-T1 to R-T6, R-T8 to R-T12, R-T26 to R-T28, R-SE8, R-ST15, R-LY2, R-LY3, R-CC6). Direct style over `Fx` (TESTING.md 2.2 part C): `ToolInstall` and `ToolsJson` decide, this module
@@ -54,9 +57,9 @@ import XTake
 ## | 3 | One `read_files!` of `tools.json` (a missing file is no tool), `ToolsJson.read`. Then `RocInstall.read_config!` (one `read_files!` of `config.toml`: `min-release-age`, R-C7). | R-T4, R-T9 |
 ## | 4 | `Lookup.find` with the scope `Tool` and `ToolsJson.entities`: the full name (an installed tool with that name or short name, else the name as typed). A failure prints its block, then the failure. | R-SC3, R-AD7 |
 ## | 5 | `ToolInstall.key`, `ToolsJson.clash`: `Taken` and `Elsewhere` stop before any request (exit 2). With a registry and a name `owner/repo` the stop is after step 6b, because the choice can change the name and the key. | R-T28, R-NM11 |
-## | 6 | The release list: `Github.releases!`, `Index.candidates`. `--offline` with no cached page: `Github.no_page_failure`. No candidate: `ToolInstall.no_candidate`, with one `http_get!` of `GET <api>/repos/<owner>/<repo>` (no request with `--offline`) for the default branch. | R-DI2, R-DI12, R-T10 |
+## | 6 | The release list: `HostApi.list!` (GitHub, or the Forgejo host of the name with each setting, slice 353e), `Index.tool_candidates`. `--offline` with no cached page: `Github.no_page_failure`. No candidate: `ToolInstall.no_candidate`, with one `http_get!` of `GET <api>/repos/<owner>/<repo>` (no request with `--offline`, none for a Forgejo host) for the default branch. | R-DI2, R-DI12, R-T10, R-HO4 |
 ## | 6b | With a registry (slice 314b, Design Q723): `app_for!`, the choice of `ToolKind.choose` from the kinds of the rows. `Prefixed(full)`: one line on stderr, then steps 4 and 5 for the name `full` (no `Fx` call). `Several`: exit 2. `NoApp`: step 7 (only an installed tool ends well), then `ToolInstall.no_candidate` with no download. | R-T10 |
-## | 7 | `ToolInstall.pick`, `ToolInstall.reuse`: `Keep` ends the command (no build, R-T26). `young`: `ToolInstall.age_note` on stderr. | R-T9, R-T26 |
+## | 7 | `ToolInstall.pick`, `ToolInstall.reuse`: `Keep` ends the command (no build, R-T26). `young`: `ToolInstall.age_note` on stderr. Before the take-over and the build: `host_notes!` (slice 353e). | R-T9, R-T26, R-HO4 |
 ## | 7b | `entry_verdict!` (review of Q8, fail fast): `list_dirs!` of the bin dir, `SetupIo.have_of!`, `sha256_file!` of the data bin file, `ToolInstall.verdict`. `Foreign`: `ToolInstall.foreign_failure` (exit 2) before the download and the build. The same check runs again under the lock (step 12). | R-ST6, R-ST11 |
 ## | 8 | For each candidate in order: `Fetch.packages!` of its URL, one `read_files!` of `<pkgs>/<hash>/main.roc`, `Release.read`. A bundle that is not an app is dropped (R-T10). None left: `ToolInstall.no_candidate` with the newest tag. `Locked.read` gives the pin. | R-T10, R-T1, R-FE2 |
 ## | 8b | `check_platform!` (review of Q9): the platform of the app header, when it is a release URL (`Ident.of_url`): `Fetch.packages!` of it, one `read_files!` of `<pkgs>/<hash>/main.roc`, `BuildTarget.targets_of`, `ToolInstall.native`. `WasmOnly`: `ToolInstall.not_native` (exit 2). A path entry or a header with no `targets` is admitted (no call). | R-T2 |
@@ -124,8 +127,15 @@ ToolFlow :: [].{
 	log_base_for = |args, facts, registry| log_base(args, facts, registry)
 
 	## Slice 250 (R-B3): the index of the run for the note of a reused build. The setting was read (and checked) by the release list before.
-	index_for : Args, ToolBuild.Facts, Try({ text : Str, at : Str }, [Unset]) -> [Direct, Registry]
+	## Slice 353e: `OtherHost` for a tool of a Forgejo host when the setting is a registry.
+	index_for : Args, ToolBuild.Facts, Try({ text : Str, at : Str }, [Unset]) -> XCmd.Index
 	index_for = |args, facts, registry| index_kind(args, facts, registry)
+
+	## Slice 353e (R-HO4, Q762-7): the line `note: <host> is not in the registry: tln reads it directly` (`InstallPlan.host_notes`) for each Forgejo host of `names` that no URL of `held` is on, when the setting is a registry. `held` are the release URLs of the installed tools, or of `[tools]`.
+	host_notes! : Fx, Args, { net : Net.Settings, registry : Try({ text : Str, at : Str }, [Unset]), names : List(Str), held : List(Str) } => {}
+	host_notes! = |fx, args, run| for text in InstallPlan.host_notes({ registry: setting_origin(args, run.net, run.registry).is_ok(), names: run.names, entries: run.held }) {
+		fx.err!("note: ${text}\n")
+	}
 
 	release_pages_for! : Fx, Args, ToolBuild.Facts => Try({ list : List(Index.Candidate), pages : List(Str) }, Fail)
 	release_pages_for! = |fx, args, facts| release_list!(fx, args, facts)
@@ -180,16 +190,34 @@ ToolFlow :: [].{
 }
 
 log_base : Args, ToolBuild.Facts, Try({ text : Str, at : Str }, [Unset]) -> Try(Str, [None])
-log_base = |args, facts, registry| match IndexQuery.setting({ flag: args.registry, env: facts.net.registry, config: registry }) {
+log_base = |args, facts, registry| if (Host.other_host(facts.name)) Err(None) else setting_origin(args, facts.net, registry)
+
+# The registry of the setting, for a tool of any host. `Err(None)`: `direct`, or a setting that is not valid (the release list stops for it).
+setting_origin : Args, Net.Settings, Try({ text : Str, at : Str }, [Unset]) -> Try(Str, [None])
+setting_origin = |args, net, registry| match IndexQuery.setting({ flag: args.registry, env: net.registry, config: registry }) {
 	Ok(Registry(origin)) => Ok(origin)
 	_ => Err(None)
 }
 
-index_kind : Args, ToolBuild.Facts, Try({ text : Str, at : Str }, [Unset]) -> [Direct, Registry]
-index_kind = |args, facts, registry| match IndexQuery.setting({ flag: args.registry, env: facts.net.registry, config: registry }) {
-	Ok(Registry(_)) => Registry
-	_ => Direct
+# Slice 353e (R-HO4): the index of the release list of a tool: its own host for a name of a Forgejo host, else the setting.
+list_index : [Direct, Registry(Str)], Str -> [Direct, Registry(Str)]
+list_index = |setting, name| if (Host.other_host(name)) Direct else setting
+
+index_kind : Args, ToolBuild.Facts, Try({ text : Str, at : Str }, [Unset]) -> XCmd.Index
+index_kind = |args, facts, registry| match (setting_origin(args, facts.net, registry), Host.of_name(facts.name)) {
+	(Err(None), _) => Direct
+	(Ok(_), Ok({ host, .. })) if host.kind != Github => OtherHost(host.host)
+	(Ok(_), _) => Registry
 }
+
+# The release URLs of installed tools. A tool from git has none.
+release_urls : List(ToolsJson.Entry) -> List(Str)
+release_urls = |entries| entries.keep_oks(
+	|e| match e.source {
+		Release(rel) => Ok(rel.url)
+		Git(_) => Err(NoUrl)
+	},
+)
 
 # Steps 2 to 13.
 flow! : Fx, Args, ToolInstall.Plan => Try(ToolBuild.Done, Fail)
@@ -247,6 +275,8 @@ flow! = |fx, args, plan| {
 	if !chosen.has_app {
 		return Err(ToolFlow.no_app({ name: facts.name, list }))
 	}
+	# Slice 353e (R-HO4): the first tool of a Forgejo host. After the list and the pick: a command that fails there prints no note.
+	ToolFlow.host_notes!(fx, args, { net: facts.net, registry: gathered.registry, names: [facts.name], held: release_urls(facts.entries) })
 	match XTake.online!(fx, args, { facts, selector: plan.ref.selector, list, newest, index: index_kind(args, facts, gathered.registry), log: { base: log_base(args, facts, gathered.registry), config: gathered.log_key, rows: log_rows } })? {
 		Ok(done) => return Ok(done)
 		Err(NoMatch) => {}
@@ -357,31 +387,22 @@ full_name! = |fx, plan, entries| match Lookup.find(Scope.Tool, plan.ref, ToolsJs
 	}
 }
 
-# Slice 353a (R-HO3, TW24): the stop for a tool name of another host of the host table, before any request.
-on_github : Str -> Try({}, Fail)
-on_github = |name| if Host.other_host(name) {
-	Err(Fail.new(Usage, "'${name}' is not on github.com: tln installs tools from github.com only."))
-} else {
-	Ok({})
-}
-
-# Step 6 (R-DI2, R-DI12, R-T10): the candidates of the repo. No candidate is the failure of R-T10.
+# Step 6 (R-DI2, R-DI12, R-T10): the candidates of the repo. No candidate is the failure of R-T10. Slice 353e (R-HO4): the list comes from the host of the name (`HostApi.list!`), with each setting of the registry for a Forgejo host.
 release_list! : Fx, Args, ToolBuild.Facts => Try({ list : List(Index.Candidate), pages : List(Str) }, Fail)
 release_list! = |fx, args, facts| {
-	on_github(facts.name)?
 	# Slice 279c (R-SC8, Q279b-5): `owner/repo/<shown>` reads the list of the repo `owner/repo` and keeps the candidates of its own name (Q279-5).
-	(owner, repo) = match Ident.github_repo(facts.name) {
-		Ok(r) => (r.owner, r.repo)
-		Err(NotGithub) => return Err(Fail.new(Usage, "'${facts.name}' is not an owner/repo name. tln tool install reads the releases of GitHub repos only."))
+	(host, owner, repo) = match Host.repo_parts(facts.name) {
+		Ok(r) => (r.host, r.owner, r.repo)
+		Err(NoRepo) => return Err(Fail.new(Usage, "'${facts.name}' is not an owner/repo name. For a repository on another host, write its prefix, for example codeberg:owner/repo."))
 	}
-	fetched = Github.releases!(fx, { net: facts.net, roots: facts.roots, owner, repo, now: facts.?real ?? facts.now, offline: args.offline })?
+	fetched = HostApi.list!(fx, { net: facts.net, host, roots: facts.roots, owner, repo, now: facts.?real ?? facts.now, offline: args.offline })?
 	match fetched.source {
 		Missing => return Err(Github.no_page_failure(facts.name))
 		Cached(time) => fx.err!("${Github.offline_line(time)}\n")
 		Live => {}
 	}
 	# Slice 314c2a (N16): for the derived name of the repository the files with no prefix are candidates too.
-	listed = match Index.tool_candidates({ owner, repo, pages: fetched.pages, known: [], name: facts.name }) {
+	listed = match Index.tool_candidates({ host, owner, repo, pages: fetched.pages, known: [], name: facts.name }) {
 		Ok(got) => got
 		Err(BadPage(n)) => return Err(Fail.new(Network, "the release list of ${facts.name} (page ${n.to_str()}) is not a list of releases"))
 	}
@@ -389,7 +410,9 @@ release_list! = |fx, args, facts| {
 		fx.err!("warning: ${w}\n")
 	}
 	if listed.list.is_empty() {
-		return Err(ToolInstall.no_candidate({ name: facts.name, newest: Err(None), branch: default_branch!(fx, args, facts) }))
+		# Slice 353e (R-T10): the failure for a Forgejo host names no branch, so no request asks for it.
+		branch = if (host.kind == Github) default_branch!(fx, args, facts) else Err(None)
+		return Err(ToolInstall.no_candidate({ name: facts.name, newest: Err(None), branch }))
 	}
 	Ok({ list: listed.list, pages: fetched.pages })
 }
@@ -418,14 +441,9 @@ default_branch! = |fx, args, facts| if args.offline {
 
 # Slice 206f (R-SC3, R-SC4, R-AD35, R-AD36, R-AD37, Design Q430, Q547): step 6 with a registry. `direct` is `release_list!`. With a registry the list is the answer of R-AP1 (`FullName.read!`: the guard, the ingest of a 404, `--offline` with the kept copy).
 # The kind of a candidate comes from the archive header (R-T10), so there is no closure query. A selector that keeps no release is an empty list: `ToolInstall.pick` gives the text of the command (`<name> has no release <v>`). A list with no release: R-T10 as `release_list!`.
+# Slice 353e (R-HO4): a tool of a Forgejo host is `release_list!` with a registry too. A setting that is not valid still stops the command.
 release_list_with! : Fx, Args, ToolBuild.Facts, { selector : Try(Selector, [None]), registry : Try({ text : Str, at : Str }, [Unset]) } => Try({ list : List(Index.Candidate), pages : List(Str), rows : List(Release.Row), apps : List(Release.Row) }, Fail)
-release_list_with! = |fx, args, facts, via| {
-	on_github(facts.name)?
-	list_from!(fx, args, facts, via)
-}
-
-list_from! : Fx, Args, ToolBuild.Facts, { selector : Try(Selector, [None]), registry : Try({ text : Str, at : Str }, [Unset]) } => Try({ list : List(Index.Candidate), pages : List(Str), rows : List(Release.Row), apps : List(Release.Row) }, Fail)
-list_from! = |fx, args, facts, via| match IndexQuery.setting({ flag: args.registry, env: facts.net.registry, config: via.registry })? {
+release_list_with! = |fx, args, facts, via| match list_index(IndexQuery.setting({ flag: args.registry, env: facts.net.registry, config: via.registry })?, facts.name) {
 	Direct => release_list!(fx, args, facts).map_ok(|got| { list: got.list, pages: got.pages, rows: [], apps: [] })
 	Registry(origin) => {
 		typed = match via.selector {

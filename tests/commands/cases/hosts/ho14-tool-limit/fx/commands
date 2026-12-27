@@ -1,0 +1,6 @@
+tool update
+tool update foo
+tool update gfoo
+x codeberg:acme/foo -- a b
+x codeberg:acme/two
+tool install codeberg:acme/two

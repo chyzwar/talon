@@ -1,0 +1,164 @@
+args
+env_all
+tty
+env_all
+clock
+cwd
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/talon.toml
+canonical $PROJECT/p1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+platform
+list_dirs $HOME/.cache/roc/talon/x
+read_files $HOME/.cache/roc/talon/x/0b735f816bca5f200a2b94688fbafb6d21b92533056f281bbf131bde7011e851/manifest.json $HOME/.cache/roc/talon/x/23cc4f67564a8e59a3ee7b2306c6fe6eedbee172ad7363d57dab149570c3474a/manifest.json $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4/manifest.json
+list_dirs $HOME/.cache/roc/talon/x/0b735f816bca5f200a2b94688fbafb6d21b92533056f281bbf131bde7011e851 $HOME/.cache/roc/talon/x/23cc4f67564a8e59a3ee7b2306c6fe6eedbee172ad7363d57dab149570c3474a $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4
+read_files $HOME/.config/talon/config.toml
+exec_in $PROJECT/p1 $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4/bar a
+  env TALON_SCRIPT=go
+  env TALON_SCRIPT_DIR=$PROJECT/p1
+read_files $HOME/.config/talon/config.toml
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.0123456789abcdef.tmp/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst https://codeberg.org/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst
+clock
+read_files $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.0123456789abcdef.tmp/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst
+list_dirs $HOME/.cache/roc/toolchains
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.0123456789abcdef.tmp $HOME/.cache/roc/toolchains/nightly-2026-10-14-38a3029/roc unbundle AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst
+rename $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.0123456789abcdef.tmp/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY
+delete $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --retry 2 --connect-timeout 30 --output $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst
+list_dirs $HOME/.cache/roc/toolchains
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp $HOME/.cache/roc/toolchains/nightly-2026-10-14-38a3029/roc unbundle CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst
+rename $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA
+delete $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
+list_dirs $HOME/.cache/roc/toolchains
+random
+list_dirs $HOME/.cache/roc/toolchains
+write_atomic $HOME/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
+canonical $HOME/.cache $HOME/.cache/roc
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef
+probes 1
+  probe $HOME/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY nightly-2026-10-14-38a3029 $HOME/.cache/roc/toolchains/nightly-2026-10-14-38a3029/roc build main.roc --opt=speed --output=$HOME/.cache/roc/talon/tmp/0123456789abcdef/foo --no-cache timeout=3600
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+random
+copy_file $HOME/.cache/roc/talon/tmp/0123456789abcdef/foo $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e.0123456789abcdef.tmp/foo
+sha256_file $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e.0123456789abcdef.tmp/foo
+write_atomic $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e.0123456789abcdef.tmp/manifest.json
+rename $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e.0123456789abcdef.tmp $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+exec_in $PROJECT/p1 $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e/foo b
+  env TALON_SCRIPT=go
+  env TALON_SCRIPT_DIR=$PROJECT/p1
+args
+env_all
+tty
+env_all
+clock
+cwd
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/talon.toml
+canonical $PROJECT/p1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+platform
+list_dirs $HOME/.cache/roc/talon/x
+read_files $HOME/.cache/roc/talon/x/0b735f816bca5f200a2b94688fbafb6d21b92533056f281bbf131bde7011e851/manifest.json $HOME/.cache/roc/talon/x/23cc4f67564a8e59a3ee7b2306c6fe6eedbee172ad7363d57dab149570c3474a/manifest.json $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e/manifest.json $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4/manifest.json
+list_dirs $HOME/.cache/roc/talon/x/0b735f816bca5f200a2b94688fbafb6d21b92533056f281bbf131bde7011e851 $HOME/.cache/roc/talon/x/23cc4f67564a8e59a3ee7b2306c6fe6eedbee172ad7363d57dab149570c3474a $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4
+exec $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e/foo c
+args
+env_all
+tty
+env_all
+clock
+cwd
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+read_files $PROJECT/p1/talon.toml
+canonical $PROJECT/p1/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+platform
+list_dirs $HOME/.cache/roc/talon/x
+read_files $HOME/.cache/roc/talon/x/0b735f816bca5f200a2b94688fbafb6d21b92533056f281bbf131bde7011e851/manifest.json $HOME/.cache/roc/talon/x/23cc4f67564a8e59a3ee7b2306c6fe6eedbee172ad7363d57dab149570c3474a/manifest.json $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e/manifest.json $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4/manifest.json
+list_dirs $HOME/.cache/roc/talon/x/0b735f816bca5f200a2b94688fbafb6d21b92533056f281bbf131bde7011e851 $HOME/.cache/roc/talon/x/23cc4f67564a8e59a3ee7b2306c6fe6eedbee172ad7363d57dab149570c3474a $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4
+read_files $HOME/.config/talon/config.toml
+exec $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4/bar d
+args
+env_all
+tty
+env_all
+clock
+cwd
+list_dirs $PROJECT/p2
+list_dirs $PROJECT
+read_files $PROJECT/p2/talon.toml
+canonical $PROJECT/p2/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+platform
+list_dirs $HOME/.cache/roc/talon/x
+read_files $HOME/.cache/roc/talon/x/0b735f816bca5f200a2b94688fbafb6d21b92533056f281bbf131bde7011e851/manifest.json $HOME/.cache/roc/talon/x/23cc4f67564a8e59a3ee7b2306c6fe6eedbee172ad7363d57dab149570c3474a/manifest.json $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e/manifest.json $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4/manifest.json
+list_dirs $HOME/.cache/roc/talon/x/0b735f816bca5f200a2b94688fbafb6d21b92533056f281bbf131bde7011e851 $HOME/.cache/roc/talon/x/23cc4f67564a8e59a3ee7b2306c6fe6eedbee172ad7363d57dab149570c3474a $HOME/.cache/roc/talon/x/35dce73331aa2de824ad2569a7d31f0351405fe08e7ea6a48b05e02e23cd3c0e $HOME/.cache/roc/talon/x/d628e9d9a8d312eb26486cc43b8f8a8ba69702dd642dee5946746caf84e4bcd4
+read_files $HOME/.config/talon/config.toml
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.0123456789abcdef.tmp/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst https://codeberg.org/acme/two/releases/download/1.0.0/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst
+clock
+read_files $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.0123456789abcdef.tmp/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst
+list_dirs $HOME/.cache/roc/toolchains
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.0123456789abcdef.tmp $HOME/.cache/roc/toolchains/nightly-2026-10-14-38a3029/roc unbundle G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst
+rename $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.0123456789abcdef.tmp/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg
+delete $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg/main.roc
+random
+list_dirs $HOME/.cache/roc/packages
+read_files $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
+list_dirs $HOME/.cache/roc/toolchains
+random
+list_dirs $HOME/.cache/roc/toolchains
+write_atomic $HOME/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
+canonical $HOME/.cache $HOME/.cache/roc
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef
+probes 1
+  probe $HOME/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg nightly-2026-10-14-38a3029 $HOME/.cache/roc/toolchains/nightly-2026-10-14-38a3029/roc build main.roc --opt=speed --output=$HOME/.cache/roc/talon/tmp/0123456789abcdef/two --no-cache timeout=3600
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+random
+copy_file $HOME/.cache/roc/talon/tmp/0123456789abcdef/two $HOME/.cache/roc/talon/x/c47d89b4306b67ace4b48879f899f389704bee0d537d4f0f3bf24b2a40769c54.0123456789abcdef.tmp/two
+sha256_file $HOME/.cache/roc/talon/x/c47d89b4306b67ace4b48879f899f389704bee0d537d4f0f3bf24b2a40769c54.0123456789abcdef.tmp/two
+write_atomic $HOME/.cache/roc/talon/x/c47d89b4306b67ace4b48879f899f389704bee0d537d4f0f3bf24b2a40769c54.0123456789abcdef.tmp/manifest.json
+rename $HOME/.cache/roc/talon/x/c47d89b4306b67ace4b48879f899f389704bee0d537d4f0f3bf24b2a40769c54.0123456789abcdef.tmp $HOME/.cache/roc/talon/x/c47d89b4306b67ace4b48879f899f389704bee0d537d4f0f3bf24b2a40769c54
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+exec $HOME/.cache/roc/talon/x/c47d89b4306b67ace4b48879f899f389704bee0d537d4f0f3bf24b2a40769c54/two e

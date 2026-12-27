@@ -1,0 +1,9 @@
+add --tool codeberg:acme/foo@^1.0.0 --snapshot 2026-09-01T00:00:00Z --file p1/main.roc
+add --tool pubsolar:acme/foo --file p1/main.roc
+add --tool pubsolar:acme/foo --as pfoo --file p1/main.roc
+update --tool foo --file p1/main.roc
+install --no-check --file p2/main.roc
+install --frozen --file p2/main.roc
+add --tool codeberg:acme/two --snapshot log:5 --file p1/main.roc
+upgrade --tool foo --file p3/main.roc
+install --frozen --file p4/main.roc

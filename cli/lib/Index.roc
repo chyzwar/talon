@@ -58,14 +58,17 @@ Index :: [].{
 	candidates : { owner : Str, repo : Str, pages : List(Str), known : List(Str), host ?: Host } -> Try({ list : List(Candidate), warnings : List(Str) }, [BadPage(U64)])
 	candidates = |facts| read_pages({ host: facts.?host ?? Host.github, owner: facts.owner, repo: facts.repo, known: facts.known, derived: Err(None) }, facts.pages)
 
-	## Slice 314c2a (N16, docs/slices/314c2-tln.md): the candidates of the tool `name` from the pages of the GitHub list (`tln tool install`, `tool update`, the `[tools]` step, `add --tool`, `direct`). These have no kind.
+	## Slice 314c2a (N16, docs/slices/314c2-tln.md): the candidates of the tool `name` from the pages of the list of its host (`tln tool install`, `tool update`, the `[tools]` step, `add --tool`; GitHub with `direct`, a Forgejo host with each setting). These have no kind.
 	## For a name `owner/repo/<shown>` where `<shown>` is the derived name (`AppName.of_repo`): in each release, the files with a real prefix whose shown name is `<shown>` are the candidates, as `candidates` gives them. When the release has none, the bare files (1 or 2) are candidates,
 	## each with the identity of `AppName.ident_of` (the name, the prefix and the group of the derived name, the real URL), in the order of the assets, and the warning of 2 bare files is not given for them. A release with 3 bare files or more has no candidate for the derived name, and the warning of 2 or more files (Design Q727 (3)).
 	## For any other name: `Index.of_name(candidates(..), name)`, no change.
-	tool_candidates : { owner : Str, repo : Str, pages : List(Str), known : List(Str), name : Str } -> Try({ list : List(Candidate), warnings : List(Str) }, [BadPage(U64)])
+	## Slice 353e (R-HO4, R-T10): `host` is the host of the repository, as in `candidates`; absent: `Host.github`. `name` is the name of `Host.name_of`.
+	tool_candidates : { host ?: Host, owner : Str, repo : Str, pages : List(Str), known : List(Str), name : Str } -> Try({ list : List(Candidate), warnings : List(Str) }, [BadPage(U64)])
 	tool_candidates = |facts| {
-		derived = if (Ident.app_name("${facts.owner}/${facts.repo}") == Ok(facts.name)) Ok(facts.name) else Err(None)
-		read_pages({ host: Host.github, owner: facts.owner, repo: facts.repo, known: facts.known, derived }, facts.pages).map_ok(|found| { ..found, list: Index.of_name(found.list, facts.name) })
+		host = facts.?host ?? Host.github
+		base = Host.name_of({ host, repo: "${facts.owner}/${facts.repo}", shown: Err(None) })
+		derived = if (Ident.app_name(base) == Ok(facts.name)) Ok(facts.name) else Err(None)
+		read_pages({ host, owner: facts.owner, repo: facts.repo, known: facts.known, derived }, facts.pages).map_ok(|found| { ..found, list: Index.of_name(found.list, facts.name) })
 	}
 
 	## Slice 318 (docs/slices/318-unknown-repo-app.md, rule UR1 to UR4; a PROPOSAL, for the review of the human): the candidates that `tln tool install` and `tln x` SEND to the registry for a repository that it does not know (R-AD35 step 3). `FullName.read_real!` calls it in place of `candidates` for a tool command.
@@ -318,7 +321,7 @@ read_assets = |ctx, found, all_pairs, tag| {
 	prefixes = assets.fold([], |seen, a| if (seen.contains(a.prefix)) seen else seen.append(a.prefix))
 	# N16: the read is for the app that the repository names, and no file of this release has its real prefix: the bare files can be that app.
 	bare_app = match ctx.derived {
-		Ok(full) => !prefixes.any(|p| !p.is_empty() and "${ctx.owner}/${ctx.repo}/${Ident.shown(p)}" == full)
+		Ok(full) => !prefixes.any(|p| !p.is_empty() and Host.name_of({ host: ctx.host, repo, shown: Ok(Ident.shown(p)) }) == full)
 		Err(None) => Bool.False
 	}
 	prefixes.fold_try(

@@ -164,6 +164,7 @@ fresh! = |fx, ctx, run| {
 	machine = ToolsStep.machine!(fx)?
 	found = XCacheIo.entries!(fx, ctx.roots, machine.os)?
 	picked = ToolsStep.pick!(fx, ctx, { machine, name: run.name, selector: run.selector })?
+	ToolsStep.host_notes!(fx, ctx, [run.name])
 	chosen = ToolsStep.chosen!(fx, ctx, { pick: picked, found })?
 	locked = ToolsStep.locks!(fx, ctx, { machine, gate: Err(NotAsked) }, { command: AddTool, key: run.key, name: run.name, rel: chosen.rel, pages: picked.pages, url_changed: Bool.True })?
 	ensured = ToolsStep.ensure!(fx, ctx, { key: run.key, facts: picked.facts, rel: chosen.rel, bundle: chosen.bundle, found: found.concat(locked.checked.added), bin: locked.bin })?

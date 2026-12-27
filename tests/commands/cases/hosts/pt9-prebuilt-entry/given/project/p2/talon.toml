@@ -1,0 +1,2 @@
+[tools]
+two = { ref = "codeberg:acme/two@^1", url = "https://codeberg.org/acme/two/releases/download/1.0.0/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst", bin = { x64musl = "eb963be6730996db379f534bc1e56b4af8c5fd583736afebc56d80692800ef28" } }

@@ -12,6 +12,7 @@ import Text
 import TomlKeys
 import ToolBin
 import ToolBinFlow
+import ToolBinUse
 import ToolBuild
 import ToolsStep
 import ToolsToml
@@ -101,10 +102,11 @@ RunTools :: [].{
 				return Err(Fail.new(Input, "tools.${entry.key}.url: ${why}"))
 			}
 		}
-		bin = match run.bins.find_first(|b| b.key == entry.key) {
+		written = match run.bins.find_first(|b| b.key == entry.key) {
 			Ok(b) => Ok(b.bin)
 			Err(_) => Err(Unset)
 		}
+		bin = ToolBinUse.of_release({ url, bin: written })
 		# Slice 093 (R-PT9 step 1, R-PT25, Q237): a prebuilt entry with the `bin` value wins, when `tool-binaries` allows it. `config.toml` is read only when there is such an entry.
 		config = if (ToolBinFlow.prebuilt_there({ found: know.found, bundle: ident.hash, target: know.target, bin })) Ok(RocInstall.read_config!(fx, run.roots)?) else Err(NotRead)
 		machine = match config {

@@ -1,0 +1,12 @@
+== tool install codeberg:acme/lib
+exit 2
+== tool install codeberg:acme/none
+exit 2
+== tool install codeberg:acme/gone
+exit 2
+== tool install codeberg:acme/young
+exit 2
+== tool install codeberg:acme/foo --offline
+exit 15
+== tool install codeberg:acme/link
+exit 2

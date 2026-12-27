@@ -27,6 +27,16 @@ Host := {
 		Err(None) => Err(NoHost)
 	}
 
+	## Slice 353c (R-HO4): the host, the owner and the repository of a name (`of_name`). `NoRepo`: any other text.
+	repo_parts : Str -> Try({ host : Host, owner : Str, repo : Str }, [NoRepo])
+	repo_parts = |name| match Host.of_name(name) {
+		Ok(got) => match got.repo.split_on("/") {
+			[owner, repo] => Ok({ host: got.host, owner, repo })
+			_ => Err(NoRepo)
+		}
+		Err(_) => Err(NoRepo)
+	}
+
 	## The host and the repository (`owner/repo`) of an `https://` URL of a host of the table. `NoHost`: another host.
 	of_url : Str -> Try({ host : Host, repo : Str }, [NoHost])
 	of_url = |url| if !url.starts_with("https://") {

@@ -1,0 +1,120 @@
+--- home/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
++++ home/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-11-1a2b3c4",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc/main.roc
++++ home/.cache/roc/packages/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-11-1a2b3c4",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
++++ home/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
+@@ -0,0 +1,13 @@
++platform ""
++	requires {
++		main! : List(Str) => Try({}, [Exit(I32), ..])
++	}
++	exposes []
++	packages {}
++	provides { "roc_main": main_for_host! }
++	targets: {
++		x64mac: { inputs: ["libhost.a", app] },
++		arm64mac: { inputs: ["libhost.a", app] },
++		x64musl: { inputs: ["libhost.a", app] },
++		arm64musl: { inputs: ["libhost.a", app] },
++	}
+--- home/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg/main.roc
++++ home/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-14-38a3029",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/talon/compat.tsv
++++ home/.cache/roc/talon/compat.tsv
+@@ -0,0 +1,2 @@
++format	1
++fact	CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA	nightly-2026-10-14-38a3029	x64musl	pass		61151ef4ac0c5a3f152e56ed3a89202f4d55936d66a7507a3b51100e2de4d0b2
+--- home/.cache/roc/talon/index/codeberg.org/acme/foo/1.json
++++ home/.cache/roc/talon/index/codeberg.org/acme/foo/1.json
+@@ -0,0 +1,4 @@
++[
++{"tag_name": "1.1.0", "draft": false, "prerelease": false, "published_at": "2026-09-20T00:23:19+02:00", "assets": [{"id": 1, "name": "foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst", "size": 1048576, "browser_download_url": "https://codeberg.org/acme/foo/releases/download/1.1.0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst", "type": "attachment"}]},
++{"tag_name": "1.0.0", "draft": false, "prerelease": false, "published_at": "2026-08-01T14:00:00+02:00", "assets": [{"id": 1, "name": "foo-GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst", "size": 1048576, "browser_download_url": "https://codeberg.org/acme/foo/releases/download/1.0.0/foo-GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst", "type": "attachment"}]}
++]
+--- home/.cache/roc/talon/index/codeberg.org/acme/two/1.json
++++ home/.cache/roc/talon/index/codeberg.org/acme/two/1.json
+@@ -0,0 +1,4 @@
++[
++{"tag_name": "1.0.0", "draft": false, "prerelease": false, "published_at": "2026-08-01T14:00:00+02:00", "assets": [{"id": 1, "name": "G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst", "size": 1048576, "browser_download_url": "https://codeberg.org/acme/two/releases/download/1.0.0/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst", "type": "attachment"}]},
++{"tag_name": "0.9.0", "draft": false, "prerelease": false, "published_at": "2026-07-01T14:00:00+02:00", "assets": [{"id": 1, "name": "83CmAcg1MZxNYoPmrp5aK2JUPygoeFRE3cLcbqPrjYNy.tar.zst", "size": 1048576, "browser_download_url": "https://codeberg.org/acme/two/releases/download/0.9.0/83CmAcg1MZxNYoPmrp5aK2JUPygoeFRE3cLcbqPrjYNy.tar.zst", "type": "attachment"}]}
++]
+--- home/.cache/roc/talon/index/github/acme/foo/1.json
++++ home/.cache/roc/talon/index/github/acme/foo/1.json
+@@ -0,0 +1,4 @@
++[
++{"tag_name": "1.2.0", "draft": false, "prerelease": false, "published_at": "2026-09-01T12:00:00Z", "assets": [{"id": 1, "name": "foo-AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst", "size": 1048576, "browser_download_url": "https://github.com/acme/foo/releases/download/1.2.0/foo-AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst"}]},
++{"tag_name": "1.0.0", "draft": false, "prerelease": false, "published_at": "2026-08-01T14:00:00+02:00", "assets": [{"id": 1, "name": "foo-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst", "size": 1048576, "browser_download_url": "https://github.com/acme/foo/releases/download/1.0.0/foo-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst"}]}
++]
+--- home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/24d3b7be0c7788f55f9188086ced029c.json
++++ home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/24d3b7be0c7788f55f9188086ced029c.json
+@@ -0,0 +1 @@
++{"hints": [], "runs": [{"error_digest": null, "from": "nightly-2026-10-14-38a3029", "hash": "AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc", "result": "pass", "source": "bot", "target": "x64musl", "to": "nightly-2026-10-14-38a3029"}]}
+\ No newline at end of file
+--- home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/24d3b7be0c7788f55f9188086ced029c.meta
++++ home/.cache/roc/talon/index/registry/http_127.0.0.1_9/get/24d3b7be0c7788f55f9188086ced029c.meta
+@@ -0,0 +1,2 @@
++url /v1/artifacts/AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc/compat
++max-age 300
+--- home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
++++ home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
+@@ -0,0 +1 @@
++2026-10-15T12:00:00Z
+--- home/.local/bin/cfoo
++++ home/.local/bin/cfoo
+@@ -1 +0,0 @@
+-fake
+--- home/.local/bin/foo
++++ home/.local/bin/foo
+@@ -1 +1 @@
+-fake
++fake
+\ No newline at end of file
+--- home/.local/bin/two
++++ home/.local/bin/two
+@@ -1 +1 @@
+-fake
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/cfoo
++++ home/.local/share/talon/bin/cfoo
+@@ -1 +0,0 @@
+-fake
+--- home/.local/share/talon/bin/foo
++++ home/.local/share/talon/bin/foo
+@@ -1 +1 @@
+-fake
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/two
++++ home/.local/share/talon/bin/two
+@@ -1 +1 @@
+-fake
++fake
+\ No newline at end of file
+--- home/.local/share/talon/tools.json
++++ home/.local/share/talon/tools.json
+@@ -1 +1 @@
+-{"format":1,"tools":{"foo":{"name":"acme/foo","source":{"kind":"release","version":"1.0.0","url":"https://github.com/acme/foo/releases/download/1.0.0/foo-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"0000000000000000000000000000000000000000000000000000000000000000","libs":[],"installed_at":"2026-09-01T00:00:00Z"},"cfoo":{"name":"codeberg:acme/foo","source":{"kind":"release","version":"1.0.0","url":"https://codeberg.org/acme/foo/releases/download/1.0.0/foo-GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"0000000000000000000000000000000000000000000000000000000000000000","libs":[],"installed_at":"2026-09-01T00:00:00Z"},"two":{"name":"codeberg:acme/two","source":{"kind":"release","version":"0.9.0","url":"https://codeberg.org/acme/two/releases/download/0.9.0/83CmAcg1MZxNYoPmrp5aK2JUPygoeFRE3cLcbqPrjYNy.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"0000000000000000000000000000000000000000000000000000000000000000","libs":[],"installed_at":"2026-09-01T00:00:00Z"}}}
++{"format":1,"tools":{"foo":{"name":"acme/foo","source":{"kind":"release","version":"1.2.0","url":"https://github.com/acme/foo/releases/download/1.2.0/foo-AuoSBcU9ixCmSt4rKTZpZ4eVbXY1E4Qqh4Kpw2odg7Gc.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"foo":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}},"two":{"name":"codeberg:acme/two/two","source":{"kind":"release","version":"1.0.0","url":"https://codeberg.org/acme/two/releases/download/1.0.0/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"two":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}}}}
