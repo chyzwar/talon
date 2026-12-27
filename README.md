@@ -211,7 +211,7 @@ Run `tln help <command>` or `tln <command> --help` for the full usage of a comma
 | `tln roc list` | Show the installed compilers. Also `ls`. |
 | `tln roc remove <id>` | Remove a compiler. Also `rm`. |
 | `tln roc link <name> <path>` | Use a local `roc` build under a name. `--copy` copies the binary. |
-| `tln roc channel add <name> [<URL>]` | Add a compiler channel: a repository with nightly-style builds (for example a fork), on GitHub (`owner/repo`), codeberg.org (`codeberg:owner/repo`), git.pub.solar (`pubsolar:`) or codefloe.com (`codefloe:`). On a host that is not GitHub, each compiler archive needs a file `<asset>.sha256` in the same release, with the output of `sha256sum`: Talon does not install a compiler without it. |
+| `tln roc channel add <name> [<URL>]` | Add a compiler channel: a repository with nightly-style builds (for example a fork), on GitHub (`owner/repo`), codeberg.org (`codeberg:owner/repo`), git.pub.solar (`pubsolar:`), codefloe.com (`codefloe:`) or gitlab.com (`gitlab:group/project`). On a host that is not GitHub, each compiler archive needs a file `<asset>.sha256` in the same release, with the output of `sha256sum`: Talon does not install a compiler without it. |
 | `tln roc channel list` / `remove <name>` | List or remove compiler channels. |
 
 Roc compilers come in channels: `stable` has the releases (`0.1.0`), `nightly` has the nightly builds, and you can add your own channels (`tln roc channel`). A `<ref>` is a compiler id (`0.1.0`, `nightly-2026-10-14-38a3029`; an unambiguous prefix is enough), `nightly` (the newest nightly), `latest`, a relative step such as `@-1`, or a git ref. To use one nightly build, name its id or the date part of it: `tln roc use nightly-2026-12-16` pins the full id, for example `nightly-2026-12-16-<sha>`. A form such as `nightly@2026-12-16` is an error: after `nightly@`, only `latest` or a step such as `-1` is valid. To go back to the `stable` channel, name a release id, for example `tln roc use 0.1.0`. To run one command on another installed compiler, use `roc +<id> <args>`.
@@ -267,6 +267,8 @@ There is no `tln publish` on gitlab.com: Talon reads the releases of the project
 
 Do not link a job artifact: GitLab deletes artifacts after some time. Never change the file of a version. Talon does not use a link whose `url` is on another host.
 
+For a compiler channel (`tln roc channel add`), do the same for each archive and for its file `<asset>.sha256`. The tag of a build is `<tag-prefix><YYYY-MM-DD>-<sha>`.
+
 ### Selectors (`name@<selector>`)
 
 | Selector | Example | Where |
@@ -277,7 +279,7 @@ Do not link a job artifact: GitLab deletes artifacts after some time. Never chan
 | Relative step | `@-1`, `@+2` | compilers only (`tln roc ...`) |
 | Git ref | `--git owner/app@main`, `owner/app@dd03c09e` | tools, `tln roc install --git`, `tln roc default --git` |
 
-`--git` takes a repository of GitHub (`owner/repo`), `codeberg:owner/repo`, `pubsolar:owner/repo`, `codefloe:owner/repo`, `sourcehut:~user/repo`, `tangled:user.example/repo`, or a `host/path` such as `git.example.org/a/repo`. For sourcehut, Tangled and a `host/path`, Talon needs the program `git`.
+`--git` takes a repository of GitHub (`owner/repo`), `codeberg:owner/repo`, `pubsolar:owner/repo`, `codefloe:owner/repo`, `gitlab:group/project`, `sourcehut:~user/repo`, `tangled:user.example/repo`, or a `host/path` such as `git.example.org/a/repo`. For gitlab.com, sourcehut, Tangled and a `host/path`, Talon needs the program `git`, and it sends no token.
 
 `@latest` means the newest release that is not yanked. It works in `tln add` / `tln install` (the same as no selector), `tln update` (the newest release, also in a new major version), `tln tool install` and `tln x` (a fresh build of the newest release, no reuse of an older build), `tln install --tool`, and in `tln roc` refs (`latest`, `@latest`, `nightly@latest`, `<channel>@latest`). `tln upgrade` takes no selector, and `tln init --platform` takes only an exact version.
 

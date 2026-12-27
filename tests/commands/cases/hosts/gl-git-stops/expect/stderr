@@ -1,0 +1,9 @@
+tln: error[usage]: --git takes a repository as gitlab:group/repo, not 'gitlab:acme/tools/-/gapp'
+tln: error[usage]: 'gitlab:acme/tools/roc' has no ref: use gitlab:acme/tools/roc@ref
+tln: error[usage]: no repository gitlab:acme/tools/private (or it is private)
+tln: error[environment]: tln needs the program git for gitlab.com, and it is not on PATH. Install git and run the command again.
+tln: error[network]: gitlab:acme/tools/roc@main needs a request to find its commit, and --offline is set
+tln: error[network]: gitlab.com limits requests. tln sends it no request until 2026-10-15T12:30:00Z
+tln: error[network]: cannot read https://gitlab.com/acme/tools/gapp: gitlab.com limits requests. tln sends it no request until 2026-10-15T12:30:00Z
+tln: error[network]: cannot read https://gitlab.com/acme/tools/gapp: gitlab.com limits requests. tln sends it no request until 2026-10-15T12:01:00Z
+tln: error[network]: gitlab.com limits requests. tln sends it no request until 2026-10-15T12:01:00Z. Or run: tln login gitlab

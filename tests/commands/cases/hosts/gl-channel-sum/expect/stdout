@@ -1,0 +1,6 @@
+== roc use nightly-berg-2026-10-07-4444444 --file p2/main.roc env:CI=true
+exit 13
+== roc use nightly-berg-2026-10-06-3333333 --file p2/main.roc env:CI=true
+exit 13
+== roc use nightly-berg-2026-10-07-4444444 --file p3/main.roc env:CI=true
+exit 13

@@ -1,2 +1,2 @@
-R-HO30 R-R11 R-T23 R-SL10 (slice 353j1; until 353j2): `roc install` and `tool install` of a commit of gitlab.com with no `--git`: exit 2 before any request: none to gitlab.com, and none to the registry (`roc install` must not read the compiler list). No process starts and nothing is written.
-Runs 1 and 3: a whole sha. Runs 2 and 4: 8 digits, a nested project.
+R-HO30 R-HO26 R-HO28 R-R11 R-T23 R-SL10 (slice 353j2; in 353j1 each run was a usage failure): `roc install` and `tool install` of a commit of gitlab.com with no `--git` is a git source, as for each other host. The server has none of the commits: exit 2 with the text of git. No request goes to the API of gitlab.com, no token is read, and the registry gets only the request for its compiler list (`roc install`, run 1), with no name.
+Runs 1 and 3: a whole sha: no ls-remote. Runs 2 and 4: 8 digits, a nested project: git cannot find a short sha, and the text asks for the whole one.

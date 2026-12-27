@@ -4,7 +4,7 @@ exit 19
 exit 15
 == roc channel add mine https://github.com/other/mine --offline
 exit 2
-== roc channel add fine https://gitlab.com/o/r --offline
+== roc channel add fine https://git.example.org/o/r --offline
 exit 2
 == roc channel add fine https://github.com/Karakatiza666/roc-fine --offline
 exit 15

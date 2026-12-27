@@ -474,7 +474,7 @@ expect {
 		("an installed id is asked also when the cap is 0", view(["a", "b"], ["b"], 0), "asked [\"b\"] fetch [] dropped [\"a\"] size 0"),
 		("an installed id does not use the cap, the order stays", view(["a", "b", "c"], ["b"], 1), "asked [\"a\", \"b\"] fetch [\"a\"] dropped [\"c\"] size 100"),
 		("3 missing, the cap allows 2", view(["d", "c", "a"], [], 2), "asked [\"d\", \"c\"] fetch [\"d\", \"c\"] dropped [\"a\"] size 1200"),
-		("an id with no size counts 0", view(["x", "a"], [], 5), "asked [\"x\", \"a\"] fetch [\"x\", \"a\"] dropped [] size 100"),
+		("an id with no size: the size of the round is not known (slice 353j2, Q767-17)", view(["x", "a"], [], 5), "asked [\"x\", \"a\"] fetch [\"x\", \"a\"] dropped [] size 0"),
 		("no id", view([], ["a"], 3), "asked [] fetch [] dropped [] size 0"),
 	]
 	bad = rows.keep_if(|(_, got, want)| got != want).map(|(name, got, want)| (name, got, want))

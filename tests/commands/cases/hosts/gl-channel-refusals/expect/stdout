@@ -1,0 +1,19 @@
+== roc install acme-2026-10-01-0000001 --yes
+exit 16
+== roc install acme-2026-10-02-0000002 --yes
+exit 16
+== roc install acme-2026-10-03-0000003 --yes
+exit 2
+== roc install acme-2026-10-04-0000004 --yes
+exit 16
+== roc install acme-2026-10-05-0000005 --yes
+exit 15
+== roc install acme-2026-10-06-0000006 --yes
+exit 15
+== roc install acme-2026-10-07-0000007 --yes
+installed acme-2026-10-07-0000007
+exit 0
+== roc install acme-2026-10-08-0000008 --yes
+exit 15
+== roc install acme-2026-10-06-0000006 --yes
+exit 15

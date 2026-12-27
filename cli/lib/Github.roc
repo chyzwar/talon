@@ -139,10 +139,11 @@ Github :: [].{
 	## the `next` of a page (from an answer or from a cache file) and the `Location` of a moved repository.
 	## True when `url` is equal to `base`, or starts with `base` followed by `/`. A `/` at the end of `base` does not count (`TALON_GITHUB_API` can have it).
 	## The compare is byte for byte: no case folding, no default port.
+	## Slice 353j2 (R-HO9): false when a part of the path is `.` or `..`, also with `%2e` or `%2E` for a dot: curl resolves such a part before it sends the request, so the request goes out of the base. An encoded `/` (`%2F`) makes no part (Q767-20).
 	on_base : { base : Str, url : Str } -> Bool
 	on_base = |facts| {
 		base = facts.base.drop_suffix("/")
-		facts.url == base or facts.url.starts_with("${base}/")
+		facts.url == base or (facts.url.starts_with("${base}/") and !has_dot_part(facts.url.drop_prefix(base)))
 	}
 
 	## What to do for a page (R-DI2, R-DI12). `now` is the real clock and `mtime` is the time of the last answer (seconds). A time in the future counts as age 0.
@@ -529,4 +530,17 @@ next_page! = |fx, run, state, n, next| match next {
 	Ok(_) if run.limit > 0 and n >= run.limit => Ok(state)
 	Ok(url) => pages_from!(fx, run, state, n + 1, url)
 	Err(None) => Ok(state)
+}
+
+# R-HO9: has the path of a URL a part `.` or `..`? The query and the fragment are not in the path.
+has_dot_part : Str -> Bool
+has_dot_part = |rest| {
+	path = rest.split_on("?").first() ?? ""
+	parts = (path.split_on("#").first() ?? "").split_on("/")
+	parts.any(
+		|part| {
+			plain = Str.join_with(Str.join_with(part.split_on("%2e"), ".").split_on("%2E"), ".")
+			plain == "." or plain == ".."
+		},
+	)
 }

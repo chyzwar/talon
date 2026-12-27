@@ -10,4 +10,5 @@ building gitlab:acme/tools 1.0.0 with nightly-2026-10-14-38a3029
 note: gitlab.com is not in the registry: tln reads it directly
 platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
 building gitlab:acme/tools/foo 1.1.0 with nightly-2026-10-14-38a3029
-tln: error[usage]: --git does not take a repository of gitlab.com
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building gitlab:acme/tools/foo git main@3b9f7c1d with nightly-2026-10-14-38a3029

@@ -1,0 +1,10 @@
+# The first rule whose needle is in the arguments answers. There is no rule for `gh`: a run of it is exit 99.
+version	0	Roc compiler version nightly-2026-10-14-38a3029	-	-
+unbundle CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst	0	-	-	dir:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA;copy:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc={w}/fx/src/platform.src
+roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz.sha256	0	-	-	copy:{out}={w}/fx/src/hash-acme.txt
+roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz.sha256	0	-	-	copy:{out}={w}/fx/src/hash-berg.txt
+curl --fail	0	-	-	file:{out}
+tar -xf	0	-	-	file:{dir}/roc
+chmod 0755	0	-	-	-
+nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc check	1	-	1 error and 0 warnings	dir:{w}/home/.cache/roc/compat-1708298
+nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc check	1	-	1 error and 0 warnings	dir:{w}/home/.cache/roc/compat-2222222

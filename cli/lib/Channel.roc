@@ -43,20 +43,25 @@ Channel :: [].{
 
 	## Slice 353a (R-CH4, R-HO1): a `source` as Talon holds it, `owner/repo`: `github:owner/repo` is that name too.
 	## Slice 353i (R-CH18): a source of a Forgejo host is held with its prefix (`codeberg:owner/repo`). The owner and the repository follow `source_check` on each host. Any other text is `BadSource`.
+	## Slice 353j2 (R-HO35): a source of a host of the kind `Gitlab` has all groups of the project (`gitlab:group/sub/repo`): 2 parts or more, each with the rule of `source_check`.
 	## A host of the kind `Git` (slice 353h) has no release list, so it is `BadSource`: no source that Talon holds is on such a host.
 	held_source : Str -> Try(Str, [BadSource])
 	held_source = |text| match Host.of_name(text) {
-		Ok({ host, repo, shown: Err(None) }) if has_channels(host) => source_check(repo).map_ok(|{}| Host.name_of({ host, repo, shown: Err(None) }))
+		Ok({ host, repo, shown: Err(None) }) if has_channels(host) => {
+			check = if (host.kind == Gitlab) project_check(repo) else source_check(repo)
+			check.map_ok(|{}| Host.name_of({ host, repo, shown: Err(None) }))
+		}
 		Ok(_) => Err(BadSource)
 		# A text that is no name of a host: the check of the text as it is (an owner with a `.`).
 		Err(_) => source_check(text).map_ok(|{}| text)
 	}
 
-	## Slice 353i (R-CH18): the shape of a table with this `source` (as Talon holds it): `github-release` for a repository of github.com, `forgejo-release` for one of a Forgejo host.
+	## Slice 353i (R-CH18): the shape of a table with this `source` (as Talon holds it): `github-release` for a repository of github.com, `forgejo-release` for one of a Forgejo host, `gitlab-release` for one of a host of the kind `Gitlab` (slice 353j2, R-HO35).
 	shape_of : Str -> Str
 	shape_of = |source| match Channel.repo_of(source).host.kind {
 		Github => "github-release"
-		Forgejo | Gitlab | Git => "forgejo-release"
+		Gitlab => "gitlab-release"
+		Forgejo | Git => "forgejo-release"
 	}
 
 	## Slice 353i (R-CH18, TW24): the source in a text: `github.com/<owner>/<repo>`, or the name `<prefix>:<owner>/<repo>` of another host.
@@ -399,6 +404,7 @@ Channel :: [].{
 
 	## Slice 242 (R-CH12): the source of the URL of `tln roc channel add <name> <URL>`. The forms: `https://github.com/<owner>/<repo>` with `/`, `/releases` or `/releases/tag/<tag>` at the end, and `<owner>/<repo>` (also with `github:`, slice 353a).
 	## Slice 353i (R-CH18): the same page forms of a Forgejo host (`https://codeberg.org/<owner>/<repo>`), and `<prefix>:<owner>/<repo>`.
+	## Slice 353j2 (R-HO35): for a host of the kind `Gitlab` the page `https://gitlab.com/<path>` with `/`, `/-/releases` or `/-/releases/<tag>` at its end.
 	## The source keeps its case and follows R-CH4 (`source_check`). Any other text is `BadUrl`.
 	source_of_url : Str -> Try(Str, [BadUrl])
 	source_of_url = |url| {
@@ -407,7 +413,11 @@ Channel :: [].{
 			repo_of_path(url.drop_prefix(github).split_on("/"))?
 		} else {
 			match Host.api_host_of_url(url) {
-				Ok(host) => Host.name_of({ host, repo: repo_of_path(url.drop_prefix("https://").split_on("/").drop_first(1))?, shown: Err(None) })
+				Ok(host) => {
+					parts = url.drop_prefix("https://").split_on("/").drop_first(1)
+					repo = (if (host.kind == Gitlab) project_of_path(Str.join_with(parts, "/")) else repo_of_path(parts))?
+					Host.name_of({ host, repo, shown: Err(None) })
+				}
 				Err(NoApiHost) => url
 			}
 		}
@@ -951,7 +961,7 @@ Channel :: [].{
 
 	## The shapes that this tln knows (R-CH10, R-CH18). A word that is not here is a value that a newer tln may know (R-TF8).
 	shapes : List(Str)
-	shapes = ["github-release", "forgejo-release"]
+	shapes = ["github-release", "forgejo-release", "gitlab-release"]
 
 	## R-TF8, Design Q613 items 1 and 2: a reserved name, a bad name and a missing key are not a value of a known key, so its failure has no hint line.
 	hintless : Str -> Bool
@@ -1017,13 +1027,13 @@ Channel :: [].{
 # Slice 353i (R-CH18): can a repository of the host be the source of a channel?
 has_channels : Host -> Bool
 has_channels = |host| match host.kind {
-	Github | Forgejo => Bool.True
-	Gitlab | Git => Bool.False
+	Github | Forgejo | Gitlab => Bool.True
+	Git => Bool.False
 }
 
 # Slice 353i (T3): the form of a source for each host of the table that can have a channel.
 source_forms : Str
-source_forms = Str.join_with(Host.hosts.keep_if(has_channels).keep_oks(|host| host.prefix.map_ok(|word| "${word}:<owner>/<repo>")), ", ")
+source_forms = Str.join_with(Host.hosts.keep_if(has_channels).keep_oks(|host| host.prefix.map_ok(|word| if (host.kind == Gitlab) "${word}:<group>/<repo>" else "${word}:<owner>/<repo>")), ", ")
 
 # Slice 353i (T1): the middle of the text for a shape that is not the shape of the source.
 other_shape : Str
@@ -1035,6 +1045,24 @@ repo_of_path = |parts| match parts {
 	[owner, repo] | [owner, repo, ""] | [owner, repo, "releases"] => Ok("${owner}/${repo}")
 	[owner, repo, "releases", "tag", tag] if !tag.is_empty() => Ok("${owner}/${repo}")
 	_ => Err(BadUrl)
+}
+
+# Slice 353j2 (R-HO35): the project of the path of a page of a host of the kind `Gitlab`: the page, with `/`, `/-/releases` or `/-/releases/<tag>` at its end. `held_source` checks the parts.
+project_of_path : Str -> Try(Str, [BadUrl])
+project_of_path = |path| match path.split_first("/-/") {
+	Err(_) => Ok(path.drop_suffix("/"))
+	Ok({ before, after }) => match after.split_on("/") {
+		["releases"] => Ok(before)
+		["releases", tag] if !tag.is_empty() => Ok(before)
+		_ => Err(BadUrl)
+	}
+}
+
+# Slice 353j2 (R-HO35, R-CH4): `Channel.source_check` for a project with 2 parts or more.
+project_check : Str -> Try({}, [BadSource])
+project_check = |path| {
+	parts = path.split_on("/")
+	if (parts.len() >= 2 and parts.all(good_part) and !path.ends_with(".git")) Ok({}) else Err(BadSource)
 }
 
 # Slice 301 (R-CH6): the `<name>` of a header-pinnable tag-prefix: `[a-z][a-z0-9]*`.
@@ -1118,14 +1146,17 @@ reserved = ["nightly", "stable", "git", "link", "copy", "zig", "debug", "local",
 reserved_starts : List(Str)
 reserved_starts = ["git", "link", "copy", "zig", "debug", "local", "compat", "stable"]
 
-# Slice 305 (Design Q715 (1)): the release tag of a download URL `.../releases/download/<tag>/<asset>`. Any other form is `Err(NoTag)`.
+# Slice 305 (Design Q715 (1)): the release tag of a download URL `.../releases/download/<tag>/<asset>`. Slice 353j2 (R-HO35): also of the permanent link of a file of gitlab.com (`Host.release_of`). Any other form is `Err(NoTag)`.
 release_tag_of : Str -> Try(Str, [NoTag])
 release_tag_of = |url| match url.split_first("/releases/download/") {
 	Ok({ before: _, after }) => match after.split_on("/") {
 		[t, asset] if !t.is_empty() and !asset.is_empty() => Ok(t)
 		_ => Err(NoTag)
 	}
-	Err(_) => Err(NoTag)
+	Err(_) => match Host.release_of(url) {
+		Ok({ tag, file, .. }) if !file.is_empty() => Ok(tag)
+		_ => Err(NoTag)
+	}
 }
 
 table_keys : List(Str)

@@ -6,7 +6,6 @@ import Ident
 import JsonDoc
 import Mode
 import Prompt
-import Toolchain
 import ToolManage
 import ToolsJson
 
@@ -168,7 +167,7 @@ ToolUpdate :: [].{
 	## | `answer_line` | `Yes`: `downloading <n> compiler(s) (<size>)`. Else: `no download of <n> compiler(s)` |
 	prompt : { ids : List(Str), size : U64 } -> Prompt
 	prompt = |facts| {
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		count = facts.ids.len()
 		what = "${count.to_str()} ${if (count == 1) "compiler" else "compilers"}"
 		Prompt.{
@@ -176,7 +175,7 @@ ToolUpdate :: [].{
 			kind: Required(["--allow-downloads", "TALON_AUTO_INSTALL=yes"]),
 			shape: YesNo,
 			default: Yes,
-			question: "Download ${what}, ${size}: ${Str.join_with(facts.ids, ", ")}?",
+			question: "Download ${what}${Consent.size_after(facts.size)}: ${Str.join_with(facts.ids, ", ")}?",
 			subject: "the download of ${what}",
 			answer_line: |answer| if (answer == Yes) "downloading ${what} (${size})" else "no download of ${what}",
 		}

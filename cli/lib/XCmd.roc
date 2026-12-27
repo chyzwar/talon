@@ -1,6 +1,7 @@
 import Answer
 import Args
 import Fail
+import Host
 import Prompt
 import Ref
 import Scope
@@ -21,7 +22,7 @@ XCmd :: [].{
 	## | 2 | No operand (the `<key>` form of a project tool is R-PT11, slice 059) | `tln x needs one app: owner/app` |
 	## | 3 | 2 operands or more | `tln x takes one app, got <n>` |
 	## | 4 | `Ref.parse(operand, Scope.X, false)` fails (R-SL1 to R-SL13) | Its failure |
-	## | 5 | The selector is a `GitSha` (`@dd03c09e`) | `'<sel>' in '<operand>' is a git ref: a git ref needs --git (not built yet)` |
+	## | 5 | The selector is a `GitSha` (`@dd03c09e`) | `'<sel>' in '<operand>' is a git ref, and tln x does not build git refs. To build the app, run: tln tool install --git <repository>@<sel> (with --path <dir> for an app in a subdirectory)`. The repository is the name with no shown part (slice 353j2, Q767-19). For a short name: `<owner/app@<sel>>` |
 	## | 6 | `--roc` with another value than `pinned` and `installed` | `ToolInstall.read_flags` gives the failure |
 	##
 	## `--json` is refused by `Args.parse` (R-FL1, exit 2, the text `flag '--json' is not for 'x'`). `--yes`, `--offline`, `--quiet` and `--slots` are accepted as for `tool install`. The words after `--` are not read as flags (`Args.passthrough`).
@@ -39,7 +40,7 @@ XCmd :: [].{
 		}
 		ref = Ref.parse(operand, Scope.X, Bool.False)?
 		match ref.selector {
-			Ok(GitSha(sel)) => return Err(usage("'${sel}' in '${operand}' is a git ref, and tln x does not build git refs yet. Run: tln tool install ${operand}"))
+			Ok(GitSha(sel)) => return Err(usage("'${sel}' in '${operand}' is a git ref, and tln x does not build git refs. To build the app, run: tln tool install --git ${git_target(ref, sel)} (with --path <dir> for an app in a subdirectory)"))
 			_ => {}
 		}
 		flags = ToolInstall.read_flags(args)?
@@ -137,4 +138,11 @@ not_built = |flag| if flag == "--resolve" {
 	"tln x --resolve is not built yet. tln x builds the app with the packages that its header names."
 } else {
 	"tln x ${flag} is not built yet. To build an app from a git ref, run: tln tool install --git <owner/app@ref> (with --path <dir> for an app in a subdirectory)"
+}
+
+# Slice 353j2 (Q767-19): the operand of `tln tool install --git` for the app `ref` at the sha `sel`. A shown part is no part of a repository. A short name has no repository.
+git_target : Ref, Str -> Str
+git_target = |ref, sel| match Host.of_name(ref.name) {
+	Ok({ host, repo, .. }) => "${Host.name_of({ host, repo, shown: Err(None) })}@${sel}"
+	Err(_) => if (ref.form == Bare) "<owner/app@${sel}>" else "${ref.name}@${sel}"
 }

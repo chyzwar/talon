@@ -1,0 +1,208 @@
+args
+env_all
+env_all
+clock
+cwd
+canonical $PROJECT/p2/main.roc
+list_dirs $PROJECT/p2
+list_dirs $PROJECT
+read_files $PROJECT/p2/main.roc
+canonical $PROJECT/p2/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+write_atomic $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+spawn_all limit=1
+  job - /fake/bin/roc version
+write_atomic $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p2/main.roc $PROJECT/p2/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/toolchains
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/gitlab.com/acme/forks/roc/-
+read_files $HOME/.cache/roc/talon/index/gitlab.com/.wait
+clock
+http_get https://gitlab.com/api/v4/projects/acme%2Fforks%2Froc/releases?per_page=100
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/gitlab.com/acme/forks/roc/-/1.json $HOME/.cache/roc/talon/index/gitlab.com/acme/forks/roc/-/1.meta
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/roc/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta
+args
+env_all
+env_all
+clock
+cwd
+canonical $PROJECT/p2/main.roc
+list_dirs $PROJECT/p2
+list_dirs $PROJECT
+read_files $PROJECT/p2/main.roc
+canonical $PROJECT/p2/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p2/main.roc $PROJECT/p2/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/toolchains
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+lock $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz.sha256 https://codeberg.org/acme/roc/releases/download/nightly-berg-2026-10-05-2222222/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz.sha256
+clock
+read_files $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz.sha256
+delete $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz.sha256
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz https://codeberg.org/acme/roc/releases/download/nightly-berg-2026-10-05-2222222/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz
+sha256_file $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz
+db_write $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+spawn_all limit=1
+  job - tar -xf $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz -C $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp --strip-components=1
+delete $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc_nightly-berg-linux_x86_64-2026-10-05-2222222.tar.gz
+spawn_all limit=1
+  job - chmod 0755 $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc
+list_dirs $HOME/.cache/roc
+write_atomic $HOME/.cache/roc/talon/tmp/0123456789abcdef/empty.roc
+spawn_all limit=1
+  job $HOME/.cache/roc/talon/tmp/0123456789abcdef $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/roc check $HOME/.cache/roc/talon/tmp/0123456789abcdef/empty.roc
+list_dirs $HOME/.cache/roc
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+write_atomic $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp/.talon.json
+rename $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222.0123456789abcdef.tmp $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222
+unlock $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222
+args
+env_all
+env_all
+clock
+cwd
+canonical $PROJECT/p2/main.roc
+list_dirs $PROJECT/p2
+list_dirs $PROJECT
+read_files $PROJECT/p2/main.roc
+canonical $PROJECT/p2/main.roc
+lock $HOME/.cache/roc/talon/projects.json nowait: held
+list_dirs $HOME/.cache/roc/talon
+read_files $HOME/.cache/roc/talon/projects.json
+unlock $HOME/.cache/roc/talon/projects.json
+path_roc
+read_files $HOME/.cache/roc/talon/path-roc.json
+read_files $PROJECT/p2/main.roc $PROJECT/p2/talon.toml $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/toolchains
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/gitlab.com/acme/forks/roc/-
+read_files $HOME/.cache/roc/talon/index/gitlab.com/acme/forks/roc/-/1.meta $HOME/.cache/roc/talon/index/gitlab.com/acme/forks/roc/-/1.json
+tty
+lock $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/gitlab.com/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz.sha256 https://gitlab.com/acme/forks/roc/-/releases/nightly-acme-2026-11-03-1708298/downloads/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+clock
+read_files $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+delete $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+read_files $HOME/.cache/roc/talon/index/gitlab.com/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz https://gitlab.com/acme/forks/roc/-/releases/nightly-acme-2026-11-03-1708298/downloads/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz
+sha256_file $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz
+db_write $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+spawn_all limit=1
+  job - tar -xf $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz -C $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp --strip-components=1
+delete $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc_nightly-acme-linux_x86_64-2026-11-03-1708298.tar.gz
+spawn_all limit=1
+  job - chmod 0755 $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc
+list_dirs $HOME/.cache/roc
+write_atomic $HOME/.cache/roc/talon/tmp/0123456789abcdef/empty.roc
+spawn_all limit=1
+  job $HOME/.cache/roc/talon/tmp/0123456789abcdef $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/roc check $HOME/.cache/roc/talon/tmp/0123456789abcdef/empty.roc
+list_dirs $HOME/.cache/roc
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+write_atomic $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp/.talon.json
+rename $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298.0123456789abcdef.tmp $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298
+unlock $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298
+list_dirs $HOME/.cache/roc/toolchains
+canonical $HOME/.cache $HOME/.cache/roc
+list_dirs $HOME/.cache/roc/toolchains
+canonical $HOME/.cache $HOME/.cache/roc
+list_dirs $HOME/.cache/roc/packages
+random
+list_dirs $HOME/.cache/roc/packages
+programs curl wget
+make_dirs $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --retry 2 --connect-timeout 30 --output $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst
+spawn_all limit=8
+  job $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298/roc unbundle CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst
+rename $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA
+delete $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
+random
+copy_tree $PROJECT/p2 $HOME/.cache/roc/talon/tmp/0123456789abcdef
+list_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef
+write_atomic $HOME/.cache/roc/talon/tmp/0123456789abcdef/main.roc
+write_atomic $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298/.last-use
+write_atomic $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222/.last-use
+probes 1
+  probe $PROJECT/p2 nightly-berg-2026-10-05-2222222 $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222/roc check main.roc timeout=30
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+write_atomic $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298/.last-use
+write_atomic $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222/.last-use
+probes 1
+  probe $HOME/.cache/roc/talon/tmp/0123456789abcdef nightly-acme-2026-11-03-1708298 $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298/roc check main.roc timeout=30
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+write_atomic $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298/.last-use
+write_atomic $HOME/.cache/roc/toolchains/nightly-berg-2026-10-05-2222222/.last-use
+probes 1
+  probe $HOME/.cache/roc/talon/tmp/0123456789abcdef nightly-acme-2026-11-03-1708298 $HOME/.cache/roc/toolchains/nightly-acme-2026-11-03-1708298/roc build main.roc --output=$HOME/.cache/roc/talon/tmp/0123456789abcdef/tln-probe.out --no-cache timeout=30
+    env XDG_CACHE_HOME=$HOME/.cache ROC_CACHE_DIR=$HOME/.cache/roc TALON_IN_PROXY=1
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+read_files $PROJECT/p2/main.roc $PROJECT/p2/talon.toml
+write_atomic $PROJECT/p2/talon.toml $PROJECT/p2/main.roc

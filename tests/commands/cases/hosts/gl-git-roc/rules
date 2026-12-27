@@ -1,0 +1,9 @@
+R-HO22 R-HO24 R-HO25 R-HO30 R-R1 R-R3 R-R5 R-R7 R-R11 R-R15 (slice 353j2, Q767-7): a compiler from a nested project of gitlab.com, with the program `git`. A build of github.com with the same commit is there: the id has the host. hosts.json has a token of gitlab.com: no run reads it.
+| Run | What | Processes of git |
+| --- | --- | --- |
+| 1 | `roc install --git`: the id is `git-gitlab-3b9f7c1d`, `.talon.json` has the URL with all groups | 5 |
+| 2 | The same again | 1: ls-remote |
+| 3 | The whole sha with no `--git`: it is installed | 0 |
+| 4 | `roc list` | 0 |
+| 5 | `roc default --git` of the project | 0 |
+| 6 | `roc default --git` of `gitlab:acme/roc`, another project: no build | 0 |

@@ -15,7 +15,6 @@ import Roots
 import Text
 import ToolBin
 import ToolInstall
-import Toolchain
 
 ## The pure decisions of the compiler choice of `tln tool install` (slice 047, CLI 6.4: R-T13 to R-T21, R-NI8, R-PP2 option 2). Part A (TESTING.md 2.2). The command code is `ToolCompilerFlow` (the evidence, the prompt) and `ToolTry` (option 2). The texts are
 ## proposals (R-OUT2, TW24): the human accepts or changes them at the review.
@@ -155,7 +154,7 @@ ToolCompiler :: [].{
 	## | `answer_line` | `Option(1)`: as `prompt`. `Option(2)`: `trying_line` of the count. Any other answer: `cancelled` |
 	question : { name : Str, version : Str, pin : Str, size : U64, installed : List(Str), becomes_default : Bool } -> Prompt
 	question = |facts| {
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		ids = ToolCompiler.candidates_for({ installed: facts.installed, pin: Ok(facts.pin) })
 		default_line = if (facts.becomes_default) "\nIt becomes the default compiler." else ""
 		try_line = if (ids.is_empty()) "" else "  2) Try the installed compilers: ${Str.join_with(ids, ", ")}\n"
@@ -293,7 +292,7 @@ ToolCompiler :: [].{
 	## ```
 	prompt : { name : Str, version : Str, pin : Str, size : U64, tried : List(Tried), becomes_default : Bool } -> Prompt
 	prompt = |facts| {
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		default_line = if (facts.becomes_default) "\nIt becomes the default compiler." else ""
 		failed = if (facts.tried.is_empty()) "" else "\nNo installed compiler release built it:${facts.tried.fold("", |acc, t| "${acc}\n  ${ToolCompiler.tried_text(t)}")}"
 		Prompt.{

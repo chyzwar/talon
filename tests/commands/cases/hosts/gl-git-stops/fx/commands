@@ -1,0 +1,10 @@
+tool install --git gitlab:acme/tools/-/gapp@main
+roc install --git gitlab:acme/tools/roc
+tool install --git gitlab:acme/tools/private@main
+roc install --git gitlab:acme/tools/roc@main
+roc install --git gitlab:acme/tools/roc@main --offline
+# A limit of the API stops git too, and a limit of git stops the API too.
+tool install gitlab:acme/tools/busy
+tool install --git gitlab:acme/tools/gapp@main
+env:HOME={w}/home2 tool install --git gitlab:acme/tools/gapp@main
+env:HOME={w}/home2 tool install gitlab:acme/tools/gapp

@@ -47,7 +47,7 @@ NoRankPure :: [].{
 	prompt : { id : Str, size : U64 } -> Prompt
 	prompt = |facts| {
 		name = facts.id
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		yes_line = "downloading ${name} (${size}), the default compiler"
 		no_line = "no download of ${name}"
 		Prompt.{
@@ -55,7 +55,7 @@ NoRankPure :: [].{
 			kind: Required(["--allow-downloads", "TALON_AUTO_INSTALL=yes"]),
 			shape: YesNo,
 			default: No,
-			question: "No compiler is selected. Download ${name}, ${size}? It becomes the default compiler.",
+			question: "No compiler is selected. Download ${name}${Consent.size_after(facts.size)}? It becomes the default compiler.",
 			subject: "the download of ${name}",
 			answer_line: |answer| if (answer == Yes) yes_line else no_line,
 		}

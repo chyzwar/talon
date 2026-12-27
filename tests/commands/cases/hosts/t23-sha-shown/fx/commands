@@ -1,0 +1,7 @@
+tool install acme/tools/foo@dd03c09e
+tool install codeberg:acme/tools/foo@dd03c09e
+tool install gitlab:acme/sub/tools/-/foo@dd03c09e
+x acme/foo@dd03c09e
+x acme/tools/foo@dd03c09e
+x codeberg:acme/tools/foo@dd03c09e
+x gitlab:acme/sub/tools/-/foo@dd03c09e

@@ -1,0 +1,2 @@
+R-T23 R-X1 R-SL10 R-HO1 R-HO30 (slice 353j2, Q767-19): a sha with no `--git`. Each run is a usage failure, exit 2, with no request, no process and no file.
+Runs 1 to 3: `tool install` of a name with a shown part gets the text of `--git`: a git source is a repository. Runs 4 to 7: `tln x` names the command that builds the app, with the repository and not the shown part. No text says that `--git` is not built.

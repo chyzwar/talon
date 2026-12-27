@@ -67,19 +67,18 @@ ToolInstall :: [].{
 	##
 	## | # | Case | Failure |
 	## | --- | --- | --- |
-	## | 1 | `--git`, `--path` or `--resolve` (slices 048 and later: R-T23, R-T1) | `tln tool install <flag> is not built yet` |
+	## | 1 | `--resolve` (a later slice: R-T1). `ToolGit.read` reads `--git` and `--path` before (R-T23) | `tln tool install --resolve is not built yet` |
 	## | 2 | No operand | `tln tool install needs one app: owner/app` |
 	## | 3 | 2 operands or more | `tln tool install takes one app, got <n>` |
 	## | 4 | `Ref.parse(operand, Scope.Tool, false)` fails (R-SL1 to R-SL13) | Its failure |
-	## | 5 | The selector is a `GitSha` (`@dd03c09e`) | `'<sel>' in '<operand>' is a git ref: a git ref needs --git (not built yet)` |
+	## | 5 | The selector is a `GitSha` (`@dd03c09e`). `ToolGit.read` reads such an operand before (R-SL10), so the command never comes here | Kind `Internal` |
 	## | 6 | `--roc` with another value | `--roc must be pinned or installed, not '<value>'` |
 	## | 7 | `--as` with a text that is not a binary name | `'<name>' is not a binary name: use letters, digits, '.', '_' and '-', and start with a letter or a digit` |
 	##
 	## A selector of the kinds `Nightly` and `Step` is refused by `Ref.parse` (it is for `tln roc`, R-SL6, R-SL7).
 	read : Args -> Try(Plan, Fail)
 	read = |args| {
-		if (later_flag(args) == "--resolve") return Err(usage("tln tool install --resolve is not built yet. tln tool install builds the app with the packages that its header names."))
-		if (later_flag(args) != "") return Err(usage("tln tool install ${later_flag(args)} is not built yet"))
+		if (args.options.any(|(name, _)| name == "--resolve")) return Err(usage("tln tool install --resolve is not built yet. tln tool install builds the app with the packages that its header names."))
 		operand = match args.operands {
 			[] => return Err(usage("tln tool install needs one app: owner/app"))
 			[one] => one
@@ -87,7 +86,7 @@ ToolInstall :: [].{
 		}
 		ref = Ref.parse(operand, Scope.Tool, Bool.False)?
 		match ref.selector {
-			Ok(GitSha(sel)) => return Err(usage("'${sel}' in '${operand}' is a git ref: a git ref needs --git (not built yet)"))
+			Ok(GitSha(sel)) => return Err(Fail.new(Internal, "'${sel}' in '${operand}' is a git ref, and it came to the reader of a release"))
 			_ => {}
 		}
 		flags = ToolInstall.read_flags(args)?
@@ -485,13 +484,6 @@ build_timeout = 3600
 
 usage : Str -> Fail
 usage = |message| Fail.new(Usage, message)
-
-# The first flag of the line that a later slice builds (R-T23, R-T1), or the empty text.
-later_flag : Args -> Str
-later_flag = |args| match args.options.find_first(|(name, _)| ["--git", "--path", "--resolve"].contains(name)) {
-	Ok((name, _)) => name
-	Err(_) => ""
-}
 
 option : Args, Str -> Try(Str, [Unset])
 option = |args, flag| match args.options.find_first(|(name, _)| name == flag) {

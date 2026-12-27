@@ -11,15 +11,17 @@ import WaitFlow
 ## The one prompt for the required compiler downloads of a command (slice 026b, slice 039: R-NI5, R-DL1, R-DL5, R-BL3). `RocUse` and `NightlyFlow` use it. Command code.
 DownloadAsk :: [].{
 
-	## The ids of the offers that are downloads, and their sizes added.
+	## The ids of the offers that are downloads, and the sum of their sizes (`Consent.total_size`: 0 when one is not known).
 	totals : List(RocInstall.Offer) -> { ids : List(Str), size : U64 }
-	totals = |offers| offers.fold(
-		{ ids: [], size: 0 },
-		|sum, offer| match offer {
-			Download(d) => { ids: sum.ids.append(d.id), size: sum.size + d.size }
-			Present(_) => sum
-		},
-	)
+	totals = |offers| {
+		wanted = offers.keep_oks(
+			|offer| match offer {
+				Download(d) => Ok((d.id, d.size))
+				Present(_) => Err(Installed)
+			},
+		)
+		{ ids: wanted.map(|(id, _)| id), size: Consent.total_size(wanted.map(|(_, size)| size)) }
+	}
 
 	## One prompt for all the downloads of a run that has a baseline to download. The decision is the one of the first probe of `install` (`Consent.required_want`). `first` is the baseline that the command did not name.
 	## `Consent.use_download` is the prompt (default Yes: the command names its downloads, R-DL3).

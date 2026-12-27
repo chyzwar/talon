@@ -6,7 +6,6 @@ import Pin
 import Prompt
 import Text
 import ToolCompiler
-import Toolchain
 
 ## Slice 315 (docs/slices/315-tool-no-pin.md, Design Q725, rules U1 to U11; CLI R-T30, R-NI8, R-DL1 to R-DL6, R-SO23): the pure decisions for a tool whose app header has no `roc:` pin. Part A (TESTING.md 2.2). The command code is `ToolCompilerFlow.unpinned!`.
 ## The order is U2 (a release that is known to work: `ToolCompiler.known`, no change), U3 (the other installed releases: `try_list`, then the build), U4 (the download of `candidate`, under the consent of `decide`).
@@ -84,7 +83,7 @@ ToolNoPin :: [].{
 	## ```
 	prompt : { name : Str, version : Str, id : Str, why : [Registry, Channel], size : U64, tried : List(ToolCompiler.Tried), becomes_default : Bool } -> Prompt
 	prompt = |facts| {
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		source = match facts.why {
 			Registry => "The registry says that ${facts.id} builds it."
 			Channel => "${facts.id} is the newest release."

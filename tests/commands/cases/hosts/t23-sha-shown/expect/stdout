@@ -1,0 +1,14 @@
+== tool install acme/tools/foo@dd03c09e
+exit 2
+== tool install codeberg:acme/tools/foo@dd03c09e
+exit 2
+== tool install gitlab:acme/sub/tools/-/foo@dd03c09e
+exit 2
+== x acme/foo@dd03c09e
+exit 2
+== x acme/tools/foo@dd03c09e
+exit 2
+== x codeberg:acme/tools/foo@dd03c09e
+exit 2
+== x gitlab:acme/sub/tools/-/foo@dd03c09e
+exit 2

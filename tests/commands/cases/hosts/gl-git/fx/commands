@@ -1,0 +1,6 @@
+tool install gitlab:acme/tools/gapp
+tool install --git gitlab:acme/tools/gapp@feat/ui env:TALON_TOKEN_GITLAB=abc
+tool install --git gitlab:acme/tools/gapp@feat/ui
+tool install gitlab:acme/tools/sub@C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B --path apps/cli --json
+tool update
+tool rebuild sub

@@ -3,7 +3,7 @@ import lib.Github
 import lib.GitRef
 import lib.Host
 import lib.HostApi
-import lib.ToolInstall
+import lib.ToolGit
 
 GitlabstopTest :: [].{}
 
@@ -68,31 +68,33 @@ expect {
 	bad == []
 }
 
-# The kind and the text of `roc install <operand>`, or the source that it gives.
+# The source of `roc install <operand>`.
 roc : Str -> Str
 roc = |operand| match Args.parse(["roc", "install", operand]) {
 	Ok(args) => match GitRef.read({ args, bare_sha: Bool.True }) {
 		Ok(Ok(s)) => "source ${s.host.host} ${s.owner}/${s.repo} ${s.ref}"
 		Ok(Err(NotGit)) => "not git"
-		Err(fail) => if (fail.kind == Usage) "usage" else "another kind"
+		Err(fail) => fail.message
 	}
 	Err(_) => "bad line"
 }
 
+# The source of `tool install <operand>`.
 tool : Str -> Str
 tool = |operand| match Args.parse(["tool", "install", operand]) {
-	Ok(args) => match ToolInstall.read(args) {
-		Ok(_) => "plan"
-		Err(fail) => if (fail.kind == Usage) "usage" else "another kind"
+	Ok(args) => match ToolGit.read(args) {
+		Ok(Ok({ source, .. })) => "source ${source.host.host} ${source.owner}/${source.repo} ${source.ref}"
+		Ok(Err(NotGit)) => "not git"
+		Err(fail) => fail.message
 	}
 	Err(_) => "bad line"
 }
 
-# R-HO30 R-R11 R-T23 R-SL10: a sha of a project of gitlab.com with no `--git` is a usage failure of the pure step, before any request. `not git` sends the operand to the list of the registry.
+# R-HO30 R-R11 R-T23 R-SL10: a sha of a project of gitlab.com with no `--git` is a git source, as for each other host (slice 353j2; in 353j1 it was a usage failure). `not git` sends the operand to the list of the registry.
 expect {
 	sha = "3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b"
-	names = ["gitlab:acme/roc@${sha}", "gitlab:acme/tools/roc@${sha}", "gitlab:acme/roc@3b9f7c1d"]
-	bad = names.map(|n| (n, roc(n), tool(n))).keep_if(|(_, r, t)| r != "usage" or t != "usage")
+	rows = [("gitlab:acme/roc@${sha}", "gitlab.com acme/roc ${sha}"), ("gitlab:acme/tools/roc@${sha}", "gitlab.com acme/tools/roc ${sha}"), ("gitlab:acme/roc@3b9f7c1d", "gitlab.com acme/roc 3b9f7c1d"), ("codeberg:acme/roc@${sha}", "codeberg.org acme/roc ${sha}")]
+	bad = rows.map(|(n, want)| (n, "source ${want}", roc(n), tool(n))).keep_if(|(_, want, r, t)| r != want or t != want)
 	dbg bad
-	bad == [] and roc("codeberg:acme/roc@${sha}") == "source codeberg.org acme/roc ${sha}"
+	bad == []
 }

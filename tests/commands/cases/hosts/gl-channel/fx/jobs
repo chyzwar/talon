@@ -1,0 +1,6 @@
+roc_acme-linux_x86_64-2026-11-03-1708298.tar.gz.sha256	0	-	-	copy:{out}={w}/fx/src/upper.txt
+roc_acme-linux_x86_64-2026-10-30-abc1234.tar.gz.sha256	0	-	-	copy:{out}={w}/fx/src/two.txt
+curl --fail	0	-	-	file:{out}
+tar -xf	0	-	-	file:{dir}/roc
+chmod 0755	0	-	-	-
+/roc check	1	-	1 error and 0 warnings	dir:{w}/home/.cache/roc/compat-1708298

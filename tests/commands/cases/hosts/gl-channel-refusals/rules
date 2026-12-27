@@ -1,0 +1,12 @@
+R-HO35 R-HO32 R-HO33 R-HO14 R-HO9 R-CH19 R-CV4 (slice 353j2, T10, Q767-16): when Talon does not install a build of gitlab.com. After each stop no compiler dir stays, and no download has a token.
+| Run | What | Exit | Requests |
+| --- | --- | --- | --- |
+| 1 | The release has no hash file | 16 | 1: the list |
+| 2 | The hash file is a link to another host: as run 1 | 16 | 0: the list is in the cache |
+| 3 | The link of the archive has no permanent link: no build for this system | 2 | 0 |
+| 4 | The hash file has 65537 bytes. The list does not have its size: the check is after the download | 16 | 1 |
+| 5 | A web page with status 200 in place of the hash file (T10). No wait file. The archive is not asked for | 15 | 1 |
+| 6 | A web page in place of the archive (T10). gitlab.com was asked again after run 5 | 15 | 2 |
+| 7 | A good build after 2 web pages: installed | 0 | 2 |
+| 8 | 429 for the hash file: this does stop the host for 60 s | 15 | 1 |
+| 9 | Run 6 again: the host waits | 15 | 0 |

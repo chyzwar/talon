@@ -26,4 +26,5 @@ added tool foo 1.1.0 (gitlab:acme/tools/foo)
 $PROJECT/p1/talon.toml: tools.foo = { ref = "gitlab:acme/tools/foo@^1.1.0", url = "https://gitlab.com/acme/tools/foo/-/releases/1.1.0/downloads/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
 exit 0
 == tool install --git gitlab:acme/tools/foo@main
-exit 2
+replaced foo 1.1.0 with git main@3b9f7c1d (gitlab:acme/tools/foo)
+exit 0

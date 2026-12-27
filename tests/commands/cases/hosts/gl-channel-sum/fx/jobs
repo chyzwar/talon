@@ -1,0 +1,3 @@
+# The first rule whose needle is in the arguments answers. There is no rule for `gh`: a run of it is exit 99.
+version	0	Roc compiler version nightly-2026-10-14-38a3029	-	-
+unbundle CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst	0	-	-	dir:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA;copy:{cwd}/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc={w}/fx/src/platform.src

@@ -1,0 +1,11 @@
+R-HO35 R-HO31 R-HO32 R-HO33 R-HO34 R-HO9 R-HO12 R-HO13 R-CH18 R-CH19 R-CH4 R-CH8 R-CH12 R-CH13 R-CH16 R-CV2 R-CV5 R-CV6 R-DI10 (slice 353j2): a compiler channel of a nested project of gitlab.com, from the add to the removal. A registry is set, and it gets nothing. The token of hosts.json goes to the release list only.
+| Run | What | Requests |
+| --- | --- | --- |
+| 1 | `channel add` with the URL of the release page: the shape `gitlab-release` and the source with all groups | 1: the list |
+| 2, 3 | `channel list`, text and `--json` | 0 |
+| 4 | `roc install solar`: the newest build that is old enough. acme-2026-11-05-1111111 is an `upcoming_release`: no build. The size is not known (T6). The hash file comes before the archive, both from the permanent link | 2 |
+| 5 | The same again: installed | 0 |
+| 6 | An older build by its id | 2 |
+| 7 | `roc list` | 0 |
+| 8 | `channel remove` | 0 |
+| 9 | `channel add` with the name | 0: the list is in the cache |

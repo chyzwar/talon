@@ -1,0 +1,7 @@
+warning: main.roc pins roc "nightly-berg-2026-10-05-2222222", but talon.toml has no [channels.berg] table. Other machines and CI cannot resolve the pin. Copy the table from config.toml to talon.toml.
+tln: error[consent]: 2 compiler downloads (size not known) needs consent. Pass --allow-downloads or set TALON_AUTO_INSTALL=yes.
+warning: main.roc pins roc "nightly-berg-2026-10-05-2222222", but talon.toml has no [channels.berg] table. Other machines and CI cannot resolve the pin. Copy the table from config.toml to talon.toml.
+tln: error[consent]: 1 compiler download (size not known) needs consent. Pass --allow-downloads or set TALON_AUTO_INSTALL=yes.
+downloading nightly-berg-2026-10-05-2222222 (size not known)
+warning: main.roc pins roc "nightly-berg-2026-10-05-2222222", but talon.toml has no [channels.berg] table. Other machines and CI cannot resolve the pin. Copy the table from config.toml to talon.toml.
+downloading nightly-acme-2026-11-03-1708298 (size not known)

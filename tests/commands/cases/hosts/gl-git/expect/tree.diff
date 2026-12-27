@@ -1,0 +1,48 @@
+--- home/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
++++ home/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
+@@ -0,0 +1,13 @@
++platform ""
++	requires {
++		main! : List(Str) => Try({}, [Exit(I32), ..])
++	}
++	exposes []
++	packages {}
++	provides { "roc_main": main_for_host! }
++	targets: {
++		x64mac: { inputs: ["libhost.a", app] },
++		arm64mac: { inputs: ["libhost.a", app] },
++		x64musl: { inputs: ["libhost.a", app] },
++		arm64musl: { inputs: ["libhost.a", app] },
++	}
+--- home/.cache/roc/talon/index/gitlab.com/acme/tools/gapp/-/1.json
++++ home/.cache/roc/talon/index/gitlab.com/acme/tools/gapp/-/1.json
+@@ -0,0 +1 @@
++[]
+--- home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
++++ home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
+@@ -0,0 +1 @@
++2026-10-15T12:00:00Z
+--- home/.local/bin/gapp
++++ home/.local/bin/gapp
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/bin/sub
++++ home/.local/bin/sub
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/gapp
++++ home/.local/share/talon/bin/gapp
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/sub
++++ home/.local/share/talon/bin/sub
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/tools.json
++++ home/.local/share/talon/tools.json
+@@ -0,0 +1 @@
++{"format":1,"tools":{"gapp":{"name":"gitlab:acme/tools/gapp","source":{"kind":"git","commit":"dd03c09e5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b00112233445566778899aabb","ref":"feat/ui"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"gapp":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}},"sub":{"name":"gitlab:acme/tools/sub","source":{"kind":"git","commit":"c0ffee125e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b","ref":"C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B","path":"apps/cli"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"sub":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}}}}

@@ -1,0 +1,18 @@
+== tool install --git gitlab:acme/tools/-/gapp@main
+exit 2
+== roc install --git gitlab:acme/tools/roc
+exit 2
+== tool install --git gitlab:acme/tools/private@main
+exit 2
+== roc install --git gitlab:acme/tools/roc@main
+exit 18
+== roc install --git gitlab:acme/tools/roc@main --offline
+exit 15
+== tool install gitlab:acme/tools/busy
+exit 15
+== tool install --git gitlab:acme/tools/gapp@main
+exit 15
+== env:HOME={w}/home2 tool install --git gitlab:acme/tools/gapp@main
+exit 15
+== env:HOME={w}/home2 tool install gitlab:acme/tools/gapp
+exit 15

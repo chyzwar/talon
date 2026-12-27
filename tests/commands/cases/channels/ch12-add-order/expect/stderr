@@ -3,6 +3,6 @@ Remove them with tln roc remove <id>.
 tln: error[network]: --offline is set and tln roc channel add needs the release list of github.com/Karakatiza666/roc-reify-nightlies
 tln: error[usage]: channel mine is added with the source acme/mine, not other/mine
 To replace it, run: tln roc channel remove mine
-tln: error[usage]: https://gitlab.com/o/r is not a channel source
-known channel sources: github:<owner>/<repo>, codeberg:<owner>/<repo>, pubsolar:<owner>/<repo>, codefloe:<owner>/<repo>
+tln: error[usage]: https://git.example.org/o/r is not a channel source
+known channel sources: github:<owner>/<repo>, codeberg:<owner>/<repo>, pubsolar:<owner>/<repo>, codefloe:<owner>/<repo>, gitlab:<group>/<repo>
 tln: error[network]: --offline is set and tln roc channel add needs the release list of github.com/Karakatiza666/roc-fine

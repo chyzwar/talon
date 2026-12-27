@@ -129,7 +129,7 @@ Consent :: [].{
 	cache_clean : { count : U64, size : U64 } -> Prompt
 	cache_clean = |facts| {
 		what = "${facts.count.to_str()} cache ${plural(facts.count, "dir", "dirs")}"
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		Prompt.{
 			id: "cache-clean",
 			kind: Default,
@@ -195,6 +195,18 @@ Consent :: [].{
 		NonInteractive => Stop(Consent.no_person)
 	}
 
+	## Slice 353j2 (R-DL1, R-NR2, T6 of docs/slices/353j-gitlab.md): the size of a compiler download in brackets: `Toolchain.size_text`. 0 is a size that the host did not give: `size not known`.
+	size_known : U64 -> Str
+	size_known = |size| if (size == 0) "size not known" else Toolchain.size_text(size)
+
+	## Slice 353j2 (R-DL1, R-NR2, T6): the size of a compiler download after the count or the id in a question: `, 73.4 MB`, or ` (size not known)`. In the tables below `, <size>` is this text and `(<size>)` is `size_known` in brackets.
+	size_after : U64 -> Str
+	size_after = |size| if (size == 0) " (${Consent.size_known(size)})" else ", ${Consent.size_known(size)}"
+
+	## Slice 353j2 (R-DL1, Q767-17): the size of more than one download: the sum. 0 (not known) when one of them is not known: the sum of the others is too small.
+	total_size : List(U64) -> U64
+	total_size = |sizes| if (sizes.contains(0)) 0 else sizes.fold(0, |sum, size| sum + size)
+
 	## R-NI6, R-DL1, R-DL3, R-DL4 (slice 021, `roc install`): download the compiler that the command names. Kind `Default` (R-NM4: no answer flag, `--yes` and non-interactive mode give `Yes`), yes/no, the
 	## interactive default is `Yes` (R-DL3). `size` is the asset size (R-DA6) in bytes, as `Toolchain.size_text` writes it. The prompt names the count and the size (R-DL1, R-NR2).
 	##
@@ -206,13 +218,13 @@ Consent :: [].{
 	## | `answer_line` | `Yes`: `downloading <id> (<size>)`. `No`: `no download of <id>`. |
 	roc_install : { id : Str, size : U64 } -> Prompt
 	roc_install = |facts| {
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		Prompt.{
 			id: "roc-install",
 			kind: Default,
 			shape: YesNo,
 			default: Yes,
-			question: "Download 1 compiler, ${size}: ${facts.id}?",
+			question: "Download 1 compiler${Consent.size_after(facts.size)}: ${facts.id}?",
 			subject: "the download of ${facts.id}",
 			answer_line: |answer| if (answer == Yes) "downloading ${facts.id} (${size})" else "no download of ${facts.id}",
 		}
@@ -223,7 +235,7 @@ Consent :: [].{
 	roc_install_default : { id : Str, size : U64 } -> Prompt
 	roc_install_default = |facts| {
 		plain = Consent.roc_install(facts)
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		{ ..plain, question: "${plain.question} It becomes the default compiler.", answer_line: |answer| if (answer == Yes) "downloading ${facts.id} (${size}), the default compiler" else "no download of ${facts.id}" }
 	}
 
@@ -271,13 +283,13 @@ Consent :: [].{
 	## | `answer_line` | `Yes`: `downloading <id> (<size>)`. `No`: `no download of <id>`. |
 	proxy_download : { id : Str, source : Str, size : U64 } -> Prompt
 	proxy_download = |facts| {
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		Prompt.{
 			id: "proxy-download",
 			kind: Required(["--allow-downloads", "TALON_AUTO_INSTALL=yes"]),
 			shape: YesNo,
 			default: Yes,
-			question: "${facts.id} (${facts.source}) is not installed. Download 1 compiler, ${size}?",
+			question: "${facts.id} (${facts.source}) is not installed. Download 1 compiler${Consent.size_after(facts.size)}?",
 			subject: "the download of ${facts.id}",
 			answer_line: |answer| if (answer == Yes) "downloading ${facts.id} (${size})" else "no download of ${facts.id}",
 		}
@@ -297,14 +309,14 @@ Consent :: [].{
 	## | `answer_line` | `Yes`: `downloading <id> (<size>)`, with a `count` other than 1: `downloading <count> compilers (<size>)`. `No`: `no download of <id>`, with a `count` other than 1: `no download of <count> compilers`. |
 	command_download : { id : Str, count : U64, size : U64 } -> Prompt
 	command_download = |facts| {
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		what = if (facts.count == 1) facts.id else "${facts.count.to_str()} compilers"
 		Prompt.{
 			id: "command-download",
 			kind: Required(["--allow-downloads", "TALON_AUTO_INSTALL=yes"]),
 			shape: YesNo,
 			default: No,
-			question: "${facts.id} is not installed. Download ${facts.count.to_str()} ${plural(facts.count, "compiler", "compilers")}, ${size}?",
+			question: "${facts.id} is not installed. Download ${facts.count.to_str()} ${plural(facts.count, "compiler", "compilers")}${Consent.size_after(facts.size)}?",
 			subject: "the download of ${facts.id}",
 			answer_line: |answer| if (answer == Yes) "downloading ${what} (${size})" else "no download of ${what}",
 		}
@@ -322,7 +334,7 @@ Consent :: [].{
 	## | `answer_line` | `Yes`: `downloading <n> compilers (<size>)`. `No`: `no download of <n> compilers`. |
 	use_download : { ids : List(Str), size : U64 } -> Prompt
 	use_download = |facts| {
-		size = Toolchain.size_text(facts.size)
+		size = Consent.size_known(facts.size)
 		count = facts.ids.len()
 		what = "${count.to_str()} ${plural(count, "compiler", "compilers")}"
 		Prompt.{
@@ -330,7 +342,7 @@ Consent :: [].{
 			kind: Required(["--allow-downloads", "TALON_AUTO_INSTALL=yes"]),
 			shape: YesNo,
 			default: Yes,
-			question: "Download ${what}, ${size}: ${Str.join_with(facts.ids, ", ")}?",
+			question: "Download ${what}${Consent.size_after(facts.size)}: ${Str.join_with(facts.ids, ", ")}?",
 			subject: "the download of ${what}",
 			answer_line: |answer| if (answer == Yes) "downloading ${what} (${size})" else "no download of ${what}",
 		}
@@ -380,7 +392,7 @@ Consent :: [].{
 	download_stop : { count : U64, size : U64 } -> Fail
 	download_stop = |facts| {
 		what = "${facts.count.to_str()} compiler ${plural(facts.count, "download", "downloads")}"
-		Fail.new(Consent, "${what} (${Toolchain.size_text(facts.size)}) needs consent. Pass --allow-downloads or set TALON_AUTO_INSTALL=yes.")
+		Fail.new(Consent, "${what} (${Consent.size_known(facts.size)}) needs consent. Pass --allow-downloads or set TALON_AUTO_INSTALL=yes.")
 	}
 
 	## R-DL5, R-DL8, R-DL10 (slice 025, answer Q4 of the review): the failure of a run with `TALON_AUTO_INSTALL=no` and no flag (row 2 of `required_want`). Kind `Consent` (exit 13). The text names the
@@ -442,14 +454,14 @@ Consent :: [].{
 	}
 
 	## R-DL1, R-DL6, R-P5, R-PP2, R-AL4 (slice 037c): the downloads of one round of a probe search. `ids` are the releases that the round asks (the order of the result list, R-PP3). `installed` are the installed ids. `left` is the cap
-	## `probe.max-toolchains` minus the downloads that were tried (a download that failed counts, question Q3 of the slice file). `sizes` are the asset sizes of the list (an id with no size counts 0). The rows:
+	## `probe.max-toolchains` minus the downloads that were tried (a download that failed counts, question Q3 of the slice file). `sizes` are the asset sizes of the list (an id with no size has 0: not known). The rows:
 	##
 	## | Field | Value |
 	## | --- | --- |
 	## | `asked` | the ids of `ids` that are installed, and the first `left` ids that are not installed, in the order of `ids` |
 	## | `fetch` | the first `left` ids of `ids` that are not installed, with their sizes, in the order of `ids` |
 	## | `dropped` | the ids of `ids` that are not installed and come after the first `left` of them |
-	## | `size` | the sum of the sizes of `fetch` |
+	## | `size` | the sum of the sizes of `fetch` (`total_size`) |
 	optional_round : { ids : List(Str), installed : List(Str), left : U64, sizes : List({ id : Str, size : U64 }) } -> { asked : List(Str), fetch : List({ id : Str, size : U64 }), dropped : List(Str), size : U64 }
 	optional_round = |run| {
 		missing = run.ids.keep_if(|id| !run.installed.contains(id))
@@ -459,18 +471,18 @@ Consent :: [].{
 			asked: run.ids.keep_if(|id| run.installed.contains(id) or fetch_ids.contains(id)),
 			fetch,
 			dropped: missing.drop_first(run.left),
-			size: fetch.fold(0, |sum, f| sum + f.size),
+			size: Consent.total_size(fetch.map(|f| f.size)),
 		}
 	}
 
 	## R-DL4, R-NI4 (slice 037c, TW24): the line on stderr for a search that skips the optional downloads (`Skip`). The design text is `skipped N compiler downloads (<size>), pass --probe-downloads`. `size` is in bytes, as `Toolchain.size_text`
 	## writes it. For 1 the text is `skipped 1 compiler download (<size>), pass --probe-downloads`.
 	optional_skipped : { count : U64, size : U64 } -> Str
-	optional_skipped = |facts| "skipped ${facts.count.to_str()} compiler ${plural(facts.count, "download", "downloads")} (${Toolchain.size_text(facts.size)}), pass --probe-downloads"
+	optional_skipped = |facts| "skipped ${facts.count.to_str()} compiler ${plural(facts.count, "download", "downloads")} (${Consent.size_known(facts.size)}), pass --probe-downloads"
 
 	## R-NM6, R-DL1 (slice 037c, TW24): the answer line of one optional download (stderr, before the download): `downloading <id> (<size>)`, as the answer line of `command_download`.
 	optional_line : { id : Str, size : U64 } -> Str
-	optional_line = |facts| "downloading ${facts.id} (${Toolchain.size_text(facts.size)})"
+	optional_line = |facts| "downloading ${facts.id} (${Consent.size_known(facts.size)})"
 
 	## R-P3, R-DL6 (slice 037c, TW24, question Q3): the warning of an optional download that failed (stderr). The release has no fact (R-P3: a download error gives no fact): `no download of <id>: <text>. The release has no fact and is not asked again.`
 	optional_failed : { id : Str, text : Str } -> Str

@@ -1,0 +1,6 @@
+R-DL1 R-NR2 R-NI5 R-EC13 R-HO35 (slice 353j2, Q767-17): the size of 2 compiler downloads of one command, with no person. The list of codeberg.org gives the size of 2 builds (70.1 MB and 73.4 MB) and no size of the third one. With one size that is not known, the text says `size not known`: the sum of the others is too small. Each run stops with exit 13, and no archive and no hash file is fetched.
+| Run | New compiler | Pin of the app | Text |
+| --- | --- | --- | --- |
+| 1 | known | known | the sum, 143.5 MB |
+| 2 | not known | known | `size not known` |
+| 3 | known | not known | `size not known` |

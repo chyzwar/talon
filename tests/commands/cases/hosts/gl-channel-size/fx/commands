@@ -1,0 +1,4 @@
+roc use nightly-acme-2026-11-03-1708298 --file p2/main.roc env:CI=true
+roc use nightly-2026-10-14-38a3029 --file p2/main.roc env:CI=true
+roc install nightly-berg-2026-10-05-2222222
+roc use nightly-acme-2026-11-03-1708298 --file p2/main.roc env:CI=true

@@ -292,3 +292,15 @@ expect {
 	dbg bad
 	bad == []
 }
+
+# Slice 353j2, R-HO9 R-DI2: a URL with a part `.` or `..` in its path is not on the base: curl resolves the part before it sends the request, so the request (with its token) goes out of the base. `%2e` is a dot too.
+# Only a whole part counts, and only in the path. This is the same for the API of each host.
+expect {
+	bases = ["https://api.github.com", "https://codeberg.org/api/v1", "https://gitlab.com/api/v4", "http://127.0.0.1:41234/api/"]
+	out = ["../../x", "..", ".", "projects/../../../x", "projects/./x", "projects/..", "%2e%2e/%2e%2e/x", "%2E%2E/x", "%2e./x", ".%2E/x", "%2e/x", "projects/%2E", "..?page=2", "projects/..#x"]
+	good = ["projects/acme%2Fjson/releases?per_page=100&page=2", "repos/acme/.profile/releases", "repos/acme/a..b/releases", "repos/acme/.../releases", "repos/acme/%2eprofile", "x?after=a/../b", "x?after=.."]
+	at = |base, path| Github.on_base({ base, url: "${base.drop_suffix("/")}/${path}" })
+	bad = bases.join_map(|base| out.keep_if(|path| at(base, path)).concat(good.keep_if(|path| !at(base, path))).map(|path| (base, path)))
+	dbg bad
+	bad == []
+}

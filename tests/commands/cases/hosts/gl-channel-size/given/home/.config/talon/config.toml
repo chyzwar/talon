@@ -1,0 +1,11 @@
+default-roc = "nightly-2026-10-14-38a3029"
+
+[channels.acme]
+shape = "gitlab-release"
+source = "gitlab:acme/forks/roc"
+tag-prefix = "nightly-acme-"
+
+[channels.berg]
+shape = "forgejo-release"
+source = "codeberg:acme/roc"
+tag-prefix = "nightly-berg-"

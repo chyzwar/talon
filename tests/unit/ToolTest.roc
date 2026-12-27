@@ -6,6 +6,7 @@ import lib.JsonDoc
 import lib.Probe
 import lib.Roots
 import lib.Selector
+import lib.ToolGit
 import lib.ToolInstall
 import lib.ToolsJson
 
@@ -70,7 +71,7 @@ sel_text = |sel| match sel {
 }
 
 # R-CM16 R-T28 R-T6 R-SL1 R-SL2 R-SL3: the operand and the flags of `tool install`. The app is `Ref.parse` in the scope Tool: `acme/foo`, a short name (an installed tool), `@1.1.0` is exact, `@1` is `^1`, `@latest`. `--as` is the binary name, `--roc pinned`
-# is the consent for the pinned compiler (R-T6). `--git`, `--path`, `--resolve` and a git sha selector are later slices (R-T1, R-T23): the command refuses them and says that they are not built yet. Slice 047 (R-T16, R-NI8): `--roc installed` is option 2 and is accepted. A binary name starts with a letter or
+# is the consent for the pinned compiler (R-T6). `--resolve` is a later slice (R-T1): the command refuses it and says that it is not built yet. `--git`, `--path` and a git sha are read by `ToolGit.read` (R-T23): the next expect. Slice 047 (R-T16, R-NI8): `--roc installed` is option 2 and is accepted. A binary name starts with a letter or
 # a digit and has letters, digits, '.', '_' and '-' (R-ST15: it is a file name).
 expect {
 	read = |words| match plan_of(words) {
@@ -88,13 +89,10 @@ expect {
 		(read(["tool", "install", "acme/foo", "--as", "foo-2.x_y"]), Ok(("acme/foo", "", Ok("foo-2.x_y"), Auto))),
 		(read(["tool", "install", "acme/foo", "--roc", "pinned"]), Ok(("acme/foo", "", Err(Unset), Pinned))),
 		(read(["tool", "install", "acme/foo", "--roc", "pinned", "--as", "7z"]), Ok(("acme/foo", "", Ok("7z"), Pinned))),
-		(read(["tool", "install", "--git", "acme/foo@main"]), line("tln tool install --git is not built yet")),
-		(read(["tool", "install", "--path", "../foo"]), line("tln tool install --path is not built yet")),
 		# Slice 262b (UX16, R-T1, Design Q642): --resolve names what tln tool install builds.
 		(read(["tool", "install", "acme/foo", "--resolve"]), line("tln tool install --resolve is not built yet. tln tool install builds the app with the packages that its header names.")),
 		(read(["tool", "install"]), line("tln tool install needs one app: owner/app")),
 		(read(["tool", "install", "acme/foo", "acme/bar"]), line("tln tool install takes one app, got 2")),
-		(read(["tool", "install", "acme/foo@dd03c09e"]), line("'dd03c09e' in 'acme/foo@dd03c09e' is a git ref: a git ref needs --git (not built yet)")),
 		(read(["tool", "install", "acme/foo", "--roc", "installed"]), Ok(("acme/foo", "", Err(Unset), Installed))),
 		(read(["tool", "install", "acme/foo", "--roc", "installed", "--as", "q"]), Ok(("acme/foo", "", Ok("q"), Installed))),
 		(read(["tool", "install", "acme/foo", "--roc", "fast"]), line("--roc must be pinned or installed, not 'fast'")),
@@ -103,6 +101,50 @@ expect {
 		(read(["tool", "install", "acme/foo", "--as", "a b"]), line("'a b' is not a binary name: use letters, digits, '.', '_' and '-', and start with a letter or a digit")),
 	]
 	bad = rows.keep_if(|(got, want)| got != want)
+	dbg bad
+	bad == []
+}
+
+# R-T23 R-SL10 R-HO30 (slice 353j2, Q767-19): a sha needs no `--git`, but the name must be a repository. A name with a shown part, and a short name, get the text of `--git`. `--git` is built, so no text says `not built yet` (only `--resolve` is not).
+# The reader is the one of the command: `ToolGit.read`, and `ToolInstall.read` for a line that is not a git source.
+expect {
+	read = |words| match Args.parse(["tool", "install"].concat(words)) {
+		Ok(args) => match ToolGit.read(args) {
+			Ok(Ok({ source, .. })) => "git ${source.host.host} ${source.owner}/${source.repo} ${source.ref}"
+			Ok(Err(NotGit)) => match ToolInstall.read(args) {
+				Ok(plan) => "release ${plan.ref.name}"
+				Err(fail) => fail.line()
+			}
+			Err(fail) => fail.line()
+		}
+		Err(_) => "bad line"
+	}
+	form = |want, got| "tln: error[usage]: --git takes a repository as ${want}, not '${got}'"
+	github = |got| "tln: error[usage]: --git takes a GitHub repository as owner/repo, not '${got}'"
+	s40 = "3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b"
+	rows = [
+		(["acme/tools/foo@dd03c09e"], github("acme/tools/foo")),
+		(["acme/tools/foo@${s40}"], github("acme/tools/foo")),
+		(["foo@dd03c09e"], github("foo")),
+		(["codeberg:acme/tools/foo@dd03c09e"], form("codeberg:owner/repo", "codeberg:acme/tools/foo")),
+		(["pubsolar:acme/tools/foo@dd03c09e"], form("pubsolar:owner/repo", "pubsolar:acme/tools/foo")),
+		(["codefloe:acme/tools/foo@dd03c09e"], form("codefloe:owner/repo", "codefloe:acme/tools/foo")),
+		(["gitlab:acme/tools/-/foo@dd03c09e"], form("gitlab:group/repo", "gitlab:acme/tools/-/foo")),
+		(["gitlab:acme/sub/tools/-/foo@${s40}"], form("gitlab:group/repo", "gitlab:acme/sub/tools/-/foo")),
+		(["sourcehut:~acme/tools/foo@${s40}"], form("sourcehut:~user/repo", "sourcehut:~acme/tools/foo")),
+		(["tangled:acme.example/tools/foo@${s40}"], form("tangled:user.example/repo", "tangled:acme.example/tools/foo")),
+		# The same text with a flag of a git source, and with the flag `--git`.
+		(["codeberg:acme/tools/foo@dd03c09e", "--path", "apps/cli"], form("codeberg:owner/repo", "codeberg:acme/tools/foo")),
+		(["--git", "acme/tools/foo@main"], github("acme/tools/foo")),
+		(["--git", "codeberg:acme/tools/foo@dd03c09e"], form("codeberg:owner/repo", "codeberg:acme/tools/foo")),
+		(["--git", "gitlab:acme/tools/-/foo@dd03c09e"], form("gitlab:group/repo", "gitlab:acme/tools/-/foo")),
+		# Guards: a repository is a git source, a shown part with a version is a release.
+		(["acme/foo@dd03c09e"], "git github.com acme/foo dd03c09e"),
+		(["codeberg:acme/foo@dd03c09e"], "git codeberg.org acme/foo dd03c09e"),
+		(["acme/tools/foo@1.1.0"], "release acme/tools/foo"),
+		(["codeberg:acme/tools/foo"], "release codeberg:acme/tools/foo"),
+	]
+	bad = rows.map(|(words, want)| (words, want, read(words))).keep_if(|(_, want, got)| want != got)
 	dbg bad
 	bad == []
 }

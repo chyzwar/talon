@@ -1,0 +1,9 @@
+R-HO24 R-HO22 R-HO25 R-HO26 R-HO30 R-HO34 R-T10 R-T23 R-T24 R-T26 R-T7 R-SL10 R-SE12 (slice 353j2, Q767-7): tools of gitlab.com from source, with the program `git`. The projects are nested. There is a token in hosts.json and a registry: only the release list of run 1 gets the token, git gets no token, and the registry gets nothing.
+| Run | What | Requests |
+| --- | --- | --- |
+| 1 | A project with no release: the text names `tln tool install --git gitlab:acme/tools/gapp@<branch>` | 1: the release list, with the token |
+| 2 | That command, with a branch with a `/`. `TALON_TOKEN_GITLAB` is set, and hosts.json is not read | git: ls-remote, fetch |
+| 3 | The same again: the commit is installed | git: ls-remote |
+| 4 | A whole sha with no `--git`, in upper case, with `--path` and `--json` | git: fetch |
+| 5 | `tool update`: a tag with the name of the branch is there now, and the tag wins. `sub` has a commit: it stays | git: ls-remote, fetch |
+| 6 | `tool rebuild`: the same commit again | git: fetch |

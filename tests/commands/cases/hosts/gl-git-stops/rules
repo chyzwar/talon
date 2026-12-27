@@ -1,0 +1,12 @@
+R-HO14 R-HO24 R-HO25 R-HO26 R-HO28 R-HO30 R-DI12 (slice 353j2): the stops of a git source of gitlab.com. git and the API have one wait file, `talon/index/gitlab.com/.wait`.
+| Run | What | Result |
+| --- | --- | --- |
+| 1 | A name with a shown part (T8) | Exit 2, no process |
+| 2 | No ref | Exit 2, no process |
+| 3 | A private or missing project: git asks for a user name | Exit 2, one text for both |
+| 4 | No program `git` | Exit 18 |
+| 5 | `--offline` | Exit 15, no process |
+| 6 | A release list with 429 and `Retry-After: 1800` | Exit 15, the wait file |
+| 7 | `--git` after it | Exit 15, no process until 12:30 |
+| 8 | home2: 429 for the fetch of git. The first line of git is `warning: redirecting to ...` | Exit 15, a wait of 60 s |
+| 9 | home2: `tool install` with a release list after it | Exit 15, no request |

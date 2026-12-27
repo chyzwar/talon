@@ -1,0 +1,4 @@
+# One row for each process of run 4, in order: the check of the old compiler, the check of the new one, the build.
+0	../fixtures/check/out/build-pass.stdout	-
+0	../fixtures/check/out/build-pass.stdout	-
+0	../fixtures/check/out/build-pass.stdout	-

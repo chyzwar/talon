@@ -35,7 +35,7 @@ expect {
 		("owner/repo", "Karakatiza666/roc-reify-nightlies", Ok("Karakatiza666/roc-reify-nightlies")),
 		("the case and the dots stay", "https://github.com/Acme/Roc.Fork_2", Ok("Acme/Roc.Fork_2")),
 		("http", "http://github.com/a/b", Err(BadUrl)),
-		("another host", "https://gitlab.com/a/b", Err(BadUrl)),
+		("another host", "https://git.example.org/a/b", Err(BadUrl)),
 		("a subdomain", "https://www.github.com/a/b", Err(BadUrl)),
 		("no scheme, with the host", "github.com/a/b", Err(BadUrl)),
 		("one part", "https://github.com/a", Err(BadUrl)),
@@ -54,9 +54,9 @@ expect {
 
 # R-CH12: the failure for a URL that is not a form. Exit 2 is the work of the command. The hint is the text of the design.
 expect {
-	got = Channel.url_text("https://gitlab.com/o/r")
+	got = Channel.url_text("https://git.example.org/o/r")
 	dbg got
-	got == { message: "https://gitlab.com/o/r is not a channel source", hint: "known channel sources: github:<owner>/<repo>, codeberg:<owner>/<repo>, pubsolar:<owner>/<repo>, codefloe:<owner>/<repo>" }
+	got == { message: "https://git.example.org/o/r is not a channel source", hint: "known channel sources: github:<owner>/<repo>, codeberg:<owner>/<repo>, pubsolar:<owner>/<repo>, codefloe:<owner>/<repo>, gitlab:<group>/<repo>" }
 }
 
 # R-CH12: the tag-prefix from the tags of page 1. A tag that ends with `<date>-<sha>` (4 digits, 2, 2, and 7 or more hex digits; the ISO date only, Q614 item 7) gives the text before the date.

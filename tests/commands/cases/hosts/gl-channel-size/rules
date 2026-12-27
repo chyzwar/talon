@@ -1,0 +1,7 @@
+R-HO35 R-NI5 R-NI6 R-DL1 R-DL4 R-NR2 R-EC13 R-U2 R-U3 (slice 353j2, T6): a download of a compiler whose size the host does not give. Each text says `size not known`, never `0 B`. The app has a pin of a channel of codeberg.org whose list has no `size`. The other channel is of gitlab.com.
+| Run | What | Exit |
+| --- | --- | --- |
+| 1 | `roc use` with no person: the new compiler (gitlab.com) and the old one (codeberg.org) are missing | 13, no download |
+| 2 | `roc use` of an installed compiler: only the old one is missing | 13, no download |
+| 3 | `roc install` of the build of codeberg.org: no question (R-NI6), the line `downloading <id> (size not known)` | 0 |
+| 4 | Run 1 again: the command names the one download, the same line | 0 |

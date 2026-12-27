@@ -1,0 +1,18 @@
+== tool install gitlab:acme/tools/gapp
+exit 2
+== tool install --git gitlab:acme/tools/gapp@feat/ui env:TALON_TOKEN_GITLAB=abc
+installed gapp git feat/ui@3b9f7c1d (gitlab:acme/tools/gapp)
+exit 0
+== tool install --git gitlab:acme/tools/gapp@feat/ui
+gapp git feat/ui@3b9f7c1d is installed
+exit 0
+== tool install gitlab:acme/tools/sub@C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B --path apps/cli --json
+{"schema":1,"command":"tool install","ok":true,"data":{"tool":"sub","name":"gitlab:acme/tools/sub","source":"git","commit":"c0ffee125e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b","ref":"C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B","path":"apps/cli","how":"installed","previous":null,"bin":"$HOME/.local/bin/sub","nightly":"nightly-2026-10-14-38a3029","target":"x64musl","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","entry":"hard_link"},"error":null}
+exit 0
+== tool update
+updated gapp git feat/ui@3b9f7c1d to git feat/ui@dd03c09e (gitlab:acme/tools/gapp)
+sub: pinned to commit c0ffee12
+exit 0
+== tool rebuild sub
+rebuilt sub git C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B@c0ffee12 (gitlab:acme/tools/sub) with nightly-2026-10-14-38a3029
+exit 0

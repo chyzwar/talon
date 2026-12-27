@@ -52,7 +52,7 @@ ToolGit :: [].{
 	## | 9 | `--path` that is empty, starts with `/`, or has a `..` part (R-SE12: the path is a directory of the source archive) | `--path '<dir>' must be a directory inside the repository: a relative path with no '..'` |
 	## | 10 | A plan | `Ok(Ok(plan))`. A `--path` ends with no `/` in the plan (`apps/cli/` is `apps/cli`). |
 	##
-	## No `--git`: one operand with a form `owner/repo` and the selector `GitSha` (`Ref.parse(operand, Scope.Tool, false)`, R-SL10) is a git source, the typed ref is the sha. Every other line, also one that does not parse, is `Ok(Err(NotGit))`: `ToolInstall.read` reads it.
+	## No `--git`: one operand with a form `owner/repo` and the selector `GitSha` (`Ref.parse(operand, Scope.Tool, false)`, R-SL10) is a git source, the typed ref is the sha. A sha with a name that is no repository (`owner/repo/<shown>`, a short name) has the failure of row 5 (slice 353j2, Q767-19). Every other line, also one that does not parse, is `Ok(Err(NotGit))`: `ToolInstall.read` reads it.
 	read : Args -> Try(Try(Plan, [NotGit]), Fail)
 	read = |args| {
 		if has_flag(args, "--git") {
@@ -197,13 +197,15 @@ git_source = |operand, parsed| {
 	GitRef.checked({ host: at.host, owner: at.owner, repo: at.repo, ref })
 }
 
-# R-SL10: no `--git`, one `owner/repo@<sha>` operand is a git source. A `--path` with any other line has no git source (row 8).
+# R-SL10: no `--git`, one `owner/repo@<sha>` operand is a git source. Another name with a sha is a failure (Q767-19). A `--path` with any other line has no git source (row 8).
 bare_sha : Args -> Try(Try(Plan, [NotGit]), Fail)
 bare_sha = |args| {
 	found = match args.operands {
 		[one] => match Ref.parse(one, Scope.Tool, Bool.False) {
 			Ok(parsed) => match (parsed.selector, GitRef.repo_of(parsed)) {
 				(Ok(GitSha(ref)), Ok(at)) => Ok((parsed, { host: at.host, owner: at.owner, repo: at.repo, ref }))
+				# Slice 353j2 (Q767-19): a sha of a name that is no repository (a shown part, a short name): the text of `--git`.
+				(Ok(GitSha(_)), Err(fail)) => return Err(fail)
 				_ => Err(NotGit)
 			}
 			Err(_) => Err(NotGit)

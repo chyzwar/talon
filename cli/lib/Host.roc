@@ -13,7 +13,7 @@
 ##
 ## Kind `Git` (slice 353h, R-HO24): Talon uses the program `git` for a source of the host. It reads no release list and sends no token there. A host that is not in the table has this kind too, for a git source only (`source_of`).
 ##
-## Kind `Gitlab` (slice 353j, docs/slices/353j-gitlab.md, R-HO30 to R-HO34): the path of a project can have more than 2 parts. Talon reads its releases from its own API, as those of a Forgejo host. Where a doc of `cli/lib` says "a Forgejo host" for the reading of releases, for a download or for a token, gitlab.com is meant too (`api_host_of_url`).
+## Kind `Gitlab` (slice 353j, docs/slices/353j-gitlab.md, R-HO30 to R-HO35): the path of a project can have more than 2 parts. Talon reads its releases from its own API, as those of a Forgejo host. Where a doc of `cli/lib` says "a Forgejo host" for the reading of releases, for a download, for a token or for a compiler channel, gitlab.com is meant too (`api_host_of_url`).
 ##
 ## A host name is compared as a whole, with no letter case. A prefix is lower case only. The words `roc`, `talon`, `http`, `https`, `file` and the channel words of R-CH3 are never a prefix.
 Host := {

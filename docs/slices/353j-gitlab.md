@@ -1,6 +1,6 @@
 # 353j GitLab (gitlab.com)
 
-Phase: P1. Status: contract accepted, 2026-12-27, with all 15 recommendations of Q767. The live reads L1 to L5 are done (section 13). The red tests of 353j1 are written (section 14, "Red run") and accepted. The code of 353j1 is written (section 17). Q767-16 came later and is decided too (A). Decision row: Q767 (section 12). New rules: R-HO30 to R-HO35. Base: d1016eafa (353a to 353i are in it; `cli/` is the same as at c3b96b845, so the line numbers hold).
+Phase: P1. Status: contract accepted, 2026-12-27, with all 15 recommendations of Q767. The live reads L1 to L5 are done (section 13). The red tests of 353j1 are written (section 14, "Red run") and accepted. The code of 353j1 is written (section 17). Q767-16 came later and is decided too (A). The red tests of 353j2 are written (section 14, "Red run of 353j2") and accepted. Q767-17 to Q767-20: A for each. The code of 353j2 is written (section 18). Decision row: Q767 (section 12). New rules: R-HO30 to R-HO35. Base: d1016eafa (353a to 353i are in it; `cli/` is the same as at c3b96b845, so the line numbers hold).
 
 Source: `docs/slices/353-more-hosts.md` (row 353j), 353b (request rules), 353c and 353d (release lists), 353e (tools), 353f (tokens), 353h (program `git`), 353i (channels). The facts come from `docs.gitlab.com` and from the live reads of the lead (section 13).
 
@@ -229,7 +229,9 @@ Recommendation: **do it**. After `GitlabPage` the page has the form that 353i re
 | URL forms of `channel add` | `https://gitlab.com/<path>`, with `/`, `/-/releases` or `/-/releases/<tag>` at its end |
 | Asset | A link that passes 3.3. The name is the file segment: `<tag-prefix><os>-...tar.gz` |
 | Hash | The link `<asset>.sha256` of the same release, also with a permanent link. None: exit 16, no install |
-| Size | Not known: T6 in place of `0 B` in the question. The size of the hash file is checked after its download (code: `RocInstall.roc:1018`) |
+| Size | Not known: T6 in place of `0 B`. The size of the hash file is checked after its download (code: `RocInstall.roc:1018`) |
+| A web page with status 200 | R-HO33 applies to the archive and to the hash file: T10, exit 15, no wait file, no compiler dir. The next command asks gitlab.com again |
+| 429 for a download | As for each host: the wait file, exit 15 |
 | Requests | 1 for the list, 1 for the hash file, 1 for the archive |
 | `release_tag_of` | Must read `/-/releases/<tag>/downloads/<asset>` too, else no tag is found in a stored URL |
 
@@ -240,7 +242,7 @@ Recommendation: **do it**. After `GitlabPage` the page has the form that 353i re
 | Requests | `ls-remote` + `fetch` | 1 commit + 1 archive |
 | Cost in the API limit | **0** (doc) | 2 (the archive: also 5 for a minute) |
 | Integrity | git checks each object against the commit | None: the archive has no hash |
-| Token | None, none needed | Needed for much use |
+| Token | None, none needed. Never sent, also when `TALON_TOKEN_GITLAB` or `hosts.json` has one, and `hosts.json` is not read | Needed for much use |
 | LFS files | Pointers only | In the archive by default |
 | Nested groups | Work: `Host.path_of` (code) | Work, encoded |
 | New code | About 15 lines | About 60 lines, one more archive layout |
@@ -248,6 +250,16 @@ Recommendation: **do it**. After `GitlabPage` the page has the form that 353i re
 | A sha that is no head | Works, also with `fsckObjects` (live 3) | Works |
 
 Recommendation: **A** (Q767-7). The id of a compiler is `git-gitlab-<sha8>` (R-HO22). A private or missing project gives `no repository <name> (or it is private)`. Both cases are `could not read Username`, and 353h has that row. A URL with no `.git` works; git then writes `warning: redirecting to https://gitlab.com/<path>.git/` on stderr (live 3).
+
+The rules of 353h stay for gitlab.com:
+
+| Item | Rule |
+| --- | --- |
+| Wait file (R-HO14) | git and the API have one file, `talon/index/gitlab.com/.wait`. A 429 of the API stops `--git`, and a 429 of git stops the API (60 s) |
+| `<name>@<sha>` with no `--git` | A git source, for `roc install` and `tool install`, as for each other host. The usage failure of 353j1 goes away |
+| A short sha | git cannot find it: `no branch or tag <sha> in <name>. For a commit of gitlab.com, write the whole sha (40 digits).` |
+| A project with no release | `Run: tln tool install --git gitlab:<path>@<branch>`: this command works now |
+| A shown part (T8) | `tool install --git`: T8. `roc install --git`: `'<name>' is not a package name: ...`, as for a third part of `codeberg:` today |
 
 `Host.source_of` must give `owner` = all groups. Today it splits at the first `/`: the joined path is right, but `repo` is wrong.
 
@@ -354,11 +366,24 @@ The compiler finds each `match` with no wildcard when the tag `Gitlab` is there.
 | T3 | 404 of a path with 3 parts or more and no shown part | 2 | `no repository gitlab:group/x/engine (or it is private). For the package engine of gitlab:group/x, write gitlab:group/x/-/engine` |
 | T4 | 301 to the list | 15 | `gitlab.com says that the repository <name> has moved. Use its new name` |
 | T5 | 403 in JSON to a request with a token | 15 | `gitlab.com refused the token from <source>: it does not have the scope read_api. <next>`. `<next>` for the token of `hosts.json`: `Run: tln login gitlab`. For a variable: `Set another token, or unset <NAME>`. At the login: `gitlab.com refused the token: it does not have the scope read_api. No token was stored` |
-| T6 (353j2, for each host) | Question for a compiler with no known size | - | `Download 1 compiler (size not known): <id>?` |
+| T6 (353j2, for each host) | A compiler with no known size | - | Question: `Download 1 compiler (size not known): <id>?`. The other texts have `size not known` in the place of the size: table below |
 | T7 | `login` | - | `Make a token at <page>` and `It needs the scope read_api only.` |
 | T8 | `--git` with a shown part | 2 | `--git takes a repository as gitlab:group/repo, not '<name>'` |
 | T9 | Lists of hosts | - | `gitlab:` is added to: unknown prefix, `The hosts are ...`, help of `<host>`, known channel sources (`gitlab:<group>/<repo>`), README |
 | T10 | A web page with a good status in place of a download from a GitLab host | 15 | `download of <what> failed: <host> gave a web page in place of the file. The file is probably on another host, or the project is private (<url>)` |
+
+T6 in each text. With a known size, no text changes.
+
+| Text | With no known size |
+| --- | --- |
+| Answer line (`roc install`, `roc use`, ...) | `downloading <id> (size not known)`. More than one: `downloading 2 compilers (size not known)` |
+| Stop with no person (exit 13) | `1 compiler download (size not known) needs consent. Pass ...` |
+| `command_download`, `proxy_download` | `... is not installed. Download 1 compiler (size not known)?` |
+| `use_download` | `Download 2 compilers (size not known): <id>, <id>?` |
+| Choice of `tool install` | `1) Download <id> (size not known)` |
+| Skipped optional downloads | `skipped 1 compiler download (size not known), pass --probe-downloads` |
+
+`roc install`, `roc use` and `roc default` have no question (R-NI6, Q694), and the tool commands do not offer a build of a channel. So today a user sees the answer line and the stop. The questions have L0 tests only.
 
 `<source>` in T5 follows `Login.refused`: a variable, or `hosts.json`.
 
@@ -374,6 +399,8 @@ The compiler finds each `match` with no wildcard when the tag `Gitlab` is there.
 | R-HO35 (new) | A channel with a source on gitlab.com has the shape `gitlab-release`. R-CH18 to R-CH20 apply |
 | R-HO1, R-HO3, R-HO4, R-HO7, R-HO12 to R-HO16 | "A Forgejo host" becomes "a Forgejo host or gitlab.com". R-HO16 has 1 exception: a download from a GitLab host (R-HO33) |
 | R-HO6 | It moves from 353 to CLI 7.3: the later of `created_at` and `released_at` |
+| R-HO9 (353j2) | A next page of a list with a part `.` or `..` in its path (also `%2e`, both letter cases) is not on the API of the host: exit 15, no request. For each host with an API |
+| R-DL1, R-NR2 (353j2) | A size that the host does not give is `size not known` (T6) |
 | R-HO22, R-HO24 to R-HO28 | `gitlab.com` is a source for the program `git`. It is no longer refused. It has a release list, so it is not a "Git host" |
 | R-ID2, R-ID3 | The path of a project of gitlab.com is all its parts. Letter case does not count in the path |
 | R-C12 | A pattern of gitlab.com is `gitlab:<path>` or `gitlab:<group path>/*` (Q767-4) |
@@ -402,6 +429,15 @@ Q767-1 to Q767-16 are decided (2026-12-27): the recommendation of each.
 | Q767-14 | A 403 for a token with too few rights | A: stop, T5. B: ask again with no token | A: R-HO11 has no second try |
 | Q767-15 | The slice | A: 2 parts, below. B: 3 parts (packages and tools; `--git` and login; channels). C: one | A |
 | Q767-16 | A download from gitlab.com gives a web page with status 200 (the target of the link is on another host now, or the project is private). `HostApi.download_stop` (R-HO16) then writes a wait of 600 s for **all** of gitlab.com, because of one bad URL in a header | A: for gitlab.com a web page with a good status is a failure of that download only, with no wait file. B: keep R-HO16 as it is | A. A bot check comes with 403 or 503, and `curl --fail` stops on it, so A loses no protection. |
+
+Decided (353j2): A for each. Accepted by TalonRegistry under the standing approval of the user for issue 2, 2026-12-27. Q767-17 and Q767-19 are in 353j2, with their own tests.
+
+| # | Question | Options | Recommendation |
+| --- | --- | --- | --- |
+| Q767-17 | One text has the sum of 2 compilers, and only one has a known size | A: `size not known`. B: the sum of the known sizes: too small. C: `at least <size>` | A: true and short. Not tested: the present code gives B (the sum adds 0) |
+| Q767-18 | `channel add https://gitlab.com/a/b/releases` (an old form, no `/-/`) | A: it is the project `a/b/releases`, and the list gives 404. B: refuse, or read it as `a/b` | A: a project can have the name `releases` |
+| Q767-19 | `tool install codeberg:a/b/c@<sha>` (a shown part, no `--git`), also `gitlab:a/b/-/c@<sha>`, says `a git ref needs --git (not built yet)`. `--git` is built | A: T8 for each host. B: leave it | A, in the code step or later. Not tested |
+| Q767-20 | `%2F..%2F` in one part of a next page: one part with an encoded `/` | A: no refusal: a server does not make a path of it, and the request stays on the host. B: refuse each encoded `/` with dots | A. The path of a GitLab project has a `%2F` always |
 
 ### The split (Q767-15)
 
@@ -443,8 +479,11 @@ Not documented, and seen only if it happens: the form of a Cloudflare page.
 | `GitlabstopTest` (new, driver `l0-62`) | After the code step. A next page on gitlab.com that is not below `/api/v4` is foreign (10 URLs), and its text. `no_repo` with and without a shown part in `typed`. A sha with no `--git` is a usage failure of `roc install` and `tool install` |
 | `HostapiTest` | URLs with an encoded path. Cache files. 429 with `Retry-After: 1800` |
 | `LoginTest` (or its present place) | Variables: `GITLAB_TOKEN` and `CI_JOB_TOKEN` alone give no token. 403 in JSON is refused for GitLab and good for Forgejo |
-| `HostchannelsTest` (353j2) | Sources, URL forms, shape, `release_tag_of` |
-| `GitprogramTest` (353j2) | `gitlab:g/s/x@main`: URL, id, refs |
+| `GitlabchannelTest` (353j2, new, driver `l0-63`) | Table and shapes of `config.toml`, URL forms of `channel add`, T9, the asset and the hash file from a GitLab page, `release_tag_of` in old dirs, T6 in each prompt |
+| `GitlabgitTest` (353j2, new, driver `l0-63`) | `--git` of a nested project: URL, name, id `git-gitlab-<sha8>`, refs. T8, no ref, a bad ref. The failures of git with a `warning: redirecting` line before them. The command in the text "no release" |
+| `GithubTest` (353j2) | `on_base` with `.`, `..` and `%2e` parts, for 4 hosts |
+| `TotalsizeTest` (353j2, new, driver `l0-64`) | Q767-17. `Consent.total_size : List(U64) -> U64`: the sum, or 0 when one size is 0. The plan and the line of the optional downloads: only the ids of `fetch` count |
+| `ToolTest`, `XCmdTest` (353j2) | Q767-19. A sha with a shown part and no `--git`, for each host of the table |
 
 ### L2 (`tests/commands/cases/hosts/`)
 
@@ -458,14 +497,20 @@ Not documented, and seen only if it happens: the form of a Cloudflare page.
 | `gl-stops` | 404 with T3, 301, 403 with a token, 429 with the wait file, a web page, a `next` on another host |
 | `gl-next-outside` | After the code step. With a token: a `next` of `https://gitlab.com/x`, `/api/v4evil/...` and `/api/v41/...`: exit 15, no request to it, nothing in the cache. `add` and `tool install` |
 | `gl-no-hint` | After the code step. A 404 for `gitlab:acme/tools/text/-/engine` has no form with `/-/`: `add`, `outdated`, `update`, `init --platform`, `tool install`, `x`, `add --tool`. With no shown part, `init` and `tool install` have it |
-| `gl-sha-no-git` | After the code step, until 353j2. `roc install` and `tool install` of `gitlab:<path>@<sha>` with no `--git`: exit 2, no request, also none to the registry |
+| `gl-sha-no-git` | Changed in 353j2: `roc install` and `tool install` of `gitlab:<path>@<sha>` with no `--git` are git sources. The server has no such commit, and a short sha cannot be found: exit 2. No request to the API |
 | `gl-token` | The token goes to the API only, never to a permanent link or the registry. `CI_JOB_TOKEN` and `GITLAB_TOKEN` are set and appear in no request |
-| `gl-tool` | `tool install`, `update`, `x --offline`, `[tools]` of a nested project |
+| `gl-tool` | `tool install`, `update`, `x --offline`, `[tools]` of a nested project. Run 10 (353j2): `--git` takes the place of the release |
 | `gl-init` | `init --platform gitlab:g/s/pf` |
 | `gl-login`, `gl-login-prompt` | Good, 401, 403, a web page, the list, logout. The page and the scope before the prompt |
 | `gl-audit` | No request to gitlab.com. A URL of the package registry stays an anchor |
-| `gl-git` (353j2) | Install, update, rebuild of a tool; a compiler |
-| `gl-channel` (353j2) | Add by URL and by name, install, no hash file (exit 16), a hash file that is too large, T6 |
+| `gl-git` (353j2) | A tool: "no release" and its command, a branch with `/`, a whole sha with `--path`, `update`, `rebuild`. The token goes to the release list only |
+| `gl-git-roc` (353j2) | A compiler: `git-gitlab-<sha8>` next to `git-<sha8>`, install, the sha form, `roc list`, `roc default` of the project and of another project |
+| `gl-git-stops` (353j2) | T8, no ref, private, no program git, `--offline`, the wait file in both directions |
+| `gl-channel` (353j2) | Add by URL and by name, list, install, an older build, remove. An `upcoming_release` is no build |
+| `gl-channel-refusals` (353j2) | No hash file, a hash link to another host, no permanent link, 65537 bytes, a web page for the hash file and for the archive, 429 |
+| `gl-channel-size` (353j2) | T6 for gitlab.com and codeberg.org: the stop for 1 and for 2 compilers, the answer line |
+| `gl-channel-sum` (353j2) | Q767-17. `roc use` with 2 downloads: both sizes known, only the pin known, only the new one known |
+| `t23-sha-shown` (353j2) | Q767-19. `tool install` and `x` of a shown part and a sha: exit 2, no request |
 
 Fixtures: the URL has `%2F`, and the file name rule (TESTING 3.1) writes `%` as `%25`: `projects/acme%252Ftools%252Fjson/releases%3Fper_page=100`. No case may write two letter cases of one cache dir (macOS).
 
@@ -499,6 +544,33 @@ Mutants of the code of 353j1 (2026-12-27), each in a copy. All 9 die. They close
 | `GitRef` does not refuse a sha of gitlab.com | `GitlabstopTest`, `gl-sha-no-git` |
 | `ToolInstall.read` does not refuse a sha | `GitlabstopTest`, `gl-sha-no-git` |
 
+Mutants of 353j2 (2026-12-27), each in the throwaway copy. 9 of 10 die.
+
+| Mutant | Dies in |
+| --- | --- |
+| `on_base` does not read `%2e` | `GithubTest` |
+| `channel add` takes the URL of an asset | `GitlabchannelTest` |
+| `release_tag_of` does not read a permanent link | `GitlabchannelTest` |
+| The shape of gitlab.com is `forgejo-release` | `GitlabchannelTest`, 3 L2 cases |
+| A size of 0 is `0 B` | `GitlabchannelTest`, 3 L2 cases |
+| A web page of a download stops gitlab.com | `gl-channel-refusals`, `gl-download-page` |
+| git does not read the wait file for gitlab.com | `gl-git-stops`, 4 more |
+| No check of the size of the hash file after its download | `gl-channel-refusals` |
+| T8 says `owner/repo` | `GitlabgitTest`, `gl-git-stops` |
+| A source of one part passes `host_source_check` | Lives: the same result. The reader of the name refuses one part before it (`GitlabchannelTest` has the row) |
+
+Mutants for Q767-17 and Q767-19 (2026-12-27), each in the throwaway copy. All 7 die.
+
+| Mutant | Dies in |
+| --- | --- |
+| The sum adds 0 | `ConsentTest`, `TotalsizeTest`, `gl-channel-sum` |
+| Only the first size is looked at | `TotalsizeTest`, `gl-channel-sum` |
+| The sum of all sizes of the list, not of `fetch` | `ConsentTest`, `TotalsizeTest` |
+| `DownloadAsk.totals` adds the sizes itself | `gl-channel-sum` only |
+| `--git` takes a shown part of github.com | `ToolTest`, `t23-sha-shown` |
+| `ToolGit.read` gives `NotGit` for a shown part and a sha | `ToolTest`, `t23-sha-shown` |
+| The command of `tln x` keeps the shown part | `XCmdTest`, `t23-sha-shown` |
+
 ### Old tests that change
 
 | Test | Why |
@@ -506,7 +578,13 @@ Mutants of the code of 353j1 (2026-12-27), each in a copy. All 9 die. They close
 | `HostTest` (68, 176, 417, 431 and each list of prefixes), `LoginTest`, `login/lg1-login`, `lg2-refused-input`, `lg4-sources` | The prefix is known. The list of the hosts has one more row |
 | `RunscriptTest:619` | `gitlab.com/...` as a host that is not in the table. Now `git.example.org` |
 | `GitprogramTest:76` | `gitlab.com/...` gets the text of R-HO1 |
-| `ChanneladdTest:38`, `:57`, `channels/ch12-add-errors`, `ch12-add-order` (353j2) | gitlab.com is a source. Use a host that is not in the table |
+| `ChanneladdTest:38`, `:57`, `channels/ch12-add-errors`, `ch12-add-order` (353j2, done) | gitlab.com is a source. Use a host that is not in the table (`git.example.org`). The hint has `gitlab:<group>/<repo>` |
+| `GitlabstopTest` (last expect), `gl-sha-no-git` (353j2, done) | A sha with no `--git` is a git source |
+| `gl-tool`, run 10 (353j2, done) | `--git` works |
+| `ConsentTest`, `optional_round`, row "an id with no size" (353j2, Q767-17, done) | The size of the round is 0 (not known), not 100 |
+| `ToolTest`, 3 rows (353j2, Q767-19, done) | `--git`, `--path` and a sha "not built yet" are removed. The new expect reads the line as the command does (`ToolGit.read`, then `ToolInstall.read`) |
+| `XCmdTest`, the row of `acme/foo@dd03c09e` (353j2, Q767-19, done) | The new text. 8 more rows |
+| `tests/scenarios` (L3), `GitprogramTest`, `HostchannelsTest`, `CacheviewTest` | Searched for 353j2: no change |
 | `hosts/i2-key-other-host` | `gitlab.com/acme/x` gets the text of R-HO1. Keep today's text with another host |
 | `registry/hn-other-host-stops` (p7) | `gitlab:acme/*` is a good pattern. Use `rad:acme/*` |
 | `PickTest:199`, `HeaderspellingTest`, `PrivacyTest`, `ToolbincheckTest`, `MovecheckTest:63`, `move/mv4-usage-stops`, `registry/hs5-refuses-other-groups` | gitlab.com as "another host", with URLs in the form of GitHub. No change: green with the throwaway code too |
@@ -531,6 +609,39 @@ Green from the start (guards): 1 expect of `l0-60`, 1 of `l0-61`, and the limit 
 
 Mutants of the throwaway code: the 9 of the table above and "cache dir with no `/-`". Each died in L0. `/<shown>` with no `/-/` and "tag not compared" did not build for L2, so only L0 shows them. `released_at` only is not seen in L2.
 
+### Red run of 353j2 (2026-12-27)
+
+`cli/` has no change and needs no stub: `check` and `fmt` pass. With a throwaway implementation, all of L0 of the files of this part and all of L2 are green.
+
+| Test | Red | Reason |
+| --- | --- | --- |
+| `l0-63` (`GitlabgitTest`, `GitlabchannelTest`) | 8 of 14 | `--git` refuses gitlab.com, a channel does not take it, `0 B`. The 6 others are guards |
+| `l0-2` (`GithubTest`) | 1 | `on_base` takes `..` |
+| `l0-9` (`ChanneladdTest`) | 1 | The hint has no `gitlab:` |
+| `l0-62` (`GitlabstopTest`) | 1 | A sha is a usage failure |
+| L2, 6 new cases | 6 | The same reasons |
+| L2, 4 old cases | 4 | `ch12-add-errors`, `ch12-add-order`: the hint. `gl-sha-no-git`, `gl-tool`: the refusal of 353j1 |
+| All other tests | 0 | L2: 1415 passed |
+
+Second part, for Q767-17 and Q767-19 (against `cli/` of fe4aea4c1). `Consent.total_size` is not in the code, so `l0-64` does not compile. No stub: the code step adds it.
+
+| Test | Red | Reason |
+| --- | --- | --- |
+| `l0-64` (`TotalsizeTest`) | does not compile | `Consent.total_size` does not exist |
+| `l0-4` (`ConsentTest`) | 1 | The sum adds 0 |
+| `l0-1` (`ToolTest`) | 1 | `not built yet`; a shown part of github.com is taken as a repository |
+| `l0-7` (`XCmdTest`) | 1 | The old text |
+| `gl-channel-sum` | 1 | Runs 2 and 3: `73.4 MB` and `70.1 MB`. Run 1 is a guard |
+| `t23-sha-shown` | 1 | The old texts. Run 1 sends `GET https://api.github.com/repos/acme/tools/foo/commits/dd03c09e` |
+
+The texts (proposal, TW24):
+
+| Line | Text |
+| --- | --- |
+| `tool install <name>@<sha>`, github.com or a short name | `--git takes a GitHub repository as owner/repo, not '<name>'` |
+| `tool install <name>@<sha>`, another host | `--git takes a repository as <form>, not '<name>'`, with the form of the host (`codeberg:owner/repo`, `gitlab:group/repo`) |
+| `tln x <name>@<sha>` | `'<sha>' in '<name>@<sha>' is a git ref, and tln x does not build git refs. To build the app, run: tln tool install --git <repository>@<sha> (with --path <dir> for an app in a subdirectory)`. For a short name: `--git <owner/app@<sha>>` |
+
 ## 15. Found in the present code
 
 | Place | What | Proposal |
@@ -545,7 +656,9 @@ Mutants of the throwaway code: the 9 of the table above and "cache dir with no `
 ## 16. Not tested
 
 - The line counts of the split are estimates.
-- A web page in place of a compiler archive or its hash file (353j2: `HostApi.after_download!`).
+- 353j2: the real program git with gitlab.com and a real compiler archive. L2 has fake processes. L3 cannot take the place of `https://gitlab.com`.
+- 353j2: the questions of T6 in a command (section 10): no command shows them today for a build of a channel.
+- 353j2: Q767-18 and Q767-20 (17 and 19 have tests, section 18).
 - The real `403` of a token with too few rights (L6).
 - An object store after the redirect: it was not seen.
 - Section 9.3 was made by reading and by text search. A split in another form (a byte search for `/`) was not found, but no tool proves that there is none.
@@ -595,3 +708,51 @@ Final run on the final code: `check`, `fmt`, `l0`, `l2`, `selftest` and `w0` pas
 ### A test that is not up to date
 
 `tests/scenarios/login/lo1-hosts-json` (L3) has the list of `tln login` with no line for gitlab.com. The table "Old tests that change" does not name it. The code step does not edit tests. The correction is one line after `codefloe.com   stored` in `expect/stdout`: `gitlab.com     none`.
+
+## 18. Code step of 353j2 (2026-12-27)
+
+Final run on the final code: `check`, `fmt`, `l0`, `l2` (1427 passed), `l3` (161 passed, 29 skipped), `selftest` and `w0` pass. The code step did not change a test (sha256 list, 199 files).
+
+### Differences from the contract
+
+| Place | Difference |
+| --- | --- |
+| `Channel` | `source_check` keeps its form for 2 parts. A project of gitlab.com has its own check, `project_check`: 2 parts or more, each with the same rule |
+| `release_tag_of` | The form `/releases/download/` is read as before, with no check of the host. The permanent link is read with `Host.release_of`, so only on a host of the kind `Gitlab` |
+| T6 | 2 functions in `Consent` give the text: `size_known` (in brackets) and `size_after` (after the count in a question). The prompts of the tools and of `NoRankPure` use them too |
+| `on_base` | The query and the fragment are not in the path: `?after=..` is good. A URL that is refused has the present text of a foreign `next` (exit 15) |
+| Q767-17 | `Consent.total_size` is used by `DownloadAsk.totals` (`roc use`, the plan of a nightly, `tool update`) and by `optional_round`. An id with no row in the list of sizes has size 0, so the sum of its round is not known |
+| Q767-19 | `ToolInstall.read` no longer has a text for `--git`, `--path` and a sha: `ToolGit.read` reads them first. A sha that comes there is a failure of kind `Internal` (no command gives it) |
+| Rule texts | R-SL10, R-T23, R-CH11, R-CV3 and R-CV6 have gitlab.com or Q767-19 too. Section 11 does not name them |
+
+### Places that the tables of section 9 do not have
+
+| Place | Change |
+| --- | --- |
+| `Channel.shapes` | `gitlab-release`. Without it each table is `is not a channel shape`. The table of `config.toml` that `channel add` wrote was then a fault for each command |
+| `GitRef.repo_of` for github.com | `acme/tools/foo` was the owner `acme` and the repository `tools/foo`, also in 353h. Then `--git acme/tools/foo@main` sent a request. Now it is the usage failure (found by the test agent) |
+| `GitFetch`, `HostApi.after_download!`, `Nightlies.host_asset` | No change: 353j1 has the kind `Gitlab` there. The archive and the hash file of a compiler follow R-HO33 with no new code |
+
+### New mutants (not in section 14)
+
+Each in a copy, with L0 (8 drivers) and L2 (`hosts/`, `channels/`, `tool/t23-tool-git`). All 10 die.
+
+| Mutant | Dies in |
+| --- | --- |
+| `on_base` reads the query as a part of the path | L0 (`GithubTest`) |
+| `on_base` refuses only `..`, not `.` | L0 (`GithubTest`) |
+| A sha of a name with a shown part is not a failure of `ToolGit.read` | L0 (`ToolTest`), L2 (`t23-sha-shown`) |
+| The command in the text of `tln x` keeps the shown part | L0 (`XCmdTest`), L2 (`t23-sha-shown`) |
+| `release_tag_of` takes a permanent link with no file | L0 (`GitlabchannelTest`) |
+| `DownloadAsk.totals` adds the known sizes | L2 (`gl-channel-sum`) only |
+| A shown part of github.com is a part of the repository | L0 (`ToolTest`), L2 (`t23-sha-shown`) |
+| The ref of a git source of gitlab.com is not checked | L0 (`GitlabgitTest`) |
+| A web page in place of the archive has the text of the hash check | L2 (`gl-channel-refusals`) only |
+| A project with `.git` at its end is a channel source | L0 (`GitlabchannelTest`) |
+
+### Not tested
+
+- A real compiler archive of gitlab.com, and a full build of an app from it.
+- Seen live by the lead, 2026-12-27, with the real program and no token: `tool install --git` of `gitlab:gitlab-org/api/client-go@main` (the source came; no `main.roc`: exit 2), of a branch that is not there, and of a project that is not there (exit 2 for each).
+- The failure of kind `Internal` in `ToolInstall.read`: no command gives it.
+- A `next` page with a part `..` in a command: only L0 (`GithubTest`) has it.

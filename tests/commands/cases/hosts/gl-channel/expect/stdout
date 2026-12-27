@@ -1,0 +1,44 @@
+== roc channel add solar https://gitlab.com/acme/forks/roc/-/releases
+read 5 releases of gitlab:acme/forks/roc
+added channel solar to $HOME/.config/talon/config.toml:
+  [channels.solar]
+  shape = "gitlab-release"
+  source = "gitlab:acme/forks/roc"
+  tag-prefix = "acme-"
+newest: acme-2026-11-09-9999999 (has linux_x86_64). Install: tln roc install solar
+exit 0
+== roc channel list
+NAME     SHAPE           SOURCE                 FROM
+nightly  github-release  roc-lang/nightlies     built-in
+solar    gitlab-release  gitlab:acme/forks/roc  config.toml
+exit 0
+== roc channel list --json
+{"schema":1,"command":"roc channel list","ok":true,"data":{"channels":[{"name":"nightly","shape":"github-release","source":"github:roc-lang/nightlies","tag_prefix":"nightly-","origin":"built-in","added":true},{"name":"solar","shape":"gitlab-release","source":"gitlab:acme/forks/roc","tag_prefix":"acme-","origin":"config","added":true}]},"error":null}
+exit 0
+== roc install solar --yes
+installed acme-2026-11-03-1708298
+exit 0
+== roc install solar --yes
+acme-2026-11-03-1708298 is already installed
+exit 0
+== roc install acme-2026-10-30-abc1234 --yes
+installed acme-2026-10-30-abc1234
+exit 0
+== roc list
+  ID                          KIND     INSTALLED   LAST USE  SOURCE
+  acme-2026-10-30-abc1234     solar    2026-11-10  -         gitlab:acme/forks/roc
+  acme-2026-11-03-1708298     solar    2026-11-10  -         gitlab:acme/forks/roc
+* nightly-2026-10-14-38a3029  nightly  2026-10-20  -         -
+exit 0
+== roc channel remove solar
+removed channel solar from $HOME/.config/talon/config.toml
+exit 0
+== roc channel add two gitlab:acme/forks/roc
+read 5 releases of gitlab:acme/forks/roc
+added channel two to $HOME/.config/talon/config.toml:
+  [channels.two]
+  shape = "gitlab-release"
+  source = "gitlab:acme/forks/roc"
+  tag-prefix = "acme-"
+newest: acme-2026-11-09-9999999 (has linux_x86_64). Install: tln roc install two
+exit 0

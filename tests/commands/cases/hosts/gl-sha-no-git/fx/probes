@@ -1,0 +1,7 @@
+# The processes of git, in order. Runs 1 and 3: init, fetch. Runs 2 and 4: ls-remote.
+0	-	-
+128	-	enot
+0	-	-
+0	-	-
+128	-	enot
+0	-	-

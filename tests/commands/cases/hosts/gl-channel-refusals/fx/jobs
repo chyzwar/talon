@@ -1,0 +1,10 @@
+roc_acme-linux_x86_64-2026-10-04-0000004.tar.gz.sha256	0	-	-	copy:{out}={w}/fx/src/large.txt
+roc_acme-linux_x86_64-2026-10-05-0000005.tar.gz.sha256	0	-	-	copy:{out}={w}/fx/src/bot.html
+roc_acme-linux_x86_64-2026-10-06-0000006.tar.gz.sha256	0	-	-	copy:{out}={w}/fx/src/good.txt
+roc_acme-linux_x86_64-2026-10-06-0000006.tar.gz	0	-	-	copy:{out}={w}/fx/src/bot.html
+roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz.sha256	0	-	-	copy:{out}={w}/fx/src/good.txt
+roc_acme-linux_x86_64-2026-10-08-0000008.tar.gz.sha256	22	-	curl: (22) The requested URL returned error: 429	-
+curl --fail	0	-	-	file:{out}
+tar -xf	0	-	-	file:{dir}/roc
+chmod 0755	0	-	-	-
+/roc check	1	-	1 error and 0 warnings	dir:{w}/home/.cache/roc/compat-1708298

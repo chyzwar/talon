@@ -1,4 +1,4 @@
 R-HO30 R-HO31 R-HO3 R-HO4 R-RG4 R-T1 R-T10 R-T13 R-B3 R-X2 R-PT1 R-PT2 R-TF2 (slice 353j1): tools of gitlab.com with a registry. The app `foo` is the project `acme/tools/foo`. The project `acme/tools` has an app too. No request of the case goes to the registry.
 Run 1: `tool install ...@1.0.0`: the note of a new host, built from the bundle, the name is `gitlab:acme/tools/foo`. Run 2: the list. Run 3: `x --offline` runs the installed tool. Run 4: `x gitlab:acme/tools --offline`: the installed `foo` is of another project: exit 15 (row 14 of 9.3: a compare with the start of the name runs `foo`).
 Run 5: `tool update` goes to 1.1.0. Run 6: the full name of the same app: it is there. Run 7: the project `acme/tools`, whose bundle has no prefix: the key is `tools`. Run 8: the names in `--json`. Run 9: `[tools]` gets the name, the range and the permanent link.
-Run 10: `--git` comes with 353j2: exit 2.
+Run 10 (slice 353j2, R-T23, R-HO24): `--git` for the same project: the build from source takes the place of the release.

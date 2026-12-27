@@ -1,0 +1,7 @@
+tln: error[usage]: --git takes a GitHub repository as owner/repo, not 'acme/tools/foo'
+tln: error[usage]: --git takes a repository as codeberg:owner/repo, not 'codeberg:acme/tools/foo'
+tln: error[usage]: --git takes a repository as gitlab:group/repo, not 'gitlab:acme/sub/tools/-/foo'
+tln: error[usage]: 'dd03c09e' in 'acme/foo@dd03c09e' is a git ref, and tln x does not build git refs. To build the app, run: tln tool install --git acme/foo@dd03c09e (with --path <dir> for an app in a subdirectory)
+tln: error[usage]: 'dd03c09e' in 'acme/tools/foo@dd03c09e' is a git ref, and tln x does not build git refs. To build the app, run: tln tool install --git acme/tools@dd03c09e (with --path <dir> for an app in a subdirectory)
+tln: error[usage]: 'dd03c09e' in 'codeberg:acme/tools/foo@dd03c09e' is a git ref, and tln x does not build git refs. To build the app, run: tln tool install --git codeberg:acme/tools@dd03c09e (with --path <dir> for an app in a subdirectory)
+tln: error[usage]: 'dd03c09e' in 'gitlab:acme/sub/tools/-/foo@dd03c09e' is a git ref, and tln x does not build git refs. To build the app, run: tln tool install --git gitlab:acme/sub/tools@dd03c09e (with --path <dir> for an app in a subdirectory)

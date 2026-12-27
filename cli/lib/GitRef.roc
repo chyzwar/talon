@@ -73,19 +73,18 @@ GitRef :: [].{
 	##
 	## | Name | Failure |
 	## | --- | --- |
-	## | It is not `owner/repo` and no name of `Host.source_of` (a short name, a `host/path` with a port) | `--git takes a GitHub repository as owner/repo, not '<name>'` |
-	## | A name of another host with a third part (the name of an app of a release) | `--git takes a repository as <prefix>:owner/repo, not '<name>'` (`sourcehut:~user/repo`, `tangled:user.example/repo`) |
-	## | A `host/path` of chiselapp.com (`Host.Refused`, Q765-5), and until slice 353j2 each name of the kind `Gitlab` | `--git does not take a repository of <host>` |
+	## | It is not `owner/repo` and no name of `Host.source_of` (a short name, `owner/repo/<shown>`, a `host/path` with a port) | `--git takes a GitHub repository as owner/repo, not '<name>'` |
+	## | A name of another host with a third part (the name of an app of a release) | `--git takes a repository as <prefix>:owner/repo, not '<name>'` (`sourcehut:~user/repo`, `tangled:user.example/repo`, `gitlab:group/repo`) |
+	## | A `host/path` of chiselapp.com (`Host.Refused`, Q765-5) | `--git does not take a repository of <host>` |
 	repo_of : Ref -> Try({ host : Host, owner : Str, repo : Str }, Fail)
 	repo_of = |parsed| {
 		not_repo = Err(Fail.new(Usage, "--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
 		if (parsed.form == Bare) return not_repo
 		match Host.of_name(parsed.name) {
-			Ok({ host, .. }) if host.kind == Github => match parsed.name.split_first("/") {
-				Ok({ before, after }) => Ok({ host, owner: before, repo: after })
-				Err(_) => not_repo
+			Ok({ host, repo, shown }) if host.kind == Github => match (shown, Host.cut_path(repo)) {
+				(Err(None), Ok(cut)) => Ok({ host, owner: cut.owner, repo: cut.repo })
+				_ => not_repo
 			}
-			Ok({ host, .. }) if host.kind == Gitlab => Err(Fail.new(Usage, "--git does not take a repository of ${host.host}"))
 			Ok({ host, shown: Ok(_), .. }) => Err(Fail.new(Usage, "--git takes a repository as ${on_host(host, path_form(host))}, not '${parsed.name}'"))
 			_ => match Host.source_of(parsed.name) {
 				Ok(at) => Ok(at)
@@ -273,9 +272,10 @@ repo_name = |source| on_host(source.host, Host.path_of(source))
 
 # The form of the path of a repository on a host, for a text.
 path_form : Host -> Str
-path_form = |host| match host.prefix {
-	Ok("sourcehut") => "~user/repo"
-	Ok("tangled") => "user.example/repo"
+path_form = |host| match (host.kind, host.prefix) {
+	(Gitlab, _) => "group/repo"
+	(_, Ok("sourcehut")) => "~user/repo"
+	(_, Ok("tangled")) => "user.example/repo"
 	_ => "owner/repo"
 }
 
@@ -347,8 +347,6 @@ sha_source = |text| {
 	}
 	match (parsed.selector, GitRef.repo_of(parsed)) {
 		(Ok(GitSha(ref)), Ok(at)) => Ok(Ok({ host: at.host, owner: at.owner, repo: at.repo, ref }))
-		# `gitlab:acme/roc@dd03c09e` (slice 353j): the text of `--git`, before any request. The old command would read the compiler list of the registry.
-		(Ok(GitSha(_)), Err(fail)) if is_repo_or_short(text) => Err(fail)
 		_ => Ok(Err(NotGit))
 	}
 }

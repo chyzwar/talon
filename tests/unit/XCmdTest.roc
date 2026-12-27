@@ -33,6 +33,7 @@ expect {
 		Err(stop) => "parse: ${stop.fail.line()}"
 	}
 	line = |text| "tln: error[usage]: ${text}"
+	sha = |name, target| line("'dd03c09e' in '${name}@dd03c09e' is a git ref, and tln x does not build git refs. To build the app, run: tln tool install --git ${target} (with --path <dir> for an app in a subdirectory)")
 	rows = [
 		(cmd(["x", "acme/foo"]), "acme/foo - roc=auto unchecked=False args=[]"),
 		(cmd(["x", "acme/foo", "--", "a", "--json", "-i"]), "acme/foo - roc=auto unchecked=False args=[a --json -i]"),
@@ -50,7 +51,16 @@ expect {
 		(cmd(["x", "acme/foo@main", "--git"]), line("tln x --git is not built yet. To build an app from a git ref, run: tln tool install --git <owner/app@ref> (with --path <dir> for an app in a subdirectory)")),
 		(cmd(["x", "acme/foo", "--path", "apps/cli"]), line("tln x --path is not built yet. To build an app from a git ref, run: tln tool install --git <owner/app@ref> (with --path <dir> for an app in a subdirectory)")),
 		(cmd(["x", "acme/foo", "--resolve"]), line("tln x --resolve is not built yet. tln x builds the app with the packages that its header names.")),
-		(cmd(["x", "acme/foo@dd03c09e"]), line("'dd03c09e' in 'acme/foo@dd03c09e' is a git ref, and tln x does not build git refs yet. Run: tln tool install acme/foo@dd03c09e")),
+		# Slice 353j2 (Q767-19): a sha names the command that builds it, with the repository and not the shown part. A short name has no repository.
+		(cmd(["x", "acme/foo@dd03c09e"]), sha("acme/foo", "acme/foo@dd03c09e")),
+		(cmd(["x", "acme/tools/foo@dd03c09e", "--", "a"]), sha("acme/tools/foo", "acme/tools@dd03c09e")),
+		(cmd(["x", "codeberg:acme/foo@dd03c09e"]), sha("codeberg:acme/foo", "codeberg:acme/foo@dd03c09e")),
+		(cmd(["x", "codeberg:acme/tools/foo@dd03c09e"]), sha("codeberg:acme/tools/foo", "codeberg:acme/tools@dd03c09e")),
+		(cmd(["x", "gitlab:acme/sub/tools@dd03c09e"]), sha("gitlab:acme/sub/tools", "gitlab:acme/sub/tools@dd03c09e")),
+		(cmd(["x", "gitlab:acme/sub/tools/-/foo@dd03c09e"]), sha("gitlab:acme/sub/tools/-/foo", "gitlab:acme/sub/tools@dd03c09e")),
+		(cmd(["x", "sourcehut:~acme/foo@dd03c09e"]), sha("sourcehut:~acme/foo", "sourcehut:~acme/foo@dd03c09e")),
+		(cmd(["x", "git.example.org/a/b/foo@dd03c09e"]), sha("git.example.org/a/b/foo", "git.example.org/a/b/foo@dd03c09e")),
+		(cmd(["x", "foo@dd03c09e"]), sha("foo", "<owner/app@dd03c09e>")),
 		(cmd(["x", "acme/foo", "--roc", "newest"]), line("--roc must be pinned or installed, not 'newest'")),
 		(cmd(["x", "acme/foo@nightly-2026-10-09-258ab27"]), line("selector 'nightly-2026-10-09-258ab27' in 'acme/foo@nightly-2026-10-09-258ab27' is for a compiler: use it with 'tln roc'")),
 	]

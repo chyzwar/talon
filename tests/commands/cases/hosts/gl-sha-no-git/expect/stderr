@@ -1,4 +1,6 @@
-tln: error[usage]: --git does not take a repository of gitlab.com
-tln: error[usage]: --git does not take a repository of gitlab.com
-tln: error[usage]: '3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b' in 'gitlab:acme/app@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b' is a git ref: a git ref needs --git (not built yet)
-tln: error[usage]: '3b9f7c1d' in 'gitlab:acme/tools/app@3b9f7c1d' is a git ref: a git ref needs --git (not built yet)
+Build roc from gitlab:acme/roc@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b (3b9f7c1d)
+
+tln: error[usage]: gitlab.com does not give the commit 3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b of gitlab:acme/roc: it is not there, or the server gives only the commits of a branch or a tag
+tln: error[usage]: no branch or tag 3b9f7c1d in gitlab:acme/tools/roc. For a commit of gitlab.com, write the whole sha (40 digits).
+tln: error[usage]: gitlab.com does not give the commit 3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b of gitlab:acme/app: it is not there, or the server gives only the commits of a branch or a tag
+tln: error[usage]: no branch or tag 3b9f7c1d in gitlab:acme/tools/app. For a commit of gitlab.com, write the whole sha (40 digits).
