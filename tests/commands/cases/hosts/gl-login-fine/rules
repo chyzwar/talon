@@ -1,0 +1,2 @@
+R-HO34 R-HO23 R-HO11 R-OUT1 (slice 358, Q769): `tln login gitlab` with a fine-grained token. GitLab answers the check with 403 and `error` `insufficient_granular_scope`: it knows the token, so the token is stored. One request for each run, the same URL. No output has the text of GitLab.
+Run 1: exit 0, the normal line, the token is in hosts.json. Run 2: `--json`: the data of a good login. Run 3: 403 with another `error` that has the word in its description: exit 15, `no token was stored`, the token of run 2 stays. Run 4: the list: `stored`.

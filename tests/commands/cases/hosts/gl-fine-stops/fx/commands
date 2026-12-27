@@ -1,0 +1,4 @@
+add gitlab:acme/closed --no-check --file u1/main.roc
+add gitlab:acme/closed --no-check --file u1/main.roc env:TALON_TOKEN_GITLAB=abc
+# home2 has no token.
+env:HOME={w}/home2 add gitlab:acme/closed --no-check --file u1/main.roc

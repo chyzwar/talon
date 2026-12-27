@@ -1,0 +1,2 @@
+R-HO34 R-HO11 R-HO9 (slice 358, Q769): a request with a fine-grained token that has no permission for it: 403 with `error` `insufficient_granular_scope`: exit 15, one request, no second try with no token, no wait file, no header is written. The text names the source and does not have the text of GitLab.
+Run 1: the token of hosts.json: the next step is the login. Run 2: the token of a variable: the next step names the variable. Run 3: no token: the same answer is the failure of today, with the status.

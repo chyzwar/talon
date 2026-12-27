@@ -163,8 +163,9 @@ check! = |fx, { roots, host, now, token }| {
 			HostApi.keep_stops!(fx, { roots, stops: [{ host, stop: found }] })
 			Err(Login.not_stored(HostApi.stop_text({ host, stop: found })))
 		}
-		Err(None) => match Login.verdict({ host, status: answer.status, is_json: JsonDoc.parse(answer.body).is_ok() }) {
-			Good => Ok({})
+		Err(None) => match Login.verdict({ host, status: answer.status, body: answer.body }) {
+			# Slice 358 (Q769): a fine-grained token reads public projects with no permission.
+			Good | FineGrained => Ok({})
 			NoScope => Err(Login.not_stored(Login.no_scope_reason(host)))
 			Refused => Err(Login.not_stored("${host.host} refused the token"))
 			Unknown => Err(Login.not_stored("${host.host} answered ${answer.status.to_str()} for ${url}"))

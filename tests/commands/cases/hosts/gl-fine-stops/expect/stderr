@@ -1,0 +1,3 @@
+tln: error[network]: gitlab.com refused the token from hosts.json: it is a fine-grained token with no permission for this request. Run: tln login gitlab
+tln: error[network]: gitlab.com refused the token from TALON_TOKEN_GITLAB: it is a fine-grained token with no permission for this request. Set another token, or unset TALON_TOKEN_GITLAB
+tln: error[network]: gitlab.com answered 403 for https://gitlab.com/api/v4/projects/acme%2Fclosed/releases?per_page=100

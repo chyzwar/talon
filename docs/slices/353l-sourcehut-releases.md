@@ -1,6 +1,6 @@
 # 353l Releases on sourcehut (git.sr.ht)
 
-1. Status: design, waits for the user (section 7). Nothing here is tested against the live site.
+1. Status: design, on hold, 2026-12-27 (Q759): there is no binary release on sourcehut to test. Nothing here is tested against the live site.
 2. A release on sourcehut is a file ("artifact") on an annotated tag. A public file downloads with no token and no redirect, from a stable URL.
 3. **The official list of these files (GraphQL) needs an account and a token.** The file name of a Roc package is its hash, so nobody can guess it from the tag.
 4. So, with no help from the author, Talon cannot list sourcehut releases for a user with no account.

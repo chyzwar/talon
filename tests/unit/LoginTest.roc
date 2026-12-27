@@ -194,17 +194,44 @@ expect {
 }
 
 # R-HO34 R-HO23: the request that checks a token, and what its answer says. A 403 in JSON is a token with too few rights: on gitlab.com it makes the list of a public project fail, so it is not good. On a Forgejo host it is good.
+# Slice 358 (Q769): one 403 is different. Its member `error` is `insufficient_granular_scope`: the token is fine-grained, GitLab knows it, and it reads public projects. The result is `FineGrained`. Only the value of the member `error` counts, the whole value.
 expect {
-	of = |host, status, is_json| Str.inspect(Login.verdict({ host, status, is_json }))
-	forgejo = |status, is_json| on_host("codeberg:acme/x", |host| of(host, status, is_json))
+	of = |host, status, body| Str.inspect(Login.verdict({ host, status, body }))
+	forgejo = |status, body| on_host("codeberg:acme/x", |host| of(host, status, body))
+	classic = "{\"error\":\"insufficient_scope\",\"error_description\":\"The request requires higher privileges.\",\"scope\":\"api read_api\"}"
+	fine = "{\"error\":\"insufficient_granular_scope\",\"error_description\":\"Access denied: [Namespace: Read].\"}"
 	rows = [
 		("the request", Login.check_url(gitlab), "https://gitlab.com/api/v4/namespaces?per_page=1"),
-		("200", of(gitlab, 200, Bool.True), "Good"),
-		("401", of(gitlab, 401, Bool.True), "Refused"),
-		("403 in JSON", of(gitlab, 403, Bool.True), "NoScope"),
-		("403, not JSON", of(gitlab, 403, Bool.False), "Unknown"),
-		("404", of(gitlab, 404, Bool.True), "Unknown"),
-		("GUARD 403 in JSON, Forgejo", forgejo(403, Bool.True), "Good"),
+		("200", of(gitlab, 200, "[]"), "Good"),
+		("401", of(gitlab, 401, "{\"message\":\"401 Unauthorized\"}"), "Refused"),
+		("403, a classic token", of(gitlab, 403, classic), "NoScope"),
+		("403, a fine-grained token", of(gitlab, 403, fine), "FineGrained"),
+		("403, only the member error", of(gitlab, 403, "{\"error\":\"insufficient_granular_scope\"}"), "FineGrained"),
+		("403, another JSON", of(gitlab, 403, "{\"message\":\"403 Forbidden\"}"), "NoScope"),
+		("403, the word in another member", of(gitlab, 403, "{\"error\":\"insufficient_scope\",\"error_description\":\"insufficient_granular_scope\"}"), "NoScope"),
+		("403, the word as a part of error", of(gitlab, 403, "{\"error\":\"insufficient_granular_scope_x\"}"), "NoScope"),
+		("403, error is no text", of(gitlab, 403, "{\"error\":[\"insufficient_granular_scope\"]}"), "NoScope"),
+		("403, JSON that is no object", of(gitlab, 403, "[\"insufficient_granular_scope\"]"), "NoScope"),
+		("403, not JSON", of(gitlab, 403, "insufficient_granular_scope"), "Unknown"),
+		("404", of(gitlab, 404, fine), "Unknown"),
+		("401 with the word", of(gitlab, 401, fine), "Refused"),
+		("GUARD 403 in JSON, Forgejo", forgejo(403, "{\"message\":\"no\"}"), "Good"),
+		("GUARD the word, Forgejo", forgejo(403, fine), "Good"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	bad == []
+}
+
+# R-HO34 R-HO11 (slice 358, Q769): the failure of a request with a fine-grained token that has no permission for it. The source and the next step are those of `no_scope`. No text of GitLab is in it.
+expect {
+	fail = |source| {
+		got = Login.no_permission({ host: gitlab, source })
+		"${got.kind.code().to_str()} ${got.message}"
+	}
+	rows = [
+		("a variable", fail(Var("TALON_TOKEN_GITLAB")), "15 gitlab.com refused the token from TALON_TOKEN_GITLAB: it is a fine-grained token with no permission for this request. Set another token, or unset TALON_TOKEN_GITLAB"),
+		("hosts.json", fail(Stored), "15 gitlab.com refused the token from hosts.json: it is a fine-grained token with no permission for this request. Run: tln login gitlab"),
 	]
 	bad = rows.keep_if(|(_, got, want)| got != want)
 	dbg bad
@@ -218,7 +245,7 @@ expect {
 		"${got.kind.code().to_str()} ${got.message}"
 	}
 	rows = [
-		("lead", Login.lead(gitlab), "Make a token at https://gitlab.com/-/user_settings/personal_access_tokens?name=tln&scopes=read_api\nIt needs the scope read_api only.\n"),
+		("lead", Login.lead(gitlab), "Make a token at https://gitlab.com/-/user_settings/personal_access_tokens?name=tln&scopes=read_api\nIt needs the scope read_api only. A fine-grained token needs no permission for public projects.\n"),
 		("a variable", fail(Var("TALON_TOKEN_GITLAB")), "15 gitlab.com refused the token from TALON_TOKEN_GITLAB: it does not have the scope read_api. Set another token, or unset TALON_TOKEN_GITLAB"),
 		("hosts.json", fail(Stored), "15 gitlab.com refused the token from hosts.json: it does not have the scope read_api. Run: tln login gitlab"),
 	]

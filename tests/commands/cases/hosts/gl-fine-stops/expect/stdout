@@ -1,0 +1,6 @@
+== add gitlab:acme/closed --no-check --file u1/main.roc
+exit 15
+== add gitlab:acme/closed --no-check --file u1/main.roc env:TALON_TOKEN_GITLAB=abc
+exit 15
+== env:HOME={w}/home2 add gitlab:acme/closed --no-check --file u1/main.roc
+exit 15

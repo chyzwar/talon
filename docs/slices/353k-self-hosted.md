@@ -1,6 +1,6 @@
 # 353k Self-hosted Forgejo and GitLab servers
 
-Phase: P1. Status: design, on hold, 2026-12-27: the user decides if self-hosted servers are built, and when (Q768-7). Only Q768-9 A (no hash of an unknown host goes to a registry) is built, as part 353k0 (section 17). The other parts have no code and no tests. Decision row: Q768 (only Q768-9 and Q768-15 to Q768-20 are decided). New rules: R-HO36 to R-HO42 (proposal). **The ids of the rules move:** R-HO36 is now the rule of 353k0 (R-HO40 in this design). When the other parts are built, R-HO36 to R-HO39 of this design move by one, to R-HO37 to R-HO40. R-HO41 and R-HO42 stay. Base: 50144a21d (353j1) with the 353j2 working tree (the call counts are from there).
+Phase: P1. Status: design, on hold, 2026-12-27: the user decided not to add self-hosted servers yet (Q768-7). Only Q768-9 A (no hash of an unknown host goes to a registry) is built, as part 353k0 (section 17). The other parts have no code and no tests. Decision row: Q768 (only Q768-9 and Q768-15 to Q768-20 are decided). New rules: R-HO36 to R-HO42 (proposal). **The ids of the rules move:** R-HO36 is now the rule of 353k0 (R-HO40 in this design). When the other parts are built, R-HO36 to R-HO39 of this design move by one, to R-HO37 to R-HO40. R-HO41 and R-HO42 stay. Base: 50144a21d (353j1) with the 353j2 working tree (the call counts are from there).
 
 Source: `docs/slices/353-more-hosts.md` (row 353k), 353a (names), 353b to 353j, CLI 6.8 (trust of channels, R-CH10, R-CH11).
 

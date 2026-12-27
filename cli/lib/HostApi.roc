@@ -403,7 +403,7 @@ next_page! = |fx, run, state, n, next| match next {
 }
 
 # One request, when the host does not wait (R-HO14). An answer that stops the host goes to the wait file. There is no second try.
-# Slice 353f (R-HO7, R-HO11): first the token of the host (`HostToken.find!`), then the wait file. A 401 to a request with a token comes before `stop_of`: the token is the problem, also when the body is a web page. Slice 353j (R-HO34): a 403 in JSON to a request with a token that has too few rights (`Login.verdict`) comes after it: a limit can be a 403 too. The text of a limit has the login hint when there is no token.
+# Slice 353f (R-HO7, R-HO11): first the token of the host (`HostToken.find!`), then the wait file. A 401 to a request with a token comes before `stop_of`: the token is the problem, also when the body is a web page. Slice 353j (R-HO34): a 403 in JSON to a request with a token that has too few rights (`Login.verdict`; slice 358: also a fine-grained token) comes after it: a limit can be a 403 too. The text of a limit has the login hint when there is no token.
 # `stop_of` is `HostApi.stop` for the release list, `HostApi.hint_stop` for a hint.
 ask! : Fx, { net : Try(Net.Settings, [None]), host : Host, roots : Roots }, { url : Str, etag : Try(Str, [None]), stop_of : (Answer -> Try(HostApi.Stop, [None])) } => Try({ status : U16, headers : List((Str, Str)), body : Str }, Fail)
 ask! = |fx, at, asked| {
@@ -426,7 +426,11 @@ ask! = |fx, at, asked| {
 				HostToken.check_answer({ host: at.host, used, status: answer.status })?
 				match stop_of({ status: answer.status, headers: answer.headers, body: answer.body, now: waits.now }) {
 					Err(None) => match used {
-						Ok(found) if answer.status == 403 and Login.verdict({ host: at.host, status: 403, is_json: JsonDoc.parse(answer.body).is_ok() }) == NoScope => Err(Login.no_scope({ host: at.host, source: found.source }))
+						Ok(found) if answer.status == 403 => match Login.verdict({ host: at.host, status: 403, body: answer.body }) {
+							NoScope => Err(Login.no_scope({ host: at.host, source: found.source }))
+							FineGrained => Err(Login.no_permission({ host: at.host, source: found.source }))
+							_ => Ok(answer)
+						}
 						_ => Ok(answer)
 					}
 					Ok(stop) => {

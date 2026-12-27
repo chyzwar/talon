@@ -151,7 +151,7 @@ Login :: [].{
 		scope = match host.kind {
 			Github => "It needs no scope."
 			Forgejo => "It needs the scope read:repository only, and access to public repositories only."
-			Gitlab => "It needs the scope read_api only."
+			Gitlab => "It needs the scope read_api only. A fine-grained token needs no permission for public projects."
 			Git => "tln sends no token to this host."
 		}
 		"Make a token at ${Login.page(host)}\n${scope}\n"
@@ -166,27 +166,29 @@ Login :: [].{
 		Git => "https://${host.host}"
 	}
 
-	## R-HO23: what the answer to the request of `check_url` says about the token. A stop of `HostApi.stop` comes before it. `is_json`: the body is JSON. A Forgejo token with no scope for `/user` is good: 403 in JSON.
-	## Slice 353j (R-HO34): for a GitLab host it is `NoScope`: such a token makes also the list of a public project fail.
-	verdict : { host : Host, status : U16, is_json : Bool } -> [Good, Refused, NoScope, Unknown]
+	## R-HO23: what the answer to the request of `check_url` says about the token. A stop of `HostApi.stop` comes before it. `body`: the body of the answer. A Forgejo token with no scope for `/user` is good: 403 in JSON.
+	## Slice 353j (R-HO34): for a GitLab host a 403 in JSON is `NoScope`: such a token makes also the list of a public project fail.
+	## Slice 358 (R-HO34, Q769): one such 403 is `FineGrained`: the member `error` is `insufficient_granular_scope`, the whole value. GitLab knows the token, and it reads public projects. At `tln login` it is good. For another request it is `no_permission`.
+	verdict : { host : Host, status : U16, body : Str } -> [Good, Refused, NoScope, FineGrained, Unknown]
 	verdict = |facts| match (facts.host.kind, facts.status) {
 		(_, 200) => Good
 		(_, 401) => Refused
-		(Forgejo, 403) if facts.is_json => Good
-		(Gitlab, 403) if facts.is_json => NoScope
+		(Forgejo, 403) if JsonDoc.parse(facts.body).is_ok() => Good
+		(Gitlab, 403) => match JsonDoc.parse(facts.body) {
+			Ok(Obj(members)) if members.any(|member| member == ("error", Text("insufficient_granular_scope"))) => FineGrained
+			Ok(_) => NoScope
+			Err(BadJson) => Unknown
+		}
 		_ => Unknown
 	}
 
 	## Slice 353j (R-HO34, Q767-14): the failure of a request whose token has too few rights (`verdict` is `NoScope`): kind `Network` (exit 15). The source is as in `refused`. There is no second try with no token.
 	no_scope : { host : Host, source : Login.Source } -> Fail
-	no_scope = |facts| {
-		(source, next) = match facts.source {
-			Var(name) => (name, "Set another token, or unset ${name}")
-			Stored => ("hosts.json", "Run: tln login ${Login.word(facts.host)}")
-			Gh => ("gh auth token", "Run: gh auth login")
-		}
-		Fail.new(Network, "${facts.host.host} refused the token from ${source}: ${scope_text}. ${next}")
-	}
+	no_scope = |facts| too_few_rights(facts, scope_text)
+
+	## Slice 358 (R-HO34, Q769): the failure of a request whose token is fine-grained and has no permission for it (`verdict` is `FineGrained`). As `no_scope`, with another reason.
+	no_permission : { host : Host, source : Login.Source } -> Fail
+	no_permission = |facts| too_few_rights(facts, "it is a fine-grained token with no permission for this request")
 
 	## The reason of `not_stored` for the same answer to the check of `tln login`.
 	no_scope_reason : Host -> Str
@@ -289,6 +291,17 @@ Login :: [].{
 			),
 		),
 	])
+}
+
+# The failure of `no_scope` and `no_permission`: the source of the token, the reason, the next step.
+too_few_rights : { host : Host, source : Login.Source }, Str -> Fail
+too_few_rights = |facts, reason| {
+	(source, next) = match facts.source {
+		Var(name) => (name, "Set another token, or unset ${name}")
+		Stored => ("hosts.json", "Run: tln login ${Login.word(facts.host)}")
+		Gh => ("gh auth token", "Run: gh auth login")
+	}
+	Fail.new(Network, "${facts.host.host} refused the token from ${source}: ${reason}. ${next}")
 }
 
 # The end of the reason of a token with too few rights. Only a GitLab host has it.

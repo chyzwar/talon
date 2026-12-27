@@ -1,0 +1,15 @@
+== login gitlab --token-stdin
+The token of gitlab.com is stored in $HOME/.local/share/talon/hosts.json
+exit 0
+== login --json gitlab --token-stdin
+{"schema":1,"command":"login","ok":true,"data":{"host":"gitlab.com","stored":true,"source":"stored"},"error":null}
+exit 0
+== login gitlab --token-stdin
+exit 15
+== login
+github.com     none
+codeberg.org   none
+git.pub.solar  none
+codefloe.com   none
+gitlab.com     stored
+exit 0

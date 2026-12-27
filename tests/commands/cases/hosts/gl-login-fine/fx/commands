@@ -1,0 +1,4 @@
+login gitlab --token-stdin
+login --json gitlab --token-stdin
+login gitlab --token-stdin
+login

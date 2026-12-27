@@ -1,2 +1,2 @@
 Make a token at https://gitlab.com/-/user_settings/personal_access_tokens?name=tln&scopes=read_api
-It needs the scope read_api only.
+It needs the scope read_api only. A fine-grained token needs no permission for public projects.
