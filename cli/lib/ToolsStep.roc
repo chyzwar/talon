@@ -410,16 +410,10 @@ change_key = |change| match change {
 	Drop(key) => key
 }
 
-# One change on a text of `talon.toml`. A `Put` with a `bin` table writes the table after the entry (R-PT19: the same write as the `url`).
+# One change on a text of `talon.toml`. A `Put` with a `bin` table is one write (R-PT19: the same write as the `url`), so the place of `bin` in a table stays (slice 359).
 apply : Str, Str, ToolsStep.Change -> Try(Str, Fail)
 apply = |path, text, change| match change {
-	Put(p) => {
-		put = ToolsToml.put({ path, text, key: p.key, ref: p.ref, url: p.url })?
-		match p.bin {
-			Ok(bin) => ToolsToml.put_bin({ path, text: put, key: p.key, bin })
-			Err(None) => Ok(put)
-		}
-	}
+	Put(p) => ToolsToml.put_entry({ path, text, key: p.key, ref: p.ref, url: p.url, bin: p.bin })
 	Edit(e) => {
 		put = ToolsToml.put_ref({ path, text, key: e.key, ref: e.ref })?
 		match e.bin {

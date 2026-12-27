@@ -1,0 +1,48 @@
+== update --tool foo --file p1/main.roc
+$PROJECT/p1/talon.toml: tools.foo = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --frozen --file p1/main.roc
+the header satisfies talon.toml
+built tool zed 1.1.0 (acme/foo)
+exit 0
+== update --tool foo --file p2/main.roc
+$PROJECT/p2/talon.toml: tools.foo = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --frozen --file p2/main.roc
+the header satisfies talon.toml
+exit 0
+== update --tool foo --file p3/main.roc
+moved tool foo 1.0.0 to 1.1.0 (acme/foo)
+$PROJECT/p3/talon.toml: tools.foo = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --frozen --file p3/main.roc
+the header satisfies talon.toml
+exit 0
+== upgrade --tool foo --file p4/main.roc
+moved tool foo 1.0.0 to 1.1.0 (acme/foo)
+$PROJECT/p4/talon.toml: tools.foo = { ref = "github:acme/foo@1.1.0", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --frozen --file p4/main.roc
+the header satisfies talon.toml
+exit 0
+== env:HOME={w}/home2 update --tool foo --file p5/main.roc
+moved tool foo 1.0.0 to 1.1.0 (acme/foo)
+$PROJECT/p5/talon.toml: tools.foo = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== env:HOME={w}/home2 install --frozen --file p5/main.roc
+the header satisfies talon.toml
+exit 0
+== env:HOME={w}/home2 upgrade --tool foo --file p6/main.roc
+moved tool foo 1.0.0 to 1.1.0 (acme/foo)
+$PROJECT/p6/talon.toml: tools.foo = { ref = "github:acme/foo@1.1.0", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== env:HOME={w}/home2 install --frozen --file p6/main.roc
+the header satisfies talon.toml
+exit 0
+== update --tool foo --file p7/main.roc
+moved tool foo 1.0.0 to 1.1.0 (acme/foo)
+$PROJECT/p7/talon.toml: tools.foo = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --frozen --file p7/main.roc
+the header satisfies talon.toml
+exit 0

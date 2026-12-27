@@ -1,0 +1,11 @@
+R-PT5 R-PT7 R-PT18 R-PT19 R-PT25 R-HO2 R-TF8 (slice 359, Q771): `update --tool` and `upgrade --tool` of an entry that is a table `[tools.foo]`. The form stays: a table stays a table, `[tools.foo.bin]` stays a table, dotted keys stay dotted. The comments, the empty lines, the key order and the other entries stay. After each command `install --frozen` gives exit 0. Setup of ptool/pt8-bin-update (home: binaries; home2: `tool-binaries = false`).
+
+| Project | Entry | Command | Result |
+| --- | --- | --- | --- |
+| p1 | the `url` stays, `bin` is a value in the table. The file has both forms | `update` | New `bin` values in place |
+| p2 | the `url` stays, `[tools.foo.bin]` | `update` | The new targets come after the last key. `arm64mac` stays (R-PT19) |
+| p3 | old `url`, `[tools.foo.bin]` with an unknown key, a `ref` with no host | `update` | The unknown `bin` key goes (R-PT19). New `ref` (R-HO2), `url` and hashes, each in its place |
+| p4 | old `url`, `bin` in the middle, an unknown key | `upgrade` | The same, and the exact version of `ref` moves |
+| p5 (home2) | old `url`, `[tools.foo.bin]` | `update` | No check: the table `[tools.foo.bin]` goes with its unknown key. The comment above it stays |
+| p6 (home2) | old `url`, `bin = false` | `upgrade` | `bin = false` stays |
+| p7 | dotted keys under `[tools]` | `update` | `foo.bin` is a new dotted line |

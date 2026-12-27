@@ -1,0 +1,10 @@
+remove --tool foo --file p1/main.roc
+install --frozen --file p1/main.roc
+remove --tool foo --file p2/main.roc
+install --frozen --file p2/main.roc
+remove --tool foo --file p3/main.roc
+install --frozen --file p3/main.roc
+remove --tool foo --file p4/main.roc
+remove --tool foo --file p4/main.roc
+remove --tool foo --dry-run --file p5/main.roc
+remove --tool abc --file p6/main.roc

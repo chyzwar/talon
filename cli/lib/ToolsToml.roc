@@ -74,26 +74,48 @@ ToolsToml :: [].{
 	## | --- | --- |
 	## | A text that is not TOML | Failure of kind `Input`: `<path>:<line>: not valid TOML` |
 	## | The entry cannot be written (`tools` is a value that is not a table) | Failure of kind `Input`: `<path>: the key tools.<key> cannot be written` |
+	## Slice 359 (Q771): an entry that is a table `[tools.<key>]`, or that dotted keys make, keeps its form: see `put_entry`.
 	put : { path : Str, text : Str, key : Str, ref : Str, url : Str } -> Try(Str, Fail)
-	put = |facts| {
+	put = |facts| ToolsToml.put_entry({ path: facts.path, text: facts.text, key: facts.key, ref: facts.ref, url: facts.url, bin: Err(None) })
+
+	## Slice 359 (R-PT19, Q771): `put` and the new `bin` in one write. `Err(None)`: no new `bin`. `Ok(list)`: the `bin` of the new `url` (as `put_bin`, but no key of the old `bin` stays).
+	## An entry in the form `<key> = { ... }`, and a new entry: `put`, then `put_bin`. An entry that is a table, or that dotted keys make: only the changed values, lines and headers change. A value changes where it is, also `bin`. A new key goes after the last key of the table.
+	## The result is read again: when it is not TOML, or when another entry of `[tools]` or another table changed, the result is the failure `<path>: the key tools.<key> cannot be written`.
+	put_entry : { path : Str, text : Str, key : Str, ref : Str, url : Str, bin : Try(List(ToolBin.Hash), [None]) } -> Try(Str, Fail)
+	put_entry = |facts| {
 		new_fields = [("ref", Value.String(Host.with_default_host(facts.ref))), ("url", Value.String(facts.url))]
 		if facts.text == "" {
-			return Ok("[tools]\n${key_text(facts.key)} = ${Value.print(Value.Table(Dict.from_list(new_fields)))}\n")
+			made = "[tools]\n${key_text(facts.key)} = ${Value.print(Value.Table(Dict.from_list(new_fields)))}\n"
+			return match facts.bin {
+				Ok(bin) => ToolsToml.put_bin({ path: facts.path, text: made, key: facts.key, bin })
+				Err(None) => Ok(made)
+			}
 		}
 		match Toml.parse(facts.text) {
 			Err(TomlErr(e)) => Err(Fail.new(Input, "${facts.path}:${e.line.to_str()}: not valid TOML"))
-			Ok(doc) => put_key(doc, facts.key, Value.Table(Dict.from_list(new_fields.concat(old_keys(doc, facts.key))))).map_ok(|done| done.to_str()).map_err(|_| Fail.new(Input, "${facts.path}: the key tools.${facts.key} cannot be written"))
+			Ok(doc) => {
+				unwritable = Fail.new(Input, "${facts.path}: the key tools.${facts.key} cannot be written")
+				if is_apart(doc, ["tools", facts.key]) {
+					return put_apart(doc, facts).map_ok(|done| done.to_str()).map_err(|_| unwritable)
+				}
+				made = put_key(doc, facts.key, Value.Table(Dict.from_list(new_fields.concat(old_keys(doc, facts.key))))).map_ok(|done| done.to_str()).map_err(|_| unwritable)?
+				match facts.bin {
+					Ok(bin) => ToolsToml.put_bin({ path: facts.path, text: made, key: facts.key, bin })
+					Err(None) => Ok(made)
+				}
+			}
 		}
 	}
 
 	## R-PT18, R-PT19: the text with `bin = { <target> = "<sha256>", ... }` in the entry `key` (an entry that is there). The table has the keys in the order of the list (the list is in text order), then each key of the old table that is not a target (slice 233, as written), as one inline table in the entry (`{ ref = "...", url = "...", bin = { x64musl = "..." } }`). A `bin` of the entry that is there is replaced (also `false`: the caller never asks). The empty list gives `bin = {}`.
 	## All other bytes stay. A key that is not in `[tools]` is a failure of kind `Internal`: `<path>: the key '<key>' is not there`. A text that is not TOML is a failure of kind `Input`: `<path>:<line>: not valid TOML`.
+	## Slice 359 (R-PT18, Q771): in a table `[tools.<key>]` the value of `bin` changes where it is, and a new `bin` goes after the last key. A table `[tools.<key>.bin]` (also of dotted keys) stays: a target that is there keeps its place, a new one goes after the last key, a target that is not in the list goes, and an empty list keeps the header.
 	put_bin : { path : Str, text : Str, key : Str, bin : List(ToolBin.Hash) } -> Try(Str, Fail)
-	put_bin = |facts| edit_bin(facts.path, facts.text, facts.key, |fields, unknown| fields.concat([("bin", bin_value(facts.bin, unknown))]))
+	put_bin = |facts| edit_bin(facts.path, facts.text, facts.key, Ok(facts.bin), |fields, unknown| fields.concat([("bin", bin_value(facts.bin, unknown))]))
 
 	## Slice 091, R-PT19: the text without the key `bin` of the entry `key` (a table, not `false`). Nothing to remove gives the text as it is. Same failures as `put_bin`.
 	drop_bin : { path : Str, text : Str, key : Str } -> Try(Str, Fail)
-	drop_bin = |facts| edit_bin(facts.path, facts.text, facts.key, |fields, _| fields)
+	drop_bin = |facts| edit_bin(facts.path, facts.text, facts.key, Err(None), |fields, _| fields)
 
 	## R-PT5 (slice 357, Q770): the text with `ref` as the `ref` of the entry `key` (an entry that is there). Only the value of `ref` changes, also in an entry that is a table `[tools.<key>]`: the other bytes stay, also `bin` and the comments. The same `ref` gives the text as it is. Same failures as `put_bin`.
 	put_ref : { path : Str, text : Str, key : Str, ref : Str } -> Try(Str, Fail)
@@ -113,6 +135,9 @@ ToolsToml :: [].{
 	}
 
 	## R-PT3: the text without the entries `keys` of `[tools]` (`Toml.remove`: the lines of the entry go, with the comment on its last line; the comment lines above and the header of a table that becomes empty stay). All other bytes stay.
+	##
+	## Slice 359 (Q771): an entry that is a table goes with its header, its keys, the comments on their lines, the comment lines between the header and the last key, and each sub-table `[tools.<key>.*]`. The comment lines above a header and after the last key stay, and the empty lines there too. Of an entry of dotted keys each line goes.
+	## The result is read again, as for `put_entry`, with the same failure.
 	##
 	## | Case | Result |
 	## | --- | --- |
@@ -176,6 +201,11 @@ put_key = |doc, key, value| match Toml.get(doc, ["tools", key]) {
 drop_key : Str, Toml, Str -> Try(Toml, Fail)
 drop_key = |path, doc, key| match Toml.remove(doc, ["tools", key]) {
 	Ok(done) => Ok(done)
+	Err(NoEntry) if is_apart(doc, ["tools", key]) => {
+		unwritable = Fail.new(Input, "${path}: the key tools.${key} cannot be written")
+		done = cut_table(doc, ["tools", key]).map_err(|_| unwritable)?
+		if (Toml.get(done, ["tools", key]).is_err() and same_others(doc, done, key)) Ok(done) else Err(unwritable)
+	}
 	Err(NoEntry) => Err(Fail.new(Internal, "${path}: the key '${key}' is not there"))
 }
 
@@ -266,10 +296,27 @@ bin_value : List(ToolBin.Hash), List((Str, Value)) -> Value
 bin_value = |hashes, unknown| Value.Table(Dict.from_list(hashes.map(|h| (h.target, Value.String(h.sha256))).concat(unknown)))
 
 # R-PT18, R-PT19: the entry `key` with its fields changed by `change`. The key `bin` goes first, `change` can add it again. `change` also gets the keys of the old `bin` table that are no target.
-edit_bin : Str, Str, Str, (List((Str, Value)), List((Str, Value)) -> List((Str, Value))) -> Try(Str, Fail)
-edit_bin = |path, text, key, change| match Toml.parse(text) {
+# Slice 359: an entry that is a table gets `bin` with `bin_apart` (`Err(None)`: `bin` goes).
+edit_bin : Str, Str, Str, Try(List(ToolBin.Hash), [None]), (List((Str, Value)), List((Str, Value)) -> List((Str, Value))) -> Try(Str, Fail)
+edit_bin = |path, text, key, bin, change| match Toml.parse(text) {
 	Err(TomlErr(e)) => Err(Fail.new(Input, "${path}:${e.line.to_str()}: not valid TOML"))
 	Ok(doc) => match Toml.get(doc, ["tools", key]) {
+		Ok(Value.Table(t)) if is_apart(doc, ["tools", key]) => {
+			if (bin.is_err() and t.get("bin").is_err()) return Ok(text)
+			edited = || {
+				ref = match t.get("ref") {
+					Ok(Value.String(old)) => old
+					_ => return Err(Broken)
+				}
+				named = set_text(doc, ["tools", key, "ref"], Host.with_default_host(ref))?
+				done = match bin {
+					Ok(list) => bin_apart(named, key, list, Bool.True)?
+					Err(None) => cut(named, ["tools", key, "bin"])?
+				}
+				if (same_others(doc, done, key)) Ok(done.to_str()) else Err(Broken)
+			}
+			edited().map_err(|_| Fail.new(Input, "${path}: the key tools.${key} cannot be written"))
+		}
 		Ok(Value.Table(t)) => {
 			kept = t.to_list().keep_if(|(name, _)| name != "bin").map(
 				|(name, v)| match v {
@@ -328,4 +375,227 @@ read_hashes = |bt| {
 			),
 		)
 	}
+}
+
+# Slice 359 (Q771): the writes of an entry that is a table `[tools.<key>]`, or that dotted keys make. `roc-toml` changes only an entry `key = value`: it has no function that removes a header line.
+
+# Is the value at the path a table with no `key = value` of its own (a header or dotted keys make it)?
+is_apart : Toml, List(Str) -> Bool
+is_apart = |doc, path| match Toml.get(doc, path) {
+	Ok(Value.Table(_)) => Toml.line(doc, path).is_err()
+	_ => Bool.False
+}
+
+# The safety net of a write: each table and key of the file is the same before and after, but not the entry `key` of `[tools]`.
+same_others : Toml, Toml, Str -> Bool
+same_others = |before, after, key| {
+	tools_of = |doc| match Toml.get(doc, ["tools"]) {
+		Ok(Value.Table(t)) => t.remove(key)
+		_ => Dict.from_list([])
+	}
+	rest_of = |doc| Value.Table(doc.table().remove("tools"))
+	rest_of(before) == rest_of(after) and Value.Table(tools_of(before)) == Value.Table(tools_of(after))
+}
+
+# The text value of a key, where it is, or after the last key of its table. The same text is no change.
+set_text : Toml, List(Str), Str -> Try(Toml, [Broken])
+set_text = |doc, path, text| match Toml.get(doc, path) {
+	Ok(Value.String(old)) if old == text => Ok(doc)
+	Ok(_) => Toml.replace(doc, path, Value.String(text)).map_err(|_| Broken)
+	Err(NotFound) => Toml.insert(doc, path, Value.String(text)).map_err(|_| Broken)
+}
+
+# `put_entry` for a table. The old `bin` table goes, `bin = false` stays (R-PT19, R-PT25). With a new `bin` its place stays.
+put_apart : Toml, { path : Str, text : Str, key : Str, ref : Str, url : Str, bin : Try(List(ToolBin.Hash), [None]) } -> Try(Toml, [Broken])
+put_apart = |doc, facts| {
+	at = |name| ["tools", facts.key, name]
+	named = set_text(doc, at("ref"), Host.with_default_host(facts.ref))?
+	locked = set_text(named, at("url"), facts.url)?
+	done = match (facts.bin, Toml.get(doc, at("bin"))) {
+		(Ok(list), _) => bin_apart(locked, facts.key, list, Bool.False)?
+		(Err(None), Ok(Value.Table(_))) => cut(locked, at("bin"))?
+		_ => locked
+	}
+	if (same_others(doc, done, facts.key)) Ok(done) else Err(Broken)
+}
+
+# R-PT18: the `bin` of a table. `keep`: the keys that are no target stay. An inline `bin`, or `false`, is replaced where it is. In a table `bin` the new targets are written before the old ones go, so that they come after the last key of the same table.
+bin_apart : Toml, Str, List(ToolBin.Hash), Bool -> Try(Toml, [Broken])
+bin_apart = |doc, key, hashes, keep| {
+	path = ["tools", key, "bin"]
+	old = match Toml.get(doc, path) {
+		Ok(Value.Table(t)) => t.to_list()
+		_ => []
+	}
+	is_unknown = |name| !ToolBin.all_targets.contains(name)
+	if !is_apart(doc, path) {
+		value = bin_value(hashes, if (keep) old.keep_if(|(name, _)| is_unknown(name)) else [])
+		return if (Toml.get(doc, path).is_ok()) Toml.replace(doc, path, value).map_err(|_| Broken) else Toml.insert(doc, path, value).map_err(|_| Broken)
+	}
+	written = hashes.fold_try(doc, |current, h| set_text(current, path.append(h.target), h.sha256))?
+	gone = old.map(|(name, _)| name).keep_if(|name| !hashes.any(|h| h.target == name) and !(keep and is_unknown(name)))
+	done = gone.fold_try(written, |current, name| cut(current, path.append(name)))?
+	# The last dotted key of `bin` is gone: `bin = {}` says that Talon checked (R-PT19).
+	if (Toml.get(done, path).is_err()) Toml.insert(done, path, bin_value([], [])).map_err(|_| Broken) else Ok(done)
+}
+
+# The document without the key at the path: an entry `key = value`, or a table.
+cut : Toml, List(Str) -> Try(Toml, [Broken])
+cut = |doc, path| match Toml.remove(doc, path) {
+	Ok(done) => Ok(done)
+	Err(NoEntry) => cut_table(doc, path)
+}
+
+# R-PT3: the document without a table: first each header of the table and of its sub-tables, from the header line to the last key below it. Then the dotted keys that are left, one by one.
+cut_table : Toml, List(Str) -> Try(Toml, [Broken])
+cut_table = |doc, path| {
+	bytes = doc.to_str().to_utf8()
+	var $kept = []
+	# The start of the text that is not copied yet, and the end of the last header or key of a table that goes.
+	var $from = 0
+	var $cut_end = Err(None)
+	for part in parts_of(bytes) {
+		match part.kind {
+			Header => {
+				match $cut_end {
+					Ok(end) => {
+						$from = end
+						$cut_end = Err(None)
+					}
+					Err(None) => {}
+				}
+				names = header_path(Str.from_utf8_lossy(bytes.sublist({ start: part.start, len: part.end - part.start })))
+				if names.take_first(path.len()) == path {
+					$kept = $kept.concat(bytes.sublist({ start: $from, len: part.start - $from }))
+					$cut_end = Ok(part.end)
+				}
+			}
+			Pair => {
+				if $cut_end.is_ok() {
+					$cut_end = Ok(part.end)
+				}
+			}
+			Blank => {}
+		}
+	}
+	last = $cut_end ?? $from
+	text = Str.from_utf8($kept.concat(bytes.drop_first(last))) ? |_| Broken
+	left = Toml.parse(text) ? |_| Broken
+	cut_pairs(left, path)
+}
+
+# Each entry `key = value` of a table that dotted keys make goes. Nothing at the path: the document as it is.
+cut_pairs : Toml, List(Str) -> Try(Toml, [Broken])
+cut_pairs = |doc, path| match Toml.get(doc, path) {
+	Err(NotFound) => Ok(doc)
+	Ok(value) => match (Toml.remove(doc, path), value) {
+		(Ok(done), _) => Ok(done)
+		(Err(NoEntry), Value.Table(t)) => t.keys().fold_try(doc, |current, name| cut_pairs(current, path.append(name)))
+		_ => Err(Broken)
+	}
+}
+
+# The key path of a header `[a.b]` or `[[a.b]]`: the one chain of keys of the header as a document.
+header_path : Str -> List(Str)
+header_path = |line| {
+	chain = |value, path| match value {
+		Value.Table(t) => match t.to_list() {
+			[(name, inner)] => chain(inner, path.append(name))
+			_ => path
+		}
+		_ => path
+	}
+	match Toml.parse(line) {
+		Ok(doc) => chain(Value.Table(doc.table()), [])
+		Err(_) => []
+	}
+}
+
+# One part of a TOML text: a header, an entry `key = value` (all lines of its value), or a line with no more than a comment. `start` and `end` are byte positions, `end` is after the line end.
+Part : { start : U64, end : U64, kind : [Header, Pair, Blank] }
+
+# The parts of a text that is TOML, in order. A line in a value with more than one line is no part. One pass over the bytes.
+parts_of : List(U8) -> List(Part)
+parts_of = |bytes| {
+	var $parts = []
+	var $at = 0
+	while $at < bytes.len() {
+		first = skip_while(bytes, $at, |b| b == ' ' or b == '\t')
+		kind = match bytes.get(first) {
+			Ok('[') => Header
+			Ok('#') | Ok('\n') | Ok('\r') | Err(_) => Blank
+			Ok(_) => Pair
+		}
+		end = part_end(bytes, first)
+		$parts = $parts.append({ start: $at, end, kind })
+		$at = end
+	}
+	$parts
+}
+
+# The position after the line end that ends the part: not in a text value, and not in an open bracket.
+part_end : List(U8), U64 -> U64
+part_end = |bytes, start| {
+	var $at = start
+	var $depth = 0.U64
+	var $done = Bool.False
+	while !$done and $at < bytes.len() {
+		b = bytes.get($at) ?? 0
+		if b == '"' or b == '\'' {
+			$at = after_text(bytes, $at, b)
+		} else if b == '#' {
+			$at = skip_while(bytes, $at, |c| c != '\n')
+		} else {
+			$at = $at + 1
+			if b == '[' or b == '{' {
+				$depth = $depth + 1
+			} else if b == ']' or b == '}' {
+				$depth = $depth.minus_saturated(1)
+			} else if b == '\n' and $depth == 0 {
+				$done = Bool.True
+			}
+		}
+	}
+	$at
+}
+
+# The position after the text that starts at `start` with the quote `quote`. Only a text with the quote `"` has escapes. A text of 3 quotes can end with 1 or 2 more quotes, which are in it.
+after_text : List(U8), U64, U8 -> U64
+after_text = |bytes, start, quote| {
+	run_end = |at| skip_while(bytes, at, |b| b == quote)
+	opening = run_end(start) - start
+	# `""` is an empty text, and 6 quotes or more are an empty text of 3 quotes.
+	if (opening == 2) return start + 2
+	if (opening >= 6) return start + opening
+	wide = opening >= 3
+	var $at = start + (if (wide) 3 else 1)
+	var $done = Bool.False
+	while !$done and $at < bytes.len() {
+		b = bytes.get($at) ?? 0
+		if b == '\\' and quote == '"' {
+			$at = $at + 2
+		} else if b == quote {
+			end = run_end($at)
+			if !wide {
+				$at = $at + 1
+				$done = Bool.True
+			} else {
+				$done = end - $at >= 3
+				$at = end
+			}
+		} else {
+			$at = $at + 1
+		}
+	}
+	if ($at > bytes.len()) bytes.len() else $at
+}
+
+# The first position from `start` whose byte does not pass.
+skip_while : List(U8), U64, (U8 -> Bool) -> U64
+skip_while = |bytes, start, pass| {
+	var $at = start
+	while bytes.get($at).map_ok(pass) ?? Bool.False {
+		$at = $at + 1
+	}
+	$at
 }

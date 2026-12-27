@@ -1,0 +1,37 @@
+== remove --tool foo --file p1/main.roc
+removed tool foo (acme/foo)
+$PROJECT/p1/talon.toml: tools.foo removed
+exit 0
+== install --frozen --file p1/main.roc
+the header satisfies talon.toml
+built tool zed 1.1.0 (acme/foo)
+exit 0
+== remove --tool foo --file p2/main.roc
+removed tool foo (acme/foo)
+$PROJECT/p2/talon.toml: tools.foo removed
+exit 0
+== install --frozen --file p2/main.roc
+the header satisfies talon.toml
+exit 0
+== remove --tool foo --file p3/main.roc
+removed tool foo (acme/foo)
+$PROJECT/p3/talon.toml: tools.foo removed
+exit 0
+== install --frozen --file p3/main.roc
+the header satisfies talon.toml
+exit 0
+== remove --tool foo --file p4/main.roc
+removed tool foo (acme/foo)
+$PROJECT/p4/talon.toml: tools.foo removed
+exit 0
+== remove --tool foo --file p4/main.roc
+exit 2
+== remove --tool foo --dry-run --file p5/main.roc
+removed tool foo (acme/foo)
+$PROJECT/p5/talon.toml: tools.foo removed
+dry run: nothing was written
+exit 0
+== remove --tool abc --file p6/main.roc
+removed tool abc (acme/foo)
+$PROJECT/p6/talon.toml: tools.abc removed
+exit 0

@@ -1,0 +1,7 @@
+# one line for each tool
+[tools]
+abc = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst", bin = false }  # inline
+
+[tools.foo]  # the tool
+ref = "github:acme/foo@^1"  # the range
+url = "https://github.com/acme/foo/releases/download/1.1.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst"

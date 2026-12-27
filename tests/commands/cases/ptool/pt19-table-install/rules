@@ -1,0 +1,2 @@
+R-PT5 R-PT7 R-PT18 R-PT19 (slice 359, Q771): a plain `install` locks an entry with no `url` that is a table. `url` and `bin` go after the last key of the table. Then `install --frozen` gives exit 0. Setup of ptool/pt8-bin-update.
+Runs 1 to 3 (p1): both forms in the file, an unknown key; the second `install` says `nothing to change`. Runs 4, 5 (p2, home2 with `tool-binaries = false`): an exact version, no `bin`. Runs 6, 7 (p3): dotted keys. Run 8 (p4): `--dry-run` writes nothing (GUARD, green before the slice).

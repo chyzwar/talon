@@ -1,0 +1,14 @@
+update --tool foo --file p1/main.roc
+install --frozen --file p1/main.roc
+update --tool foo --file p2/main.roc
+install --frozen --file p2/main.roc
+update --tool foo --file p3/main.roc
+install --frozen --file p3/main.roc
+upgrade --tool foo --file p4/main.roc
+install --frozen --file p4/main.roc
+env:HOME={w}/home2 update --tool foo --file p5/main.roc
+env:HOME={w}/home2 install --frozen --file p5/main.roc
+env:HOME={w}/home2 upgrade --tool foo --file p6/main.roc
+env:HOME={w}/home2 install --frozen --file p6/main.roc
+update --tool foo --file p7/main.roc
+install --frozen --file p7/main.roc
