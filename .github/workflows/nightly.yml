@@ -67,17 +67,29 @@ jobs:
           cache=$(scripts/real-cache.sh)
           echo "REAL_CACHE=$cache" >> "$GITHUB_ENV"
 
-      # Slice 260 (G5, G8): TEST_TIMEOUT 300. The LLVM builds (OPT=speed) run at the same time as l0 on a runner with 4 vCPUs, and SLOW=1 runs 400 D1 cases in w1 (about 50 s):
+      # Slice 260 (G5, G8): TEST_TIMEOUT 300. SLOW=1 runs 400 D1 cases in w1 (about 50 s), and an LLVM build is slow on a runner with 4 vCPUs:
       # the default limit of one test process (3 times the step budget: l0 30 s, w1 45 s) is too short.
+      # 2026-12-27: with OPT=speed, scripts/test.sh runs the LLVM builds after the steps that need no build, one at a time (SPEED_BUILD_JOBS), and no test step runs with them.
       - name: Test
         env:
           TEST_TIMEOUT: 300
+          # 2 LLVM builds at once, with no test step at the same time (user, 2026-12-27): 1 at a time passes the job limit of 90 min.
+          SPEED_BUILD_JOBS: 2
           OPT: speed
           SLOW: 1
           NET: 1
           REAL_ROC: 1
           GITHUB_TOKEN: ${{ github.token }}
-        run: scripts/test.sh
+        # 2026-12-27: the runner was killed (shutdown signal, exit 143) and test.sh prints only at the end, so the log showed no cause.
+        # The monitor prints the memory, the free disk space and the 3 largest processes every 20 s. These lines stay in the log when the runner is killed.
+        run: |
+          ( while sleep 20; do
+              echo "mon $(date +%T) $(free -m | awk '/^Mem:/ { printf "used=%sM avail=%sM", $3, $7 }') disk_free=$(df -h . | awk 'NR == 2 { print $4 }')" \
+                "$(ps -eo rss=,comm= --sort=-rss | head -n 3 | awk '{ printf "[%s %dM] ", $2, $1 / 1024 }')"
+            done ) &
+          mon=$!
+          trap 'kill "$mon" 2> /dev/null || true' EXIT
+          scripts/test.sh
 
       - name: Logs
         if: failure()

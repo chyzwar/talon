@@ -24,6 +24,8 @@
 #        BUDGET_TOTAL=<s>              the budget of the whole run (default 180, TW20)
 #        TEST_MEM_GB=<n>               the memory that this run may use (default: a third of MemAvailable). Jobs of roc = min(CPUs, (budget - reserve) / per-job peak).
 #                                      The peaks (1 GB for check and l0, 2 GB for a build) and the object cache rule are in research/test-memory/RESULTS.md.
+#        SPEED_BUILD_JOBS=<n>          with OPT=speed: the LLVM builds that run at the same time (default 1). With OPT=speed no build runs at the same time as a test step:
+#                                      the steps that need no build (check fmt l0 w0 w1) run first, then the builds, then the other steps (nightly 2026-12-27: the runner ran out of memory).
 #        OBJ_KEEP=<n>                  files kept in each dir of the roc object cache (default 3). A large cache makes `roc check` use 14 GB.
 # The table has the budget of each step. With OPT=dev, a step over its budget, or a run over BUDGET_TOTAL, gives a WARN line (exit code 0).
 set -u
@@ -47,6 +49,20 @@ for _x in "${STEPS[@]}"; do
     _s+=("$_x")
 done
 STEPS=("${_s[@]}")
+# With OPT=speed (LLVM), a build and a test step never run at the same time, and at most SPEED_BUILD_JOBS builds run at the same time: on the nightly runner (16 GB) two LLVM builds and l0
+# together ran the runner out of memory (2026-12-27). So the steps that need no build go first, then all builds (build_all), then the other steps, each in its order.
+# FIRST_AFTER is the first step after the builds. With OPT=dev nothing changes: the builds run in the background with the steps.
+SPEED_BUILD_JOBS=${SPEED_BUILD_JOBS:-1}
+SEPARATE=0 FIRST_AFTER=
+if [ "$OPT" = speed ]; then
+    SEPARATE=1
+    _a=(); _b=()
+    for _x in "${STEPS[@]}"; do
+        case " check fmt l0 w0 w1 " in *" $_x "*) _a+=("$_x") ;; *) _b+=("$_x") ;; esac
+    done
+    STEPS=("${_a[@]}" "${_b[@]}")
+    FIRST_AFTER=${_b[0]:-}
+fi
 
 # Roc files with a header: the apps and packages of Talon. The l0 files (UNIT: the drivers of the unit modules in tests/unit, and the tests of the packages, `unit_files` of tests/lib.sh) are not here: `roc test` in the l0 step fails on every error
 # and on every warning that `roc check` reports for them (exit 1 and exit 2, research/check-speed/RESULTS.md), so a second compile in `check` finds nothing new.
@@ -365,11 +381,20 @@ build_launch() {
     [ ${#BUILD_LIST[@]} -gt 0 ] || return 0
     local n
     n=$(roc_jobs 0 "$BUILD_MB")
+    [ "$SEPARATE" = 1 ] && [ "$n" -gt "$SPEED_BUILD_JOBS" ] && n=$SPEED_BUILD_JOBS
     [ "$n" -gt ${#BUILD_LIST[@]} ] && n=${#BUILD_LIST[@]}
     export -f build_one l1_build worker_build archive_build worker_stamp worker_publish worker_prune roc_build_ok
     export ROC ROC_WORKER ROC_TAG_WORKER WORKER_OPT ROOT OPT WORK LOGS BUILD_THREADS
     ( printf '%s\n' "${BUILD_LIST[@]}" | xargs -P "$n" -L1 bash -c 'build_one "$@"' _ ) &
     BUILD_PID=$!
+}
+# build_all (OPT=speed): start the builds and wait for all of them. No test step runs in this time. BUILD_SEC is the time for the table (the row "builds").
+build_all() {
+    local t0
+    t0=$(date +%s.%N)
+    build_launch
+    [ -n "${BUILD_PID:-}" ] && wait "$BUILD_PID"
+    BUILD_SEC=$(awk -v a="$(date +%s.%N)" -v b="$t0" 'BEGIN { printf "%.1f", a - b }')
 }
 wait_build() {
     [ -n "${BUILD_WANT[$1]:-}" ] || return 0
@@ -408,6 +433,7 @@ plan_builds() {
     n=$(roc_jobs 0 "$BUILD_MB")
     [ "$n" -gt ${#BUILD_LIST[@]} ] && n=${#BUILD_LIST[@]}
     BUILD_RESERVE_MB=$(for b in "${BUILD_LIST[@]}"; do build_mb "${b%% *}"; done | sort -rn | head -n "$n" | awk '{ s += $1 } END { print s + 0 }')
+    [ "$SEPARATE" = 1 ] && BUILD_RESERVE_MB=0 # with OPT=speed, l0 runs before the builds
 }
 # build_mb <name>: the peak memory of one build (MB). With 1 thread (BUILD_THREADS=1, dev) only l2 and tln (the apps that import all of lib) reach BUILD_MB:
 # measured 2026-10-27 (research/test-memory/RESULTS.md 6): l2 1.97 GB, tln 2.12 GB, flowprobe 0.67, fxprobe 0.32, l1 targets 0.32 to 1.34 GB. With all threads or LLVM, each build gets BUILD_MB.
@@ -426,12 +452,13 @@ esac
 plan_builds
 start_builds() { build_launch; }
 # The check step goes first when it is the first step: it runs alone (3 s). With the builds at the same time (the machine has all its cores busy) it took 13 s and went over its budget.
-[ "${STEPS[0]}" = check ] || start_builds
+[ "$SEPARATE" = 1 ] || [ "${STEPS[0]}" = check ] || start_builds
 for s in "${STEPS[@]}"; do
+    [ "$s" = "$FIRST_AFTER" ] && build_all
     start=$(date +%s.%N)
     "step_$s" > "$LOGS/$s.log" 2>&1
     rc=$?
-    [ "$s" = check ] && [ "${STEPS[0]}" = check ] && start_builds
+    [ "$SEPARATE" = 0 ] && [ "$s" = check ] && [ "${STEPS[0]}" = check ] && start_builds
     RAW[$s]=$(awk -v a="$(date +%s.%N)" -v b="$start" 'BEGIN { printf "%.3f", a - b }')
     # wbuild: the time of the step is the time of the build itself (it runs in the background from the start of the run), not the wait that is left.
     [ "$s" = wbuild ] && [ -f "$LOGS/build-worker.$$.sec" ] && RAW[$s]=$(cat "$LOGS/build-worker.$$.sec")
@@ -448,7 +475,10 @@ for s in "${STEPS[@]}"; do
 done
 echo
 printf '%-10s %-6s %-8s %s\n' step result seconds budget
-for s in "${STEPS[@]}"; do printf '%-10s %-6s %-8s %s\n' "$s" "${RESULT[$s]}" "${TIME[$s]}" "${BUDGET[$s]:-}"; done
+for s in "${STEPS[@]}"; do
+    [ "$s" = "$FIRST_AFTER" ] && printf '%-10s %-6s %-8s %s\n' builds - "${BUILD_SEC:-0}" ''
+    printf '%-10s %-6s %-8s %s\n' "$s" "${RESULT[$s]}" "${TIME[$s]}" "${BUDGET[$s]:-}"
+done
 # The WARN lines are for OPT=dev only (TW26): the LLVM build of OPT=speed is slow on purpose.
 if [ "$OPT" = dev ]; then
     for s in "${STEPS[@]}"; do
