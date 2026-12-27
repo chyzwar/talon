@@ -163,7 +163,7 @@ NoRank :: [].{
 		# Slice 269d2 (B6, F-D2-1, R-LV1, Q647): the pick of a registry list is checked against the log before the prompt and the download.
 		RocInstall.log_check!(fx, { via: found.via, rows: found.rows, id, system, roots, offline: run.offline, env: run.env, log_key: config.log_key })?
 		item = Roots.item(roots, Item.Toolchain(id))
-		ctx = { roots, net: Net.from_env(run.env), now, published_at: RocInstall.published_of(found.releases, id), typed: id, id, item, asset, sha, system, source: Nightlies.digest_source(found.via), first_seen: Err(None), github: Bool.False, for_run: Bool.False, progress: config.progress, look: Off }
+		ctx = { roots, net: Net.from_env(run.env), now, published_at: RocInstall.published_of(found.releases, id), typed: id, id, item, asset, sha: Known(sha), system, source: Nightlies.digest_source(found.via), first_seen: Err(None), github: Bool.False, for_run: Bool.False, progress: config.progress, look: Off }
 		hidden = Toolchain.hidden_note({ id, releases: found.releases, now, min_age, exclude, yanked: found.yanked })
 		Ok({ offer: Download({ id, size: asset.size, ctx }), hidden })
 	}

@@ -12,11 +12,11 @@ import Text
 ## | `pinned` | `tag`, `target`, `sha256`, `source`, `channel`, `channel_source` | (`tag`, `target`) | R-CV6, R-CH13 |
 ##
 ## Slice 286 (R-TF7, Design Q680, Q685): `talon_version` (also in `smoke`), `channel` and `channel_source` are `TEXT NOT NULL DEFAULT ''`. The real `Fx` writes `Help.version` in `talon_version` of each inserted or replaced row,
-## and `channel` and `channel_source` only for a `GithubChannel` row. An old table gets the columns with `ALTER TABLE ... ADD COLUMN` at the first write to it, in the same transaction. Reads do not read these columns.
+## and `channel` and `channel_source` only for a `GithubChannel` or `HostFile` row. An old table gets the columns with `ALTER TABLE ... ADD COLUMN` at the first write to it, in the same transaction. Reads do not read these columns.
 ##
 ## `facts`: `nightly` is the compiler id, a nightly tag or a release (R-NS12). `target` is `any` for a check (R-P4). `outcome` is `pass`, `fail`, `hang` or `crash`.
 ## `modules` is the set of failing modules of a fail (R-P4), sorted, joined with `,` (the empty text for any other outcome). `closure` is the used-closure digest of a build (R-P4, R-BS2: a pass, a fail, a hang and a crash of a build have it),
-## the empty text for a check row. Slice 032: the primary key has the digest, so a key (hash, nightly, target) has one row for each digest of a build, and one row for a check (its digest is empty). `pinned`: the first sha256 that Talon saw for the asset (tag, target) of a compiler (R-CV6). `source` is `github-digest` or `registry` (R-CV5).
+## the empty text for a check row. Slice 032: the primary key has the digest, so a key (hash, nightly, target) has one row for each digest of a build, and one row for a check (its digest is empty). `pinned`: the first sha256 that Talon saw for the asset (tag, target) of a compiler (R-CV6). `source` is `github-digest`, `registry` or `sha256-file` (R-CV5).
 ## The real `Fx` reads the columns by name, never `SELECT *`, and a write changes only these columns, so a column that a later Talon adds with the same format is ignored and kept (R-TF2).
 ##
 ## The text form of a row (one line, fields split by a TAB) is used by the fake `Fx` (its store is a text file), by `tests/tools/dumpdb.py` (the dump that the L3 runner compares with
@@ -47,7 +47,8 @@ Db :: [].{
 	Fact : { hash : Str, nightly : Str, target : Str, outcome : Outcome, modules : List(Str), closure : Str }
 
 	## Where a sha256 came from (R-CV3, R-CV5). Slice 240 (R-CH13): `GithubChannel` is a GitHub `digest` of a build of a user channel. The row and `.talon.json` also hold the channel name and its `source` (`owner/repo`).
-	Source : [GithubDigest, Registry, GithubChannel({ name : Str, source : Str })]
+	## Slice 353i (R-CH19, Q766-6): `HostFile` is the file `<asset>.sha256` of a release on a Forgejo host. It has the name and the source of its channel, as `GithubChannel`.
+	Source : [GithubDigest, Registry, GithubChannel({ name : Str, source : Str }), HostFile({ name : Str, source : Str })]
 
 	## One row of `pinned`.
 	Pinned : { tag : Str, target : Str, sha256 : Str, source : Source }
@@ -161,17 +162,20 @@ Db :: [].{
 		_ => Err(BadWord)
 	}
 
-	## The words of the text column `source` (`github-digest`, `registry`) and their reverse.
+	## The words of the text column `source` (`github-digest`, `registry`, `sha256-file`) and their reverse.
 	source_word : Source -> Str
 	source_word = |source| match source {
 		GithubDigest => "github-digest"
 		GithubChannel(_) => "github-digest"
+		HostFile(_) => "sha256-file"
 		Registry => "registry"
 	}
 
 	source_of : Str -> Try(Source, [BadWord])
 	source_of = |text| match text {
 		"github-digest" => Ok(GithubDigest)
+		# Slice 353i: the word alone has no channel. `parse_line` and the columns of the table give it.
+		"sha256-file" => Ok(HostFile({ name: "", source: "" }))
 		"registry" => Ok(Registry)
 		_ => Err(BadWord)
 	}
@@ -194,8 +198,8 @@ Db :: [].{
 	pinned_line = |pinned| Str.join_with(
 		["pinned", pinned.tag, pinned.target, pinned.sha256, Db.source_word(pinned.source)].concat(
 			match pinned.source {
-				GithubChannel(c) => [c.name, c.source]
-				_ => []
+				GithubChannel(c) | HostFile(c) => [c.name, c.source]
+				GithubDigest | Registry => []
 			},
 		),
 		"\t",
@@ -213,6 +217,7 @@ Db :: [].{
 			Err(BadWord) => Err(BadLine)
 		}
 		["pinned", tag, target, sha256, "github-digest", name, source] => Ok(Pinned({ tag, target, sha256, source: GithubChannel({ name, source }) }))
+		["pinned", tag, target, sha256, "sha256-file", name, source] => Ok(Pinned({ tag, target, sha256, source: HostFile({ name, source }) }))
 		_ => Err(BadLine)
 	}
 

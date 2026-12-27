@@ -1,0 +1,14 @@
+== roc install solar --yes
+exit 15
+== roc install solar --yes
+exit 15
+== roc install berg --yes
+exit 15
+== roc install floe --yes
+exit 15
+== env:HOME={w}/home/b roc install floe --yes
+exit 15
+== env:HOME={w}/home/b roc channel add late pubsolar:acme/late
+exit 15
+== env:HOME={w}/home/b roc install berg --yes
+exit 15

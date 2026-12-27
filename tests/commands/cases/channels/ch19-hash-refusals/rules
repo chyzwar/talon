@@ -1,0 +1,13 @@
+R-CH19 R-CV4 R-CV6 R-HO5 R-CH12 R-DI12 (slice 353i): when Talon does not install a build of a Forgejo host. In each run no compiler dir stays, and the archive is not asked for when the hash is not good.
+| Run | What | Exit | Requests |
+| --- | --- | --- | --- |
+| 1 | The release has no hash file (T5) | 16 | 1: the list |
+| 2 | The hash file is a link to another host: as run 1 | 16 | 0: the list is in the cache |
+| 3 | The hash file has 65537 bytes in the list (T6) | 16 | 0 |
+| 4 | The hash file has the hash of another file (T7) | 16 | 1: the hash file |
+| 5 | The hash file is not there any more (404) | 15 | 1 |
+| 6 | The first-seen hash of the tag is another one (T8) | 16 | 1 |
+| 7 | The archive has another hash. The first-seen row is not written, so a corrected hash file can be used later | 16 | 2 |
+| 8 | `--offline`, a build that is not installed | 15 | 0 |
+| 9 | `channel add`: a repository with no release | 2 | 1: its list |
+| 10 | `channel add --offline` | 15 | 0 |

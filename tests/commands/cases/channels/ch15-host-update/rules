@@ -1,0 +1,5 @@
+R-CH15 R-CH18 R-CH19 R-CH9 R-C15 R-UP6 R-RU1 (slice 353i): the update commands with a channel of codefloe.com. The list has acme-2026-11-09-9999999 (1 day old), acme-2026-11-03-1708298 and acme-2026-10-30-abc1234. acme-2026-10-30-abc1234 is the pin and the default. In home/b, `min-release-age-exclude` has `codefloe:acme/*`.
+| Run | What | Requests |
+| --- | --- | --- |
+| 1 | `upgrade roc`: the pin of talon.toml moves from acme-2026-10-30-abc1234 to acme-2026-11-03-1708298. The young build is hidden. The archive comes once | 3: the list, the hash file, the archive |
+| 2 | home/b, `roc update` with no name: the channel of the default. The pattern lets the young build count. The default moves to it | 3 |

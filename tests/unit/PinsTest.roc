@@ -29,7 +29,7 @@ t10 = "nightly-2026-10-10-abcdef0"
 t10b = "nightly-2026-10-10-1234567"
 
 # A made-up asset with the given sha256.
-asset_of : Str, Try(Str, [None]) -> Nightlies.Asset
+asset_of : Str, Try(Str, [None, File({ url : Str, size : U64 })]) -> Nightlies.Asset
 asset_of = |id, sha256| { name: "roc_nightly-linux_x86_64-${id}.tar.gz", url: "http://127.0.0.1:1/dl/${id}", size: 454, sha256 }
 
 # A release with the given asset state.

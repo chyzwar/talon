@@ -1,0 +1,10 @@
+R-CH19 R-HO12 R-HO14 R-HO15 R-HO16 (slice 353i): a host that limits or that sends a web page, for the 2 downloads of an install. Each one stops the command with exit 15, writes the wait file and leaves no compiler dir. There is no second try and no login hint (a download has no token).
+| Run | What | Requests |
+| --- | --- | --- |
+| 1 | git.pub.solar: 429 for the hash file. The archive is not asked for | 2 |
+| 2 | The same again: the host waits, and the list is in the cache | 0 |
+| 3 | codeberg.org: a web page with status 200 in place of the hash file | 2 |
+| 4 | codefloe.com: 429 for the archive | 3 |
+| 5 | codefloe.com in another home: a web page in place of the archive. It is the text of R-HO16, not a wrong hash | 3 |
+| 6 | git.pub.solar in the other home: `channel add` gets a 429 for the list. This request can have a token, so its text has the login hint | 1 |
+| 7 | codeberg.org in the other home: another process writes the wait file while the hash file comes. The archive is not asked for | 2 |

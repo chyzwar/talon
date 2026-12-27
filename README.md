@@ -203,7 +203,7 @@ Run `tln help <command>` or `tln <command> --help` for the full usage of a comma
 | `tln roc list` | Show the installed compilers. Also `ls`. |
 | `tln roc remove <id>` | Remove a compiler. Also `rm`. |
 | `tln roc link <name> <path>` | Use a local `roc` build under a name. `--copy` copies the binary. |
-| `tln roc channel add <name> [<URL>]` | Add a compiler channel: a GitHub repository with nightly-style builds (for example a fork). |
+| `tln roc channel add <name> [<URL>]` | Add a compiler channel: a repository with nightly-style builds (for example a fork), on GitHub (`owner/repo`), codeberg.org (`codeberg:owner/repo`), git.pub.solar (`pubsolar:`) or codefloe.com (`codefloe:`). On a host that is not GitHub, each compiler archive needs a file `<asset>.sha256` in the same release, with the output of `sha256sum`: Talon does not install a compiler without it. |
 | `tln roc channel list` / `remove <name>` | List or remove compiler channels. |
 
 Roc compilers come in channels: `stable` has the releases (`0.1.0`), `nightly` has the nightly builds, and you can add your own channels (`tln roc channel`). A `<ref>` is a compiler id (`0.1.0`, `nightly-2026-10-14-38a3029`; an unambiguous prefix is enough), `nightly` (the newest nightly), `latest`, a relative step such as `@-1`, or a git ref. To use one nightly build, name its id or the date part of it: `tln roc use nightly-2026-12-16` pins the full id, for example `nightly-2026-12-16-<sha>`. A form such as `nightly@2026-12-16` is an error: after `nightly@`, only `latest` or a step such as `-1` is valid. To go back to the `stable` channel, name a release id, for example `tln roc use 0.1.0`. To run one command on another installed compiler, use `roc +<id> <args>`.

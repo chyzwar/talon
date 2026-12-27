@@ -1,0 +1,7 @@
+tln: error[input]: channel acme: installed builds with the tag-prefix acme- record the source codeberg:acme/roc, not pubsolar:acme/roc
+Remove them with tln roc remove <id>.
+tln: error[input]: channel acme: installed builds with the tag-prefix acme- record the source codeberg:acme/roc, not pubsolar:acme/roc
+Remove them with tln roc remove <id>.
+tln: error[input]: channel acme: installed builds with the tag-prefix acme- record the source codeberg:acme/roc, not acme/roc
+Remove them with tln roc remove <id>.
+tln: error[usage]: the tag-prefix acme- is the tag-prefix of channel acme already. A tag-prefix names one channel: pass another --tag-prefix, or remove acme first: tln roc channel remove acme

@@ -15,7 +15,7 @@ import Text
 
 ## Polite transport for the code hosts of the host table that are not GitHub (kind `Forgejo`; slice 353b, docs/slices/353b-polite-transport.md, rules R-HO9, R-HO12 to R-HO16).
 ## The release list with its cache, the answers that stop a command, and the wait file. `PickIndex` (packages) and `ToolFlow` (tools) call `list!`, and `PickLoop` calls `hint!`, in each run, also with a registry (slices 353c to 353e, R-HO4). `Fetch.packages!` uses the wait file and `download_stop` for its downloads.
-## `GitFetch` uses `commit!`, the wait file and `download_stop` for a source that Talon builds (slice 353g).
+## `GitFetch` uses `commit!`, the wait file and `download_stop` for a source that Talon builds (slice 353g). `RocInstall` uses `before_download!` and `after_download!` for a compiler of a channel (slice 353i).
 HostApi :: [].{
 
 	## An answer that stops the requests to a host: `until` (seconds since the epoch) and the reason: `Limit` (R-HO14) or `Page` (R-HO16, a bot check or a login page).
@@ -137,11 +137,41 @@ HostApi :: [].{
 		{}
 	}
 
-	## Slice 353e (R-HO4): the release list of a repository from its own host: `Github.releases!` for `github.com`, `releases!` for a Forgejo host. The one place that selects the reader. A tool and a package use it.
-	list! : Fx, { net : Net.Settings, host : Host, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool } => Try({ pages : List(Str), source : [Live, Cached(U64), Missing] }, Fail)
+	## Slice 353i (R-HO14; it was in `GitFetch.archive!`): the check before a download from a host that is not github.com: `waits!`. A host that waits gives `download_stopped`. The download itself has no token (R-HO9).
+	before_download! : Fx, { roots : Roots, host : Host, what : Str, url : Str } => Try({}, Fail)
+	before_download! = |fx, facts| match HostApi.waits!(fx, { roots: facts.roots, hosts: [facts.host] }).held {
+		[found, ..] => Err(HostApi.download_stopped({ what: facts.what, url: facts.url, host: facts.host, stop: found.stop }))
+		[] => Ok({})
+	}
+
+	## Slice 353i (R-HO14, R-HO16; it was in `GitFetch.archive!`): the check after such a download: one `clock!`, one `read_files!` of `dest` when the file arrived (`Done`: a web page with status 200 is text), `download_stop`.
+	## An answer that stops the host: the wait file, then `download_stopped`. Else the text of the file (`NotText`: not UTF-8, or no file). The caller gives the failure of the download itself.
+	after_download! : Fx, { roots : Roots, host : Host, what : Str, url : Str, dest : Str, outcome : [Done, Http(Try(U16, [Unknown])), Failed] } => Try(Try(Str, [NotText]), Fail)
+	after_download! = |fx, facts| {
+		now = fx.clock!()
+		text = if facts.outcome == Done {
+			match fx.read_files!([facts.dest]) {
+				[Ok(found)] => Ok(found)
+				_ => Err(NotText)
+			}
+		} else {
+			Err(NotText)
+		}
+		match HostApi.download_stop({ outcome: facts.outcome, text, now }) {
+			Err(None) => Ok(text)
+			Ok(found) => {
+				HostApi.keep_stops!(fx, { roots: facts.roots, stops: [{ host: facts.host, stop: found }] })
+				Err(HostApi.download_stopped({ what: facts.what, url: facts.url, host: facts.host, stop: found }))
+			}
+		}
+	}
+
+	## Slice 353e (R-HO4): the release list of a repository from its own host: `Github.releases!` for `github.com`, `releases!` for a Forgejo host. The one place that selects the reader. A tool, a package and a compiler channel (slice 353i) use it.
+	## `pages`: read no more than this number of pages. Left out: each page.
+	list! : Fx, { net : Net.Settings, host : Host, roots : Roots, owner : Str, repo : Str, now : U64, offline : Bool, pages ?: U64 } => Try({ pages : List(Str), source : [Live, Cached(U64), Missing] }, Fail)
 	list! = |fx, facts| match facts.host.kind {
-		Github => Github.releases!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })
-		Forgejo => HostApi.releases!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })
+		Github => Github.releases!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, pages: facts.?pages ?? 0 })
+		Forgejo => HostApi.releases!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, pages: facts.?pages ?? 0 })
 	}
 
 	## The release list of one repository. The arguments, the result and the steps are those of `Github.releases!`, with the changes of section 4 of the slice file. `now` is the real clock, for the age of a page.

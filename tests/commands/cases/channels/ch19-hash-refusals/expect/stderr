@@ -1,0 +1,14 @@
+tln: error[integrity]: the release acme-2026-10-01-0000001 has no file roc_acme-linux_x86_64-2026-10-01-0000001.tar.gz.sha256, so Talon cannot check the compiler. Talon does not install it.
+tln: error[integrity]: the release acme-2026-10-02-0000002 has no file roc_acme-linux_x86_64-2026-10-02-0000002.tar.gz.sha256, so Talon cannot check the compiler. Talon does not install it.
+tln: error[integrity]: https://codeberg.org/acme/roc/releases/download/acme-2026-10-03-0000003/roc_acme-linux_x86_64-2026-10-03-0000003.tar.gz.sha256 has 65537 bytes, too many for a hash file (at most 65536). Talon does not install acme-2026-10-03-0000003.
+downloading acme-2026-10-04-0000004 (73.4 MB)
+tln: error[integrity]: https://codeberg.org/acme/roc/releases/download/acme-2026-10-04-0000004/roc_acme-linux_x86_64-2026-10-04-0000004.tar.gz.sha256 has no sha256 of roc_acme-linux_x86_64-2026-10-04-0000004.tar.gz. Talon does not install acme-2026-10-04-0000004.
+downloading acme-2026-10-05-0000005 (73.4 MB)
+tln: error[network]: download of roc_acme-linux_x86_64-2026-10-05-0000005.tar.gz.sha256 failed: 404 (https://codeberg.org/acme/roc/releases/download/acme-2026-10-05-0000005/roc_acme-linux_x86_64-2026-10-05-0000005.tar.gz.sha256)
+downloading acme-2026-10-06-0000006 (73.4 MB)
+tln: error[integrity]: the sha256 of acme-2026-10-06-0000006 for linux_x86_64 changed: first seen 0000000000000000000000000000000000000000000000000000000000000001 (sha256-file), now b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78 (sha256-file). Talon does not use this compiler. Select another compiler.
+downloading acme-2026-10-07-0000007 (73.4 MB)
+tln: error[integrity]: sha256 of acme-2026-10-07-0000007 differs: expected 0000000000000000000000000000000000000000000000000000000000000001, got b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78. Talon deleted the download.
+tln: error[network]: acme-2026-10-08-0000008 is not installed and --offline is set
+tln: error[usage]: no release tag ends with <date>-<sha>. Pass --tag-prefix.
+tln: error[network]: --offline is set and tln roc channel add needs the release list of codeberg:acme/none

@@ -1,0 +1,15 @@
+== roc channel add acme pubsolar:acme/roc
+exit 19
+== cwd:p1 roc channel add acme
+exit 19
+== cwd:p2 roc channel add acme
+exit 19
+== cwd:p3 roc channel add acme
+copied channel acme from $PROJECT/p3/talon.toml to $HOME/.config/talon/config.toml:
+  [channels.acme]
+  shape = "forgejo-release"
+  source = "codeberg:acme/roc"
+  tag-prefix = "acme-"
+exit 0
+== roc channel add two pubsolar:acme/roc --tag-prefix acme-
+exit 2

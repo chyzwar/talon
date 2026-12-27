@@ -1,0 +1,4 @@
+[channels.acme]
+shape = "forgejo-release"
+source = "codeberg:acme/roc"
+tag-prefix = "acme-"

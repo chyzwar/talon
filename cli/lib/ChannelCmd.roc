@@ -6,8 +6,8 @@ import ConfigToml
 import Exit
 import Fail
 import Fx
-import Github
 import Host
+import HostApi
 import Item
 import JsonDoc
 import Net
@@ -25,8 +25,8 @@ import toml.Toml
 ## | Command | Does |
 ## | --- | --- |
 ## | all | The usage checks first (the word, the count of operands), no call. |
-## | `add <name> <URL>` | The name, the URL form and `--tag-prefix` (no call). Then `env_all!`, `clock!`, `platform!`, one `read_files!` of `config.toml`. The existing table (same source: exit 0, another: exit 2). `list_dirs!` of `toolchains/`, one `read_files!` of the `.talon.json` of the installed ids of that name (exit 19 for another source). `--offline`: exit 15. `Github.releases!` (page 1). The prefix (`--tag-prefix`, else the one of the tags). The lock of `config.toml`: `read_files!`, `write_atomic!`. |
-## | `add <name>` | `env_all!`, one `read_files!` of `config.toml`, the project search (`cwd!`, `list_dirs!`, `read_files!` of `talon.toml`), `Channel.copy_check`. A copy takes the lock of `config.toml`: `read_files!`, `write_atomic!`. No request. |
+## | `add <name> <URL>` | The name, the URL form and `--tag-prefix` (no call). Then `env_all!`, `clock!`, `platform!`, one `read_files!` of `config.toml`. The existing table (same source: exit 0, another: exit 2). `list_dirs!` of `toolchains/`, one `read_files!` of the `.talon.json` of the installed ids of that name (exit 19 for another source). `--offline`: exit 15. `HostApi.list!` (page 1, from the host of the source: slice 353i). The prefix (`--tag-prefix`, else the one of the tags). The lock of `config.toml`: `read_files!`, `write_atomic!`. |
+## | `add <name>` | `env_all!`, one `read_files!` of `config.toml`, the project search (`cwd!`, `list_dirs!`, `read_files!` of `talon.toml`), `Channel.copy_check`. A copy: `list_dirs!` of `toolchains/`, one `read_files!` of the `.talon.json` of the installed ids of the tag-prefix (no call when there is none), `Channel.copy_conflict` (exit 19, slice 353i, R-CH20). Then it takes the lock of `config.toml`: `read_files!`, `write_atomic!`. No request. |
 ## | `rm <name>` | `env_all!`, one `read_files!` of `config.toml`, `Channel.rm_check`, the lock of `config.toml`: `read_files!`, `write_atomic!`. |
 ## | `list` | `env_all!`, one `read_files!` of `config.toml`, the project search, `Channel.compare` (exit 19). |
 ChannelCmd :: [].{
@@ -166,7 +166,7 @@ add_data : { table : { name : Str, source : Str, tag_prefix : Str }, path : Str,
 add_data = |facts| {
 	base = [
 		("name", JsonDoc.Text(facts.table.name)),
-		("shape", JsonDoc.Text("github-release")),
+		("shape", JsonDoc.Text(Channel.shape_of(facts.table.source))),
 		("source", JsonDoc.Text(Host.with_default_host(facts.table.source))),
 		("tag_prefix", JsonDoc.Text(facts.table.tag_prefix)),
 		("path", JsonDoc.Text(facts.path)),
@@ -225,7 +225,7 @@ add_url_flow! = |fx, args, op| {
 		}
 		Err(_) => {}
 	}
-	if (args.offline) return Err(Fail.new(Network, "--offline is set and tln roc channel add needs the release list of github.com/${op.source}"))
+	if (args.offline) return Err(Fail.new(Network, "--offline is set and tln roc channel add needs the release list of ${Channel.place(op.source)}"))
 	listed = list_page!(fx, { env, roots, real, source: op.source })?
 	prefix = match op.given {
 		Ok(given) => match Channel.prefix_given({ given, tags: listed.tags }) {
@@ -274,15 +274,23 @@ prefix_checks! = |fx, roots, op| {
 		Other(n) => return Err(Fail.new(Usage, Channel.taken_text({ name: op.name, prefix: op.prefix, source: op.source, taken: Other(n) })))
 		Free => {}
 	}
-	entries = RocInstall.toolchain_entries!(fx, Text.join(roots.cache, "toolchains"))
-	ids = Compiler.installed_users(entries).keep_if(|id| Channel.prefix_of(id) == Ok(op.prefix))
-	reads = if (ids.is_empty()) [] else fx.read_files!(ids.map(|id| Roots.item(roots, Item.ToolchainMeta(id))))
-	installed = ids.map2(reads, |id, read| { id, source: recorded_source(read) })
-	match Channel.source_conflict({ prefix: op.prefix, source: op.source, installed }) {
-		Err(Conflict(recorded)) => Err(Fail.new(Input, with_hint(Channel.conflict_text({ name: op.name, prefix: op.prefix, source: op.source, recorded }))))
-		Ok({}) => Ok({})
-	}
+	installed = installed_builds!(fx, roots, op.prefix)
+	Channel.source_conflict({ prefix: op.prefix, source: op.source, installed }) ? |Conflict(recorded)| conflict_fail({ name: op.name, prefix: op.prefix, source: op.source, recorded })
+	Ok({})
 }
+
+# R-CH12 (5): the installed builds of a tag-prefix and the source that each one records: one `list_dirs!` of `toolchains/`, one `read_files!` of their `.talon.json` (no call when there is no build).
+installed_builds! : Fx, Roots, Str => List({ id : Str, source : Try(Str, [Unset]) })
+installed_builds! = |fx, roots, prefix| {
+	entries = RocInstall.toolchain_entries!(fx, Text.join(roots.cache, "toolchains"))
+	ids = Compiler.installed_users(entries).keep_if(|id| Channel.prefix_of(id) == Ok(prefix))
+	reads = if (ids.is_empty()) [] else fx.read_files!(ids.map(|id| Roots.item(roots, Item.ToolchainMeta(id))))
+	ids.map2(reads, |id, read| { id, source: recorded_source(read) })
+}
+
+# R-CH12, R-CH20: exit 19: an installed build of the tag-prefix has another source.
+conflict_fail : { name : Str, prefix : Str, source : Str, recorded : Str } -> Fail
+conflict_fail = |facts| Fail.new(Input, with_hint(Channel.conflict_text(facts)))
 
 # The `source` of a `.talon.json`, if it has one.
 recorded_source : Try(Str, _) -> Try(Str, [Unset])
@@ -300,14 +308,11 @@ recorded_source = |read| match read {
 bad_page : Str -> Fail
 bad_page = |source| Fail.new(Network, "page 1 of ${source} is not a release list")
 
-# R-CH12: page 1 of the release list. `read` is the number of its entries, `tags` the `tag_name` of each one.
+# R-CH12: page 1 of the release list, from the host of the source (slice 353i). `read` is the number of its entries, `tags` the `tag_name` of each one.
 list_page! : Fx, { env : List((Str, Str)), roots : Roots, real : U64, source : Str } => Try({ page : Str, read : U64, tags : List(Str) }, Fail)
 list_page! = |fx, run| {
-	(owner, repo) = match run.source.split_on("/") {
-		[o, r] => (o, r)
-		_ => ("", "")
-	}
-	found = Github.releases!(fx, { net: Net.from_env(run.env), roots: run.roots, owner, repo, now: run.real, offline: Bool.False, pages: 1 })?
+	from = Channel.repo_of(run.source)
+	found = HostApi.list!(fx, { net: Net.from_env(run.env), host: from.host, roots: run.roots, owner: from.owner, repo: from.repo, now: run.real, offline: Bool.False, pages: 1 })?
 	page = match found.pages.first() {
 		Ok(text) => text
 		Err(_) => return Err(bad_page(run.source))
@@ -366,6 +371,9 @@ add_copy_flow! = |fx, args, name| {
 				Ok(found) => found.path
 				Err(_) => ""
 			}
+			# Slice 353i (R-CH20): one tag can be on 2 hosts, and the id is the tag. No request.
+			installed = installed_builds!(fx, roots, table.tag_prefix)
+			Channel.copy_conflict({ prefix: table.tag_prefix, source: table.source, installed }) ? |Conflict(recorded)| conflict_fail({ name, prefix: table.tag_prefix, source: table.source, recorded })
 			changed = write_locked!(fx, cfg.path, |text| Channel.add_edit({ path: cfg.path, text, table }).map_ok(|content| Set(content)))?
 			print!(fx, args, { command: "roc channel add", text: Channel.copied_text({ path: cfg.path, from, table }), data: add_data({ table, path: cfg.path, changed, listed: Err(None) }) })
 			Ok({})

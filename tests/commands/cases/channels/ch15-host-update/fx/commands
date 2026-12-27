@@ -1,0 +1,2 @@
+upgrade roc --file p1/main.roc --yes
+env:HOME={w}/home/b roc update --yes

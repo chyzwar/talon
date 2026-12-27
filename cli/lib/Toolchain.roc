@@ -5,6 +5,7 @@ import Db
 import Download
 import Facts
 import Fail
+import Host
 import Item
 import JsonDoc
 import Nightlies
@@ -12,6 +13,7 @@ import Pin
 import PinOrder
 import Roots
 import Selector
+import ShaFile
 import TalonFile
 import Temp
 import Text
@@ -329,7 +331,26 @@ Toolchain :: [].{
 	require_digest : { id : Str, asset : Nightlies.Asset } -> Try(Str, Fail)
 	require_digest = |facts| match facts.asset.sha256 {
 		Ok(digits) => Ok(digits)
-		Err(None) => Err(Fail.new(Integrity, "the asset of ${facts.id} has no sha256 digest. Talon does not install it."))
+		Err(_) => Err(Fail.new(Integrity, "the asset of ${facts.id} has no sha256 digest. Talon does not install it."))
+	}
+
+	## Slice 353i (R-CH19, R-CV4): where the sha256 of the asset is, before any download. `Known`: the digest of the list. `File`: the file `<asset>.sha256` of the release, which is read after the consent. No hash: exit 16.
+	##
+	## | Asset | Result |
+	## | --- | --- |
+	## | A digest (github.com) | `Known` |
+	## | A file `<asset>.sha256` of at most `ShaFile.max_size` bytes | `File` |
+	## | A larger file | `ShaFile.too_large` (T6) |
+	## | No file, on a Forgejo host | T5 |
+	## | No digest, else | the failure of `require_digest` |
+	hash_of : { id : Str, asset : Nightlies.Asset } -> Try([Known(Str), File({ url : Str, size : U64 })], Fail)
+	hash_of = |facts| match facts.asset.sha256 {
+		Ok(digits) => Ok(Known(digits))
+		Err(File(file)) => if (file.size > ShaFile.max_size) Err(ShaFile.too_large({ id: facts.id, url: file.url, size: file.size })) else Ok(File(file))
+		Err(None) => match Host.forgejo_of_url(facts.asset.url) {
+			Ok(_) => Err(Fail.new(Integrity, "the release ${facts.id} has no file ${facts.asset.name}.sha256, so Talon cannot check the compiler. Talon does not install it."))
+			Err(NotForgejo) => Toolchain.require_digest(facts).map_ok(|digits| Known(digits))
+		}
 	}
 
 	## R-CV4: the check of the file that the download wrote. `want` and `got` are 64 lower case hex digits. Equal: `Ok`. Else a failure of kind `Integrity` (exit 16):
@@ -361,7 +382,7 @@ Toolchain :: [].{
 	## | `id` | The id |
 	## | `url` | The URL of the asset |
 	## | `sha256` | The 64 digits |
-	## | `sha256_source` | `github-digest` (`direct`). Slice 206e2 (R-CV5): `meta_from` with `Registry` (a compiler of the registry list) gives `registry`. |
+	## | `sha256_source` | `github-digest` (`direct`). Slice 206e2 (R-CV5): `meta_from` with `Registry` (a compiler of the registry list) gives `registry`. Slice 353i (R-CH19): `HostFile` gives `sha256-file`. |
 	## | `typed` | The text that the user typed (`@latest`, a prefix, the id) |
 	## | `compat` | The compat id, or `null` for `Unknown` and `Several` |
 	## | `installed_at` | `Clock.format_utc(now)` (the time of Talon, `TALON_NOW`) |
@@ -369,7 +390,7 @@ Toolchain :: [].{
 	meta : { id : Str, url : Str, sha256 : Str, typed : Str, compat : Try(Str, [Unknown, Several(List(Str))]), now : U64, published_at : U64 } -> Str
 	meta = |facts| Toolchain.meta_from({ id: facts.id, url: facts.url, sha256: facts.sha256, typed: facts.typed, compat: facts.compat, now: facts.now, published_at: facts.published_at }, GithubDigest)
 
-	## Slice 206e2 (R-CV5): `meta` with the source of the sha256: `GithubDigest` gives `github-digest`, `Registry` gives `registry`.
+	## Slice 206e2 (R-CV5): `meta` with the source of the sha256: `GithubDigest` gives `github-digest`, `Registry` gives `registry`, `HostFile` gives `sha256-file` (`Db.source_word`).
 	## Slice 240 (R-CV5, R-CH13): `channel` is the channel of a user build. Then the last two keys are `channel` and `source`. A nightly has no `channel`, so its text does not change.
 	meta_from : { id : Str, url : Str, sha256 : Str, typed : Str, compat : Try(Str, [Unknown, Several(List(Str))]), now : U64, published_at : U64, channel ?: { name : Str, source : Str } }, Db.Source -> Str
 	meta_from = |facts, source| {
@@ -385,13 +406,7 @@ Toolchain :: [].{
 				("sha256", JsonDoc.Text(facts.sha256)),
 				(
 					"sha256_source",
-					JsonDoc.Text(
-						match source {
-							GithubDigest => "github-digest"
-							GithubChannel(_) => "github-digest"
-							Registry => "registry"
-						},
-					),
+					JsonDoc.Text(Db.source_word(source)),
 				),
 				("typed", JsonDoc.Text(facts.typed)),
 				("compat", compat),

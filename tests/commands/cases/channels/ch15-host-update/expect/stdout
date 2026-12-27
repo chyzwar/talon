@@ -1,0 +1,11 @@
+== upgrade roc --file p1/main.roc --yes
+check: passed
+build: passed
+$PROJECT/p1/talon.toml
+  ~ [toolchain] roc: =acme-2026-10-30-abc1234 -> =acme-2026-11-03-1708298
+resolved at 2026-11-10T12:00:00Z, 3 probes
+exit 0
+== env:HOME={w}/home/b roc update --yes
+installed acme-2026-11-09-9999999
+the default compiler moved from acme-2026-10-30-abc1234 to acme-2026-11-09-9999999
+exit 0

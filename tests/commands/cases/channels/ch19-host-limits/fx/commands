@@ -1,0 +1,7 @@
+roc install solar --yes
+roc install solar --yes
+roc install berg --yes
+roc install floe --yes
+env:HOME={w}/home/b roc install floe --yes
+env:HOME={w}/home/b roc channel add late pubsolar:acme/late
+env:HOME={w}/home/b roc install berg --yes

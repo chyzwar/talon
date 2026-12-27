@@ -14,6 +14,8 @@ import Facts
 import Fail
 import Fx
 import Github
+import Host
+import HostApi
 import IndexQuery
 import JsonDoc
 import Item
@@ -31,6 +33,7 @@ import Registry
 import RegistryToolchains
 import Roots
 import SafeRoc
+import ShaFile
 import Temp
 import Text
 import Toolchain
@@ -48,12 +51,13 @@ import toml.Toml
 ## | 3 | One `list_dirs!` of `<cache>/toolchains` (a missing dir is empty). The text is an installed dir name (a full id): go to step 12 with `Present`, with no request. | R-CC4 step 1 |
 ## | 4 | `Nightlies.list!` (one fetch, the cache of R-DI2). `source` is `Missing`: `Toolchain.offline_no_list`. `Toolchain.domain` (with the switch: slice 022, R-NS3), then, slice 026 (R-SL7, R-PD16): when `Toolchain.needs_base(<the text>)` (a relative step `@-N`, `@+N`), the base is `Base.selected!` (`env`, `roots`, the installed ids of step 3, `config.toml` of step 2), called between step 3 and the list (any other text makes no call for a base). Then `Nightlies.pick` with that `base` (`Err(None)` when there is none). A `PickError` is `Toolchain.pick_failed` (with the switch: `Empty` names it, slice 022, R-NS2; `Nightlies.failure`, and the host in the text for the exact id of a nightly with no asset). Slice 030b: `Nightlies.list!` calls `compat.db` after the list (the `db_query!` and `db_write!` of `Facts.pin_all!`), and `found.changed` has the tags with a changed sha256, which are not in `found.releases`. Review Q1 (R-CV6, R-C9): the `auto` of `Nightlies.pick` is `Nightlies.auto_with_base` of `found.releases`, `found.dropped`, `lists.auto` and the base (an installed base with a changed tag stays a base for `@-N`, `@+N`). After a successful pick, one line `warning: <Toolchain.changed_warning>` on stderr (`fx.err!`) for each change. After a `PickError`: `Toolchain.changed_failed` with the text of the caller. `Ok(fail)`: that failure (exit 16), no warning. `Err(NotNamed)`: the warnings, then `pick_failed`. | R-SC10, R-SL5, R-NS4, R-C7, R-CV6 |
 ## | 5 | The picked id is in the listing of step 3: `Present`. | R-CC4 step 1 |
-## | 6 | `Toolchain.require_digest` (the asset has a digest, else exit 16, before any download). `--offline`: `Toolchain.offline_missing`. | R-CV4, R-DI12 |
+## | 6 | `Toolchain.hash_of` (the asset has a digest, or on a Forgejo host a file `<asset>.sha256`, else exit 16, before any download: slice 353i, R-CH19). `--offline`: `Toolchain.offline_missing`. | R-CV4, R-DI12 |
 ## | 7 | `Prompt.ask!(Consent.roc_install)` with the mode of `Mode.from_env`, `args.yes`, `args.quiet` and no flag. `No`: `Consent.roc_install_declined`. Before the lock (R-CC3 point 5). | R-NI6, R-DL1, R-DL3, R-DL4 |
 ## | 8 | `Fx.with_lock!` on `Toolchain.Plan.item` with `Wait` (the line `waiting for another tln: <id>` comes from it). Steps 9 to 11 run inside. | R-CC3, R-CC4 step 3, R-CC5 |
 ## | 9 | One `list_dirs!` of `<cache>/toolchains`. The id is a dir now: `Present`, no more calls. Else `Temp.of_item` gives the stale temps, and one `delete!` removes them (no call when there are none). | R-CC4 steps 4, 5 |
 ## | 10 | One `random!`. `programs!(["curl", "wget"])` and `Download.choose` (the downloader of `Net.Settings`). `make_dirs!([temp])`. One `spawn_all!` (limit 8): `Download.command` with `dest: archive`, `cwd: Err(Inherit)`. A failure: `Toolchain.download_failed`. | R-DA2, R-DA3, R-DA4, R-HF4 |
 ## | 11 | `sha256_file!(archive)`, `Toolchain.check_download`. A failure deletes the temp dir. Then one `spawn_all!` (limit 1): `Toolchain.tar_command`, `cwd: Err(Inherit)`. Then `delete!([archive])`. Then one `spawn_all!` with `Toolchain.chmod_command` (no call for `Err(NotNeeded)`). Then the compat check: `list_dirs!([Roots.build])`, `write_atomic!([probe_file ""])`, one `spawn_all!` of `<roc> check <probe_file>` with `cwd: Ok(probe_dir)` (the exit code is not read), `list_dirs!([Roots.build])`, `delete!([probe_dir])`, `Toolchain.learn_compat`. Then `write_atomic!([meta])` (last, with the `published_at` of the picked release: slice 022, Q5), then `rename!({ from: temp, to: item })`. `Err(Exists)` is `Installed` (the other process won, drop the temp, as R-FE3). Each failure after step 10 deletes the temp dir and the probe dir. | R-CV4, R-HF2, R-HF5, R-SE9, R-GC10, R-CV5, R-CC4 step 6 |
+## | 10b | Slice 353i (R-CH19, R-HO14, R-HO16), only for a channel of a Forgejo host, before the archive: `HostApi.before_download!`, one `spawn_all!` (limit 8) of the file `<asset>.sha256`, `HostApi.after_download!`, `delete!` of that file, `ShaFile.read`, `Facts.recorded!` and `Facts.first_seen` (another first sha256: exit 16). Then `before_download!`, the archive, and `after_download!` only when the download failed or the sha256 is wrong. After the check of the archive: `Facts.record!` when there was no row. | R-CH19, R-CV6 |
 ## | 12 | The unlock is done by `with_lock!` (R-CC4 step 7). Slice 080 (R-SO24): `install_offer!` does the same edit inside steps 9 to 11, before the rename, for every install. Then, in `flow!` only for `Present` (`tln roc install` is a user act, R-SO15): `Fx.with_lock!` on the item `Roots.item(Config)` with `Wait`: `read_files!([config])` (a missing file is the empty text), `Toolchain.default_edit`. `Set(text)`: a second `read_files!`, the bytes must be the first bytes, else `default_edit` runs on the new bytes (R-CC7), then `write_atomic!([config])`. | R-SO15, R-CC6, R-CC7 |
 ## | 13 | The output: `Toolchain.report`. With `--json`: the human text goes to stderr and stdout is only `Out.json_ok({ command: args.typed, data: Toolchain.data(...) })`. `--quiet` hides the stdout lines (R-FL4, as `Common.shown_fx`). | R-J1 to R-J4, R-FL4 |
 ##
@@ -325,7 +329,7 @@ RocInstall :: [].{
 		if (!pick_text.starts_with("@") and !auto_twin and Nightlies.is_yanked(found.yanked, id)) fx.err!("${Nightlies.yanked_warning(id)}\n")
 		if (RocInstall.has_dir(entries, id)) return Ok({ offer: Present({ id: id }), note, times, hidden: Err(None) })
 		asset = RocInstall.asset_of(found.releases, id)?
-		sha = Toolchain.require_digest({ id, asset })?
+		sha = Toolchain.hash_of({ id, asset })?
 		if (run.offline) return Err(Toolchain.offline_missing(id))
 		# Slice 261d (R-LV1, R-LV8, Q261d): a compiler of a registry list is checked against the log before the prompt, the lock and the download.
 		RocInstall.log_check!(fx, { via: found.via, rows: found.rows, id, system, roots, offline: run.offline, env: run.env, log_key: config.log_key })?
@@ -706,9 +710,13 @@ RocInstall :: [].{
 	first_of_key = |tables, table| tables.find_first(|t| t.tag_prefix == table.tag_prefix and t.source == table.source) ?? table
 
 	## Slice 240 (R-CV5, R-CH13): the source of the sha256 of the picked build. A user build holds its channel name and `source`.
+	## Slice 353i (R-CH19): the host of the source gives the kind: `GithubChannel` for github.com, `HostFile` for a Forgejo host.
 	source_of : Nightlies.Source, Try({ name : Str, source : Str, tag_prefix : Str }, [None]) -> Db.Source
 	source_of = |via, user| match user {
-		Ok(table) => GithubChannel({ name: table.name, source: table.source })
+		Ok(table) => match Channel.repo_of(table.source).host.kind {
+			Github => GithubChannel({ name: table.name, source: table.source })
+			Forgejo => HostFile({ name: table.name, source: table.source })
+		}
 		Err(_) => Nightlies.digest_source(via)
 	}
 
@@ -825,10 +833,11 @@ Done : { id : Str, item : Str, how : [Installed, Present], default : [Set, Kept]
 
 # What the steps after the pick need.
 # Slice 206e2 (R-CV5): `source` is the `sha256_source` of `.talon.json`.
+# Slice 353i (R-CH19): `sha` is `Known` (the digest of the list), or `File`: the hash file that `build!` reads before the archive.
 # Slice 269b (B7): `first_seen` is the R-CV6 row that `install_offer!` writes after the consent (a named compiler from GitHub that has no row yet). `github` is true for a named compiler that the registry does not list.
 # Slice 277b (Q277-9 (a)): `for_run` is true for an install for a run (the proxy, `roc update` under the setting): a twin then sets `default-roc` to its plain id. A named twin install (`false`) sets none.
 # Slice 294 (R-DA11 to R-DA14): `progress` is the setting of `config.toml`, `look` the look of the download wait (`Off` unless the caller gave `wait` to `offer_line!`; then `Ask` until the consent or the download, `WaitFlow.Lazy`).
-Ctx : { roots : Roots, net : Net.Settings, now : U64, published_at : U64, typed : Str, id : Str, item : Str, asset : Nightlies.Asset, sha : Str, system : Nightlies.Host, source : Db.Source, first_seen : Try(Db.Pinned, [None]), github : Bool, for_run : Bool, progress : [Auto, Line, Off], look : WaitFlow.Lazy }
+Ctx : { roots : Roots, net : Net.Settings, now : U64, published_at : U64, typed : Str, id : Str, item : Str, asset : Nightlies.Asset, sha : [Known(Str), File({ url : Str, size : U64 })], system : Nightlies.Host, source : Db.Source, first_seen : Try(Db.Pinned, [None]), github : Bool, for_run : Bool, progress : [Auto, Line, Off], look : WaitFlow.Lazy }
 
 # Steps 2 to 12: `offer!`, the consent, `install_offer!`. `roc install` is a user act: it sets the default when none is set (R-SO15).
 flow! : Fx, Args, Str => Try(Done, Fail)
@@ -892,10 +901,10 @@ install! = |fx, ctx, dir| {
 		Ok(compat) => {
 			# R-SO24: the default is set under the lock of the item, before the final rename. Slice 240 (R-CH15, Design Q615 item 6): a user build never sets it.
 			default = match ctx.source {
-				GithubChannel(_) => Kept
+				GithubChannel(_) | HostFile(_) => Kept
 				# Slice 277a (Q277-9 (a)): a named twin install sets no default. Slice 277b (Q277-9 (a), Q277b-4 (a)): an install for a run (`for_run`) sets the PLAIN id.
-				_ if Pin.plain_of(ctx.id).is_ok() and !ctx.for_run => Kept
-				_ => match set_default!(fx, ctx.roots, SafeRoc.written(ctx.id)) {
+				GithubDigest | Registry if Pin.plain_of(ctx.id).is_ok() and !ctx.for_run => Kept
+				GithubDigest | Registry => match set_default!(fx, ctx.roots, SafeRoc.written(ctx.id)) {
 					Ok(kind) => kind
 					Err(fail) => {
 						_ = fx.delete!([p.temp, p.probe_dir])
@@ -927,7 +936,12 @@ build! = |fx_in, ctx_in, p, program| {
 	fx = seen.fx
 	ctx = { ..ctx_in, look: seen.look }
 	look = WaitFlow.known(seen.look)
-	ms = match download!(fx, ctx, p, program) {
+	# Slice 353i: the sha256 that the archive must have is known before the archive is asked for.
+	want = match ctx.sha {
+		Known(digits) => { sha256: digits, row: Err(None), host: Err(None) }
+		File(file) => hash_file!(fx, ctx, p, program, file)?
+	}
+	ms = match download!(fx, ctx, p, program, want.host) {
 		Ok(time) => time
 		Err(failed) => {
 			WaitFlow.erase!(fx, look, failed.ms)
@@ -941,11 +955,22 @@ build! = |fx_in, ctx_in, p, program| {
 			return Err(Fail.new(Environment, "cannot read ${p.archive}: ${Str.inspect(err)}"))
 		}
 	}
-	match Toolchain.check_download({ id: ctx.id, want: ctx.sha, got }) {
+	match Toolchain.check_download({ id: ctx.id, want: want.sha256, got }) {
 		Ok(_) => {}
 		Err(fail) => {
 			WaitFlow.erase!(fx, look, ms)
-			return Err(fail)
+			return Err(stop_or!(fx, ctx, want.host, p.archive, Done, fail))
+		}
+	}
+	# Slice 353i (R-CV6): the row of a new sha256 is written only when the archive has it.
+	match want.row {
+		Err(None) => {}
+		Ok(listed) => match Facts.record!(fx, { roots: ctx.roots, listed }) {
+			Ok(_) => {}
+			Err(fail) => {
+				WaitFlow.erase!(fx, look, ms)
+				return Err(fail)
+			}
 		}
 	}
 	items = [{ total: total_of(ctx.asset.size), path: p.archive }]
@@ -956,8 +981,8 @@ build! = |fx_in, ctx_in, p, program| {
 	set_executable!(fx, ctx, p)?
 	compat = learn_compat!(fx, ctx, p)?
 	meta = match ctx.source {
-		GithubChannel(c) => Toolchain.meta_from({ id: ctx.id, url: ctx.asset.url, sha256: ctx.sha, typed: ctx.typed, compat, now: ctx.now, published_at: ctx.published_at, channel: c }, ctx.source)
-		_ => Toolchain.meta_from({ id: ctx.id, url: ctx.asset.url, sha256: ctx.sha, typed: ctx.typed, compat, now: ctx.now, published_at: ctx.published_at }, ctx.source)
+		GithubChannel(c) | HostFile(c) => Toolchain.meta_from({ id: ctx.id, url: ctx.asset.url, sha256: want.sha256, typed: ctx.typed, compat, now: ctx.now, published_at: ctx.published_at, channel: c }, ctx.source)
+		GithubDigest | Registry => Toolchain.meta_from({ id: ctx.id, url: ctx.asset.url, sha256: want.sha256, typed: ctx.typed, compat, now: ctx.now, published_at: ctx.published_at }, ctx.source)
 	}
 	match fx.write_atomic!([{ path: p.meta, content: meta }]) {
 		Ok(_) => Ok(compat)
@@ -965,19 +990,74 @@ build! = |fx_in, ctx_in, p, program| {
 	}
 }
 
+# Slice 353i (R-CH19, R-CV4, R-CV6): the file `<asset>.sha256` of a release on a Forgejo host: the sha256 that the archive must have. It is a download: no token (R-HO9). Its name is the name in a failure.
+# `row`: the first-seen row that `build!` writes after the check of the archive (`Err(None)`: the row is there). `host`: the host of the 2 downloads.
+hash_file! : Fx, Ctx, Toolchain.Plan, Download.Program, { url : Str, size : U64 } => Try({ sha256 : Str, row : Try(Db.Pinned, [None]), host : Try(Host, [None]) }, Fail)
+hash_file! = |fx, ctx, p, program, file| {
+	name = "${ctx.asset.name}.sha256"
+	host = match ctx.source {
+		HostFile(c) => Channel.repo_of(c.source).host
+		GithubDigest | GithubChannel(_) | Registry => return Err(Fail.new(Internal, "${ctx.id} has a hash file and no Forgejo host"))
+	}
+	dest = Text.join(p.temp, name)
+	HostApi.before_download!(fx, { roots: ctx.roots, host, what: name, url: file.url })?
+	done = RocInstall.spawn_one!(fx, { argv: Download.command({ program, url: file.url, dest }), cwd: Err(Inherit) }, 8)
+	outcome = Download.outcome({ program, ended: done.ended, last_line: done.stderr_last })
+	read = HostApi.after_download!(fx, { roots: ctx.roots, host, what: name, url: file.url, dest, outcome })?
+	failed = |why| Toolchain.download_failed({ id: name, url: file.url, program, ended: done.ended, outcome: why, last_line: done.stderr_last })
+	match outcome {
+		Done => {}
+		Http(status) => return Err(failed(Http(status)))
+		Failed => return Err(failed(Failed))
+	}
+	_ = fx.delete!([dest])
+	no_hash = ShaFile.no_hash({ id: ctx.id, asset: ctx.asset.name, url: file.url })
+	text = read ? |NotText| no_hash
+	size = text.count_utf8_bytes()
+	# The size of the list was checked before the consent (`Toolchain.hash_of`). This is the size that came.
+	if (size > ShaFile.max_size) return Err(ShaFile.too_large({ id: ctx.id, url: file.url, size }))
+	sha256 = ShaFile.read({ text, asset: ctx.asset.name }) ? |NoHash| no_hash
+	listed = { tag: ctx.id, target: Nightlies.target(ctx.system), sha256, source: ctx.source }
+	recorded = Facts.recorded!(fx, { roots: ctx.roots, key: { tag: listed.tag, target: listed.target } })?
+	match Facts.first_seen({ recorded, listed }) {
+		New => Ok({ sha256, row: Ok(listed), host: Ok(host) })
+		Same => Ok({ sha256, row: Err(None), host: Ok(host) })
+		Changed(change) => Err(Facts.changed_fail(change))
+	}
+}
+
+# Slice 353i (R-HO14, R-HO16): the failure of an archive that did not arrive, or that has another sha256. On a Forgejo host the answer can stop the host (a limit, a web page): then that is the failure. `Err(None)`: github.com, no call.
+stop_or! : Fx, Ctx, Try(Host, [None]), Str, [Done, Http(Try(U16, [Unknown])), Failed], Fail => Fail
+stop_or! = |fx, ctx, polite, dest, outcome, fail| match polite {
+	Err(None) => fail
+	Ok(host) => match HostApi.after_download!(fx, { roots: ctx.roots, host, what: ctx.id, url: ctx.asset.url, dest, outcome }) {
+		Ok(_) => fail
+		Err(stopped) => stopped
+	}
+}
+
 # Slice 294 (R-DA6, R-DA13): the download draws its 1-row line when the look is not `Off`. The result is the time of the download in ms.
-download! : Fx, Ctx, Toolchain.Plan, Download.Program => Try(U64, { fail : Fail, ms : U64 })
-download! = |fx, ctx, p, program| {
+# Slice 353i: `polite` is the host when it is not github.com: its wait file is read before the download, and an answer that stops it goes to that file.
+download! : Fx, Ctx, Toolchain.Plan, Download.Program, Try(Host, [None]) => Try(U64, { fail : Fail, ms : U64 })
+download! = |fx, ctx, p, program, polite| {
+	match polite {
+		Err(None) => {}
+		Ok(host) => HostApi.before_download!(fx, { roots: ctx.roots, host, what: ctx.id, url: ctx.asset.url }) ? |fail| { fail, ms: 0 }
+	}
 	job = { argv: Download.command({ program, url: ctx.asset.url, dest: p.archive }), cwd: Err(Inherit) }
 	done = match WaitFlow.downloads!(fx, WaitFlow.known(ctx.look), { jobs: [job], limit: 8, items: [{ name: "roc ${ctx.id}", total: total_of(ctx.asset.size), path: p.archive }] }) {
 		[one] => one
 		_ => { ended: NotStarted("no result"), stdout: "", stderr_last: "", ms: 0 }
 	}
-	failed = |outcome| Toolchain.download_failed({ id: ctx.id, url: ctx.asset.url, program, ended: done.ended, outcome, last_line: done.stderr_last })
-	match Download.outcome({ program, ended: done.ended, last_line: done.stderr_last }) {
+	outcome = Download.outcome({ program, ended: done.ended, last_line: done.stderr_last })
+	failed! = |why| {
+		fail = Toolchain.download_failed({ id: ctx.id, url: ctx.asset.url, program, ended: done.ended, outcome: why, last_line: done.stderr_last })
+		Err({ fail: stop_or!(fx, ctx, polite, p.archive, outcome, fail), ms: done.ms })
+	}
+	match outcome {
 		Done => Ok(done.ms)
-		Http(status) => Err({ fail: failed(Http(status)), ms: done.ms })
-		Failed => Err({ fail: failed(Failed), ms: done.ms })
+		Http(status) => failed!(Http(status))
+		Failed => failed!(Failed)
 	}
 }
 
@@ -1135,7 +1215,7 @@ named_offer! = |fx, run| {
 		fx.err!("${Nightlies.not_in_log(run.id)}\n")
 	}
 	item = Roots.item(run.roots, Item.Toolchain(run.id))
-	ctx = { roots: run.roots, net, now: run.now, published_at: release.published_at, typed: run.id, id: run.id, item, asset, sha, system: run.system, source: GithubDigest, first_seen: first, github: run.registry, for_run: Bool.False, progress: run.progress, look: Off }
+	ctx = { roots: run.roots, net, now: run.now, published_at: release.published_at, typed: run.id, id: run.id, item, asset, sha: Known(sha), system: run.system, source: GithubDigest, first_seen: first, github: run.registry, for_run: Bool.False, progress: run.progress, look: Off }
 	Ok({ offer: Download({ id: run.id, size: asset.size, ctx }), note: Err(None) })
 }
 

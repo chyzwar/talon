@@ -1,0 +1,10 @@
+roc install acme-2026-10-01-0000001 --yes
+roc install acme-2026-10-02-0000002 --yes
+roc install acme-2026-10-03-0000003 --yes
+roc install acme-2026-10-04-0000004 --yes
+roc install acme-2026-10-05-0000005 --yes
+roc install acme-2026-10-06-0000006 --yes
+roc install acme-2026-10-07-0000007 --yes
+roc install acme-2026-10-08-0000008 --yes --offline
+roc channel add none codeberg:acme/none
+roc channel add none codeberg:acme/none --offline

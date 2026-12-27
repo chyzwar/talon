@@ -17,7 +17,7 @@ import Toolchain
 ## | Request | github.com | A Forgejo host |
 ## | --- | --- | --- |
 ## | Commit | The token (`HostToken.find!`), one `http_get!`, `HostToken.check_answer` | `HostApi.commit!`: the token, `HostApi.waits!`, one `http_get!`, the 401 check, the wait file when the answer stops the host |
-## | Archive | The curl job | `HostApi.waits!`, the curl job, `clock!`, one `read_files!` of the archive when the download did not fail, `HostApi.download_stop`, the wait file when the answer stops the host |
+## | Archive | The curl job | `HostApi.before_download!`, the curl job, `HostApi.after_download!` |
 ## The archive is a download: it never has a token, and the text of its limit has no login hint (R-HO9, R-HO14).
 GitFetch :: [].{
 
@@ -37,23 +37,11 @@ GitFetch :: [].{
 	archive! : Fx, { roots : Roots, host : Host, what : Str, url : Str, dest : Str } => Try({}, Fail)
 	archive! = |fx, facts| {
 		polite = facts.host.kind != Github
-		if polite {
-			held = HostApi.waits!(fx, { roots: facts.roots, hosts: [facts.host] }).held
-			match held {
-				[{ stop, .. }, ..] => return Err(stopped(facts, stop))
-				[] => {}
-			}
-		}
+		if (polite) HostApi.before_download!(fx, { roots: facts.roots, host: facts.host, what: facts.what, url: facts.url })?
 		done = RocInstall.spawn_one!(fx, { argv: Download.command({ program: Curl, url: facts.url, dest: facts.dest }), cwd: Err(Inherit) }, 8)
 		outcome = Download.outcome({ program: Curl, ended: done.ended, last_line: done.stderr_last })
 		if polite {
-			match stop_after!(fx, facts.dest, outcome) {
-				Ok(stop) => {
-					HostApi.keep_stops!(fx, { roots: facts.roots, stops: [{ host: facts.host, stop }] })
-					return Err(stopped(facts, stop))
-				}
-				Err(None) => {}
-			}
+			_ = HostApi.after_download!(fx, { roots: facts.roots, host: facts.host, what: facts.what, url: facts.url, dest: facts.dest, outcome })?
 		}
 		failed = |why| Toolchain.download_failed({ id: facts.what, url: facts.url, program: Curl, ended: done.ended, outcome: why, last_line: done.stderr_last })
 		match outcome {
@@ -72,21 +60,3 @@ github_commit! = |fx, { net, roots, url }| {
 	HostToken.check_answer({ host: Host.github, used, status: answer.status })?
 	Ok(answer)
 }
-
-# R-HO14, R-HO16: does the end of the download stop the requests to the host? The archive is read only when it arrived: a web page with status 200 is text.
-stop_after! : Fx, Str, [Done, Http(Try(U16, [Unknown])), Failed] => Try(HostApi.Stop, [None])
-stop_after! = |fx, dest, outcome| {
-	now = fx.clock!()
-	text = if outcome == Done {
-		match fx.read_files!([dest]) {
-			[Ok(found)] => Ok(found)
-			_ => Err(NotText)
-		}
-	} else {
-		Err(NotText)
-	}
-	HostApi.download_stop({ outcome, text, now })
-}
-
-stopped : { roots : Roots, host : Host, what : Str, url : Str, dest : Str }, HostApi.Stop -> Fail
-stopped = |facts, stop| HostApi.download_stopped({ what: facts.what, url: facts.url, host: facts.host, stop })

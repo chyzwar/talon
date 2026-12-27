@@ -227,7 +227,7 @@ expect {
 	project(Standalone, text) == Err((19, "/p/talon.toml:3: channels.reify.source: 'owner' is not owner/repo"))
 }
 
-# R-CH4 R-CH10 R-HO2 (slice 353a): `source` with and without `github:` is one form, in talon.toml and config.toml, and the 2 files are equal. Another prefix, a `host/path` spelling and a bad name after `github:` are the present fault.
+# R-CH4 R-CH10 R-HO2 (slice 353a): `source` with and without `github:` is one form, in talon.toml and config.toml, and the 2 files are equal. A name of another host is in HostchannelsTest (slice 353i). A `host/path` spelling and a bad name after `github:` are the present fault.
 expect {
 	mk = |source| lines(["[channels.reify]", "shape = \"github-release\"", "source = \"${source}\"", "tag-prefix = \"nightly-reify-\""])
 	plain = mk("Karakatiza666/roc-reify-nightlies")
@@ -235,7 +235,7 @@ expect {
 	read = [project(Standalone, pre), config(pre)]
 	cmp = |talon, user| Channel.compare({ talon: { path: "/p/talon.toml", text: talon }, config: { path: "/c/config.toml", text: user } }).map_err(|f| f.message)
 	both = [cmp(pre, plain), cmp(plain, pre), cmp(pre, pre)]
-	bad = ["codeberg:a/b", "github:a", "github:a/b/c", "github:github:a/b", "GitHub:a/b", "github.com/a/b", "codeberg.org/a/b"].keep_if(|v| config(mk(v)) != Err((19, "/c/config.toml:3: channels.reify.source: '${v}' is not owner/repo")))
+	bad = ["github:a", "github:a/b/c", "github:github:a/b", "GitHub:a/b", "github.com/a/b", "codeberg.org/a/b"].keep_if(|v| config(mk(v)) != Err((19, "/c/config.toml:3: channels.reify.source: '${v}' is not owner/repo")))
 	dbg (read, both, bad)
 	read == [Ok([]), Ok([])] and both == [Ok({}), Ok({}), Ok({})] and bad == []
 }

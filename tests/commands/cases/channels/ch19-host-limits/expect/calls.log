@@ -1,0 +1,190 @@
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/roc/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc/1.json $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc/1.meta
+lock $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298.0123456789abcdef.tmp/roc_solar-linux_x86_64-2026-11-03-1708298.tar.gz.sha256 https://git.pub.solar/acme/roc/releases/download/solar-2026-11-03-1708298/roc_solar-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+clock
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+delete $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc/1.meta $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc/1.json
+lock $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+delete $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/.cache/roc/toolchains/solar-2026-11-03-1708298
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/roc/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta
+lock $HOME/.cache/roc/toolchains/berg-2026-11-03-1708298 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp/roc_berg-linux_x86_64-2026-11-03-1708298.tar.gz.sha256 https://codeberg.org/acme/roc/releases/download/berg-2026-11-03-1708298/roc_berg-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+clock
+read_files $HOME/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp/roc_berg-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/.wait
+delete $HOME/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/.cache/roc/toolchains/berg-2026-11-03-1708298
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codefloe.com/acme/roc
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+http_get https://codefloe.com/api/v1/repos/acme/roc/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codefloe.com/acme/roc/1.json $HOME/.cache/roc/talon/index/codefloe.com/acme/roc/1.meta
+lock $HOME/.cache/roc/toolchains/floe-2026-11-03-1708298 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz.sha256 https://codefloe.com/acme/roc/releases/download/floe-2026-11-03-1708298/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+clock
+read_files $HOME/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+delete $HOME/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+read_files $HOME/.cache/roc/talon/index/codefloe.com/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz https://codefloe.com/acme/roc/releases/download/floe-2026-11-03-1708298/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz
+clock
+write_atomic $HOME/.cache/roc/talon/index/codefloe.com/.wait
+delete $HOME/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/.cache/roc/toolchains/floe-2026-11-03-1708298
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/b/.config/talon/config.toml
+list_dirs $HOME/b/.cache/roc/toolchains
+list_dirs $HOME/b/.cache/roc/talon/index/codefloe.com/acme/roc
+read_files $HOME/b/.cache/roc/talon/index/codefloe.com/.wait
+clock
+http_get https://codefloe.com/api/v1/repos/acme/roc/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/b/.cache/roc/talon/index/codefloe.com/acme/roc/1.json $HOME/b/.cache/roc/talon/index/codefloe.com/acme/roc/1.meta
+lock $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298 nowait: held
+list_dirs $HOME/b/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp
+read_files $HOME/b/.cache/roc/talon/index/codefloe.com/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz.sha256 https://codefloe.com/acme/roc/releases/download/floe-2026-11-03-1708298/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+clock
+read_files $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+delete $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+db_query $HOME/b/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+read_files $HOME/b/.cache/roc/talon/index/codefloe.com/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz https://codefloe.com/acme/roc/releases/download/floe-2026-11-03-1708298/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz
+sha256_file $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz
+clock
+read_files $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp/roc_floe-linux_x86_64-2026-11-03-1708298.tar.gz
+write_atomic $HOME/b/.cache/roc/talon/index/codefloe.com/.wait
+delete $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298.0123456789abcdef.tmp $HOME/b/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/b/.cache/roc/toolchains/floe-2026-11-03-1708298
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/b/.config/talon/config.toml
+list_dirs $HOME/b/.cache/roc/talon/index/git.pub.solar/acme/late
+read_files $HOME/b/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/late/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/b/.cache/roc/talon/index/git.pub.solar/.wait
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/b/.config/talon/config.toml
+list_dirs $HOME/b/.cache/roc/toolchains
+list_dirs $HOME/b/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/b/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/roc/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/b/.cache/roc/talon/index/codeberg.org/acme/roc/1.json $HOME/b/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta
+lock $HOME/b/.cache/roc/toolchains/berg-2026-11-03-1708298 nowait: held
+list_dirs $HOME/b/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/b/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp
+read_files $HOME/b/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/b/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp/roc_berg-linux_x86_64-2026-11-03-1708298.tar.gz.sha256 https://codeberg.org/acme/roc/releases/download/berg-2026-11-03-1708298/roc_berg-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+clock
+read_files $HOME/b/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp/roc_berg-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+delete $HOME/b/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp/roc_berg-linux_x86_64-2026-11-03-1708298.tar.gz.sha256
+db_query $HOME/b/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+read_files $HOME/b/.cache/roc/talon/index/codeberg.org/.wait
+clock
+delete $HOME/b/.cache/roc/toolchains/berg-2026-11-03-1708298.0123456789abcdef.tmp $HOME/b/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/b/.cache/roc/toolchains/berg-2026-11-03-1708298

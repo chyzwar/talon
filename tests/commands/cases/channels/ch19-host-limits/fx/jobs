@@ -1,0 +1,6 @@
+git.pub.solar/acme/roc/releases/download/	22	-	curl: (22) The requested URL returned error: 429	-
+@7|.sha256	0	-	-	copy:{out}={w}/fx/src/good.txt;copy:{w}/home/b/.cache/roc/talon/index/codeberg.org/.wait={w}/fx/src/wait.txt
+codeberg.org/acme/roc/releases/download/	0	-	-	copy:{out}={w}/fx/src/bot.html
+.sha256	0	-	-	copy:{out}={w}/fx/src/good.txt
+@4|curl --fail	22	-	curl: (22) The requested URL returned error: 429	-
+@5|curl --fail	0	-	-	copy:{out}={w}/fx/src/bot.html

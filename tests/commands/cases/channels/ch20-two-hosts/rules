@@ -1,0 +1,8 @@
+R-CH20 R-CH12 R-CH13 R-CH17 R-CH10 R-CH18 (slice 353i): one tag on 2 hosts. The build acme-2026-10-30-abc1234 of codeberg.org is installed, and config.toml has no table for it. The id and the dir are the tag, so no other host can have this tag-prefix while the build is there. config.toml changes in run 4 only.
+| Run | What | Exit | Requests |
+| --- | --- | --- | --- |
+| 1 | `channel add acme` with the name of a repository of git.pub.solar with the same tags | 19 | 1: page 1 of its list. The host has a page 2, and `add` does not ask for it |
+| 2 | p1: `channel add acme`, the talon.toml has a table of git.pub.solar | 19 | 0 |
+| 3 | p2: the same with a table of github.com | 19 | 0 |
+| 4 | p3: the table of codeberg.org: the source of the installed build | 0 | 0 |
+| 5 | `channel add two` with the same tag-prefix and git.pub.solar: the table acme has it | 2 | 0 |

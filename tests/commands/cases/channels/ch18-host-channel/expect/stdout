@@ -1,0 +1,35 @@
+== roc channel add solar https://git.pub.solar/acme/roc/releases
+read 6 releases of pubsolar:acme/roc
+added channel solar to $HOME/.config/talon/config.toml:
+  [channels.solar]
+  shape = "forgejo-release"
+  source = "pubsolar:acme/roc"
+  tag-prefix = "acme-"
+newest: acme-2026-11-09-9999999 (has linux_x86_64). Install: tln roc install solar
+exit 0
+== roc channel list
+NAME     SHAPE            SOURCE              FROM
+nightly  github-release   roc-lang/nightlies  built-in
+solar    forgejo-release  pubsolar:acme/roc   config.toml
+exit 0
+== roc channel list --json
+{"schema":1,"command":"roc channel list","ok":true,"data":{"channels":[{"name":"nightly","shape":"github-release","source":"github:roc-lang/nightlies","tag_prefix":"nightly-","origin":"built-in","added":true},{"name":"solar","shape":"forgejo-release","source":"pubsolar:acme/roc","tag_prefix":"acme-","origin":"config","added":true}]},"error":null}
+exit 0
+== roc install solar --yes
+installed acme-2026-11-03-1708298
+exit 0
+== roc install solar --yes
+acme-2026-11-03-1708298 is already installed
+exit 0
+== roc install acme-2026-10-30-abc1234 --yes
+installed acme-2026-10-30-abc1234
+exit 0
+== roc list
+  ID                          KIND     INSTALLED   LAST USE  SOURCE
+  acme-2026-10-30-abc1234     solar    2026-11-10  -         pubsolar:acme/roc
+  acme-2026-11-03-1708298     solar    2026-11-10  -         pubsolar:acme/roc
+* nightly-2026-10-14-38a3029  nightly  2026-10-20  -         -
+exit 0
+== roc channel remove solar
+removed channel solar from $HOME/.config/talon/config.toml
+exit 0

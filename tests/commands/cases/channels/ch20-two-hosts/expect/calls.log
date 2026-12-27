@@ -1,0 +1,71 @@
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc
+read_files $HOME/.cache/roc/talon/index/git.pub.solar/.wait
+clock
+http_get https://git.pub.solar/api/v1/repos/acme/roc/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc/1.json $HOME/.cache/roc/talon/index/git.pub.solar/acme/roc/1.meta
+list_dirs $HOME/.cache/roc/toolchains
+read_files $HOME/.cache/roc/toolchains/acme-2026-10-30-abc1234/.talon.json
+args
+env_all
+tty
+env_all
+read_files $HOME/.config/talon/config.toml
+cwd
+list_dirs $PROJECT/p1
+list_dirs $PROJECT
+list_dirs $WORK
+list_dirs /tmp/talon-l2
+list_dirs /tmp
+list_dirs /
+read_files $PROJECT/p1/talon.toml
+list_dirs $HOME/.cache/roc/toolchains
+read_files $HOME/.cache/roc/toolchains/acme-2026-10-30-abc1234/.talon.json
+args
+env_all
+tty
+env_all
+read_files $HOME/.config/talon/config.toml
+cwd
+list_dirs $PROJECT/p2
+list_dirs $PROJECT
+list_dirs $WORK
+list_dirs /tmp/talon-l2
+list_dirs /tmp
+list_dirs /
+read_files $PROJECT/p2/talon.toml
+list_dirs $HOME/.cache/roc/toolchains
+read_files $HOME/.cache/roc/toolchains/acme-2026-10-30-abc1234/.talon.json
+args
+env_all
+tty
+env_all
+read_files $HOME/.config/talon/config.toml
+cwd
+list_dirs $PROJECT/p3
+list_dirs $PROJECT
+list_dirs $WORK
+list_dirs /tmp/talon-l2
+list_dirs /tmp
+list_dirs /
+read_files $PROJECT/p3/talon.toml
+list_dirs $HOME/.cache/roc/toolchains
+read_files $HOME/.cache/roc/toolchains/acme-2026-10-30-abc1234/.talon.json
+lock $HOME/.config/talon/config.toml nowait: held
+read_files $HOME/.config/talon/config.toml
+write_atomic $HOME/.config/talon/config.toml
+unlock $HOME/.config/talon/config.toml
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml

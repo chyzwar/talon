@@ -56,7 +56,7 @@ expect {
 expect {
 	got = Channel.url_text("https://gitlab.com/o/r")
 	dbg got
-	got == { message: "https://gitlab.com/o/r is not a channel source", hint: "known channel sources: github.com/<owner>/<repo>" }
+	got == { message: "https://gitlab.com/o/r is not a channel source", hint: "known channel sources: github:<owner>/<repo>, codeberg:<owner>/<repo>, pubsolar:<owner>/<repo>, codefloe:<owner>/<repo>" }
 }
 
 # R-CH12: the tag-prefix from the tags of page 1. A tag that ends with `<date>-<sha>` (4 digits, 2, 2, and 7 or more hex digits; the ISO date only, Q614 item 7) gives the text before the date.
@@ -244,10 +244,10 @@ expect {
 	got == "github.com/Karakatiza666/roc-nb has no build on page 1 (drafts and prereleases do not count)"
 }
 
-# R-CH12 R-HO1 (slice 353a): the source of `roc channel add <name> <URL>` can have `github:`. It is held as `owner/repo`. Another prefix is no form.
+# R-CH12 R-HO1 (slice 353a): the source of `roc channel add <name> <URL>` can have `github:`. It is held as `owner/repo`. A name of another host is in HostchannelsTest (slice 353i).
 expect {
 	got = Channel.source_of_url("github:Karakatiza666/roc-mine")
-	bad = ["codeberg:a/b", "github:a", "github:a/b/c"].keep_if(|text| Channel.source_of_url(text) != Err(BadUrl))
+	bad = ["github:a", "github:a/b/c"].keep_if(|text| Channel.source_of_url(text) != Err(BadUrl))
 	dbg (got, bad)
 	got == Ok("Karakatiza666/roc-mine") and bad == []
 }

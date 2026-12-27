@@ -1,0 +1,167 @@
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/roc/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+lock $HOME/.cache/roc/toolchains/acme-2026-10-04-0000004 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/acme-2026-10-04-0000004.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/acme-2026-10-04-0000004.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-04-0000004.tar.gz.sha256 https://codeberg.org/acme/roc/releases/download/acme-2026-10-04-0000004/roc_acme-linux_x86_64-2026-10-04-0000004.tar.gz.sha256
+clock
+read_files $HOME/.cache/roc/toolchains/acme-2026-10-04-0000004.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-04-0000004.tar.gz.sha256
+delete $HOME/.cache/roc/toolchains/acme-2026-10-04-0000004.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-04-0000004.tar.gz.sha256
+delete $HOME/.cache/roc/toolchains/acme-2026-10-04-0000004.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/.cache/roc/toolchains/acme-2026-10-04-0000004
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+lock $HOME/.cache/roc/toolchains/acme-2026-10-05-0000005 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/acme-2026-10-05-0000005.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/acme-2026-10-05-0000005.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-05-0000005.tar.gz.sha256 https://codeberg.org/acme/roc/releases/download/acme-2026-10-05-0000005/roc_acme-linux_x86_64-2026-10-05-0000005.tar.gz.sha256
+clock
+delete $HOME/.cache/roc/toolchains/acme-2026-10-05-0000005.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/.cache/roc/toolchains/acme-2026-10-05-0000005
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+lock $HOME/.cache/roc/toolchains/acme-2026-10-06-0000006 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/acme-2026-10-06-0000006.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/acme-2026-10-06-0000006.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-06-0000006.tar.gz.sha256 https://codeberg.org/acme/roc/releases/download/acme-2026-10-06-0000006/roc_acme-linux_x86_64-2026-10-06-0000006.tar.gz.sha256
+clock
+read_files $HOME/.cache/roc/toolchains/acme-2026-10-06-0000006.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-06-0000006.tar.gz.sha256
+delete $HOME/.cache/roc/toolchains/acme-2026-10-06-0000006.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-06-0000006.tar.gz.sha256
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+delete $HOME/.cache/roc/toolchains/acme-2026-10-06-0000006.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/.cache/roc/toolchains/acme-2026-10-06-0000006
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+lock $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007 nowait: held
+list_dirs $HOME/.cache/roc/toolchains
+random
+programs curl wget
+make_dirs $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007.0123456789abcdef.tmp
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz.sha256 https://codeberg.org/acme/roc/releases/download/acme-2026-10-07-0000007/roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz.sha256
+clock
+read_files $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz.sha256
+delete $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz.sha256
+db_query $HOME/.cache/roc/talon/compat.db busy_ms=5000 format=1 pinned=1
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+spawn_all limit=8
+  job - curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --user-agent tln/<tln-version> --connect-timeout 30 --output $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz https://codeberg.org/acme/roc/releases/download/acme-2026-10-07-0000007/roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz
+sha256_file $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz
+clock
+read_files $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007.0123456789abcdef.tmp/roc_acme-linux_x86_64-2026-10-07-0000007.tar.gz
+delete $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007.0123456789abcdef.tmp $HOME/.cache/roc/talon/tmp/0123456789abcdef
+unlock $HOME/.cache/roc/toolchains/acme-2026-10-07-0000007
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/toolchains
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/roc
+read_files $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.meta $HOME/.cache/roc/talon/index/codeberg.org/acme/roc/1.json
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/none
+read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
+clock
+http_get https://codeberg.org/api/v1/repos/acme/none/releases?limit=50
+  User-Agent: tln/<tln-version>
+write_atomic $HOME/.cache/roc/talon/index/codeberg.org/acme/none/1.json $HOME/.cache/roc/talon/index/codeberg.org/acme/none/1.meta
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.config/talon/config.toml

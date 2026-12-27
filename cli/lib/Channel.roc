@@ -41,11 +41,45 @@ Channel :: [].{
 		_ => Err(BadSource)
 	}
 
-	## Slice 353a (R-CH4, R-HO1): a `source` as Talon holds it, `owner/repo`: `github:owner/repo` is that name too. A name of another host is `BadSource`.
+	## Slice 353a (R-CH4, R-HO1): a `source` as Talon holds it, `owner/repo`: `github:owner/repo` is that name too.
+	## Slice 353i (R-CH18): a source of a Forgejo host is held with its prefix (`codeberg:owner/repo`). The owner and the repository follow `source_check` on each host. Any other text is `BadSource`.
 	held_source : Str -> Try(Str, [BadSource])
-	held_source = |text| {
-		held = Host.read_name(text) ?? text
-		source_check(held).map_ok(|{}| held)
+	held_source = |text| match Host.of_name(text) {
+		Ok({ host, repo, shown: Err(None) }) if has_channels(host) => source_check(repo).map_ok(|{}| Host.name_of({ host, repo, shown: Err(None) }))
+		Ok(_) => Err(BadSource)
+		# A text that is no name of a host: the check of the text as it is (an owner with a `.`).
+		Err(_) => source_check(text).map_ok(|{}| text)
+	}
+
+	## Slice 353i (R-CH18): the shape of a table with this `source` (as Talon holds it): `github-release` for a repository of github.com, `forgejo-release` for one of a Forgejo host.
+	shape_of : Str -> Str
+	shape_of = |source| match Channel.repo_of(source).host.kind {
+		Github => "github-release"
+		Forgejo => "forgejo-release"
+	}
+
+	## Slice 353i (R-CH18, TW24): the source in a text: `github.com/<owner>/<repo>`, or the name `<prefix>:<owner>/<repo>` of another host.
+	place : Str -> Str
+	place = |source| match Channel.repo_of(source).host.kind {
+		Github => "github.com/${source}"
+		Forgejo => source
+	}
+
+	## Slice 353i (R-CH18): the host, the owner and the repository of a source as Talon holds it. A source with no prefix is one of github.com, also when the owner has a `.` (then it is no name of `Host.of_name`).
+	repo_of : Str -> { host : Host, owner : Str, repo : Str }
+	repo_of = |source| match Host.repo_parts(source) {
+		Ok(parts) => parts
+		Err(NoRepo) => match source.split_on("/") {
+			[owner, repo] => { host: Host.github, owner, repo }
+			_ => { host: Host.github, owner: "", repo: "" }
+		}
+	}
+
+	## Slice 353i (R-CH20): is it a source of github.com?
+	on_github : Str -> Bool
+	on_github = |source| match Channel.repo_of(source).host.kind {
+		Github => Bool.True
+		Forgejo => Bool.False
 	}
 
 	## R-CH4, Design Q614 item 2: the form of `tag-prefix`: 1 to 40 characters of `a-z 0-9 . _ -`, and the last one is `-`.
@@ -145,7 +179,7 @@ Channel :: [].{
 
 	## Slice 240 (R-CH11): the failure text of a table that only the project has (exit 19, kind Input). `source` is shown as written.
 	trust_text : { name : Str, source : Str, .. } -> { message : Str, hint : Str }
-	trust_text = |table| { message: "talon.toml uses compiler channel ${table.name} (github.com/${table.source}).", hint: "Run: tln roc channel add ${table.name}" }
+	trust_text = |table| { message: "talon.toml uses compiler channel ${table.name} (${Channel.place(table.source)}).", hint: "Run: tln roc channel add ${table.name}" }
 
 	## Slice 240 (Design Q615 item 7): the exit 2 text for a name, or an id, that has no table. A text that is all hex digits is a sha prefix, not a name (the old rules decide).
 	## Slice 305 (R-CH8, TW24): an id names its tag-prefix.
@@ -359,31 +393,29 @@ Channel :: [].{
 		}
 	}
 
-	## Slice 242 (R-CH12, R-CH13): a table as the commands read and print it. `shape` is always `github-release`.
+	## Slice 242 (R-CH12, R-CH13): a table as the commands read and print it. The shape is not a field: `shape_of` gives it from the source (slice 353i).
 	Entry : { name : Str, source : Str, tag_prefix : Str }
 
 	## Slice 242 (R-CH12): the source of the URL of `tln roc channel add <name> <URL>`. The forms: `https://github.com/<owner>/<repo>` with `/`, `/releases` or `/releases/tag/<tag>` at the end, and `<owner>/<repo>` (also with `github:`, slice 353a).
+	## Slice 353i (R-CH18): the same page forms of a Forgejo host (`https://codeberg.org/<owner>/<repo>`), and `<prefix>:<owner>/<repo>`.
 	## The source keeps its case and follows R-CH4 (`source_check`). Any other text is `BadUrl`.
 	source_of_url : Str -> Try(Str, [BadUrl])
 	source_of_url = |url| {
 		github = "https://github.com/"
 		source = if url.starts_with(github) {
-			match url.drop_prefix(github).split_on("/") {
-				[owner, repo] => "${owner}/${repo}"
-				[owner, repo, ""] => "${owner}/${repo}"
-				[owner, repo, "releases"] => "${owner}/${repo}"
-				[owner, repo, "releases", "tag", tag] if !tag.is_empty() => "${owner}/${repo}"
-				_ => return Err(BadUrl)
-			}
+			repo_of_path(url.drop_prefix(github).split_on("/"))?
 		} else {
-			url
+			match Host.forgejo_of_url(url) {
+				Ok(host) => Host.name_of({ host, repo: repo_of_path(url.drop_prefix("https://").split_on("/").drop_first(1))?, shown: Err(None) })
+				Err(NotForgejo) => url
+			}
 		}
 		held_source(source).map_err(|BadSource| BadUrl)
 	}
 
-	## Slice 242 (R-CH12): the exit 2 text for a URL that is not a form. The hint is the text of the design.
+	## Slice 242 (R-CH12): the exit 2 text for a URL that is not a form. The hint names the form of each host that can have a channel (slice 353i, T3).
 	url_text : Str -> { message : Str, hint : Str }
-	url_text = |url| { message: "${url} is not a channel source", hint: "known channel sources: github.com/<owner>/<repo>" }
+	url_text = |url| { message: "${url} is not a channel source", hint: "known channel sources: ${source_forms}" }
 
 	## Slice 242 (R-CH12, Design Q617 item 3): the tag-prefix of the tags of page 1. A tag that ends with `<date>-<sha>` gives the text before the date; the prefix must follow R-CH4 (`tag_prefix_check`, so it is never empty).
 	## One prefix is the answer. None is `NoPrefix`. 2 or more are `Prefixes`, sorted, with no double.
@@ -426,7 +458,7 @@ Channel :: [].{
 	given_text : { given : Str, kind : [BadPrefix, NoTag], source : Str } -> Str
 	given_text = |facts| match facts.kind {
 		BadPrefix => "${facts.given} is not a tag prefix. A tag prefix has 1 to 40 characters of a-z, 0-9, . _ and -, and ends with -."
-		NoTag => "no release tag on page 1 of github.com/${facts.source} starts with ${facts.given} and ends with <date>-<sha>"
+		NoTag => "no release tag on page 1 of ${Channel.place(facts.source)} starts with ${facts.given} and ends with <date>-<sha>"
 	}
 
 	## Slice 242 (Design Q617 item 1): `add <name> <URL>` when `config.toml` has a table of the name. The same source (the text, case kept) is `Same`; another is `Other(<the source in config.toml>)`.
@@ -438,7 +470,7 @@ Channel :: [].{
 
 	## Slice 242 (Design Q617 item 1): exit 0, the table is added already.
 	already_text : { name : Str, source : Str } -> Str
-	already_text = |facts| "channel ${facts.name} is already added (github.com/${facts.source})"
+	already_text = |facts| "channel ${facts.name} is already added (${Channel.place(facts.source)})"
 
 	## Slice 242 (Design Q617 item 1): exit 2, the table has another source.
 	exists_text : { name : Str, source : Str, existing : Str } -> { message : Str, hint : Str }
@@ -462,6 +494,10 @@ Channel :: [].{
 		}
 	}
 
+	## Slice 353i (R-CH20): `source_conflict` for a table that `add <name>` copies. Two sources of github.com are no conflict here, as before (Design Q766).
+	copy_conflict : { prefix : Str, source : Str, installed : List({ id : Str, source : Try(Str, [Unset]) }) } -> Try({}, [Conflict(Str)])
+	copy_conflict = |facts| Channel.source_conflict({ ..facts, installed: facts.installed.drop_if(|row| Channel.on_github(facts.source) and Channel.on_github(row.source ?? facts.source)) })
+
 	## Slice 242 (R-CH12): the exit 19 text of `source_conflict`.
 	conflict_text : { name : Str, prefix : Str, source : Str, recorded : Str } -> { message : Str, hint : Str }
 	conflict_text = |facts| {
@@ -479,7 +515,7 @@ Channel :: [].{
 	## Slice 305 (R-CH12 (5), TW24): the exit 2 text of `prefix_taken`.
 	taken_text : { name : Str, prefix : Str, source : Str, taken : [Same(Str), Other(Str)] } -> Str
 	taken_text = |facts| match facts.taken {
-		Same(n) => "github.com/${facts.source} with the tag-prefix ${facts.prefix} is already added as channel ${n}. Use the name ${n}, or remove it first: tln roc channel remove ${n}"
+		Same(n) => "${Channel.place(facts.source)} with the tag-prefix ${facts.prefix} is already added as channel ${n}. Use the name ${n}, or remove it first: tln roc channel remove ${n}"
 		Other(n) => "the tag-prefix ${facts.prefix} is the tag-prefix of channel ${n} already. A tag-prefix names one channel: pass another --tag-prefix, or remove ${n} first: tln roc channel remove ${n}"
 	}
 
@@ -547,7 +583,7 @@ Channel :: [].{
 
 	## Slice 242 (R-CH12, R-CH10): the table as the commands write it: 4 lines, each with a line end.
 	table_text : Channel.Entry -> Str
-	table_text = |t| "[channels.${t.name}]\nshape = \"github-release\"\nsource = \"${Host.with_default_host(t.source)}\"\ntag-prefix = \"${t.tag_prefix}\"\n"
+	table_text = |t| "[channels.${t.name}]\nshape = \"${Channel.shape_of(t.source)}\"\nsource = \"${Host.with_default_host(t.source)}\"\ntag-prefix = \"${t.tag_prefix}\"\n"
 
 	## Slice 242 (R-CH12, R-CC6): the new text of `config.toml` with the table added. The table goes at the end, after a blank line (none for an empty file). Every other byte stays. A text that is not TOML is a failure of kind `Input`.
 	add_edit : { path : Str, text : Str, table : Channel.Entry } -> Try(Str, Fail)
@@ -585,7 +621,7 @@ Channel :: [].{
 	list_text : { config : List(Channel.Entry), project : List(Channel.Entry) } -> Str
 	list_text = |facts| {
 		rows = list_rows(facts)
-		table = [["NAME", "SHAPE", "SOURCE", "FROM"]].concat(rows.map(|r| [r.entry.name, "github-release", r.entry.source, r.from]))
+		table = [["NAME", "SHAPE", "SOURCE", "FROM"]].concat(rows.map(|r| [r.entry.name, Channel.shape_of(r.entry.source), r.entry.source, r.from]))
 		widths = [0, 1, 2].map(|col| table.fold(0, |w, cells| w.max((cells.get(col) ?? "").count_utf8_bytes())))
 		pad = |text, w| "${text}${" ".repeat(w - text.count_utf8_bytes())}"
 		line = |cells| {
@@ -600,7 +636,7 @@ Channel :: [].{
 	list_data = |facts| {
 		doc = |r| JsonDoc.Obj([
 			("name", JsonDoc.Text(r.entry.name)),
-			("shape", JsonDoc.Text("github-release")),
+			("shape", JsonDoc.Text(Channel.shape_of(r.entry.source))),
 			("source", JsonDoc.Text(Host.with_default_host(r.entry.source))),
 			("tag_prefix", JsonDoc.Text(r.entry.tag_prefix)),
 			("origin", JsonDoc.Text(r.origin)),
@@ -618,7 +654,7 @@ Channel :: [].{
 		} else {
 			"newest: ${facts.newest.id} (no asset for ${facts.target})"
 		}
-		"read ${facts.read.to_str()} ${noun} of github.com/${facts.table.source}\nadded channel ${facts.table.name} to ${facts.path}:\n${indented(facts.table)}\n${last}"
+		"read ${facts.read.to_str()} ${noun} of ${Channel.place(facts.table.source)}\nadded channel ${facts.table.name} to ${facts.path}:\n${indented(facts.table)}\n${last}"
 	}
 
 	## Slice 242 (R-CH13, TW24): the print of `add <name>` (a copy from the project). No end of line at the end.
@@ -627,7 +663,7 @@ Channel :: [].{
 
 	## Slice 242 (Design Q618): exit 2, page 1 has no build.
 	no_build_text : Str -> Str
-	no_build_text = |source| "github.com/${source} has no build on page 1 (drafts and prereleases do not count)"
+	no_build_text = |source| "${Channel.place(source)} has no build on page 1 (drafts and prereleases do not count)"
 
 	## Slice 242 (R-CH13, TW24): the print of `rm`.
 	removed_text : { path : Str, name : Str } -> Str
@@ -912,13 +948,13 @@ Channel :: [].{
 	builtin : Str -> Try({ shape : Str, source : Str, tag_prefix : Str }, [NotBuiltIn])
 	builtin = |name| if (name == "nightly") Ok({ shape: "github-release", source: "roc-lang/nightlies", tag_prefix: "nightly-" }) else Err(NotBuiltIn)
 
-	## The shapes that this tln knows (R-CH10). A word that is not here is a value that a newer tln may know (R-TF8).
+	## The shapes that this tln knows (R-CH10, R-CH18). A word that is not here is a value that a newer tln may know (R-TF8).
 	shapes : List(Str)
-	shapes = ["github-release"]
+	shapes = ["github-release", "forgejo-release"]
 
 	## R-TF8, Design Q613 items 1 and 2: a reserved name, a bad name and a missing key are not a value of a known key, so its failure has no hint line.
 	hintless : Str -> Bool
-	hintless = |message| message.ends_with("is a reserved channel name") or message.ends_with("is not a channel name") or message.ends_with("is not owner/repo") or message.ends_with("is not a tag prefix") or message.contains(": missing key ") or message.ends_with("is a reserved tag-prefix") or message.ends_with(clash_end)
+	hintless = |message| message.ends_with("is a reserved channel name") or message.ends_with("is not a channel name") or message.ends_with("is not owner/repo") or message.ends_with("is not a tag prefix") or message.contains(": missing key ") or message.ends_with("is a reserved tag-prefix") or message.ends_with(clash_end) or message.contains(other_shape)
 
 	## Slice 305 (Design Q712 (J)): is the fault text the one of a tag-prefix with 2 sources (`read`, `compare`)?
 	is_clash : Str -> Bool
@@ -975,6 +1011,28 @@ Channel :: [].{
 		}
 		_ => Ok({})
 	}
+}
+
+# Slice 353i (R-CH18): can a repository of the host be the source of a channel?
+has_channels : Host -> Bool
+has_channels = |host| match host.kind {
+	Github | Forgejo => Bool.True
+}
+
+# Slice 353i (T3): the form of a source for each host of the table that can have a channel.
+source_forms : Str
+source_forms = Str.join_with(Host.hosts.keep_if(has_channels).keep_oks(|host| host.prefix.map_ok(|word| "${word}:<owner>/<repo>")), ", ")
+
+# Slice 353i (T1): the middle of the text for a shape that is not the shape of the source.
+other_shape : Str
+other_shape = " is not the shape of "
+
+# Slice 242: `<owner>/<repo>` of the path of a page of a repository: the page, with `/`, `/releases` or `/releases/tag/<tag>`.
+repo_of_path : List(Str) -> Try(Str, [BadUrl])
+repo_of_path = |parts| match parts {
+	[owner, repo] | [owner, repo, ""] | [owner, repo, "releases"] => Ok("${owner}/${repo}")
+	[owner, repo, "releases", "tag", tag] if !tag.is_empty() => Ok("${owner}/${repo}")
+	_ => Err(BadUrl)
 }
 
 # Slice 301 (R-CH6): the `<name>` of a header-pinnable tag-prefix: `[a-z][a-z0-9]*`.
@@ -1149,7 +1207,7 @@ read_one = |doc, text, name| {
 		Err(BadName) => { table: Err(Skipped), issues: [{ line, message: "channels.${name}: '${name}' is not a channel name" }], warnings: [] }
 		Ok({}) => {
 			shape = text_key(doc, name, "shape", |word| if (Channel.shapes.contains(word)) Ok(word) else Err("'${word}' is not a channel shape"))
-			# Design Q614 item 3: the shape `github-release` checks the forms of `source` and `tag-prefix`.
+			# Design Q614 item 3: each shape checks the forms of `source` and `tag-prefix`.
 			source = text_key(doc, name, "source", |word| Channel.held_source(word).map_err(|BadSource| "'${word}' is not owner/repo"))
 			prefix = text_key(
 				doc,
@@ -1161,6 +1219,11 @@ read_one = |doc, text, name| {
 					Err(BadTagPrefix) => Err("'${word}' is not a tag prefix")
 				},
 			)
+			# Slice 353i (R-CH18, T1): the shape must be the shape of the host of the source.
+			mismatch = match (shape.value, source.value) {
+				(Ok(word), Ok(from)) if word != Channel.shape_of(from) => [{ line: TomlKeys.key_line(doc, ["channels", name, "shape"]), message: "channels.${name}.shape: '${word}'${other_shape}${from} (it is ${Channel.shape_of(from)})" }]
+				_ => []
+			}
 			unknown = match Toml.get(doc, ["channels", name]) {
 				Ok(Value.Table(t)) => t.keys().keep_if(|k| !table_keys.contains(k)).map(|k| { line: TomlKeys.key_line(doc, ["channels", name, k]), message: "unknown key channels.${name}.${k}" })
 				_ => []
@@ -1174,7 +1237,7 @@ read_one = |doc, text, name| {
 			)
 			{
 				table: Ok({ name, line, shape: shape.value, source: source.value, tag_prefix: prefix.value }),
-				issues: shape.issues.concat(source.issues).concat(prefix.issues).concat(missing),
+				issues: shape.issues.concat(mismatch).concat(source.issues).concat(prefix.issues).concat(missing),
 				warnings: unknown,
 			}
 		}

@@ -1,0 +1,9 @@
+[channels.floe]
+shape = "forgejo-release"
+source = "codefloe:acme/roc"
+tag-prefix = "floe-"
+
+[channels.berg]
+shape = "forgejo-release"
+source = "codeberg:acme/roc"
+tag-prefix = "berg-"

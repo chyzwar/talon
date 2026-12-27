@@ -1,0 +1,8 @@
+roc channel add solar https://git.pub.solar/acme/roc/releases
+roc channel list
+roc channel list --json
+roc install solar --yes
+roc install solar --yes
+roc install acme-2026-10-30-abc1234 --yes
+roc list
+roc channel remove solar

@@ -1,0 +1,5 @@
+roc channel add acme pubsolar:acme/roc
+cwd:p1 roc channel add acme
+cwd:p2 roc channel add acme
+cwd:p3 roc channel add acme
+roc channel add two pubsolar:acme/roc --tag-prefix acme-

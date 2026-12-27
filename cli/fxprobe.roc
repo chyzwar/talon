@@ -531,6 +531,7 @@ probe! = |fx, call, rest| match (call, rest) {
 					Err(_) => Err(BadSpec)
 				}
 				[tag, target, sha256, "github-digest", name, source] => Ok({ tag, target, sha256, source: GithubChannel({ name, source }) })
+				[tag, target, sha256, "sha256-file", name, source] => Ok({ tag, target, sha256, source: HostFile({ name, source }) })
 				_ => Err(BadSpec)
 			},
 		)

@@ -213,6 +213,7 @@ package
 		SetupFlow,
 		SetupIo,
 		SetupText,
+		ShaFile,
 		Share,
 		ShareAccount,
 		ShareAccountFlow,

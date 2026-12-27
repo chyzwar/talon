@@ -1,0 +1,6 @@
+default-roc = "nightly-2026-10-14-38a3029"
+
+[channels.acme]
+shape = "forgejo-release"
+source = "codeberg:acme/roc"
+tag-prefix = "acme-"

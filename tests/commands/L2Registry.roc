@@ -121,7 +121,7 @@ L2Registry :: [].{
 										Ok(a) => {
 											sha = match a.sha256 {
 												Ok(s) => s
-												Err(None) => "none"
+												Err(_) => "none"
 											}
 											fx.out!("nightly ${r.id} ${r.published_at.to_str()} ${a.size.to_str()} ${sha} ${a.url}\n")
 										}

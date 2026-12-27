@@ -1,0 +1,10 @@
+R-CH18 R-CH19 R-CH4 R-CH8 R-CH12 R-CH13 R-CH16 R-CV2 R-CV5 R-CV6 R-HO2 R-HO4 R-HO7 R-HO9 R-HO12 R-HO13 R-DI10 (slice 353i): a compiler channel of git.pub.solar, from the add to the removal. A registry is set, and there is a token for each of 2 hosts: git.pub.solar gets its own token for the list only, and no other host gets a request. The release list has: a young build (a time with an offset, `min-release-age`), a prerelease, a draft, a build whose asset is a link to another host, and 2 builds with an archive and its `.sha256`.
+| Run | What | Requests |
+| --- | --- | --- |
+| 1 | `channel add` with the URL of the page: the shape and the source with the prefix go to config.toml | 1: the list |
+| 2, 3 | `channel list`, text and `--json` | 0 |
+| 4 | `roc install solar`: the newest build that is old enough. The hash file (upper case digits only) comes before the archive. `.talon.json` and the first-seen row have `sha256-file`, the channel and the source. The hash file does not stay in the dir. The default does not move | 2: the list is in the cache |
+| 5 | The same again: installed | 0 |
+| 6 | An older build by its id. Its hash file has 2 lines. The first-seen row is there with the same hash: no second write | 2 |
+| 7 | `roc list` | 0 |
+| 8 | `channel remove` | 0 |

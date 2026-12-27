@@ -7,6 +7,8 @@ import Facts
 import Fx
 import Clock
 import Github
+import Host as CodeHost
+import HostApi
 import Ident
 import JsonDoc
 import Net
@@ -28,7 +30,8 @@ Nightlies :: [].{
 
 	## The asset of a nightly for one host (R-CV2, R-CV3). `url` is `browser_download_url` of the answer: a fake API gives a loopback URL (R-EV19).
 	## `sha256` is the 64 hex digits of the `digest` field (`sha256:<hex>`). `Err(None)` is a missing, null or other digest: the install stops with exit 16 (R-CV4, slice 021).
-	Asset : { name : Str, url : Str, size : U64, sha256 : Try(Str, [None]) }
+	## Slice 353i (R-CH19): `Err(File(f))` is an asset of a Forgejo host whose release has the file `<name>.sha256`: its URL and its size. A digest of the list does not count there.
+	Asset : { name : Str, url : Str, size : U64, sha256 : Try(Str, [None, File({ url : Str, size : U64 })]) }
 
 	## One nightly of the list. `id` is the tag text (R-CV1). `published_at` is in seconds since the epoch (R-DI10). `asset` is the asset for the host of the call:
 	## `NoAsset` (a nightly with no asset for the host is not a candidate on that host, R-CV2) or `Several(n)` (2 or more assets: not a candidate, R-CV2).
@@ -100,10 +103,17 @@ Nightlies :: [].{
 	## A page that is not a JSON array of objects, a release with no text `tag_name`, and a nightly that is not a draft or a prerelease and has no `published_at`
 	## that `Clock.parse_utc` reads, are `Err(BadPage(n))`, with `n` the 1-based number of the page. The result is in the order of `order` (R-NS1).
 	releases : { host : Host, pages : List(Str) } -> Try(List(Release), [BadPage(U64)])
-	releases = |facts| Nightlies.releases_of({ host: facts.host, pages: facts.pages, channel: { name: "nightly", tag_prefix: "nightly-" } })
+	releases = |facts| Nightlies.releases_of({ host: facts.host, pages: facts.pages, channel: { name: "nightly", source: "roc-lang/nightlies", tag_prefix: "nightly-" } })
 
-	## R-CH4: as `releases`, for the channel `channel` (a `github-release` table). The id is `Nightlies.id_of`; the asset starts with `Nightlies.asset_prefix`.
-	releases_of : { host : Host, pages : List(Str), channel : { name : Str, tag_prefix : Str, .. } } -> Try(List(Release), [BadPage(U64)])
+	## R-CH4: as `releases`, for the channel `channel` . The id is `Nightlies.id_of`; the asset starts with `Nightlies.asset_prefix`.
+	## Slice 353i (R-CH18, R-CH19): the host of `source` gives the rules of a release:
+	##
+	## | | github.com | A Forgejo host |
+	## | --- | --- | --- |
+	## | `published_at` | `Clock.parse_utc` | `Clock.parse_offset` |
+	## | An asset counts when | its name fits | its name fits, `type` is `attachment`, and `browser_download_url` is on the host, in the repository, and ends with the name |
+	## | The sha256 | `digest` | the asset `<name>.sha256` (`File`), by the same conditions. A `digest` does not count |
+	releases_of : { host : Host, pages : List(Str), channel : { name : Str, source : Str, tag_prefix : Str, .. } } -> Try(List(Release), [BadPage(U64)])
 	releases_of = |facts| facts.pages
 		.map_with_index(|text, i| (i + 1, text))
 		.fold_try(
@@ -505,16 +515,15 @@ Nightlies :: [].{
 	}
 
 	## Slice 240 (R-CH4, R-CH16, R-CV3, R-CV6): the list of a user channel, as `list!`. The repo is the `source` of the table (`owner/repo`, as written). The pages are cached in `talon/index/github/<owner>/<repo>/`.
+	## Slice 353i (R-CH18): `HostApi.list!` reads the list from the host of the source (a Forgejo host: `talon/index/<host name>/<owner>/<repo>/`).
 	## The rows of `compat.db` have the channel name and its `source`. The list is always `direct`: no registry is read.
 	list_channel! : Fx, { net : Net.Settings, roots : Roots, now : U64, offline : Bool, host : Host, channel : { name : Str, source : Str, tag_prefix : Str } } => Try({ releases : List(Release), source : [Live, Cached(U64), Missing], changed : List(Facts.Change), dropped : List(Release), via : Nightlies.Source, rows : List(RegistryToolchains.Row), tags : List(Str), fell : Try(Fallback.Fell, [None]), yanked : List(Str) }, Fail)
 	list_channel! = |fx, facts| {
-		(owner, repo) = match facts.channel.source.split_on("/") {
-			[o, r] => (o, r)
-			_ => ("", "")
-		}
-		found = Github.releases!(fx, { net: facts.net, roots: facts.roots, owner, repo, now: facts.now, offline: facts.offline })?
+		from = Channel.repo_of(facts.channel.source)
+		found = HostApi.list!(fx, { net: facts.net, host: from.host, roots: facts.roots, owner: from.owner, repo: from.repo, now: facts.now, offline: facts.offline })?
 		match Nightlies.releases_of({ host: facts.host, pages: found.pages, channel: facts.channel }) {
 			Ok(list) => {
+				# Slice 353i: an asset of a Forgejo host has no sha256 here, so it gives no row (its row is written at the install, R-CV6).
 				listed = pins_of(facts.host, list, GithubChannel({ name: facts.channel.name, source: facts.channel.source }))
 				changed = Facts.pin_all!(fx, { roots: facts.roots, listed })?
 				kept = Nightlies.without_changed({ releases: list, changed })
@@ -640,7 +649,7 @@ pins_of = |host, list, source| list.keep_oks(
 	|release| match release.asset {
 		Ok(asset) => match asset.sha256 {
 			Ok(sha256) => Ok({ tag: release.id, target: Nightlies.target(host), sha256, source })
-			Err(None) => Err(NoRow)
+			Err(_) => Err(NoRow)
 		}
 		Err(_) => Err(NoRow)
 	},
@@ -727,7 +736,7 @@ text_field = |pairs, key| match field(pairs, key) {
 }
 
 # One release of a page: the new list, or `Bad` for the cases of `BadPage`.
-read_release : Nightlies.Host, { name : Str, tag_prefix : Str, .. }, List(Nightlies.Release), JsonDoc -> Try(List(Nightlies.Release), [Bad])
+read_release : Nightlies.Host, { name : Str, source : Str, tag_prefix : Str, .. }, List(Nightlies.Release), JsonDoc -> Try(List(Nightlies.Release), [Bad])
 read_release = |host, channel, found, doc| match doc {
 	Obj(pairs) => {
 		tag = match field(pairs, "tag_name") {
@@ -740,11 +749,17 @@ read_release = |host, channel, found, doc| match doc {
 		if is_true(pairs, "draft") or is_true(pairs, "prerelease") or id.is_err() {
 			Ok(found)
 		} else {
-			published_at = match field(pairs, "published_at") {
-				Ok(Text(t)) => Clock.parse_utc(t).map_err(|BadTime| Bad)?
+			from = Channel.repo_of(channel.source)
+			time = match field(pairs, "published_at") {
+				Ok(Text(t)) => t
 				_ => return Err(Bad)
 			}
-			Ok(found.append({ id: id ?? tag, published_at, asset: asset_of(host, channel.tag_prefix, twin, pairs) }))
+			(read_time, asset) = match from.host.kind {
+				Github => (Clock.parse_utc(time), asset_of(host, channel.tag_prefix, twin, pairs))
+				Forgejo => (Clock.parse_offset(time), host_asset(host, channel.tag_prefix, from, pairs))
+			}
+			published_at = read_time.map_err(|BadTime| Bad)?
+			Ok(found.append({ id: id ?? tag, published_at, asset }))
 		}
 	}
 	_ => Err(Bad)
@@ -769,6 +784,47 @@ asset_of = |host, tag_prefix, twin, pairs| {
 	}
 }
 
+# Slice 353i (R-CH19): `asset_of` for a Forgejo host. Only the attachments of the repository count, and the sha256 is in the file `<name>.sha256` of the release.
+host_asset : Nightlies.Host, Str, { host : CodeHost, owner : Str, repo : Str }, List((Str, JsonDoc)) -> Try(Nightlies.Asset, [NoAsset, Several(U64)])
+host_asset = |host, tag_prefix, from, pairs| {
+	own = match field(pairs, "assets") {
+		Ok(Arr(items)) => items.keep_oks(|item| own_file(from, item))
+		_ => []
+	}
+	asset = asset_of(host, tag_prefix, Bool.False, [("assets", Arr(own.map(|file| file.item)))])?
+	sha256 = match own.find_first(|file| file.name == "${asset.name}.sha256") {
+		Ok(file) => Err(File({ url: file.url, size: file.size }))
+		Err(NotFound) => Err(None)
+	}
+	Ok({ ..asset, sha256 })
+}
+
+# Slice 353i (R-CH19): an item of `assets` that is a file of the repository on its host: an attachment, with the name at the end of its URL. A link to another place is `NotOwn`.
+own_file : { host : CodeHost, owner : Str, repo : Str }, JsonDoc -> Try({ name : Str, url : Str, size : U64, item : JsonDoc }, [NotOwn])
+own_file = |from, item| match item {
+	Obj(pairs) => {
+		name = text_field(pairs, "name")
+		url = text_field(pairs, "browser_download_url")
+		here = match CodeHost.of_url(url) {
+			Ok(got) => got.host == from.host and got.repo.caseless_ascii_equals("${from.owner}/${from.repo}")
+			Err(NoHost) => Bool.False
+		}
+		if text_field(pairs, "type") == "attachment" and here and url.split_on("/").last() == Ok(name) {
+			Ok({ name, url, size: size_of(pairs), item })
+		} else {
+			Err(NotOwn)
+		}
+	}
+	_ => Err(NotOwn)
+}
+
+# The `size` of an asset. No number, or a negative one: 0.
+size_of : List((Str, JsonDoc)) -> U64
+size_of = |pairs| match field(pairs, "size") {
+	Ok(Num(n)) => if (n >= 0) n.to_u64_wrap() else 0
+	_ => 0
+}
+
 read_asset : Str, Str, Bool, JsonDoc -> Try(Nightlies.Asset, [NotAsset])
 read_asset = |prefix, extension, twin, doc| match doc {
 	Obj(pairs) => {
@@ -776,11 +832,7 @@ read_asset = |prefix, extension, twin, doc| match doc {
 		# Slice 269a4 (D11, F19): a `-safe` asset is never the asset of a plain id. Slice 277a (R-CV2): a twin takes only a `-safe` asset.
 		safe_name = name.ends_with("-safe${extension}")
 		if name.starts_with(prefix) and name.ends_with(extension) and safe_name == twin and Ident.safe_part(name) {
-			size = match field(pairs, "size") {
-				Ok(Num(n)) => if (n >= 0) n.to_u64_wrap() else 0
-				_ => 0
-			}
-			Ok({ name, url: text_field(pairs, "browser_download_url"), size, sha256: sha256_of(text_field(pairs, "digest")) })
+			Ok({ name, url: text_field(pairs, "browser_download_url"), size: size_of(pairs), sha256: sha256_of(text_field(pairs, "digest")) })
 		} else {
 			Err(NotAsset)
 		}

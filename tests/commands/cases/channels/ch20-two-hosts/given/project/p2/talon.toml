@@ -1,0 +1,4 @@
+[channels.acme]
+shape = "github-release"
+source = "github:acme/roc"
+tag-prefix = "acme-"

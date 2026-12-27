@@ -501,7 +501,8 @@ pinned_values : Db.Pinned -> List(Sqlite.Value)
 pinned_values = |row| {
 	(channel, channel_source) = match row.source {
 		GithubChannel(c) => (c.name, c.source)
-		_ => ("", "")
+		HostFile(c) => (c.name, c.source)
+		GithubDigest | Registry => ("", "")
 	}
 	[String(row.tag), String(row.target), String(row.sha256), String(Db.source_word(row.source)), String(channel), String(channel_source)]
 }

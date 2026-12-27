@@ -8,6 +8,7 @@ cwd
 list_dirs $PROJECT
 list_dirs $WORK
 read_files $PROJECT/talon.toml
+list_dirs $HOME/.cache/roc/toolchains
 lock $HOME/.config/talon/config.toml nowait: held
 read_files $HOME/.config/talon/config.toml
 write_atomic $HOME/.config/talon/config.toml
