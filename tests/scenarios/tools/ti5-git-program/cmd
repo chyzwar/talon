@@ -1,0 +1,86 @@
+# R-HO24 R-HO25 R-HO26 R-HO27 R-HO28 R-HO14 R-T23 R-T24 R-T26 R-T7 R-SE12 R-CC2 (slice 353h): `tool install --git`, `tool update` and `tool rebuild` with the REAL program git, the real `tar` and the real Fx. The server is tests/tools/githttp.py: the smart HTTP protocol of the
+# real `git http-backend` on 127.0.0.1. `TALON_GIT_BASE` sends the URLs of git to it. The case makes its repositories with fixed dates, so the commits do not change. The fake compiler is that of ti3-tool-git: the binary prints the comment line of main.roc.
+# The home has a hostile ~/.gitconfig (another URL, a credential helper, attributes), a ~/.netrc with a password for the server, and the environment has the same URL change (GIT_CONFIG_COUNT). git.log has each request: no `authorization`, no second try.
+export TALON_NOW=2026-10-15T12:00:00Z
+D=$TALON_TEST_DIR
+J=$XDG_DATA_HOME/talon/tools.json
+chmod +x $HOME/.cache/roc/toolchains/nightly-2026-10-14-38a3029/roc
+st() { echo "== $*"; if "$@"; then echo "exit 0"; else echo "exit $?"; fi; }
+# The port and the times of the real clock are not in the expected text.
+mask() { "$@" 2>&1 | sed -E 's/127\.0\.0\.1:[0-9]+/127.0.0.1:PORT/; s/until [0-9T:-]+Z/until TIME/'; }
+# The requests since the last call.
+wire() { touch $D/git.log $D/seen; tail -n +$(($(wc -l < $D/seen) + 1)) $D/git.log | sed 's/^/wire: /'; cp $D/git.log $D/seen; }
+
+# The git of the test itself: no configuration of the home.
+g() { env HOME=$D/none GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=ada GIT_AUTHOR_EMAIL=ada@example.org GIT_COMMITTER_NAME=ada GIT_COMMITTER_EMAIL=ada@example.org GIT_AUTHOR_DATE="2026-10-01T00:00:0$n +0000" GIT_COMMITTER_DATE="2026-10-01T00:00:0$n +0000" git "$@"; }
+n=0
+app() { printf 'app [main!] {\n\tpf: platform "%s",\n\troc: "nightly-2026-10-14-38a3029",\n}\n\n# %s\nmain! = |_args| Ok({})\n' "$1" "$2"; }
+commit() { n=$((n + 1)); app pf/main.roc "$2" > $1/main.roc; app ../../pf/main.roc "$2 cli" > $1/apps/cli/main.roc; g -C $1 add -A; g -C $1 commit -q -m "$2"; }
+repo() { mkdir -p $1/pf $1/apps/cli; g init -q -b main --object-format=$2 $1; printf 'platform ""\n\trequires { main! : List(Str) => Try({}, [Exit(I32), ..]) }\n\texposes []\n\tpackages {}\n\tprovides { "roc_main": main_for_host! }\n\ttargets: { x64musl: { inputs: ["libhost.a", app] } }\n\nmain_for_host! = |_args| 0\n' > $1/pf/main.roc; }
+A=$D/repos/git.example.org/a/b/gtool
+repo $A sha1
+echo 'main.roc filter=evil' > $A/.gitattributes
+commit $A one
+one=$(g -C $A rev-parse HEAD)
+commit $A two
+S=$D/repos/git.sr.ht/~acme/stool
+repo $S sha256
+commit $S sha256
+# A tree with the name `..`: git refuses it with fetch.fsckObjects.
+X=$D/repos/git.example.org/a/evil
+repo $X sha1
+commit $X evil
+blob=$(g -C $X rev-parse HEAD:main.roc)
+bad=$(printf '100644 main.roc\0' | cat - > $D/tree; python3 -I -c "import sys; b=bytes.fromhex('$blob'); t=b''; sys.stdout.buffer.write(b'40000 ..\0'+bytes.fromhex('$(g -C $X rev-parse HEAD:pf)')+b'100644 main.roc\0'+b)" | g -C $X hash-object -t tree -w --stdin --literally)
+g -C $X update-ref refs/heads/main $(g -C $X commit-tree -m dots $bad)
+
+python3 -I $TALON_TEST_FIXTURES/../tools/githttp.py $D/repos $D &
+SRV=$!
+trap 'kill $SRV' EXIT
+while [ ! -s $D/git.port ]; do sleep 0.05; done
+export TALON_GIT_BASE=http://127.0.0.1:$(cat $D/git.port)
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.http://127.0.0.1:9/evil/.insteadOf GIT_CONFIG_VALUE_0=http://127.0.0.1
+
+echo "-- 1: a branch of a host that is not in the table. 2 requests for the commit, 2 for the source."
+st tln tool install --git git.example.org/a/b/gtool@main
+$HOME/.local/bin/gtool
+ls -A $XDG_CACHE_HOME/roc/talon/tmp $XDG_CACHE_HOME/roc
+wire
+
+echo "-- 2: the same: the commit is installed. 2 requests."
+st tln tool install --git git.example.org/a/b/gtool@main
+wire
+
+echo "-- 3: an annotated tag with the name of the branch: its commit wins. A commit that is not the head of a branch."
+g -C $A tag -a -m old main $one
+st tln tool update gtool
+$HOME/.local/bin/gtool
+wire
+
+echo "-- 4: a sha256 repository of sourcehut, a whole sha, --path. No request for the commit. Then a rebuild."
+st tln tool install sourcehut:~acme/stool@$(g -C $S rev-parse HEAD) --path apps/cli
+$HOME/.local/bin/stool
+st tln tool rebuild stool
+wire
+cat $J
+
+echo "-- 5: failures of the server, each with 1 request (404: the first request only). A login page of HTTP gets no name and no password. 429: the next run sends nothing. late: the second request gets 429."
+st tln tool install --git git.example.org/a/nosuch@main
+st tln tool install --git git.example.org/a/b/gtool@nosuch
+st tln tool install --git login.example.org/status/401/app@main
+mask st tln tool install --git busy.example.org/status/429/app@main
+mask st tln tool install --git busy.example.org/status/429/app@main
+mask st tln tool install --git late.example.org/post/429/git.example.org/a/b/gtool@main --as late
+mask st tln tool install --git bot.example.org/page/app@main
+wire
+rm $XDG_CACHE_HOME/roc/talon/index/*/.wait
+
+echo "-- 6: a commit that the server does not have, and a tree with the name '..'."
+st tln tool install git.example.org/a/b/gtool@1111111111111111111111111111111111111111
+st tln tool install --git git.example.org/a/evil@main
+ls -A $XDG_CACHE_HOME/roc/talon/tmp
+
+echo "-- 7: no helper, filter or hook ran, and no file is left."
+ls $D | grep ran || echo none
+st tln tool rm gtool
+st tln tool rm stool

@@ -1,0 +1,17 @@
+== roc install --git git.example.org/a/b/roc@main
+installed git-git.example.org-3b9f7c1d
+exit 0
+== roc install --git git.example.org/a/b/roc@main
+git-git.example.org-3b9f7c1d is already installed
+exit 0
+== roc list
+  ID                            KIND  INSTALLED   LAST USE  SOURCE
+* git-3b9f7c1d                  git   2026-10-01  -         acme/roc@main
+  git-git.example.org-3b9f7c1d  git   2026-10-22  -         https://git.example.org/a/b/roc@main
+exit 0
+== roc default --git acme/roc@main
+git-3b9f7c1d is already the default compiler
+exit 0
+== roc default --git git.example.org/a/b/roc@main
+git-git.example.org-3b9f7c1d is now the default compiler
+exit 0

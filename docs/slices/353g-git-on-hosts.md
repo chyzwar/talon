@@ -234,7 +234,7 @@ Each is one request to codeberg.org, on a small public repository, with a wait b
 | L1 | `sha=v0.3.0` (an annotated tag: the tag list gives another id for the tag object) gives the commit, 64 digits. The first 7 digits of it give the same commit |
 | L2 | An unknown ref: 404, `application/json`, body `null` |
 | L3 | `<api>/repos/<o>/<r>/archive/<64 digits>.tar.gz`: 200, `application/gzip`, no redirect, top dir `restricted-roc/` (no commit in the name). With no token. The page URL `/<o>/<r>/archive/<sha>.tar.gz` gives a file of the same size |
-| L4 | Open: 1 build in full, before the release |
+| L4 | Partly done with the new binary, 2026-12-27: `tool install --git codeberg:removewingman/restricted-roc@v0.3.0 --path test` found the commit, got the archive, unpacked it, and stopped with `has no main.roc in test` (right: no app is there). An unknown ref: `no commit no-such-ref in codeberg:...`. A build to the end needs a repository on such a host with an app and a platform URL; none is known |
 
 ## 10. Found in the present code
 

@@ -74,7 +74,7 @@ list! = |fx| {
 	path = Roots.item(Roots.of_run!(fx, env)?, Item.HostsJson)
 	doc = HostToken.stored!(fx, path)?
 	var $rows = []
-	for host in Host.hosts {
+	for host in Login.hosts {
 		used = HostToken.pick!(fx, { host, env }, || Ok(doc))?
 		$rows = $rows.append({ host, source: used.map_ok(|found| found.source), stored: HostsJson.token(doc, host.host).is_ok(), off: Login.plan({ host, env }) == Off })
 	}
@@ -103,10 +103,10 @@ store! = |fx, args, host, from_stdin| {
 	Ok({ lines: Login.stored_lines({ host, path, hidden }), data: Login.stored_data({ host, hidden }) })
 }
 
-# Step 4. GitHub has no wait file: no call.
+# Step 4. GitHub has no wait file: no call. A host of the kind `Git` does not come here (`Login.hosts`).
 wait! : Fx, Roots, Host => Try({ now : U64, found : Bool }, Fail)
 wait! = |fx, roots, host| match host.kind {
-	Github => Ok({ now: 0, found: Bool.False })
+	Github | Git => Ok({ now: 0, found: Bool.False })
 	Forgejo => {
 		waits = HostApi.waits!(fx, { roots, hosts: [host] })
 		match waits.held {
@@ -155,7 +155,7 @@ check! = |fx, { roots, host, now, token }| {
 		Err(why) => return Err(Login.not_stored(Login.no_answer({ url, why })))
 	}
 	stop = match host.kind {
-		Github => Err(None)
+		Github | Git => Err(None)
 		Forgejo => HostApi.stop({ status: answer.status, headers: answer.headers, body: answer.body, now })
 	}
 	match stop {

@@ -172,6 +172,14 @@ HostApi :: [].{
 	list! = |fx, facts| match facts.host.kind {
 		Github => Github.releases!(fx, { net: facts.net, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, pages: facts.?pages ?? 0 })
 		Forgejo => HostApi.releases!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, pages: facts.?pages ?? 0 })
+		Git => Err(HostApi.no_list(facts))
+	}
+
+	## Slice 353h (R-HO24): a host of the kind `Git` has no release list that Talon reads. Kind `Usage`, with no request.
+	no_list : { host : Host, owner : Str, repo : Str, .. } -> Fail
+	no_list = |facts| {
+		name = Host.name_of({ host: facts.host, repo: Host.path_of(facts), shown: Err(None) })
+		Fail.new(Usage, "tln does not read the releases of ${facts.host.host}. It can build an app from source: tln tool install --git ${name}@<branch>")
 	}
 
 	## The release list of one repository. The arguments, the result and the steps are those of `Github.releases!`, with the changes of section 4 of the slice file. `now` is the real clock, for the age of a page.

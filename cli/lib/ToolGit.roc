@@ -21,6 +21,7 @@ import ToolsJson
 ## | `tool install --git owner/app@main --path apps/cli` | the same, the app is `apps/cli/main.roc` of the source |
 ## | `tool install owner/app@dd03c09e` (R-SL10: hex only, 7 or more digits, no release matches) | `owner/app`, ref `dd03c09e`, no `--git` |
 ## | `tool install --git codeberg:owner/app@main`, `tool install codeberg:owner/app@dd03c09e` (slice 353g, R-HO21) | `owner/app` of codeberg.org |
+## | `tool install --git git.example.org/a/app@main`, `sourcehut:~owner/app@main`, `tangled:owner.example/app@main` (slice 353h, R-HO24) | `a/app` of git.example.org, and so on |
 ##
 ## ```mermaid
 ## flowchart TD
@@ -44,8 +45,8 @@ ToolGit :: [].{
 	## | 2 | `--git`, no operand | `tln tool install --git needs one app: owner/app@ref` |
 	## | 3 | `--git`, 2 operands or more | `tln tool install --git takes one app, got <n>` |
 	## | 4 | `--git`, the operand is not a ref (`Ref.parse(operand, Scope.Tool, true)`) | Its failure |
-	## | 5 | `--git`, the name is not `owner/repo` (a short name, `host/path`) | `--git takes a GitHub repository as owner/repo, not '<name>'`, or the text for a Forgejo host (`GitRef.repo_of`) |
-	## | 6 | `--git`, no selector | `'<operand>' has no ref: use owner/repo@ref`, with the name for a Forgejo host (`GitRef.no_ref`) |
+	## | 5 | `--git`, the name is no repository of a host (a short name, a `host/path` with a port) | `--git takes a GitHub repository as owner/repo, not '<name>'`, or the text for another host (`GitRef.repo_of`) |
+	## | 6 | `--git`, no selector | `'<operand>' has no ref: use owner/repo@ref`, with the name for another host (`GitRef.no_ref`). A ref that `git` cannot have (`GitRef.checked`, slice 353h) |
 	## | 7 | `--roc` with another value than `pinned` and `installed`, `--as` with a text that is no binary name | The failures of `ToolInstall.read` (the same text) |
 	## | 8 | `--path` with no `--git` and no sha selector | `tln tool install --path needs a git ref: --git owner/app@ref` |
 	## | 9 | `--path` that is empty, starts with `/`, or has a `..` part (R-SE12: the path is a directory of the source archive) | `--path '<dir>' must be a directory inside the repository: a relative path with no '..'` |
@@ -193,7 +194,7 @@ git_source = |operand, parsed| {
 		Ok(GitSha(text)) => text
 		_ => return Err(GitRef.no_ref({ operand, host: at.host, owner: at.owner, repo: at.repo, github: "owner/repo@ref" }))
 	}
-	Ok({ host: at.host, owner: at.owner, repo: at.repo, ref })
+	GitRef.checked({ host: at.host, owner: at.owner, repo: at.repo, ref })
 }
 
 # R-SL10: no `--git`, one `owner/repo@<sha>` operand is a git source. A `--path` with any other line has no git source (row 8).

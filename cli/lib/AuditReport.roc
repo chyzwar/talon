@@ -75,9 +75,14 @@ AuditReport :: [].{
 		count = "${plural(failing.len(), "finding")}, ${plural(warnings.len(), "warning")}, ${ignored.len().to_str()} ignored."
 		items = open.keep_if(|f| AuditReport.fails(f.reason) or f.successor != Err(None)).keep_if(|f| AuditReport.fix(f) != "").map(|f| "${f.entry.edge}: ${AuditReport.fix(f)}.")
 		fix_lines = if (items.is_empty()) [] else ["fix: ${Str.join_with(items, " ")}"]
-		# Slice 353d (R-AU1, Q761-2): `audit` reads no release list of a Forgejo host.
-		why_not = |name| match (Host.of_name(name), report.index) {
-			(Ok({ host, .. }), _) if host.kind == Forgejo => "tln audit does not read the releases of ${host.host}"
+		# Slice 353d (R-AU1, Q761-2): `audit` reads no release list of a host that is not GitHub.
+		# Slice 353h: the name of an entry on a Git host is its URL with no `https://` (`git.sr.ht/~acme/x/...`), which is no name of `of_name`.
+		host_of = |name| match Host.of_name(name) {
+			Ok({ host, .. }) => Ok(host)
+			Err(_) => Host.of_url("https://${name}").map_ok(|found| found.host)
+		}
+		why_not = |name| match (host_of(name), report.index) {
+			(Ok(host), _) if host.kind != Github => "tln audit does not read the releases of ${host.host}"
 			(_, Registry) => "the registry has no release of it"
 			(_, Direct) => "no index without a registry"
 		}

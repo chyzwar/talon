@@ -102,6 +102,10 @@ expect {
 		("codeberg.org.example.com", "refused"),
 		("https://codeberg.org", "refused"),
 		("codeberg:", "refused"),
+		# Slice 353h: a host that Talon reads only with the program git gets no token.
+		("sourcehut", "refused"),
+		("git.sr.ht", "refused"),
+		("tangled", "refused"),
 		("", "refused"),
 	]
 	bad = rows.keep_if(|(word, want)| view(word) != want).map(|(word, want)| (word, want, view(word)))

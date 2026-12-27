@@ -1,0 +1,62 @@
+--- home/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
++++ home/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
+@@ -0,0 +1,13 @@
++platform ""
++	requires {
++		main! : List(Str) => Try({}, [Exit(I32), ..])
++	}
++	exposes []
++	packages {}
++	provides { "roc_main": main_for_host! }
++	targets: {
++		x64mac: { inputs: ["libhost.a", app] },
++		arm64mac: { inputs: ["libhost.a", app] },
++		x64musl: { inputs: ["libhost.a", app] },
++		arm64musl: { inputs: ["libhost.a", app] },
++	}
+--- home/.cache/roc/talon/compat.tsv
++++ home/.cache/roc/talon/compat.tsv
+@@ -0,0 +1,5 @@
++format	1
++fact	3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b	nightly-2026-10-14-38a3029	any	pass		
++fact	CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA	nightly-2026-10-14-38a3029	x64musl	pass		a84881ccf41e344718a76f147cffd39aa3453f4897279d21e76ee3799e65b886
++fact	CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA	nightly-2026-10-14-38a3029	x64musl	pass		f132c2d63d69efdfb517dd384df8649b644b267a5f7e925a3a7833d08aec4ef6
++fact	dd03c09e5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b00112233445566778899aabb	nightly-2026-10-14-38a3029	any	pass		
+--- home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
++++ home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
+@@ -0,0 +1 @@
++2026-10-15T12:00:00Z
+--- home/.local/bin/gapp
++++ home/.local/bin/gapp
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/bin/nopin
++++ home/.local/bin/nopin
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/bin/sub
++++ home/.local/bin/sub
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/gapp
++++ home/.local/share/talon/bin/gapp
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/nopin
++++ home/.local/share/talon/bin/nopin
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/sub
++++ home/.local/share/talon/bin/sub
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/tools.json
++++ home/.local/share/talon/tools.json
+@@ -0,0 +1 @@
++{"format":1,"tools":{"gapp":{"name":"git.example.org/a/b/gapp","source":{"kind":"git","commit":"dd03c09e5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b00112233445566778899aabb","ref":"feat/ui"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"gapp":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}},"sub":{"name":"sourcehut:~acme/sub","source":{"kind":"git","commit":"c0ffee125e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b","ref":"C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B","path":"apps/cli"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"sub":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}},"nopin":{"name":"git.example.org/a/b/nopin","source":{"kind":"git","commit":"dd03c09e5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b00112233445566778899aabb","ref":"feat/ui","path":"apps/nopin"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"nopin":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}}}}

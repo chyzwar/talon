@@ -33,7 +33,7 @@ import ZigInstall
 ## | 3 | R-DI12 | `--offline`: `GitRef.offline_failure`, no request. |
 ## | 4 | R-R1, R-R3, R-HO21 | `GitFetch.commit!`: the commit of the ref from the host of the source. The id is `GitRef.build_id`. |
 ## | 5 | R-SE12 | `list_dirs!` of the toolchains: the id is there: report as already installed (`Toolchain.report`), exit 0, no download. |
-## | 6 | R-DA3 | `programs!(["curl", "wget"])`, `Download.choose`. Wget: `GitRef.needs_curl`, exit 18. |
+## | 6 | R-DA3 | `programs!(["curl", "wget"])`, `Download.choose`. Wget: `GitRef.needs_curl`, exit 18. Not for a host of the kind `Git` (`GitFetch.needs_curl`, slice 353h). |
 ## | 7 | R-R2 | best effort `Nightlies.list!`, `GitRef.nightly_note`: the note is on stderr with no prompt. A failed list gives no note. |
 ## | 8 | R-D4 | `GitRef.header_line`, a blank line, to stderr (hidden by `--quiet`). |
 ## | 9 | R-R3, R-R7 | scratch dir, `GitFetch.archive!` with the full sha, `sha256_file!`, tar job (limit 1), delete the archive. |
@@ -86,7 +86,9 @@ flow! = |fx, args, source| {
 	if has_dir(toolchain_entries!(fx, Text.join(roots.cache, "toolchains")), id) {
 		return Ok({ id, item: Roots.item(roots, Item.Toolchain(id)), how: Present, default: Kept, compat: Err(Unknown) })
 	}
-	check_curl!(fx, net)?
+	if GitFetch.needs_curl(source) {
+		check_curl!(fx, net)?
+	}
 	note!(fx, args, { net, roots, real, host, sha })
 	if !args.quiet {
 		fx.err!("${GitRef.header_line({ source, sha })}\n\n")
@@ -198,7 +200,7 @@ mark_zig! = |fx, run, zig| match zig.how {
 fetch! : Fx, Run => Try(Str, Fail)
 fetch! = |fx, run| {
 	p = run.p
-	GitFetch.archive!(fx, { roots: run.roots, host: run.source.host, what: run.id, url: run.url, dest: p.archive })?
+	GitFetch.archive!(fx, { roots: run.roots, source: run.source, sha: run.sha, what: run.id, url: run.url, dest: p.archive })?
 	sha256 = match fx.sha256_file!(p.archive) {
 		Ok(digits) => digits
 		Err(err) => return Err(Fail.new(Environment, "cannot read ${p.archive}: ${Str.inspect(err)}"))

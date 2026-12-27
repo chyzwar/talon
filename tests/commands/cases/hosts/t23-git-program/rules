@@ -1,0 +1,13 @@
+R-HO24 R-HO25 R-HO26 R-HO12 R-HO3 R-T23 R-T24 R-T26 R-T7 R-SL10 R-RG3 R-RG4 R-SE12 R-CC2 R-J1 (slice 353h): a tool from a host with no archive API. `calls.log` has each process of `git` with its environment, one at a time.
+config.toml has a registry (`http://127.0.0.1:9`) and `share = true`: no request goes to it, in no run. There is no `http_get` at all, and no curl of a source.
+
+| Run | Words | Result | Rules |
+| --- | --- | --- | --- |
+| 1 | `--git git.example.org/a/b/gapp@feat/ui` | `ls-remote`, `init`, `fetch` of the whole commit, `rev-parse`, `archive`, then `tar` and the build. The name in `tools.json` is `git.example.org/a/b/gapp`. The token of github.com is in no call | R-T23, R-HO24 to R-HO26, R-RG3 |
+| 2 | the same | The commit is installed: `ls-remote` only | R-T26 |
+| 3 | `sourcehut:~acme/sub@<whole sha>`, upper case, `--path`, `--json` | No `--git` and no `ls-remote`. The commit is in lower case | R-SL10, R-HO26, R-J1 |
+| 4 | `tool update` | `gapp`: there is now an annotated tag with the name of the branch: its commit wins. It has 64 digits: `init --object-format=sha256`. `sub` is pinned: no process | R-T24, R-HO26, R-SE12 |
+| 5 | `tool rebuild sub` | The commit of `tools.json`, with the path. No `ls-remote` | R-T7 |
+| 6 | `--git git.example.org/a/b/nopin@feat/ui --path apps/nopin` | The app has no `roc:` pin, so tln looks for a compiler that is known to build it. The registry is not asked: the hash of the tool is its commit | R-RG4, R-HO24, R-T30 |
+| 7 | `tool update nopin` | A new commit with no pin and no local pass: the same, no `GET /v1/artifacts/<commit>/compat` | R-RG4, R-HO24, R-T24, R-T30 |
+| 8 | `tool rebuild nopin` | The recorded compiler, no request | R-T7, R-HO24 |

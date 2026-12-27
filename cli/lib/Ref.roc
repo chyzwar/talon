@@ -30,6 +30,7 @@ import Selector
 ## | Unknown prefix (`foo:a/b`, R-HO1) | `Host.unknown_text` |
 ## | `<host>/owner/repo` of a host of the table (`github.com/acme/x`, R-HO1) | `Host.refused_text`. With `--git` and `github.com`: `--git takes a GitHub repository as owner/repo, not '<name>'` |
 ## | The URL of the page of a repository of a Forgejo host (`https://codeberg.org/acme/x`, slice 353g) | `Host.refused_text` |
+## | A name of sourcehut with no `~`, a name of Tangled with an `@` before the handle (`tangled:@acme.example/x`, slice 353h) | `Host.refused_text` |
 ## | Name is not one of the 3 forms (`a/b/c`, `/x`, `a/`), or a bad name of a host (`codeberg:lib`, R-HO1) | `'<text>' is not a package name: use a short name, owner/repo or host/path` |
 ##
 ## `<sel>` is the text after `@`, as typed.
@@ -78,6 +79,11 @@ parse_in : Str, Scope, Bool -> Try(Ref, Fail)
 parse_in = |text, scope, git| {
 	if text.starts_with("@") {
 		return Err(usage("'${text}' has no name: a reference with only @selector is for 'tln roc'"))
+	}
+	# Slice 353h (R-HO1): here the first `@` is of the handle, not of a selector. Such a name is always a failure, and the text gives the right form.
+	if text.starts_with(at_handle) {
+		rest = text.drop_prefix(at_handle)
+		_ = form_of("${at_handle}${rest.split_first("@").map_ok(|cut| cut.before) ?? rest}", scope, git)?
 	}
 	(name, sel) = match text.split_first("@") {
 		Ok({ before, after }) => (before, Ok(after))
@@ -152,6 +158,10 @@ form_of = |name, scope, git| {
 		}
 	}
 }
+
+# The start of a name of Tangled whose handle has an `@`.
+at_handle : Str
+at_handle = "tangled:@"
 
 not_a_name : Str -> Str
 not_a_name = |name| "'${name}' is not a package name: use a short name, owner/repo or host/path"

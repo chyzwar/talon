@@ -1,0 +1,82 @@
+-- 1: a branch of a host that is not in the table. 2 requests for the commit, 2 for the source.
+== tln tool install --git git.example.org/a/b/gtool@main
+installed gtool git main@af7a5301 (git.example.org/a/b/gtool)
+exit 0
+ran: two
+$HOME/.cache/roc:
+talon
+toolchains
+
+$HOME/.cache/roc/talon/tmp:
+wire: GET /git.example.org/a/b/gtool/info/refs?service=git-upload-pack 200
+wire: POST /git.example.org/a/b/gtool/git-upload-pack 200
+wire: GET /git.example.org/a/b/gtool/info/refs?service=git-upload-pack 200
+wire: POST /git.example.org/a/b/gtool/git-upload-pack 200
+-- 2: the same: the commit is installed. 2 requests.
+== tln tool install --git git.example.org/a/b/gtool@main
+gtool git main@af7a5301 is installed
+exit 0
+wire: GET /git.example.org/a/b/gtool/info/refs?service=git-upload-pack 200
+wire: POST /git.example.org/a/b/gtool/git-upload-pack 200
+-- 3: an annotated tag with the name of the branch: its commit wins. A commit that is not the head of a branch.
+== tln tool update gtool
+updated gtool git main@af7a5301 to git main@8e0c5d06 (git.example.org/a/b/gtool)
+exit 0
+ran: one
+wire: GET /git.example.org/a/b/gtool/info/refs?service=git-upload-pack 200
+wire: POST /git.example.org/a/b/gtool/git-upload-pack 200
+wire: GET /git.example.org/a/b/gtool/info/refs?service=git-upload-pack 200
+wire: POST /git.example.org/a/b/gtool/git-upload-pack 200
+-- 4: a sha256 repository of sourcehut, a whole sha, --path. No request for the commit. Then a rebuild.
+== tln tool install sourcehut:~acme/stool@2446c92400a482a4d5bc26b4fc6aae0296e6fcd9f26313cc859a1ad0a7d66c6e --path apps/cli
+installed stool git 2446c92400a482a4d5bc26b4fc6aae0296e6fcd9f26313cc859a1ad0a7d66c6e@2446c924 (sourcehut:~acme/stool)
+exit 0
+ran: sha256 cli
+== tln tool rebuild stool
+rebuilt stool git 2446c92400a482a4d5bc26b4fc6aae0296e6fcd9f26313cc859a1ad0a7d66c6e@2446c924 (sourcehut:~acme/stool) with nightly-2026-10-14-38a3029
+exit 0
+wire: GET /git.sr.ht/~acme/stool/info/refs?service=git-upload-pack 200
+wire: POST /git.sr.ht/~acme/stool/git-upload-pack 200
+wire: GET /git.sr.ht/~acme/stool/info/refs?service=git-upload-pack 200
+wire: POST /git.sr.ht/~acme/stool/git-upload-pack 200
+{"format":1,"tools":{"gtool":{"name":"git.example.org/a/b/gtool","source":{"kind":"git","commit":"8e0c5d063df0d70ca762a69101310340fc46d264","ref":"main"},"build":{"hashes":[],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"5552a237786715d30fa058eb2e947a9e188c7b743613e932e7234f27e3476651","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"gtool":"5552a237786715d30fa058eb2e947a9e188c7b743613e932e7234f27e3476651"}},"stool":{"name":"sourcehut:~acme/stool","source":{"kind":"git","commit":"2446c92400a482a4d5bc26b4fc6aae0296e6fcd9f26313cc859a1ad0a7d66c6e","ref":"2446c92400a482a4d5bc26b4fc6aae0296e6fcd9f26313cc859a1ad0a7d66c6e","path":"apps/cli"},"build":{"hashes":[],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"6e480bdcf9d6733df77b9edb32908d1fdb420814639b18daabea16d42434f95e","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"stool":"6e480bdcf9d6733df77b9edb32908d1fdb420814639b18daabea16d42434f95e"}}}}
+-- 5: failures of the server, each with 1 request (404: the first request only). A login page of HTTP gets no name and no password. 429: the next run sends nothing. late: the second request gets 429.
+== tln tool install --git git.example.org/a/nosuch@main
+exit 2
+== tln tool install --git git.example.org/a/b/gtool@nosuch
+exit 2
+== tln tool install --git login.example.org/status/401/app@main
+exit 2
+== tln tool install --git busy.example.org/status/429/app@main
+tln: error[network]: cannot read http://127.0.0.1:PORT/busy.example.org/status/429/app: busy.example.org limits requests. tln sends it no request until TIME
+exit 15
+== tln tool install --git busy.example.org/status/429/app@main
+tln: error[network]: cannot read http://127.0.0.1:PORT/busy.example.org/status/429/app: busy.example.org limits requests. tln sends it no request until TIME
+exit 15
+== tln tool install --git late.example.org/post/429/git.example.org/a/b/gtool@main --as late
+tln: error[network]: cannot read http://127.0.0.1:PORT/late.example.org/post/429/git.example.org/a/b/gtool: late.example.org limits requests. tln sends it no request until TIME
+exit 15
+== tln tool install --git bot.example.org/page/app@main
+tln: error[network]: cannot read http://127.0.0.1:PORT/bot.example.org/page/app: bot.example.org sent a web page in place of data (a bot check or a login page). tln does not solve it, and sends it no request until TIME
+exit 15
+wire: GET /git.example.org/a/nosuch/info/refs?service=git-upload-pack 404
+wire: GET /git.example.org/a/b/gtool/info/refs?service=git-upload-pack 200
+wire: POST /git.example.org/a/b/gtool/git-upload-pack 200
+wire: GET /login.example.org/status/401/app/info/refs?service=git-upload-pack 401
+wire: GET /busy.example.org/status/429/app/info/refs?service=git-upload-pack 429
+wire: GET /late.example.org/post/429/git.example.org/a/b/gtool/info/refs?service=git-upload-pack 200
+wire: POST /late.example.org/post/429/git.example.org/a/b/gtool/git-upload-pack 429
+wire: GET /bot.example.org/page/app/info/refs?service=git-upload-pack 200
+-- 6: a commit that the server does not have, and a tree with the name '..'.
+== tln tool install git.example.org/a/b/gtool@1111111111111111111111111111111111111111
+exit 2
+== tln tool install --git git.example.org/a/evil@main
+exit 15
+-- 7: no helper, filter or hook ran, and no file is left.
+none
+== tln tool rm gtool
+removed gtool git main@8e0c5d06 (git.example.org/a/b/gtool)
+exit 0
+== tln tool rm stool
+removed stool git 2446c92400a482a4d5bc26b4fc6aae0296e6fcd9f26313cc859a1ad0a7d66c6e@2446c924 (sourcehut:~acme/stool)
+exit 0

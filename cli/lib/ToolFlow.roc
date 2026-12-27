@@ -190,8 +190,9 @@ ToolFlow :: [].{
 	package_text_for! = |fx, args, facts, pkg| package_text!(fx, args, facts, pkg).map_ok(|got| got.text)
 }
 
+# Slice 353h (R-HO24): `Host.outside` is also true for a tool from git with a name `host/path`: its hash is its commit, and it goes to no registry.
 log_base : Args, ToolBuild.Facts, Try({ text : Str, at : Str }, [Unset]) -> Try(Str, [None])
-log_base = |args, facts, registry| if (Host.other_host(facts.name)) Err(None) else setting_origin(args, facts.net, registry)
+log_base = |args, facts, registry| if (Host.outside(facts.name)) Err(None) else setting_origin(args, facts.net, registry)
 
 # The registry of the setting, for a tool of any host. `Err(None)`: `direct`, or a setting that is not valid (the release list stops for it).
 setting_origin : Args, Net.Settings, Try({ text : Str, at : Str }, [Unset]) -> Try(Str, [None])
@@ -200,14 +201,15 @@ setting_origin = |args, net, registry| match IndexQuery.setting({ flag: args.reg
 	_ => Err(None)
 }
 
-# Slice 353e (R-HO4): the index of the release list of a tool: its own host for a name of a Forgejo host, else the setting.
+# Slice 353e (R-HO4): the index of the release list of a tool: its own host for a name of another host (`Host.outside`), else the setting. Slice 353h (R-HO24): a `host/path` tool has no list, and its name goes to no registry.
 list_index : [Direct, Registry(Str)], Str -> [Direct, Registry(Str)]
-list_index = |setting, name| if (Host.other_host(name)) Direct else setting
+list_index = |setting, name| if (Host.outside(name)) Direct else setting
 
 index_kind : Args, ToolBuild.Facts, Try({ text : Str, at : Str }, [Unset]) -> XCmd.Index
 index_kind = |args, facts, registry| match (setting_origin(args, facts.net, registry), Host.of_name(facts.name)) {
 	(Err(None), _) => Direct
 	(Ok(_), Ok({ host, .. })) if host.kind != Github => OtherHost(host.host)
+	(Ok(_), _) if Host.outside(facts.name) => OtherHost(facts.name.split_on("/").first() ?? facts.name)
 	(Ok(_), _) => Registry
 }
 

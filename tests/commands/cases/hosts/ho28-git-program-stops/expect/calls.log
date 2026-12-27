@@ -1,0 +1,232 @@
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+env_all
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= ls-remote https://git.example.org/acme/gapp refs/tags/nosuch refs/tags/nosuch^{} refs/heads/nosuch timeout=120
+    env GIT_DIR=$HOME/.cache/roc/no-git HOME=$HOME/.cache/roc/no-git XDG_CONFIG_HOME=$HOME/.cache/roc/no-git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/no-git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+env_all
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= ls-remote https://git.example.org/acme/gapp refs/tags/3b9f7c1d refs/tags/3b9f7c1d^{} refs/heads/3b9f7c1d timeout=120
+    env GIT_DIR=$HOME/.cache/roc/no-git HOME=$HOME/.cache/roc/no-git XDG_CONFIG_HOME=$HOME/.cache/roc/no-git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/no-git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+env_all
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= ls-remote https://git.example.org/acme/none refs/tags/main refs/tags/main^{} refs/heads/main timeout=120
+    env GIT_DIR=$HOME/.cache/roc/no-git HOME=$HOME/.cache/roc/no-git XDG_CONFIG_HOME=$HOME/.cache/roc/no-git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/no-git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+env_all
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= ls-remote https://git.example.org/acme/private refs/tags/main refs/tags/main^{} refs/heads/main timeout=120
+    env GIT_DIR=$HOME/.cache/roc/no-git HOME=$HOME/.cache/roc/no-git XDG_CONFIG_HOME=$HOME/.cache/roc/no-git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/no-git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+args
+env_all
+tty
+env_all
+clock
+platform
+env_all
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= ls-remote https://git.example.org/acme/roc refs/tags/main refs/tags/main^{} refs/heads/main timeout=120
+    env GIT_DIR=$HOME/.cache/roc/no-git HOME=$HOME/.cache/roc/no-git XDG_CONFIG_HOME=$HOME/.cache/roc/no-git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/no-git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+args
+env_all
+tty
+env_all
+clock
+platform
+env_all
+args
+env_all
+tty
+env_all
+clock
+platform
+env_all
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+env_all
+list_dirs $HOME/.local/bin
+sha256_file $HOME/.local/share/talon/bin/gapp
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+env_all
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git
+probes 1 pool=1
+  probe . git git init --quiet --bare --template= timeout=600
+    env GIT_DIR=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git XDG_CONFIG_HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= -c fetch.fsckObjects=true -c gc.auto=0 -c maintenance.auto=false fetch --quiet --depth=1 --no-tags --no-recurse-submodules https://git.example.org/acme/gapp 3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b timeout=1800
+    env GIT_DIR=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git XDG_CONFIG_HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+env_all
+list_dirs $HOME/.local/bin
+sha256_file $HOME/.local/share/talon/bin/gapp
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+env_all
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git
+probes 1 pool=1
+  probe . git git init --quiet --bare --template= timeout=600
+    env GIT_DIR=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git XDG_CONFIG_HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= -c fetch.fsckObjects=true -c gc.auto=0 -c maintenance.auto=false fetch --quiet --depth=1 --no-tags --no-recurse-submodules https://git.example.org/acme/gapp 3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b timeout=1800
+    env GIT_DIR=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git XDG_CONFIG_HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+probes 1 pool=1
+  probe . git git rev-parse --verify --quiet FETCH_HEAD^{commit} timeout=600
+    env GIT_DIR=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git XDG_CONFIG_HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+env_all
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= ls-remote https://git.example.org/acme/gapp refs/tags/main refs/tags/main^{} refs/heads/main timeout=120
+    env GIT_DIR=$HOME/.cache/roc/no-git HOME=$HOME/.cache/roc/no-git XDG_CONFIG_HOME=$HOME/.cache/roc/no-git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/no-git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+list_dirs $HOME/.local/bin
+sha256_file $HOME/.local/share/talon/bin/gapp
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+env_all
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git
+probes 1 pool=1
+  probe . git git init --quiet --bare --template= timeout=600
+    env GIT_DIR=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git XDG_CONFIG_HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= -c fetch.fsckObjects=true -c gc.auto=0 -c maintenance.auto=false fetch --quiet --depth=1 --no-tags --no-recurse-submodules https://git.example.org/acme/gapp 3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b timeout=1800
+    env GIT_DIR=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git XDG_CONFIG_HOME=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/talon/tmp/0123456789abcdef/source.tar.gz.git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+write_atomic $HOME/.cache/roc/talon/index/git.example.org/.wait
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+args
+env_all
+tty
+env_all
+clock
+platform
+env_all
+read_files $HOME/.cache/roc/talon/index/git.example.org/.wait
+clock
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+env_all
+read_files $HOME/.cache/roc/talon/index/tangled.org/.wait
+clock
+probes 1 pool=1
+  probe . git git -c protocol.version=2 -c credential.helper= ls-remote https://tangled.org/acme.example/gapp refs/tags/main refs/tags/main^{} refs/heads/main timeout=120
+    env GIT_DIR=$HOME/.cache/roc/no-git HOME=$HOME/.cache/roc/no-git XDG_CONFIG_HOME=$HOME/.cache/roc/no-git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$HOME/.cache/roc/no-git/no-config GIT_CONFIG_COUNT=0 GIT_CONFIG_PARAMETERS= GIT_ATTR_NOSYSTEM=1 GIT_ALTERNATE_OBJECT_DIRECTORIES= GIT_ALLOW_PROTOCOL=https GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= SSH_ASKPASS= LC_ALL=C
+write_atomic $HOME/.cache/roc/talon/index/tangled.org/.wait
+args
+env_all
+tty
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.local/bin
+sha256_file $HOME/.local/share/talon/bin/short
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef
+args
+env_all
+tty
+env_all
+clock
+platform
+read_files $HOME/.local/share/talon/tools.json
+read_files $HOME/.config/talon/config.toml
+list_dirs $HOME/.local/bin
+sha256_file $HOME/.local/share/talon/bin/dash
+random
+make_dirs $HOME/.cache/roc/talon/tmp/0123456789abcdef/src
+delete $HOME/.cache/roc/talon/tmp/0123456789abcdef

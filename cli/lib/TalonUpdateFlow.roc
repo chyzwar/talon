@@ -443,7 +443,7 @@ built_from_source! = |fx, args, ctx, release| {
 	}
 	first = states!(fx, facts, Fresh)?
 	made = TalonUpdate.entries({ os: facts.os, bin: facts.bin, tln: first.tln, roc: first.roc })?
-	ToolGitFlow.check_curl!(fx, facts.net)?
+	ToolGitFlow.check_curl!(fx, facts.net, plan.source)?
 	source_facts = { ..facts, name: TalonUpdate.name, key: "talon", file: ToolInstall.file_name({ os: facts.os, key: "tln" }) }
 	src = ToolGitFlow.source!(fx, source_facts, { source: plan.source, sha, path: plan.path })?
 	built = installed_from!(fx, args, source_facts, src.bundle, { make: made.make, roc_have: first.roc_have, version: release.version })

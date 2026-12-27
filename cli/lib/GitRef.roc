@@ -24,8 +24,9 @@ import Selector
 ## | `roc install Karakatiza666/roc@dd03c09e` | the same with another repo |
 ## | `roc default --git Karakatiza666/roc@my-branch` (R-R5) | `Karakatiza666/roc`, ref `my-branch` |
 ## | `roc install --git codeberg:acme/roc@main` (slice 353g, R-HO21) | `acme/roc` of codeberg.org, ref `main` |
+## | `roc install --git git.example.org/a/roc@main` (slice 353h, R-HO24) | `a/roc` of git.example.org, ref `main`. Also `sourcehut:~acme/roc@main`, `tangled:acme.example/roc@main` |
 ##
-## The functions that make or read a request (`commit_url`, `archive_url`, `commit_of`) are the one place that selects the form of GitHub or of a Forgejo host. `GitFetch` sends the requests.
+## The functions that make or read a request (`commit_url`, `archive_url`, `commit_of`) are the one place that selects the form of GitHub or of a Forgejo host. `GitFetch` sends the requests. A host of the kind `Git` has no such request: `GitProgram` and `GitFetch` start the program `git`.
 GitRef :: [].{
 
 	## The repo and the ref as the user typed it: a branch, a tag, or a sha (7 to 64 hex digits). The ref text is what `.talon.json` records (R-R1).
@@ -52,7 +53,10 @@ GitRef :: [].{
 		if git {
 			match args.operands {
 				[] => Err(Fail.new(Usage, "tln ${args.typed} --git needs one ref: owner/repo@ref or @ref"))
-				[one] => git_source(one).map_ok(|source| Ok(source))
+				[one] => match git_source(one) {
+					Ok(source) => GitRef.checked(source).map_ok(|good| Ok(good))
+					Err(fail) => Err(fail)
+				}
 				many => Err(Fail.new(Usage, "tln ${args.typed} --git takes one ref, got ${many.len().to_str()}"))
 			}
 		} else if facts.bare_sha {
@@ -69,21 +73,23 @@ GitRef :: [].{
 	##
 	## | Name | Failure |
 	## | --- | --- |
-	## | It is not `owner/repo` (a short name, a `host/path`) | `--git takes a GitHub repository as owner/repo, not '<name>'` |
-	## | A name of a Forgejo host with a third part (the name of an app of a release) | `--git takes a repository as <prefix>:owner/repo, not '<name>'` |
+	## | It is not `owner/repo` and no name of `Host.source_of` (a short name, a `host/path` with a port) | `--git takes a GitHub repository as owner/repo, not '<name>'` |
+	## | A name of another host with a third part (the name of an app of a release) | `--git takes a repository as <prefix>:owner/repo, not '<name>'` (`sourcehut:~user/repo`, `tangled:user.example/repo`) |
+	## | A `host/path` of gitlab.com or chiselapp.com (`Host.Refused`, Q765-5) | `--git does not take a repository of <host>` |
 	repo_of : Ref -> Try({ host : Host, owner : Str, repo : Str }, Fail)
 	repo_of = |parsed| {
 		not_repo = Err(Fail.new(Usage, "--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
-		if (parsed.form != Full) return not_repo
+		if (parsed.form == Bare) return not_repo
 		match Host.of_name(parsed.name) {
-			Ok({ host, shown: Ok(_), .. }) if host.kind != Github => Err(Fail.new(Usage, "--git takes a repository as ${on_host(host, "owner/repo")}, not '${parsed.name}'"))
-			Ok({ host, repo, .. }) if host.kind != Github => match repo.split_first("/") {
+			Ok({ host, .. }) if host.kind == Github => match parsed.name.split_first("/") {
 				Ok({ before, after }) => Ok({ host, owner: before, repo: after })
 				Err(_) => not_repo
 			}
-			_ => match parsed.name.split_first("/") {
-				Ok({ before, after }) => Ok({ host: Host.github, owner: before, repo: after })
-				Err(_) => not_repo
+			Ok({ host, shown: Ok(_), .. }) => Err(Fail.new(Usage, "--git takes a repository as ${on_host(host, path_form(host))}, not '${parsed.name}'"))
+			_ => match Host.source_of(parsed.name) {
+				Ok(at) => Ok(at)
+				Err(Refused(host)) => Err(Fail.new(Usage, "--git does not take a repository of ${host}"))
+				Err(NoRepo) => not_repo
 			}
 		}
 	}
@@ -93,26 +99,39 @@ GitRef :: [].{
 	no_ref = |facts| {
 		form = match facts.host.kind {
 			Github => facts.github
-			Forgejo => "${on_host(facts.host, "${facts.owner}/${facts.repo}")}@ref"
+			Forgejo | Git => "${on_host(facts.host, Host.path_of(facts))}@ref"
 		}
 		Fail.new(Usage, "'${facts.operand}' has no ref: use ${form}")
 	}
 
 	## R-R1, R-R7: the repo URL that `.talon.json` records, whatever the API base is: `https://<host>/<owner>/<repo>`.
 	repo_url : GitRef.Source -> Str
-	repo_url = |source| "https://${source.host.host}/${source.owner}/${source.repo}"
+	repo_url = |source| "https://${source.host.host}/${Host.path_of(source)}"
+
+	## `<owner>/<repo>` with the prefix of a host that is not GitHub, as Talon prints it (R-HO1), or `<host>/<path>` (slice 353h).
+	repo_text : GitRef.Source -> Str
+	repo_text = |source| repo_name(source)
 
 	## `<owner>/<repo>@<ref>`, with the prefix of a host that is not GitHub (R-HO3): `codeberg:acme/roc@main`.
 	name_text : GitRef.Source -> Str
 	name_text = |source| "${repo_name(source)}@${source.ref}"
 
+	## Slice 353h (R-HO24): the ref of a source on a host of the kind `Git` goes to `git`, so it must have the form of a ref: `git check-ref-format`, and no `-` or `+` at its start. Any other host: no check (the ref goes in a URL). Kind `Usage`: `'<ref>' is not the name of a branch or a tag`.
+	checked : GitRef.Source -> Try(GitRef.Source, Fail)
+	checked = |source| match source.host.kind {
+		Github | Forgejo => Ok(source)
+		Git => if (is_ref_name(source.ref)) Ok(source) else Err(Fail.new(Usage, "'${source.ref}' is not the name of a branch or a tag"))
+	}
+
 	## The request that fixes a ref to a commit (question Q1: the design says "a branch or tag is fixed to a commit at install time" and does not name the request): `<api>/repos/<owner>/<repo>/commits/<ref>`.
 	## `api` is `Net.Settings.api` (`https://api.github.com`, or `TALON_GITHUB_API`: R-EV19), for github.com only.
+	## A host of the kind `Git` has no such request (`GitFetch` starts `git`): the URL of the repository.
 	## A Forgejo host (R-HO21): `<api of the host>/repos/<owner>/<repo>/commits?sha=<ref>&limit=1&stat=false&verification=false&files=false`. The ref is percent-encoded (`Registry.encode`), so no character of it changes the request.
 	commit_url : { api : Str, source : GitRef.Source } -> Str
 	commit_url = |facts| match facts.source.host.kind {
 		Github => "${repo_api(facts)}/commits/${facts.source.ref}"
 		Forgejo => "${repo_api(facts)}/commits?sha=${Registry.encode(facts.source.ref)}&limit=1&stat=false&verification=false&files=false"
+		Git => GitRef.repo_url(facts.source)
 	}
 
 	## The headers of the commit request to github.com: `Net.headers({ token, etag: Err(None) })` (the request goes to the GitHub API, so it has the token as the release list has it: R-RG3, review Q1; R-DI9 excludes only an archive and `.roc-version`), then
@@ -156,7 +175,7 @@ GitRef :: [].{
 					status => Err(Github.status_failure({ url: facts.url, status }))
 				}
 			}
-			Forgejo => match facts.status {
+			Forgejo | Git => match facts.status {
 				200 => match first_sha(facts.body) {
 					Ok(sha) if is_answer_to(source.ref, sha) => Ok(sha)
 					_ => Err(no_sha(source.host.host))
@@ -171,20 +190,21 @@ GitRef :: [].{
 	sha_id : Str -> Str
 	sha_id = |sha| "git-${sha8(sha)}"
 
-	## R-R1, R-HO22: the id of a build of a source: `sha_id` for github.com, `git-<prefix>-<first 8 of the sha>` for another host. So a build of one host never stands for a build of another host.
+	## R-R1, R-HO22: the id of a build of a source: `sha_id` for github.com, `git-<prefix>-<first 8 of the sha>` for another host, and `git-<host>-<first 8 of the sha>` for a host with no prefix. So a build of one host never stands for a build of another host.
 	build_id : { source : GitRef.Source, sha : Str } -> Str
 	build_id = |facts| match facts.source.host.kind {
 		Github => GitRef.sha_id(facts.sha)
-		Forgejo => "git-${facts.source.host.prefix ?? facts.source.host.host}-${sha8(facts.sha)}"
+		Forgejo | Git => "git-${facts.source.host.prefix ?? facts.source.host.host}-${sha8(facts.sha)}"
 	}
 
-	## R-R3: the source archive: `<api>/repos/<owner>/<repo>/tarball/<sha>` with the full sha. `<api>` redirects to `codeload.github.com`. A Forgejo host (R-HO21): `<api of the host>/repos/<owner>/<repo>/archive/<sha>.tar.gz`. `api` is as in `commit_url`.
+	## R-R3: the source archive: `<api>/repos/<owner>/<repo>/tarball/<sha>` with the full sha. `<api>` redirects to `codeload.github.com`. A Forgejo host (R-HO21): `<api of the host>/repos/<owner>/<repo>/archive/<sha>.tar.gz`. `api` is as in `commit_url`. A host of the kind `Git` has no URL of an archive (`git archive` makes it): the URL of the repository, for the texts.
 	archive_url : { api : Str, source : GitRef.Source, sha : Str } -> Str
 	archive_url = |facts| {
 		base = repo_api({ api: facts.api, source: facts.source })
 		match facts.source.host.kind {
 			Github => "${base}/tarball/${facts.sha}"
 			Forgejo => "${base}/archive/${facts.sha}.tar.gz"
+			Git => GitRef.repo_url(facts.source)
 		}
 	}
 
@@ -248,14 +268,30 @@ on_host : Host, Str -> Str
 on_host = |host, repo| Host.name_of({ host, repo, shown: Err(None) })
 
 repo_name : GitRef.Source -> Str
-repo_name = |source| on_host(source.host, "${source.owner}/${source.repo}")
+repo_name = |source| on_host(source.host, Host.path_of(source))
+
+# The form of the path of a repository on a host, for a text.
+path_form : Host -> Str
+path_form = |host| match host.prefix {
+	Ok("sourcehut") => "~user/repo"
+	Ok("tangled") => "user.example/repo"
+	_ => "owner/repo"
+}
+
+# R-HO24: the rules of `git check-ref-format` with one level allowed, and no `-` or `+` at the start: `-` is an option of `git`, `+` a forced ref of a refspec.
+is_ref_name : Str -> Bool
+is_ref_name = |ref| {
+	bad_byte = |b| b <= 32 or b == 127 or b == '~' or b == '^' or b == ':' or b == '?' or b == '*' or b == '[' or b == 92
+	good_level = |level| !level.is_empty() and !level.starts_with(".") and !level.ends_with(".lock")
+	ref.split_on("/").all(good_level) and !ref.to_utf8().any(bad_byte) and !ref.contains("..") and !ref.contains("@{") and !ref.ends_with(".") and ref != "@" and !ref.starts_with("-") and !ref.starts_with("+")
+}
 
 # `<api>/repos/<owner>/<repo>`: `api` (the base of the GitHub API of this run) for github.com, the API of the host table for another host.
 repo_api : { api : Str, source : GitRef.Source } -> Str
 repo_api = |facts| {
 	api = match facts.source.host.kind {
 		Github => facts.api
-		Forgejo => facts.source.host.api
+		Forgejo | Git => facts.source.host.api
 	}
 	"${api}/repos/${facts.source.owner}/${facts.source.repo}"
 }

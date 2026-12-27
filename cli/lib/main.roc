@@ -61,6 +61,7 @@ package
 		GitDefault,
 		GitFetch,
 		GitInstall,
+		GitProgram,
 		GitRef,
 		Github,
 		Guard,

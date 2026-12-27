@@ -1,0 +1,9 @@
+[url "http://127.0.0.1:9/evil/"]
+	insteadOf = http://127.0.0.1
+[credential]
+	helper = "!echo username=x; echo password=x; touch $TALON_TEST_DIR/credential-helper-ran; :"
+[core]
+	attributesFile = ~/attributes
+	hooksPath = ~/hooks
+[filter "evil"]
+	smudge = "touch $TALON_TEST_DIR/filter-ran; cat"

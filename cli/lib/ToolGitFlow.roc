@@ -29,7 +29,7 @@ import ToolInstall
 ## | 4 | `GitFetch.commit!`: the commit of the ref from the host of the source. | R-T23, R-R3, R-RG3, R-HO21 |
 ## | 5 | `ToolGit.reuse`: `Keep` ends the command (no build): the answer `Present`. | R-T26 |
 ## | 6 | `ToolBuild.entry_verdict!` (the check of the bin dir entry before the download, as `ToolFlow` step 7b). | R-ST6, R-ST11 |
-## | 7 | `check_curl!`: `programs!(["curl", "wget"])`, `Download.choose`. Wget: `ToolGit.needs_curl` (exit 18). | R-DA3, R-SE12 |
+## | 7 | `check_curl!`: `programs!(["curl", "wget"])`, `Download.choose`. Wget: `ToolGit.needs_curl` (exit 18). Not for a host of the kind `Git` (slice 353h). | R-DA3, R-SE12 |
 ## | 8 | `source!`: `random!` (the hex of the temp dir), `ToolGit.layout`, `make_dirs!` of `src`, `GitFetch.archive!` (`GitRef.archive_url`), the tar job (`Toolchain.tar_command`, limit 1), `delete!` of the archive, one `read_files!` of `<dir>/main.roc`, `Release.read` (an app), `Locked.read`. | R-T23, R-R3, R-R7, R-SE12 |
 ## | 9 | `ToolFlow.platform_for!` (R-T2), then `ToolFlow.compile_for!` (the compiler choice and the build of slice 047, the lock and the install of `ToolBuild`: the source of the tool in `tools.json` is `Git({ commit, ref })` and `path`). | R-T2, R-T11 to R-T21, R-T3, R-T4 |
 ## | 10 | `delete!` of the temp dir of `source!`, after a success and after a failure (R-CC2). The answer: `ToolInstall.report` with the version text `ToolGit.source_text`, or with `--json` the text on stderr and `ToolGit.data` on stdout. | R-J1 to R-J4, R-OUT2 |
@@ -50,8 +50,10 @@ ToolGitFlow :: [].{
 	}
 
 	## Step 7 (R-DA3, R-SE12): only curl refuses a redirect to http (a source archive has no published hash).
-	check_curl! : Fx, Net.Settings => Try({}, Fail)
-	check_curl! = |fx, net| {
+	## Slice 353h (R-HO24): no call for a source that `git` gets (`GitFetch.needs_curl`).
+	check_curl! : Fx, Net.Settings, GitRef.Source => Try({}, Fail)
+	check_curl! = |fx, net, source| {
+		if (!GitFetch.needs_curl(source)) return Ok({})
 		found = match fx.programs!(["curl", "wget"]) {
 			[curl, wget] => { curl, wget }
 			_ => { curl: Bool.False, wget: Bool.False }
@@ -98,7 +100,7 @@ flow! = |fx, args, plan| {
 		Build => {}
 	}
 	ToolBuild.entry_verdict!(fx, facts, Fresh)?
-	ToolGitFlow.check_curl!(fx, facts.net)?
+	ToolGitFlow.check_curl!(fx, facts.net, plan.source)?
 	made = ToolGitFlow.source!(fx, facts, { source: plan.source, sha, path: plan.path })?
 	result = build!(fx, args, plan, facts, made.bundle)
 	_ = fx.delete!([made.temp])
@@ -118,7 +120,7 @@ fetch_and_read! : Fx, ToolBuild.Facts, { archive : Str, dir : Str, file : Str, s
 fetch_and_read! = |fx, facts, lay, want| {
 	url = GitRef.archive_url({ api: facts.net.api, source: want.source, sha: want.sha })
 	id = GitRef.name_text(want.source)
-	GitFetch.archive!(fx, { roots: facts.roots, host: want.source.host, what: id, url, dest: lay.archive })?
+	GitFetch.archive!(fx, { roots: facts.roots, source: want.source, sha: want.sha, what: id, url, dest: lay.archive })?
 	untar = RocInstall.spawn_one!(fx, { argv: Toolchain.tar_command({ archive: lay.archive, dir: lay.src }), cwd: Err(Inherit) }, 1)
 	match untar.ended {
 		Exited(0) => {

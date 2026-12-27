@@ -34,6 +34,7 @@ of_name_view = |name| match Host.of_name(name) {
 		kind = match got.host.kind {
 			Github => "github"
 			Forgejo => "forgejo"
+			Git => "git"
 		}
 		"${got.host.host} ${kind} ${got.repo} ${shown_text(got.shown)}"
 	}
@@ -51,6 +52,8 @@ expect {
 		("codeberg:acme/x/engine", "codeberg.org forgejo acme/x engine"),
 		("pubsolar:acme/x", "git.pub.solar forgejo acme/x -"),
 		("codefloe:acme/x", "codefloe.com forgejo acme/x -"),
+		("sourcehut:~acme/x", "git.sr.ht git ~acme/x -"),
+		("tangled:acme.example/x", "tangled.org git acme.example/x -"),
 	]
 	bad = rows.keep_if(|(name, want)| of_name_view(name) != want).map(|(name, _)| "${name}: ${of_name_view(name)}")
 	dbg bad
@@ -63,8 +66,8 @@ expect {
 		("foo:acme/x", "unknown foo"),
 		("Codeberg:acme/x", "unknown Codeberg"),
 		("gitlab:acme/x", "unknown gitlab"),
-		("sourcehut:acme/x", "unknown sourcehut"),
-		("tangled:acme/x", "unknown tangled"),
+		("sourcehut:acme/x", "none"),
+		("rad:acme/x", "unknown rad"),
 		("codefloe.org/acme/x", "none"),
 		("codeberg.org.evil.com/acme/x", "none"),
 		("c0deberg.org/acme/x", "none"),
@@ -165,7 +168,7 @@ expect {
 
 # R-HO1: an unknown prefix is a usage failure (exit 2) that lists the prefixes. The text is a proposal (TW24).
 expect {
-	list = "The prefixes are github:, codeberg:, pubsolar: and codefloe:."
+	list = "The prefixes are github:, codeberg:, pubsolar:, codefloe:, sourcehut: and tangled:."
 	rows = [
 		("foo:acme/x", Scope.Install, "2 'foo:acme/x' has the unknown prefix 'foo:'. ${list}"),
 		("foo:acme/x@^1", Scope.Tool, "2 'foo:acme/x' has the unknown prefix 'foo:'. ${list}"),
@@ -408,7 +411,7 @@ host_value = |why| "19 /p/talon.toml:2: ${why}"
 
 # R-TF4 R-TF8 R-HO1 R-EC19: in a file, an unknown prefix and a bad prefixed name are a bad value (exit 19), not a usage failure. The texts are a proposal (TW24).
 expect {
-	list = "The prefixes are github:, codeberg:, pubsolar: and codefloe:."
+	list = "The prefixes are github:, codeberg:, pubsolar:, codefloe:, sourcehut: and tangled:."
 	rows = [
 		("[dependencies]\nlib = \"foo:acme/lib@^1\"\n", bad_value("dependencies.lib: 'foo:acme/lib' has the unknown prefix 'foo:'. ${list}")),
 		("[overrides]\nlib = \"gitlab:acme/lib@^1\"\n", bad_value("overrides.lib: 'gitlab:acme/lib' has the unknown prefix 'gitlab:'. ${list}")),

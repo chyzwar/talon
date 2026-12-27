@@ -1,0 +1,17 @@
+tln: error[usage]: no commit nosuch in git.example.org/acme/gapp
+tln: error[usage]: no branch or tag 3b9f7c1d in git.example.org/acme/gapp. For a commit of git.example.org, write the whole sha (40 digits).
+tln: error[usage]: no repository git.example.org/acme/none (or it is private)
+tln: error[usage]: no repository git.example.org/acme/private (or it is private)
+tln: error[environment]: tln needs the program git for git.example.org, and it is not on PATH. Install git and run the command again.
+tln: error[environment]: GIT_SSL_NO_VERIFY is set, and it changes what git does. Unset it and run the command again.
+tln: error[usage]: TALON_GIT_BASE must be http://127.0.0.1:<port>: it is for tests only
+tln: error[network]: git.example.org/acme/gapp@main needs a request to find its commit, and --offline is set
+tln: error[usage]: git.example.org does not give the commit 3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b of git.example.org/acme/gapp: it is not there, or the server gives only the commits of a branch or a tag
+tln: error[usage]: 3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b is not a commit of git.example.org/acme/gapp
+tln: error[network]: cannot read https://git.example.org/acme/gapp: git.example.org limits requests. tln sends it no request until 2026-10-15T12:01:00Z
+tln: error[network]: cannot read https://git.example.org/other/roc: git.example.org limits requests. tln sends it no request until 2026-10-15T12:01:00Z
+tln: error[network]: cannot read https://tangled.org/acme.example/gapp: tangled.org sent a web page in place of data (a bot check or a login page). tln does not solve it, and sends it no request until 2026-10-15T12:10:00Z
+tln: error[usage]: 'sourcehut:acme/gapp' is not a package name. Write sourcehut:~acme/gapp.
+tln: error[usage]: tln does not read the releases of git.sr.ht. It can build an app from source: tln tool install --git sourcehut:~acme/gapp@<branch>
+tln: error[input]: '3b9f7c1d' is not the whole sha of a commit of git.example.net/acme/short
+tln: error[input]: '--upload-pack=touch x' is not the whole sha of a commit of git.example.net/acme/dash

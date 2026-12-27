@@ -48,6 +48,7 @@ HostToken :: [].{
 			(Ok(token), _) => Ok(Ok({ token, source: Stored }))
 			(Err(None), Github) => Ok(ask_gh!(fx).map_ok(|token| { token, source: Gh }))
 			(Err(None), Forgejo) => Ok(Err(None))
+			(Err(None), Git) => Ok(Err(None))
 		}
 	}
 

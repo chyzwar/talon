@@ -252,6 +252,8 @@ Project tools (locked in `[tools]` of `talon.toml`) use `--tool` on `install`, `
 | Relative step | `@-1`, `@+2` | compilers only (`tln roc ...`) |
 | Git ref | `--git owner/app@main`, `owner/app@dd03c09e` | tools, `tln roc install --git`, `tln roc default --git` |
 
+`--git` takes a repository of GitHub (`owner/repo`), `codeberg:owner/repo`, `pubsolar:owner/repo`, `codefloe:owner/repo`, `sourcehut:~user/repo`, `tangled:user.example/repo`, or a `host/path` such as `git.example.org/a/repo`. For sourcehut, Tangled and a `host/path`, Talon needs the program `git`.
+
 `@latest` means the newest release that is not yanked. It works in `tln add` / `tln install` (the same as no selector), `tln update` (the newest release, also in a new major version), `tln tool install` and `tln x` (a fresh build of the newest release, no reuse of an older build), `tln install --tool`, and in `tln roc` refs (`latest`, `@latest`, `nightly@latest`, `<channel>@latest`). `tln upgrade` takes no selector, and `tln init --platform` takes only an exact version.
 
 ### Flags for every command

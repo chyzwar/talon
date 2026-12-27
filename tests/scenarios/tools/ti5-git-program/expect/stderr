@@ -1,0 +1,15 @@
+note: default-roc is not set, so nightly-2026-10-14-38a3029, the newest installed compiler, is used. Run: tln setup, or tln roc default nightly-2026-10-14-38a3029
+platform pf/main.roc
+building git.example.org/a/b/gtool git main@af7a5301 with nightly-2026-10-14-38a3029
+platform pf/main.roc
+building git.example.org/a/b/gtool git main@8e0c5d06 with nightly-2026-10-14-38a3029
+note: default-roc is not set, so nightly-2026-10-14-38a3029, the newest installed compiler, is used. Run: tln setup, or tln roc default nightly-2026-10-14-38a3029
+platform ../../pf/main.roc
+building sourcehut:~acme/stool git 2446c92400a482a4d5bc26b4fc6aae0296e6fcd9f26313cc859a1ad0a7d66c6e@2446c924 with nightly-2026-10-14-38a3029
+platform ../../pf/main.roc
+building sourcehut:~acme/stool git 2446c92400a482a4d5bc26b4fc6aae0296e6fcd9f26313cc859a1ad0a7d66c6e@2446c924 with nightly-2026-10-14-38a3029
+tln: error[usage]: no repository git.example.org/a/nosuch (or it is private)
+tln: error[usage]: no commit nosuch in git.example.org/a/b/gtool
+tln: error[usage]: no repository login.example.org/status/401/app (or it is private)
+tln: error[usage]: git.example.org does not give the commit 1111111111111111111111111111111111111111 of git.example.org/a/b/gtool: it is not there, or the server gives only the commits of a branch or a tag
+tln: error[network]: git fetch failed for git.example.org/a/evil: error: object c132db9716ae7a5b0fc10aa6078814461d72b8ff: hasDotdot: contains '..'

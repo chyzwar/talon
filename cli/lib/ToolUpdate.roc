@@ -71,7 +71,8 @@ ToolUpdate :: [].{
 
 	## R-T7, R-T5: where `tool rebuild` gets the source of a tool, as the manifest has it. A release: the bundle at `source.url` (its hash is the last part of the URL, `Ident.of_url`). A git tool: the archive of the commit of the repo `name` (`owner/repo`), with the `path` of the tool.
 	## Slice 353g (R-T24, R-HO2): the host is the one in the name. A name with no prefix is on github.com for ever.
-	## A `url` that is no release URL, and a git `name` that is not `owner/repo`: kind `Input` (exit 19), `<key>: the source url <url> is not a release url` and `<key>: the name <name> is not owner/repo, so the source archive is not known`.
+	## Slice 353h (R-HO24): the name can be of each host of `Host.source_of`, also `<host>/<path>`.
+	## A `url` that is no release URL, and a git `name` that is no name of a source: kind `Input` (exit 19), `<key>: the source url <url> is not a release url` and `<key>: the name <name> is not owner/repo, so the source archive is not known`.
 	origin : ToolsJson.Tool -> Try([Bundle({ url : Str, hash : Str }), Archive({ host : Host, owner : Str, repo : Str, commit : Str, path : Try(Str, [None]) })], Fail)
 	origin = |tool| match tool.source {
 		Release(rel) => match Ident.of_url(rel.url) {
@@ -79,13 +80,9 @@ ToolUpdate :: [].{
 			Err(Foreign) => Err(Fail.new(Input, "${tool.key}: the source url ${rel.url} is not a release url"))
 		}
 		Git(git) => {
-			at = match Host.of_name(tool.name) {
-				Ok({ host, repo, shown: Err(None) }) => { host, name: repo }
-				_ => { host: Host.github, name: tool.name }
-			}
-			match at.name.split_on("/") {
-				[owner, repo] if !owner.contains(":") => Ok(Archive({ host: at.host, owner, repo, commit: git.commit, path: tool.path }))
-				_ => Err(Fail.new(Input, "${tool.key}: the name ${tool.name} is not owner/repo, so the source archive is not known"))
+			match Host.source_of(tool.name) {
+				Ok({ host, owner, repo }) => Ok(Archive({ host, owner, repo, commit: git.commit, path: tool.path }))
+				Err(_) => Err(Fail.new(Input, "${tool.key}: the name ${tool.name} is not owner/repo, so the source archive is not known"))
 			}
 		}
 	}

@@ -224,10 +224,13 @@ Index :: [].{
 	from_host : Str -> Bool
 	from_host = |url| Index.host_kind(url) != Indexed and Index.direct_kind(url) == Indexed
 
-	## Slice 353c (R-HO4, R-DI11): `host_kind` in a run with `direct`: a host of the host table that is not GitHub has an index too (its own API), so it is `Indexed`. The host text must be the exact text of the table. A host that is not in the table stays `Fixed`.
+	## Slice 353c (R-HO4, R-DI11): `host_kind` in a run with `direct`: a Forgejo host of the host table has an index too (its own API), so it is `Indexed`. Slice 353h: a host of the kind `Git` has none. The host text must be the exact text of the table. A host that is not in the table stays `Fixed`.
 	direct_kind : Str -> [Indexed, Fixed(Str)]
 	direct_kind = |url| match (Index.host_kind(url), Host.of_url(url)) {
-		(Fixed(text), Ok({ host, .. })) if host.host == text => Indexed
+		(Fixed(text), Ok({ host, .. })) if host.host == text => match host.kind {
+			Github | Forgejo => Indexed
+			Git => Fixed(text)
+		}
 		(kind, _) => kind
 	}
 

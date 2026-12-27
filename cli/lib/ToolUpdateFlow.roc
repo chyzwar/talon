@@ -338,15 +338,16 @@ entry_check! = |fx, facts| match ToolBuild.entry_state!(fx, facts, Fresh)? {
 	Foreign => Err(ToolUpdate.foreign_failure(Text.join(facts.bin, facts.file)))
 }
 
-# The source archive of a commit, with the `--path` of the tool (R-T23). Only curl (R-DA3).
+# The source archive of a commit, with the `--path` of the tool (R-T23). Only curl (R-DA3), or `git` for a host of the kind `Git` (R-HO24).
 git_source! : Fx, ToolBuild.Facts, ToolsJson.Tool, { host : Host, owner : Str, repo : Str, sha : Str } => Try({ bundle : ToolBuild.Bundle, temp : Str }, Fail)
 git_source! = |fx, facts, tool, want| {
 	ref = match tool.source {
 		Git(git) => git.ref
 		Release(_) => ""
 	}
-	ToolGitFlow.check_curl!(fx, facts.net)?
-	ToolGitFlow.source!(fx, facts, { source: { host: want.host, owner: want.owner, repo: want.repo, ref }, sha: want.sha, path: tool.path })
+	source = { host: want.host, owner: want.owner, repo: want.repo, ref }
+	ToolGitFlow.check_curl!(fx, facts.net, source)?
+	ToolGitFlow.source!(fx, facts, { source, sha: want.sha, path: tool.path })
 }
 
 # R-T2: the platform of the app. A failure deletes the scratch dir.

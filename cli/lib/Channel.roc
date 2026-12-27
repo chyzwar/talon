@@ -43,6 +43,7 @@ Channel :: [].{
 
 	## Slice 353a (R-CH4, R-HO1): a `source` as Talon holds it, `owner/repo`: `github:owner/repo` is that name too.
 	## Slice 353i (R-CH18): a source of a Forgejo host is held with its prefix (`codeberg:owner/repo`). The owner and the repository follow `source_check` on each host. Any other text is `BadSource`.
+	## A host of the kind `Git` (slice 353h) has no release list, so it is `BadSource`: no source that Talon holds is on such a host.
 	held_source : Str -> Try(Str, [BadSource])
 	held_source = |text| match Host.of_name(text) {
 		Ok({ host, repo, shown: Err(None) }) if has_channels(host) => source_check(repo).map_ok(|{}| Host.name_of({ host, repo, shown: Err(None) }))
@@ -55,14 +56,14 @@ Channel :: [].{
 	shape_of : Str -> Str
 	shape_of = |source| match Channel.repo_of(source).host.kind {
 		Github => "github-release"
-		Forgejo => "forgejo-release"
+		Forgejo | Git => "forgejo-release"
 	}
 
 	## Slice 353i (R-CH18, TW24): the source in a text: `github.com/<owner>/<repo>`, or the name `<prefix>:<owner>/<repo>` of another host.
 	place : Str -> Str
 	place = |source| match Channel.repo_of(source).host.kind {
 		Github => "github.com/${source}"
-		Forgejo => source
+		Forgejo | Git => source
 	}
 
 	## Slice 353i (R-CH18): the host, the owner and the repository of a source as Talon holds it. A source with no prefix is one of github.com, also when the owner has a `.` (then it is no name of `Host.of_name`).
@@ -79,7 +80,7 @@ Channel :: [].{
 	on_github : Str -> Bool
 	on_github = |source| match Channel.repo_of(source).host.kind {
 		Github => Bool.True
-		Forgejo => Bool.False
+		Forgejo | Git => Bool.False
 	}
 
 	## R-CH4, Design Q614 item 2: the form of `tag-prefix`: 1 to 40 characters of `a-z 0-9 . _ -`, and the last one is `-`.
@@ -1017,6 +1018,7 @@ Channel :: [].{
 has_channels : Host -> Bool
 has_channels = |host| match host.kind {
 	Github | Forgejo => Bool.True
+	Git => Bool.False
 }
 
 # Slice 353i (T3): the form of a source for each host of the table that can have a channel.

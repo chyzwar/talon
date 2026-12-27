@@ -1,0 +1,43 @@
+# One row for each process: git (ls-remote, init, fetch, rev-parse, archive), `roc check` (runs 6 and 7) and `roc build`, in order.
+0	refs-1	-
+0	-	-
+0	-	-
+0	sha-3b9f7c1d	-
+0	-	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	refs-1	-
+0	-	-
+0	-	-
+0	sha-c0ffee12	-
+0	-	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	refs-2	-
+0	-	-
+0	-	-
+0	sha-dd03c09e	-
+0	-	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	-	-
+0	-	-
+0	sha-c0ffee12	-
+0	-	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	refs-1	-
+0	-	-
+0	-	-
+0	sha-3b9f7c1d	-
+0	-	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	refs-2	-
+0	-	-
+0	-	-
+0	sha-dd03c09e	-
+0	-	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}
+0	-	-
+0	-	-
+0	sha-dd03c09e	-
+0	-	-	file:{out}
+0	../fixtures/check/out/build-pass.stdout	-	file:{out}

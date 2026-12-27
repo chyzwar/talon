@@ -1,0 +1,10 @@
+R-HO22 R-HO24 R-HO26 R-R1 R-R3 R-R5 R-R6 R-R7 R-R15 R-SE12 (slice 353h): a compiler from a host that is not in the host table. A build of `acme/roc` of github.com is installed (`git-3b9f7c1d`), and the commit of the other host starts with the same 8 digits.
+There is no curl and no wget on the computer: `git` makes the source archive.
+
+| Run | Words | Result | Rules |
+| --- | --- | --- | --- |
+| 1 | `roc install --git git.example.org/a/b/roc@main` | The id has the host: `git-git.example.org-3b9f7c1d`. `.talon.json` has the URL and the whole commit | R-R1, R-R7, R-HO22, R-SE12 |
+| 2 | the same | Already installed: `ls-remote` only | R-R6 |
+| 3 | `roc list` | `SOURCE` is the URL and the ref, as for each host that is not in the table | R-R15 |
+| 4 | `roc default --git acme/roc@main` | The build of github.com, not the newer one | R-R5 |
+| 5 | `roc default --git git.example.org/a/b/roc@main` | The build of the host. No process of git | R-R5 |

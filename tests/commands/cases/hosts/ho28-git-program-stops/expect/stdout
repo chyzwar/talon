@@ -1,0 +1,34 @@
+== tool install --git git.example.org/acme/gapp@nosuch
+exit 2
+== tool install --git git.example.org/acme/gapp@3b9f7c1d
+exit 2
+== tool install --git git.example.org/acme/none@main
+exit 2
+== tool install --git git.example.org/acme/private@main
+exit 2
+== roc install --git git.example.org/acme/roc@main
+exit 18
+== roc install --git git.example.org/acme/roc@main env:GIT_SSL_NO_VERIFY=
+exit 18
+== roc install --git git.example.org/acme/roc@main env:TALON_GIT_BASE=http://evil.example:80
+exit 2
+== tool install --git git.example.org/acme/gapp@main --offline
+exit 15
+== tool install git.example.org/acme/gapp@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b
+exit 2
+== tool install git.example.org/acme/gapp@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b
+exit 2
+== tool install --git git.example.org/acme/gapp@main
+exit 15
+== roc install --git git.example.org/other/roc@main
+exit 15
+== tool install --git tangled:acme.example/gapp@main
+exit 15
+== tool install --git sourcehut:acme/gapp@main
+exit 2
+== tool install sourcehut:~acme/gapp
+exit 2
+== tool rebuild short
+exit 19
+== tool rebuild dash
+exit 19

@@ -1,0 +1,5 @@
+Build roc from git.example.org/a/b/roc@main (3b9f7c1d)
+
+Dependencies:
+  [x] zig 0.17.x            found zig 0.17.1 on PATH
+  [ ] LLVM bundle           x86_64-linux-musl, zig gets it during the build

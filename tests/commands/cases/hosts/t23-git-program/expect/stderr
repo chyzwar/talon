@@ -1,0 +1,19 @@
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building git.example.org/a/b/gapp git feat/ui@3b9f7c1d with nightly-2026-10-14-38a3029
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/sub git C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B@c0ffee12 with nightly-2026-10-14-38a3029
+installed sub git C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B@c0ffee12 (sourcehut:~acme/sub)
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building git.example.org/a/b/gapp git feat/ui@dd03c09e with nightly-2026-10-14-38a3029
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building sourcehut:~acme/sub git C0FFEE125E8A2F4B6C0D9E1A7F3B5C8D2E4F6A1B@c0ffee12 with nightly-2026-10-14-38a3029
+trying 1 installed compiler release
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building git.example.org/a/b/nopin git feat/ui@3b9f7c1d with nightly-2026-10-14-38a3029
+built with nightly-2026-10-14-38a3029 (the app has no roc: pin)
+trying 1 installed compiler release
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building git.example.org/a/b/nopin git feat/ui@dd03c09e with nightly-2026-10-14-38a3029
+built with nightly-2026-10-14-38a3029 (the app has no roc: pin)
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building git.example.org/a/b/nopin git feat/ui@dd03c09e with nightly-2026-10-14-38a3029

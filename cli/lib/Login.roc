@@ -12,12 +12,22 @@ Login :: [].{
 	## Where a token came from: a variable, `hosts.json`, or `gh auth token`.
 	Source : [Var(Str), Stored, Gh]
 
+	## R-HO7, R-HO24: the hosts that take a token, in the order of the host table. A host of the kind `Git` takes none: Talon sends no API request to it.
+	hosts : List(Host)
+	hosts = Host.hosts.keep_if(
+		|host| match host.kind {
+			Github | Forgejo => Bool.True
+			Git => Bool.False
+		},
+	)
+
 	## R-HO7, R-HO10: the first variable of the host that has a value. An empty value is the same as no value.
 	##
 	## | Host | Variables, in order |
 	## | --- | --- |
 	## | `github.com` | `GITHUB_TOKEN` (left out when `GITHUB_SERVER_URL` is set and is not exactly `https://github.com`), `GH_TOKEN`. With `TALON_GITHUB_API`: `Off` |
 	## | A Forgejo host | `TALON_TOKEN_<PREFIX>` of that host only |
+	## | A host of the kind `Git` | None: `Off` |
 	plan : { host : Host, env : List((Str, Str)) } -> Plan
 	plan = |facts| {
 		value : Str -> Try(Str, [Unset])
@@ -25,7 +35,11 @@ Login :: [].{
 			Ok((_, text)) if !text.is_empty() => Ok(text)
 			_ => Err(Unset)
 		}
-		off = facts.host.kind == Github and value("TALON_GITHUB_API").is_ok()
+		off = match facts.host.kind {
+			Github => value("TALON_GITHUB_API").is_ok()
+			Forgejo => Bool.False
+			Git => Bool.True
+		}
 		names = match facts.host.kind {
 			Github => match value("GITHUB_SERVER_URL") {
 				Ok(server) if server != "https://github.com" => ["GH_TOKEN"]
@@ -35,6 +49,7 @@ Login :: [].{
 				Ok(short) => ["TALON_TOKEN_${short.with_ascii_uppercased()}"]
 				Err(None) => []
 			}
+			Git => []
 		}
 		if off {
 			Off
@@ -97,11 +112,11 @@ Login :: [].{
 	word : Host -> Str
 	word = |host| host.prefix ?? host.host
 
-	## The host of the operand of `tln login` and `tln logout`: a prefix or a host name of the host table, the whole word, with no letter case. The failure does not show the word: it can be a token.
+	## The host of the operand of `tln login` and `tln logout`: a prefix or a host name of `hosts`, the whole word, with no letter case. The failure does not show the word: it can be a token.
 	host_of : Str -> Try(Host, Fail)
-	host_of = |typed| match Host.hosts.find_first(|h| h.host.caseless_ascii_equals(typed) or Login.word(h).caseless_ascii_equals(typed)) {
+	host_of = |typed| match Login.hosts.find_first(|h| h.host.caseless_ascii_equals(typed) or Login.word(h).caseless_ascii_equals(typed)) {
 		Ok(host) => Ok(host)
-		Err(_) => Err(Fail.new(Usage, "the host is not one that tln knows. The hosts are ${Str.join_with(Host.hosts.map(Login.word), ", ")}"))
+		Err(_) => Err(Fail.new(Usage, "the host is not one that tln knows. The hosts are ${Str.join_with(Login.hosts.map(Login.word), ", ")}"))
 	}
 
 	## The operands and the flags of `tln login`: the list, or the login of one host. The failures show no word of the line.
@@ -120,11 +135,12 @@ Login :: [].{
 		_ => Err(Fail.new(Usage, "tln logout takes one host: tln logout <host>"))
 	}
 
-	## The page of a host that makes and deletes tokens.
+	## The page of a host that makes and deletes tokens. This function, `lead` and `check_url` are for a host of `hosts`: for the kind `Git` they have the page of the host and no request.
 	page : Host -> Str
 	page = |host| match host.kind {
 		Github => "https://github.com/settings/tokens"
 		Forgejo => "https://${host.host}/user/settings/applications"
+		Git => "https://${host.host}"
 	}
 
 	## The 2 lines before the prompt (stderr).
@@ -133,6 +149,7 @@ Login :: [].{
 		scope = match host.kind {
 			Github => "It needs no scope."
 			Forgejo => "It needs the scope read:repository only, and access to public repositories only."
+			Git => "tln sends no token to this host."
 		}
 		"Make a token at ${Login.page(host)}\n${scope}\n"
 	}
@@ -142,6 +159,7 @@ Login :: [].{
 	check_url = |host| match host.kind {
 		Github => "${host.api}/rate_limit"
 		Forgejo => "${host.api}/user"
+		Git => "https://${host.host}"
 	}
 
 	## R-HO23: what the answer to the request of `check_url` says about the token. A stop of `HostApi.stop` comes before it. `is_json`: the body is JSON. A Forgejo token with no scope for `/user` is good: 403 in JSON.

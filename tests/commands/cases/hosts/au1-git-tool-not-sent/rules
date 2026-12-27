@@ -1,0 +1,1 @@
+R-AU1 R-PT8 R-HO4 R-HO24 R-RG4 (slice 353h): `audit` of a project with a tool of git.sr.ht and a tool of tangled.org in `[tools]`, with a registry. Their hashes are not in the closure query; the hash of the platform of github.com is. The output names each of the two as not checked. Run 2: `--json`.

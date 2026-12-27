@@ -1,0 +1,17 @@
+tool install --git git.example.org/acme/gapp@nosuch
+tool install --git git.example.org/acme/gapp@3b9f7c1d
+tool install --git git.example.org/acme/none@main
+tool install --git git.example.org/acme/private@main
+roc install --git git.example.org/acme/roc@main
+roc install --git git.example.org/acme/roc@main env:GIT_SSL_NO_VERIFY=
+roc install --git git.example.org/acme/roc@main env:TALON_GIT_BASE=http://evil.example:80
+tool install --git git.example.org/acme/gapp@main --offline
+tool install git.example.org/acme/gapp@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b
+tool install git.example.org/acme/gapp@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b
+tool install --git git.example.org/acme/gapp@main
+roc install --git git.example.org/other/roc@main
+tool install --git tangled:acme.example/gapp@main
+tool install --git sourcehut:acme/gapp@main
+tool install sourcehut:~acme/gapp
+tool rebuild short
+tool rebuild dash

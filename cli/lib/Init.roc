@@ -246,7 +246,7 @@ start_url! = |fx, facts, downloads| {
 	setting = IndexQuery.setting({ flag: facts.flag, env: facts.net.registry, config: config.registry })?
 	# Slice 353d (R-HO4, Q761-5): the list of a platform on a Forgejo host comes from that host, also with a registry.
 	listed = match setting {
-		_ if named.host.kind == Forgejo => host_list!(fx, facts, named)?
+		_ if named.host.kind != Github => host_list!(fx, facts, named)?
 		Direct => host_list!(fx, facts, named)?
 		Registry(origin) => registry_list!(fx, facts, origin, IndexQuery.source({ flag: facts.flag, env: facts.net.registry, config: config.registry }))?
 	}
@@ -257,7 +257,7 @@ start_url! = |fx, facts, downloads| {
 	rules = { name: facts.name, version: facts.version, now: facts.now, min_age: config.min_release_age ?? 172800, exclude: config.min_release_age_exclude }
 	direct = match setting {
 		Direct => Bool.True
-		Registry(_) => named.host.kind == Forgejo
+		Registry(_) => named.host.kind != Github
 	}
 	host_notes = InstallPlan.host_notes({ registry: setting != Direct, names: [facts.name], entries: [] })
 	found = match first_release!(fx, { net: facts.net, roots: facts.roots, selected, downloads, direct }, rules, listed.list) {
@@ -307,7 +307,7 @@ host_list! = |fx, facts, named| {
 		_ => return Err(not_a_name(facts.name))
 	}
 	got = PickIndex.host_list!(fx, { net: facts.net, roots: facts.roots, host: named.host, owner, repo, name: facts.name, now: facts.?real ?? facts.now, offline: facts.offline, known: [] })?
-	if (got.missing and named.host.kind == Forgejo) return Err(Github.no_page_failure(facts.name))
+	if (got.missing and named.host.kind != Github) return Err(Github.no_page_failure(facts.name))
 	Ok({ list: Index.of_name(got.list, facts.name), warnings: got.warnings })
 }
 

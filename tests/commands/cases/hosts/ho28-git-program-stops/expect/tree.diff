@@ -1,0 +1,10 @@
+--- home/.cache/roc/talon/index/git.example.org/.wait
++++ home/.cache/roc/talon/index/git.example.org/.wait
+@@ -0,0 +1,2 @@
++until 1792065660
++why limit
+--- home/.cache/roc/talon/index/tangled.org/.wait
++++ home/.cache/roc/talon/index/tangled.org/.wait
+@@ -0,0 +1,2 @@
++until 1792066200
++why page

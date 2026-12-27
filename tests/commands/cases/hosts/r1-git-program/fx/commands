@@ -1,0 +1,5 @@
+roc install --git git.example.org/a/b/roc@main
+roc install --git git.example.org/a/b/roc@main
+roc list
+roc default --git acme/roc@main
+roc default --git git.example.org/a/b/roc@main

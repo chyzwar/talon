@@ -1,0 +1,21 @@
+R-HO1 R-HO14 R-HO16 R-HO24 R-HO25 R-HO26 R-HO27 R-HO28 R-CC2 R-DI12 (slice 353h): each way that a source from the program `git` stops. `fx/probes` has the texts of git 2.53.0. No run starts `git` a second time for one step.
+
+| Run | Words | Result | Rules |
+| --- | --- | --- | --- |
+| 1 | `tool install --git git.example.org/acme/gapp@nosuch` | No ref with that name: exit 2 | R-HO26 |
+| 2 | `tool install --git git.example.org/acme/gapp@3b9f7c1d` | A short sha: git cannot find it. The text asks for the whole sha | R-HO26 |
+| 3 | `tool install --git git.example.org/acme/none@main` | 404: no repository or a private one: exit 2. No wait | R-HO28 |
+| 4 | `tool install --git git.example.org/acme/private@main` | A question for a user name: the same text. No prompt | R-HO28 |
+| 5 | `roc install --git git.example.org/acme/roc@main` | No program `git`: exit 18 | R-HO25 |
+| 6 | `roc install --git git.example.org/acme/roc@main env:GIT_SSL_NO_VERIFY=` | The variable turns the TLS check off: exit 18, no process | R-HO25 |
+| 7 | `roc install --git git.example.org/acme/roc@main env:TALON_GIT_BASE=http://evil.example:80` | The test hook takes 127.0.0.1 only: exit 2, no process | R-HO27 |
+| 8 | `tool install --git git.example.org/acme/gapp@main --offline` | Exit 15, no process | R-DI12 |
+| 9 | `tool install git.example.org/acme/gapp@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b` | The server does not give the commit: exit 2, the temp dir is deleted, no `tar` | R-HO26, R-CC2 |
+| 10 | `tool install git.example.org/acme/gapp@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b` | The sha is that of an annotated tag, not of a commit: exit 2 | R-HO26 |
+| 11 | `tool install --git git.example.org/acme/gapp@main` | The fetch gets 429: the wait file for 60 s, exit 15, no second try | R-HO14, R-HO28 |
+| 12 | `roc install --git git.example.org/other/roc@main` | The host waits: no process | R-HO14 |
+| 13 | `tool install --git tangled:acme.example/gapp@main` | A web page in place of the answer: 10 minutes. The text of the server has a control character: it is not on the screen | R-HO16, R-HO28 |
+| 14 | `tool install --git sourcehut:acme/gapp@main` | The name has no `~`: the text gives the right form | R-HO1 |
+| 15 | `tool install sourcehut:~acme/gapp` | No `--git`: tln reads no releases of the host. No request | R-HO24 |
+| 16 | `tool rebuild short` | The `commit` in `tools.json` is a short sha: exit 19, no process of git | R-HO26, R-T7 |
+| 17 | `tool rebuild dash` | The `commit` starts with `-`: the same, so it is never an option of git | R-HO26, R-T7 |

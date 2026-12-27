@@ -104,6 +104,10 @@ expect {
 		(".git", forgejo("codeberg:acme/roc.git"), source_fault("codeberg:acme/roc.git")),
 		("a host in place of the prefix", forgejo("codeberg.org/acme/roc"), source_fault("codeberg.org/acme/roc")),
 		("a prefix that is not known", forgejo("foo:acme/roc"), source_fault("foo:acme/roc")),
+		# R-HO24: a host that Talon reads only with `git` has no release list.
+		("sourcehut", forgejo("sourcehut:~acme/roc"), source_fault("sourcehut:~acme/roc")),
+		("sourcehut with no `~`", hubbed("sourcehut:acme/roc"), source_fault("sourcehut:acme/roc")),
+		("tangled", forgejo("tangled:acme.example/roc"), source_fault("tangled:acme.example/roc")),
 	]) == []
 }
 
@@ -119,6 +123,12 @@ expect {
 		"https://codeberg.org/acme/roc.git",
 		"codeberg:acme",
 		"codeberg:acme/roc/x",
+		"sourcehut:~acme/roc",
+		"sourcehut:acme/roc",
+		"tangled:acme/roc",
+		"https://git.sr.ht/~acme/roc",
+		"https://tangled.org/acme/roc",
+		"git.example.org/acme/roc",
 	]
 	wrong(
 		[

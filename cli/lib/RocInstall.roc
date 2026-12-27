@@ -715,7 +715,7 @@ RocInstall :: [].{
 	source_of = |via, user| match user {
 		Ok(table) => match Channel.repo_of(table.source).host.kind {
 			Github => GithubChannel({ name: table.name, source: table.source })
-			Forgejo => HostFile({ name: table.name, source: table.source })
+			Forgejo | Git => HostFile({ name: table.name, source: table.source })
 		}
 		Err(_) => Nightlies.digest_source(via)
 	}

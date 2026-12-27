@@ -348,8 +348,8 @@ ToolsStep :: [].{
 	## Slice 093 (R-PT9, R-PT21, R-PT22): step 1 is `ToolBinFlow.hit` (a prebuilt entry with the `bin` value wins, Q237). Step 2: `ToolBinUse.use` gives `Download`: `ToolBinFlow.use!` (exit 16 stops; a download error is the warning and the build). `key` is the key of `[tools]`, `bin` the `bin` of the entry (`ToolBinUse.of_release`: not used for a tool of a Forgejo host, slice 353e).
 	ensure! : Fx, ToolsStep.Ctx, { key : Str, facts : ToolBuild.Facts, rel : Release, bundle : Try(ToolBuild.Bundle, [Read]), found : List(XCache.Found), bin : Try(ToolBin.Lock, [Unset]) } => Try({ built : Bool, would : Bool, added : List(XCache.Found), binary : ToolsStep.Got }, Fail)
 	ensure! = |fx, ctx, run| {
-		# Slice 353e (R-HO4): the `url` decides, not only the `ref`: the hash of a file of a Forgejo host never goes to the registry.
-		facts = if (Host.forgejo_of_url(run.rel.url).is_ok()) { ..run.facts, origin: Err(None) } else run.facts
+		# Slice 353e (R-HO4): the `url` decides, not only the `ref`: the hash of a file of a host of the table that is not github.com never goes to the registry.
+		facts = if (Host.outside_url(run.rel.url)) { ..run.facts, origin: Err(None) } else run.facts
 		bin = ToolBinUse.of_release({ url: run.rel.url, bin: run.bin })
 		none = { built: Bool.False, would: Bool.False, added: [], binary: NoBinary }
 		if ToolBinFlow.hit({ found: run.found, bundle: run.rel.hash, target: facts.target, bin, machine: ctx.machine_bins }).is_ok() {
