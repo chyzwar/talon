@@ -1,0 +1,9 @@
+add --tool acme/bar@1.0.0 --as old --dry-run --json --file p1/main.roc
+add --tool acme/bar --snapshot 2026-08-15T00:00:00Z --file p1/main.roc
+install --frozen --file p1/main.roc
+add --tool acme/bar --file p1/main.roc
+install --frozen --file p1/main.roc
+update --tool --file p1/main.roc
+add --tool acme/bar/cli --as full --file p1/main.roc
+install --frozen --file p1/main.roc
+install --frozen --file p2/main.roc

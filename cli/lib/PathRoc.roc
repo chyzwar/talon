@@ -4,7 +4,7 @@
 ## | `step` gives | Command code does | Then |
 ## | --- | --- | --- |
 ## | `Hash(file)` | `Fx.sha256_file!(file.path)`, then `add_sha` | `step` again |
-## | `Version(file)` | `Fx.spawn_all!` of one job (limit 1): `<file.path> version`, then `finish` with the stdout | The result is final |
+## | `Version(file)` | `Fx.spawn_env!` of `version_job(file.path)` (`<file.path> version`), then `finish` with the stdout | The result is final |
 ## | `Done(result)` | Nothing | The result is final |
 ##
 ## After the result, `save` says whether the cache is written (`Fx.write_atomic!`, R-CC1, no lock: R-CC6 does not name this file).
@@ -83,6 +83,10 @@ PathRoc :: [].{
 		Err(Unknown) => Done(Err(NoCompiler))
 		Ok(exe) => walk(exe, facts.found, facts.entries)
 	}
+
+	## R-SO9 (slice 357, Q770): the job that asks the file `path` for its version. An old launcher (another Talon version) is a `roc` proxy: with an id that is not installed and no consent for a download it stops with no request and no output, so `finish` gives no id. A compiler does not read the two variables.
+	version_job : Str -> { argv : List(Str), env : List((Str, Str)) }
+	version_job = |path| { argv: [path, "version"], env: [("ROC_TOOLCHAIN", "nightly-1970-01-01-0000000"), ("TALON_AUTO_INSTALL", "no")] }
 
 	## The rows after `Fx.sha256_file!` gave `sha256` for `file`: the row of the path gets the `sha256`, the `size` and the `mtime` of `file`. A row of the same path with other `size` or
 	## `mtime` is replaced (it is a row of an older file: its `id` is gone too). There is one row for each path.

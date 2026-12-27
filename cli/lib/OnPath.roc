@@ -4,7 +4,7 @@ import PathRoc
 import Roots
 
 ## The `roc` on `PATH` (rank 7, R-SO9, slice 026): a leaf module, so that `Install` (the commands that resolve), `Base` (the base of a relative step) and the proxy share one body.
-## `Install.on_path_file!` calls it. The calls are those of slice 022b (`path_roc!`, the cache `path-roc.json`, `sha256_file!`, one `spawn_all!` of `<roc> version`).
+## `Install.on_path_file!` calls it. The calls are those of slice 022b (`path_roc!`, the cache `path-roc.json`, `sha256_file!`, one `spawn_env!` of `<roc> version`).
 OnPath :: [].{
 
 	## Slice 023: the id of the `roc` on `PATH` and the path of its file, as `PATH` wrote it. The loop does what `PathRoc.step` says. The cache `path-roc.json` is read when a `roc` file is on `PATH`,
@@ -49,16 +49,14 @@ OnPath :: [].{
 					}
 					Version(file) => {
 						$done = Bool.True
-						match fx.spawn_all!({ jobs: [{ argv: [file.path, "version"], cwd: Err(Inherit) }], limit: 1, watch: Err(None) }) {
-							[ran] => match ran.ended {
-								NotStarted(_) => {}
-								_ => {
-									finished = PathRoc.finish({ entries: $entries, file, text: ran.stdout })
-									$entries = finished.entries
-									$result = finished.id.map_ok(|id| { id, path: file.path })
-								}
+						ran = fx.spawn_env!(PathRoc.version_job(file.path))
+						match ran.ended {
+							NotStarted(_) => {}
+							_ => {
+								finished = PathRoc.finish({ entries: $entries, file, text: ran.stdout })
+								$entries = finished.entries
+								$result = finished.id.map_ok(|id| { id, path: file.path })
 							}
-							_ => {}
 						}
 					}
 					Done(id) => {

@@ -95,6 +95,23 @@ ToolsToml :: [].{
 	drop_bin : { path : Str, text : Str, key : Str } -> Try(Str, Fail)
 	drop_bin = |facts| edit_bin(facts.path, facts.text, facts.key, |fields, _| fields)
 
+	## R-PT5 (slice 357, Q770): the text with `ref` as the `ref` of the entry `key` (an entry that is there). Only the value of `ref` changes, also in an entry that is a table `[tools.<key>]`: the other bytes stay, also `bin` and the comments. The same `ref` gives the text as it is. Same failures as `put_bin`.
+	put_ref : { path : Str, text : Str, key : Str, ref : Str } -> Try(Str, Fail)
+	put_ref = |facts| match Toml.parse(facts.text) {
+		Err(TomlErr(e)) => Err(Fail.new(Input, "${facts.path}:${e.line.to_str()}: not valid TOML"))
+		Ok(doc) => {
+			missing = Fail.new(Internal, "${facts.path}: the key '${facts.key}' is not there")
+			new = Host.with_default_host(facts.ref)
+			match Toml.get(doc, ["tools", facts.key]) {
+				Ok(Value.Table(t)) => match t.get("ref") {
+					Ok(Value.String(old)) if Host.with_default_host(old) == new => Ok(facts.text)
+					_ => Toml.replace(doc, ["tools", facts.key, "ref"], Value.String(new)).map_ok(|done| done.to_str()).map_err(|_| missing)
+				}
+				_ => Err(missing)
+			}
+		}
+	}
+
 	## R-PT3: the text without the entries `keys` of `[tools]` (`Toml.remove`: the lines of the entry go, with the comment on its last line; the comment lines above and the header of a table that becomes empty stay). All other bytes stay.
 	##
 	## | Case | Result |

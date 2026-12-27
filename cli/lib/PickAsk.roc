@@ -196,7 +196,7 @@ short_names! = |fx, request, lookup, texts, keys| {
 			# R-RG9 (Design Q601): no answer from the built-in default at this first request: the run goes on as `direct`, which has no short names.
 			found = match looked {
 				Ok(list) => list
-				Err(fail) => return Ok({ ..none, fell: Ok(Fallback.decide!(fx, fail, registry.origin)?) })
+				Err(fail) => return Ok({ ..none, fell: Ok(Fallback.decide!(fx, fail, { origin: registry.origin, log: registry.snapshot })?) })
 			}
 			match shorts_of(lookup.scope, refs, keys, found) {
 				Ok(got) => {

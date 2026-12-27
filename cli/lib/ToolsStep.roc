@@ -63,8 +63,8 @@ ToolsStep :: [].{
 	Got : [Prebuilt, Built, NoBinary]
 
 	## One change of `talon.toml`: the entry `key` gets `ref` and `url`, or the entry `key` goes.
-	## Slice 092 (R-PT19): `Put` has the `bin` table of a new `url` (`Err(None)`: no `bin` key, a `bin = false` stays). `Bin` adds values to the `bin` of a `url` that stays.
-	Change : [Put({ key : Str, ref : Str, url : Str, bin : Try(List(ToolBin.Hash), [None]) }), Bin({ key : Str, ref : Str, url : Str, bin : List(ToolBin.Hash) }), Drop(Str)]
+	## Slice 092 (R-PT19): `Put` has the `bin` table of a new `url` (`Err(None)`: no `bin` key, a `bin = false` stays). `Edit` is for a `url` that stays: it adds values to `bin` (`Err(None)`: `bin` stays), and slice 357 gives `ref` the name of the app (`ToolsPlan.named_ref`).
+	Change : [Put({ key : Str, ref : Str, url : Str, bin : Try(List(ToolBin.Hash), [None]) }), Edit({ key : Str, ref : Str, url : Str, bin : Try(List(ToolBin.Hash), [None]) }), Drop(Str)]
 
 	## Slice 073: a row as `ToolsPlan.data` and `ToolsPlan.with_tools` take it (the row with the file, the action as text).
 	JsonRow : { key : Str, name : Str, action : Str, ref : Try(Str, [None]), url : Try(Str, [None]), version : Try(Str, [None]), previous : Try(Str, [None]), file : Str, built : Bool, would_build : Bool, bin : ToolsStep.BinView, binary : ToolsStep.Got, bin_skip : Try(Str, [None]), would_check : List(Str) }
@@ -195,7 +195,7 @@ ToolsStep :: [].{
 	file_line : Str, ToolsStep.Change, List(ToolsStep.Row) -> Str
 	file_line = |path, change, _rows| match change {
 		Put(p) => ToolsPlan.file_line({ path, key: p.key, entry: Ok({ ref: p.ref, url: p.url }) })
-		Bin(b) => ToolsPlan.file_line({ path, key: b.key, entry: Ok({ ref: b.ref, url: b.url }) })
+		Edit(e) => ToolsPlan.file_line({ path, key: e.key, entry: Ok({ ref: e.ref, url: e.url }) })
 		Drop(key) => ToolsPlan.file_line({ path, key, entry: Err(Removed) })
 	}
 
@@ -406,7 +406,7 @@ action_text = |action| match action {
 change_key : ToolsStep.Change -> Str
 change_key = |change| match change {
 	Put(p) => p.key
-	Bin(b) => b.key
+	Edit(e) => e.key
 	Drop(key) => key
 }
 
@@ -420,7 +420,13 @@ apply = |path, text, change| match change {
 			Err(None) => Ok(put)
 		}
 	}
-	Bin(b) => ToolsToml.put_bin({ path, text, key: b.key, bin: b.bin })
+	Edit(e) => {
+		put = ToolsToml.put_ref({ path, text, key: e.key, ref: e.ref })?
+		match e.bin {
+			Ok(bin) => ToolsToml.put_bin({ path, text: put, key: e.key, bin })
+			Err(None) => Ok(put)
+		}
+	}
 	Drop(key) => ToolsToml.drop({ path, text, keys: [key] })
 }
 
@@ -472,9 +478,9 @@ State : { machine : { os : Setup.Os, target : Str }, found : List(XCache.Found),
 # One entry in a phase (R-PT5, D6).
 one! : Fx, ToolsStep.Ctx, State, { phase : ToolsPlan.Phase, entry : ToolsToml.Entry } => Try(One, Fail)
 one! = |fx, ctx, state, run| match run.phase {
-	Frozen => locked!(fx, ctx, state, run.entry)
+	Frozen => locked!(fx, ctx, state, run)
 	Install => match run.entry.url {
-		Ok(_) => locked!(fx, ctx, state, run.entry)
+		Ok(_) => locked!(fx, ctx, state, run)
 		Err(Unset) => moved!(fx, ctx, state, run)
 	}
 	Update | Upgrade => moved!(fx, ctx, state, run)
@@ -515,6 +521,7 @@ moved! = |fx, ctx, state, run| {
 	}
 	chosen = ToolsStep.chosen!(fx, ctx, { pick: picked, found: state.found })?
 	locked = ToolsStep.locks!(fx, ctx, { machine: state.machine, gate: state.gate }, { command, key: entry.key, name, rel: chosen.rel, pages: picked.pages, url_changed: Bool.True })?
+	named = ToolsPlan.named_ref({ ref, url: chosen.rel.url })
 	ensured = ToolsStep.ensure!(fx, ctx, { key: entry.key, facts: picked.facts, rel: chosen.rel, bundle: chosen.bundle, found: state.found.concat(locked.checked.added), bin: locked.bin })?
 	previous = match entry.url {
 		Ok(url) => match Ident.of_url(url) {
@@ -530,7 +537,7 @@ moved! = |fx, ctx, state, run| {
 			Ok(_) => Moved
 			Err(None) => Locked
 		},
-		ref: Ok(ref),
+		ref: Ok(named),
 		url: Ok(chosen.rel.url),
 		version: Ok(chosen.rel.version),
 		previous,
@@ -545,10 +552,10 @@ moved! = |fx, ctx, state, run| {
 		Set(list) => Ok(list)
 		_ => Err(None)
 	}
-	Ok({ row, change: Ok(Put({ key: entry.key, ref, url: chosen.rel.url, bin })), added: locked.checked.added.concat(ensured.added), gate: locked.checked.gate })
+	Ok({ row, change: Ok(Put({ key: entry.key, ref: named, url: chosen.rel.url, bin })), added: locked.checked.added.concat(ensured.added), gate: locked.checked.gate })
 }
 
-# R-PT19: a `url` that stays: the check of the targets with no value in `bin`, and the values that pass are added (`Bin`). Nothing else changes.
+# R-PT19: a `url` that stays: the check of the targets with no value in `bin`, and the values that pass are added (`Edit`). Slice 357: a `ref` with no name of the app gets it (`ToolsPlan.named_ref`). Nothing else changes.
 stays! : Fx, ToolsStep.Ctx, State, { entry : ToolsToml.Entry, name : Str, command : ToolBin.Command, pages : List(Str) } => Try(One, Fail)
 stays! = |fx, ctx, state, run| {
 	entry = run.entry
@@ -562,17 +569,20 @@ stays! = |fx, ctx, state, run| {
 		Err(Unset) => return Ok({ row: kept, change: Err(None), added: [], gate: state.gate })
 	}
 	locked = ToolsStep.locks!(fx, ctx, { machine: state.machine, gate: state.gate }, { command: run.command, key: entry.key, name: run.name, rel: { version: ident.version, url, hash: ident.hash }, pages: run.pages, url_changed: Bool.False })?
+	ref = ToolsPlan.named_ref({ ref: entry.ref, url })
 	change = match locked.write {
-		Set(list) => Ok(Bin({ key: entry.key, ref: entry.ref, url, bin: list }))
+		Set(list) => Ok(Edit({ key: entry.key, ref, url, bin: Ok(list) }))
+		_ if ref != entry.ref => Ok(Edit({ key: entry.key, ref, url, bin: Err(None) }))
 		_ => Err(None)
 	}
-	row = { ..kept, bin: ToolsStep.bin_view(locked.bin), binary: if (locked.checked.added.is_empty()) NoBinary else Prebuilt, bin_skip: ToolsStep.skip_text(locked.checked.skip), would_check: locked.checked.would_check }
+	row = { ..kept, ref: Ok(ref), bin: ToolsStep.bin_view(locked.bin), binary: if (locked.checked.added.is_empty()) NoBinary else Prebuilt, bin_skip: ToolsStep.skip_text(locked.checked.skip), would_check: locked.checked.would_check }
 	Ok({ row, change, added: locked.checked.added, gate: locked.checked.gate })
 }
 
-# R-PT6, R-PT9: an entry with a `url` needs its build only: it is made when the `x` cache has none for the bundle of the `url` (no release list, no change of `talon.toml`). Slice 093: a prebuilt binary of `bin` first (R-PT21). `bin` is never written (R-PT19).
-locked! : Fx, ToolsStep.Ctx, State, ToolsToml.Entry => Try(One, Fail)
-locked! = |fx, ctx, state, entry| {
+# R-PT6, R-PT9: an entry with a `url` needs its build only: it is made when the `x` cache has none for the bundle of the `url` (no release list). Slice 357: `install` gives a `ref` with no name of the app that name (`ToolsPlan.named_ref`), `--frozen` changes nothing in `talon.toml`. Slice 093: a prebuilt binary of `bin` first (R-PT21). `bin` is never written (R-PT19).
+locked! : Fx, ToolsStep.Ctx, State, { phase : ToolsPlan.Phase, entry : ToolsToml.Entry } => Try(One, Fail)
+locked! = |fx, ctx, state, run| {
+	entry = run.entry
 	name = ToolsToml.app_of(entry.ref)
 	url = match entry.url {
 		Ok(found) => found
@@ -588,11 +598,13 @@ locked! = |fx, ctx, state, entry| {
 	facts = ToolsStep.facts_of(ctx, state.machine, name)
 	bin = ToolsStep.bin_of(ctx, entry.key)
 	ensured = ToolsStep.ensure!(fx, ctx, { key: entry.key, facts, rel: { version: ident.version, url, hash: ident.hash }, bundle: Err(Read), found: state.found, bin })?
+	ref = if (run.phase == Frozen) entry.ref else ToolsPlan.named_ref({ ref: entry.ref, url })
+	change = if (ref == entry.ref) Err(None) else Ok(Edit({ key: entry.key, ref, url, bin: Err(None) }))
 	row = {
 		key: entry.key,
 		name,
 		action: if (ensured.built) Built else Kept,
-		ref: Ok(entry.ref),
+		ref: Ok(ref),
 		url: Ok(url),
 		version: Ok(ident.version),
 		previous: Err(None),
@@ -603,5 +615,5 @@ locked! = |fx, ctx, state, entry| {
 		bin_skip: Err(None),
 		would_check: [],
 	}
-	Ok({ row, change: Err(None), added: ensured.added, gate: state.gate })
+	Ok({ row, change, added: ensured.added, gate: state.gate })
 }

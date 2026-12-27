@@ -1,0 +1,3 @@
+R-RG9 R-FL9 R-DT4 R-J5 R-E6 (slice 357, bug 2): the built-in default registry does not answer and the snapshot is `log:30`. R-RG9 row 4: no fall back, exit 15 and the message of a set registry. No warning, and no release list of GitHub after the failed POST.
+Runs 1 and 2: `update` and `install` with the flag. Run 3: `[resolution] snapshot = "log:30"` in `talon.toml`, no flag. Run 4: `--json`. Run 5: `upgrade <name>`. Run 6: `upgrade`. Run 7 (GUARD): a time snapshot works in `direct`, so this run falls back with the warning and exit 0.
+The hint `Use --registry direct` in the text stays as today (Q770, answer 357-2), also if `direct` refuses `log:<n>`.

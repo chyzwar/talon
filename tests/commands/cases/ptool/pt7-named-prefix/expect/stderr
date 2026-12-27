@@ -1,0 +1,4 @@
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building acme/foo 1.1.0 with nightly-2026-10-14-38a3029
+tln: error[frozen]: the [tools] of $PROJECT/p2/talon.toml are not locked: tools.foo: the url is of acme/foo/foo, the ref is of acme/bar
+tln: error[frozen]: the [tools] of $PROJECT/p3/talon.toml are not locked: tools.foo: the url is of acme/foo/bar, the ref is of acme/foo/foo

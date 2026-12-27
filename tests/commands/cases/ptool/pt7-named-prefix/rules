@@ -1,0 +1,3 @@
+R-PT7 R-PT3 R-LF1 (slice 357, bug 4): the bundle of acme/foo is `foo-<hash>.tar.zst`. Its app name is `acme/foo/foo`, which is the same tool as `acme/foo` (`AppName.same_tool`).
+Run 1: `add --tool acme/foo` writes `ref = "github:acme/foo@^1.1.0"` and the url. Run 2: `install --frozen` accepts that lock (exit 0) with no index call.
+Run 3 (GUARD): the ref is of another repository (`acme/bar`): exit 14. Run 4 (GUARD): the ref names the app `acme/foo/foo` and the url is of `acme/foo/bar`: exit 14.

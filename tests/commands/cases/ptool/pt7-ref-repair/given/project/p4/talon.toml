@@ -1,0 +1,8 @@
+# the tools of this project
+[tools]
+zed = { ref = "github:acme/foo@^1", url = "https://github.com/acme/foo/releases/download/1.1.0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }  # the derived name
+snap = { ref = "github:acme/snap@^1", url = "https://github.com/acme/snap/releases/download/1.1.0/FdvbJ4YLq4KBhNdCktwDRdWJwnCs1tpVY4922pEJjGcZ.tar.zst" }  # no prefix
+bar = { ref = "github:acme/bar@^1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst", bin = { arm64mac = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" } }  # a range
+pin = { ref = "github:acme/bar@1.0.0", url = "https://github.com/acme/bar/releases/download/1.0.0/cli-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst", bin = {} }  # an exact version
+
+# end

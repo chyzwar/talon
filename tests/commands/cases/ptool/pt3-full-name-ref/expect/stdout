@@ -1,0 +1,29 @@
+== add --tool acme/bar@1.0.0 --as old --dry-run --json --file p1/main.roc
+{"schema":1,"command":"add","ok":true,"data":{"tools":[{"key":"old","name":"github:acme/bar","action":"added","ref":"github:acme/bar/cli@1.0.0","url":"https://github.com/acme/bar/releases/download/1.0.0/cli-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst","version":"1.0.0","previous":null,"file":"$PROJECT/p1/talon.toml","built":false,"would_build":true,"bin":[],"binary":null,"bin_skip":null,"would_check":[]}]},"error":null}
+exit 0
+== add --tool acme/bar --snapshot 2026-08-15T00:00:00Z --file p1/main.roc
+added tool bar 1.0.0 (acme/bar)
+$PROJECT/p1/talon.toml: tools.bar = { ref = "github:acme/bar/cli@^1.0.0", url = "https://github.com/acme/bar/releases/download/1.0.0/cli-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst" }
+exit 0
+== install --frozen --file p1/main.roc
+the header satisfies talon.toml
+exit 0
+== add --tool acme/bar --file p1/main.roc
+moved tool bar 1.0.0 to 1.1.0 (acme/bar/cli)
+$PROJECT/p1/talon.toml: tools.bar = { ref = "github:acme/bar/cli@^1.0.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+exit 0
+== install --frozen --file p1/main.roc
+the header satisfies talon.toml
+exit 0
+== update --tool --file p1/main.roc
+nothing to change
+exit 0
+== add --tool acme/bar/cli --as full --file p1/main.roc
+added tool full 1.1.0 (acme/bar/cli)
+$PROJECT/p1/talon.toml: tools.full = { ref = "github:acme/bar/cli@^1.1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+exit 0
+== install --frozen --file p1/main.roc
+the header satisfies talon.toml
+exit 0
+== install --frozen --file p2/main.roc
+exit 14

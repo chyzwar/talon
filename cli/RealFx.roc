@@ -62,6 +62,7 @@ real_fx = |args, token| Fx.{
 	sleep!: sleep!,
 	programs!: programs!,
 	spawn_all!: |batch| RealJobs.run_jobs!(token, batch),
+	spawn_env!: |job| RealJobs.run_env!(token, job),
 	rename!: rename!,
 	make_dirs!: make_dirs!,
 	random!: RealBase.draw!,

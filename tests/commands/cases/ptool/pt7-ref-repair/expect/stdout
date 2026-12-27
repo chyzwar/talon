@@ -1,0 +1,55 @@
+== install --file p1/main.roc
+built tool zed 1.1.0 (acme/foo)
+built tool snap 1.1.0 (acme/snap)
+locked tool bar 1.1.0 (acme/bar)
+locked tool pin 1.0.0 (acme/bar)
+$PROJECT/p1/talon.toml: tools.bar = { ref = "github:acme/bar/cli@^1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+$PROJECT/p1/talon.toml: tools.pin = { ref = "github:acme/bar/cli@1.0.0", url = "https://github.com/acme/bar/releases/download/1.0.0/cli-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst" }
+exit 0
+== install --frozen --file p1/main.roc
+the header satisfies talon.toml
+exit 0
+== update --tool --file p2/main.roc
+locked tool bar 1.1.0 (acme/bar)
+locked tool pin 1.0.0 (acme/bar)
+$PROJECT/p2/talon.toml: tools.bar = { ref = "github:acme/bar/cli@^1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+$PROJECT/p2/talon.toml: tools.pin = { ref = "github:acme/bar/cli@1.0.0", url = "https://github.com/acme/bar/releases/download/1.0.0/cli-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst" }
+exit 0
+== install --frozen --file p2/main.roc
+the header satisfies talon.toml
+exit 0
+== update --tool --file p3/main.roc
+$PROJECT/p3/talon.toml: tools.bar = { ref = "github:acme/bar/cli@^1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+$PROJECT/p3/talon.toml: tools.pin = { ref = "github:acme/bar/cli@1.0.0", url = "https://github.com/acme/bar/releases/download/1.0.0/cli-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst" }
+exit 0
+== install --frozen --file p3/main.roc
+the header satisfies talon.toml
+exit 0
+== upgrade --tool --file p4/main.roc
+moved tool pin 1.0.0 to 1.1.0 (acme/bar)
+$PROJECT/p4/talon.toml: tools.bar = { ref = "github:acme/bar/cli@^1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+$PROJECT/p4/talon.toml: tools.pin = { ref = "github:acme/bar/cli@1.1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+exit 0
+== install --frozen --file p4/main.roc
+the header satisfies talon.toml
+exit 0
+== install --file p5/main.roc
+$PROJECT/p5/talon.toml: tools.bar = { ref = "github:acme/bar/cli@^1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }
+$PROJECT/p5/talon.toml: tools.pin = { ref = "github:acme/bar/cli@1.0.0", url = "https://github.com/acme/bar/releases/download/1.0.0/cli-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst" }
+exit 0
+== install --frozen --file p5/main.roc
+the header satisfies talon.toml
+exit 0
+== install --file p5/main.roc
+nothing to change
+exit 0
+== install --frozen --file p6/main.roc
+exit 14
+== install --dry-run --json --file p6/main.roc
+{"schema":1,"command":"install","ok":true,"data":{"snapshot":"2026-10-15T12:00:00Z","probes":0,"downloads":0,"dry_run":true,"header_added":false,"check":null,"build":null,"added":[],"moved":[],"kept":[],"pinned":null,"toml":[],"renamed":[],"notes":[],"written":[],"tools":[{"key":"zed","name":"github:acme/foo","action":"kept","ref":"github:acme/foo@^1","url":"https://github.com/acme/foo/releases/download/1.1.0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst","version":"1.1.0","previous":null,"file":"$PROJECT/p6/talon.toml","built":false,"would_build":false,"bin":[],"binary":null,"bin_skip":null,"would_check":[]},{"key":"snap","name":"github:acme/snap","action":"kept","ref":"github:acme/snap@^1","url":"https://github.com/acme/snap/releases/download/1.1.0/FdvbJ4YLq4KBhNdCktwDRdWJwnCs1tpVY4922pEJjGcZ.tar.zst","version":"1.1.0","previous":null,"file":"$PROJECT/p6/talon.toml","built":false,"would_build":false,"bin":[],"binary":null,"bin_skip":null,"would_check":[]},{"key":"bar","name":"github:acme/bar","action":"kept","ref":"github:acme/bar/cli@^1.0","url":"https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst","version":"1.1.0","previous":null,"file":"$PROJECT/p6/talon.toml","built":false,"would_build":false,"bin":["arm64mac"],"binary":null,"bin_skip":null,"would_check":[]},{"key":"pin","name":"github:acme/bar","action":"kept","ref":"github:acme/bar/cli@1.0.0","url":"https://github.com/acme/bar/releases/download/1.0.0/cli-2CLmeph6kVSdi6orXdVymPEDaudFDtB28sm3zpnsvmGN.tar.zst","version":"1.0.0","previous":null,"file":"$PROJECT/p6/talon.toml","built":false,"would_build":false,"bin":[],"binary":null,"bin_skip":null,"would_check":[]}]},"error":null}
+exit 0
+== install --file p7/main.roc
+nothing to change
+exit 0
+== install --frozen --file p7/main.roc
+exit 14

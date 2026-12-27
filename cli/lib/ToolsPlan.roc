@@ -114,6 +114,30 @@ ToolsPlan :: [].{
 		_ => "${facts.name}@^${facts.version}"
 	}
 
+	## R-PT3, R-PT5, R-PT7 (slice 357, Q770): the `ref` that Talon writes for the release `url`: `add_ref`, `upgrade_ref` or the `ref` of the entry, with the name of the app, so that `frozen_check` accepts the lock. A name `owner/repo` gets the shown part of the file prefix when that app is not the derived name:
+	## `acme/bar@^1` with the file `cli-<hash>.tar.zst` gives `acme/bar/cli@^1`. The prefix of the host, the spelling and the selector stay. Any other `ref` (no file prefix, the derived name, a full name, a `url` of another repository) stays as it is.
+	named_ref : { ref : Str, url : Str } -> Str
+	named_ref = |facts| {
+		(typed, selector) = match facts.ref.split_first("@") {
+			Ok({ before, after }) => (before, "@${after}")
+			Err(_) => (facts.ref, "")
+		}
+		match Ident.of_url(facts.url) {
+			Ok(ident) if Host.is_repo_name(typed) and !ident.prefix.is_empty() and !is_app_of(ident, ToolsToml.app_of(typed)) => {
+				full = Host.with_shown(typed, Ident.shown(ident.prefix))
+				if (is_app_of(ident, ToolsToml.app_of(full))) "${full}${selector}" else facts.ref
+			}
+			_ => facts.ref
+		}
+	}
+
+	## R-PT3 (slice 357): does `add --tool <typed>` name the app `held` of an entry? The same name, or the repository of `held` (`acme/bar` for `acme/bar/cli`).
+	is_typed : { held : Str, typed : Str } -> Bool
+	is_typed = |facts| facts.held == facts.typed or match (Host.of_name(facts.held), Host.is_repo_name(facts.typed)) {
+		(Ok({ shown: Ok(shown), .. }), Bool.True) => AppName.same_name(Host.with_shown(facts.typed, shown), facts.held)
+		_ => Bool.False
+	}
+
 	## R-PT5, R-UP5: the `ref` after `tln upgrade` moved the tool to `version`. `ref` is the text now. No selector and `latest` admit every version: the `ref` stays. An exact version becomes the new version. A range that admits the version stays, else it has the form of `Ranges.rewrite` at the new version
 	## (`^1` becomes `^2`). A range with no form (`Err(NoForm)`) is a note and the tool does not move (a `url` outside the `ref` would fail `install --frozen`).
 	upgrade_ref : { ref : Str, version : Str } -> Try(Str, [NoForm])
@@ -241,9 +265,9 @@ later = |a, b| match Text.compare(a.entry.last_run, b.entry.last_run) {
 	Before => Bool.False
 }
 
-# R-PT7: is the release of `ident` a release of the app `full`? Slice 314c2a (N15): a file with no prefix is named by its repository, so the `ref` can be the derived name (`AppName.same_tool`).
+# R-PT7: is the release of `ident` a release of the app `full`? Slice 314c2a (N15), slice 357: `owner/repo` and the derived name of that repository are the same app (`AppName.same_tool`), for a file with a prefix too.
 is_app_of : Ident, Str -> Bool
-is_app_of = |ident, full| (ident.name.map_ok(|n| AppName.same_name(n, full)) ?? Bool.False) or (ident.prefix.is_empty() and AppName.same_tool(ident.name ?? "", full))
+is_app_of = |ident, full| ident.name.map_ok(|n| AppName.same_tool(n, full)) ?? Bool.False
 
 # R-PT7: the first finding of one entry, or `Err(Locked)`.
 finding : ToolsToml.Entry -> Try(Str, [Locked])

@@ -32,9 +32,9 @@ import XCacheIo
 ## | 2 | `Install.begin!` (`env_all!`, `clock!`, `Project.find!`), `Known.record!` of the member files (as `install`: also a run that fails later). A workspace root with no current member is allowed (the file is the root file). | R-PD9, R-PT2 |
 ## | 3 | `ToolsPlan.home`, one `read_files!` of that `talon.toml` (a missing file is the empty text, R-PT3), `Intent.read` with the role `Root` (the warnings on stderr), `RocInstall.read_config!` (one `read_files!`: `min-release-age`, `probe.timeout`). | R-PT2, R-TF4, R-C7 |
 ## | 4 | `remove`: the keys must be in `[tools]` (`ToolsCmd.no_key`), then step 8. No build, no network. | R-PT3 |
-## | 5 | `add`: `ToolsCmd.key_of`. A key that is in `[tools]` with the same app acts as `update <key>`, with another app it is `ToolsCmd.key_taken`. | R-PT3 |
+## | 5 | `add`: `ToolsCmd.key_of`. A key that is in `[tools]` with the same app (`ToolsPlan.is_typed`) acts as `update <key>`, with another app it is `ToolsCmd.key_taken`. | R-PT3 |
 ## | 6 | `update` and `upgrade`: the keys must be in `[tools]`. `ToolsStep.run!` with the phase `Update` or `Upgrade` and the keys (`[]` is each entry). | R-PT5 |
-## | 7 | `add` (a new key): `ToolsStep.machine!`, `XCacheIo.entries!`, `ToolsStep.pick!` (the release list, the pick), `ToolsStep.chosen!` (the bundle), `ToolsStep.ensure!` (the build), then the entry `ToolsPlan.add_ref`. | R-PT3, R-PT4, R-PT6 |
+## | 7 | `add` (a new key): `ToolsStep.machine!`, `XCacheIo.entries!`, `ToolsStep.pick!` (the release list, the pick), `ToolsStep.chosen!` (the bundle), `ToolsStep.ensure!` (the build), then the entry `ToolsPlan.add_ref` with the name of the app (`ToolsPlan.named_ref`). | R-PT3, R-PT4, R-PT6 |
 ## | 8 | `ToolsStep.write!` (one write for all changes, none for `--dry-run`), the lines (`ToolsStep.print!`, `nothing to change` when no row changed), `dry run: nothing was written` for `--dry-run`, with `--json` the envelope `ToolsStep.data`. | R-CC7, R-LF4, R-J3 |
 ToolsFlow :: [].{
 
@@ -149,7 +149,7 @@ add! = |fx, ctx, cmd| {
 	name = parsed.name
 	key = ToolsCmd.key_of({ as_key: cmd.as_key, name })?
 	match ctx.tools.find_first(|e| e.key == key) {
-		Ok(entry) => if ToolsToml.app_of(entry.ref) == name {
+		Ok(entry) => if ToolsPlan.is_typed({ held: ToolsToml.app_of(entry.ref), typed: name }) {
 			ToolsStep.run!(fx, ctx, { phase: Update, keys: [key] })
 		} else {
 			Err(ToolsCmd.key_taken({ path: ctx.home, key, other: ToolsToml.app_of(entry.ref) }))
@@ -168,7 +168,7 @@ fresh! = |fx, ctx, run| {
 	chosen = ToolsStep.chosen!(fx, ctx, { pick: picked, found })?
 	locked = ToolsStep.locks!(fx, ctx, { machine, gate: Err(NotAsked) }, { command: AddTool, key: run.key, name: run.name, rel: chosen.rel, pages: picked.pages, url_changed: Bool.True })?
 	ensured = ToolsStep.ensure!(fx, ctx, { key: run.key, facts: picked.facts, rel: chosen.rel, bundle: chosen.bundle, found: found.concat(locked.checked.added), bin: locked.bin })?
-	ref = ToolsPlan.add_ref({ name: run.name, selector: run.selector, version: chosen.rel.version })
+	ref = ToolsPlan.named_ref({ ref: ToolsPlan.add_ref({ name: run.name, selector: run.selector, version: chosen.rel.version }), url: chosen.rel.url })
 	row = {
 		key: run.key,
 		name: run.name,

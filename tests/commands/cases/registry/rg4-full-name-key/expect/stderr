@@ -1,0 +1,6 @@
+tln: error[usage]: $PROJECT/p1/talon.toml:2: 'acme/x' is the name of a package, and the key is an alias. Write <alias> = "acme/x@^1".
+tln: error[usage]: $PROJECT/p2/talon.toml:2: 'acme/x' is the name of a package, and the key is an alias. Write <alias> = "acme/x@^1".
+tln: error[usage]: $PROJECT/p3/talon.toml:2: 'acme/x/y' is the name of a package, and the key is an alias. Write <alias> = "acme/x/y@^1".
+tln: error[usage]: $PROJECT/p4/talon.toml:3: 'acme/secret' is the name of a package, and the key is an alias. Write <alias> = "acme/secret@^2".
+tln: error[usage]: $PROJECT/p1/talon.toml:2: 'acme/x' is the name of a package, and the key is an alias. Write <alias> = "acme/x@^1".
+tln: error[usage]: $PROJECT/p1/talon.toml:2: 'acme/x' is the name of a package, and the key is an alias. Write <alias> = "acme/x@^1".

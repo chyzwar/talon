@@ -626,10 +626,10 @@ Nightlies :: [].{
 		Registry(r) => match Nightlies.list_registry!(fx, { roots: facts.roots, origin: r.origin, version: r.version, offline: facts.offline or r.kept, host: facts.host, log: r.log, source: r.source }) {
 			Ok(listed) => Ok({ ..Nightlies.via({ releases: listed.releases, source: listed.source, changed: listed.changed, dropped: listed.dropped }, facts.source, Err(None)), rows: listed.rows, tags: listed.tags, yanked: listed.yanked })
 			Err(fail) => {
-				# R-RG9 (Design Q601): the first request of a run gives no answer from the built-in default: the list is the GitHub list. `--snapshot log:N` needs the registry.
+				# R-RG9 (Design Q601): the first request of a run gives no answer from the built-in default: the list is the GitHub list. `log:N` needs the registry (`Fallback.decide!`).
 				# Slice 269b (Q651 (D)): never for a compiler download (`fall` false): the failure of the read (exit 15).
-				if (r.log != Err(None) or !r.first or !facts.fall) return Err(fail)
-				fell = Fallback.decide!(fx, fail, r.origin)?
+				if (!r.first or !facts.fall) return Err(fail)
+				fell = Fallback.decide!(fx, fail, { origin: r.origin, log: r.log })?
 				Ok(Nightlies.via(Nightlies.list!(fx, { net: facts.net, roots: facts.roots, now: facts.now, offline: facts.offline, host: facts.host })?, Direct, Ok(fell)))
 			}
 		}

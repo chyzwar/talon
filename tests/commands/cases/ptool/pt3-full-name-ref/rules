@@ -1,0 +1,5 @@
+R-PT3 R-PT5 R-PT7 R-LF1 (slice 357, bug 4, Q770, answer 357-3): the only bundle of acme/bar is `cli-<hash>.tar.zst`. Its app name is `acme/bar/cli`, not the derived name `acme/bar/bar`. `add --tool acme/bar` writes the full name in the `ref`, so `install --frozen` can check the app.
+Run 1: an exact version, `--dry-run --json`: `ref` is `github:acme/bar/cli@1.0.0`. Run 2: with no selector (the snapshot gives 1.0.0): `github:acme/bar/cli@^1.0.0`. The key stays `bar`. Run 3: `install --frozen` accepts the lock: exit 0, no index call.
+Run 4: `add --tool acme/bar` again is the same app: it acts as `update bar`. The url moves to 1.1.0 and the `ref` keeps its 3 parts. Run 5: `install --frozen` accepts it. Run 6: `update --tool`: nothing to change. Run 7 (GUARD): the full name typed by the user gives the same `ref`. Run 8: `install --frozen` with both keys: exit 0.
+Run 9 (GUARD): a `ref` `github:acme/bar@^1.1.0`, written by hand, with the url of `cli-<hash>`: exit 14.
+The `ref` with 2 parts stays for a bundle with the derived name (`ptool/pt7-named-prefix` run 1) and for a bundle with no prefix (`ptool/pt1-add`).

@@ -1,0 +1,7 @@
+update --no-check --dry-run --file u1/main.roc --snapshot log:30
+install --no-check --dry-run --file u1/main.roc --snapshot log:30
+update --no-check --dry-run --file u2/main.roc
+update --no-check --dry-run --json --file u1/main.roc --snapshot log:30
+upgrade parser --no-check --dry-run --file u1/main.roc --snapshot log:30
+upgrade --dry-run --file u1/main.roc --snapshot log:30
+update --no-check --dry-run --file u1/main.roc --snapshot 2026-10-15T00:00:00Z

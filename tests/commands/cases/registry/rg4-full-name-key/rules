@@ -1,0 +1,3 @@
+R-RG4 R-AD34 R-I2 R-I8 (slice 357, bug 1): a key of `talon.toml` that is a full name (`"acme/x" = "^1"`) is no short name. Its text never goes to a registry in `?short=`: GitHub did not say that the repository is public (R-RG4). calls.log has no `http_get` and no `http_send` in the runs 1 to 4, 6 and 7.
+Run 1: a key of `[dependencies]`. Run 2: a key of `[overrides]`. Run 3: a name of 3 parts. Run 4: a short key and a full name in one table: no request, also not for the short key. Run 5 (GUARD): the short key `x` alone still goes in `?short=x`. Run 6: `--registry direct` gives the same text. Run 7: `add` of another name, with the key of run 1 in the file.
+The exit code 2 and the text are the answer 357-1 of Q770: the form that a key with a code host has now (slice 353d).

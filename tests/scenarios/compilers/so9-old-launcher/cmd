@@ -1,0 +1,14 @@
+# R-SO9 R-RG1 R-RG3 R-CV1 (slice 357, bug 3): the first `roc` on PATH is an old launcher (another Talon version: other bytes than tln). `tln init --registry direct` with no compiler installed sends no request to a registry.
+# The registry of config.toml is the fake server, so a request of the old launcher (it gets no --registry flag) is a line `GET /v1/toolchains` in http.log. The old launcher is a copy of tln with one more byte.
+# The tag route of 0.1.1 is missing on purpose: tln stops with exit 2 after the lists, so the case never downloads a compiler.
+unset TALON_REGISTRY
+export TALON_NOW=2026-12-10T12:00:00Z
+TLN=$(command -v tln)
+D=$TALON_TEST_DIR/old
+mkdir -p $D $HOME/.config/talon a
+echo "registry = \"$TALON_HTTP\"" > $HOME/.config/talon/config.toml
+cat "$TLN" > $D/roc
+printf 'x' >> $D/roc
+chmod +x $D/roc
+cd a
+env PATH=$D:/usr/bin:/bin "$TLN" init package --registry direct

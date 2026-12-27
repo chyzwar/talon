@@ -297,7 +297,7 @@ fresh_items! = |fx, request, fresh, known, first| {
 						Err(fail) => {
 							# R-RG9 row 2: only the first registry request of the run falls back. A later one (`$items` has an answer, or the short names had one) is exit 15.
 							if (!first or !$items.is_empty()) return Err(Fail.with_ingested(fail, $told))
-							return Ok({ fresh, items: [], fell: Ok(Fallback.decide!(fx, fail, registry.origin).map_err(|e| Fail.with_ingested(e, $told))?), answered: Bool.False, told: [] })
+							return Ok({ fresh, items: [], fell: Ok(Fallback.decide!(fx, fail, { origin: registry.origin, log: registry.snapshot }).map_err(|e| Fail.with_ingested(e, $told))?), answered: Bool.False, told: [] })
 						}
 					}
 					match read {
@@ -699,29 +699,29 @@ query! = |fx, request, loaded, groups, is_first| match request.registry {
 			Ok(wire) => (wire.hashes, wire.compilers)
 			Err(_) => ([], Err(None))
 		}
+		user_log = match query.snapshot {
+			Log(n) => Ok(n)
+			_ => Err(None)
+		}
 		# R-RG9 (Design Q601): the first request of a run with the built-in default gives no answer: the run goes on in `direct`.
 		first = match ClosureIndex.query!(fx, { origin: query.origin, version: Help.version, facts, source: query.source }) {
 			Ok(answer) => answer
 			Err(fail) => {
 				if (!is_first) return Err(fail)
-				return Ok({ request: { ..request, registry: Fell(Fallback.decide!(fx, fail, query.origin)?) }, anchors: [], second: Err(None) })
+				return Ok({ request: { ..request, registry: Fell(Fallback.decide!(fx, fail, { origin: query.origin, log: user_log })?) }, anchors: [], second: Err(None) })
 			}
 		}
-		log = match query.snapshot {
-			Log(_) => Bool.True
-			_ => Bool.False
-		}
-		settled = UnknownValues.settle!(fx, { origin: query.origin, version: Help.version, roots: request.roots, facts, first, urls: entries, snapshot: log, source: query.source })?
+		settled = UnknownValues.settle!(fx, { origin: query.origin, version: Help.version, roots: request.roots, facts, first, urls: entries, snapshot: user_log.is_ok(), source: query.source })?
 		told = (request.?told ?? []).concat(settled.told)
 		# Slice 353d (R-HO4, R-AP28): the registry says nothing about a release of a Forgejo host that the run reads: no line, no anchor.
 		hosts = ResolveBase.reads_hosts(request)
 		values = settled.values.keep_if(|value| !(hosts and Index.from_host(value.url)))
 		anchors = anchor_notes!(fx, { rows: rows_of(loaded), values, releases: settled.answer.releases })
-		(shown, user) = match query.snapshot {
-			Log(n) => (LogSnapshot.hide_above(settled.answer, { n, keep }), Ok(n))
-			_ => (settled.answer, Err(None))
+		shown = match user_log {
+			Ok(n) => LogSnapshot.hide_above(settled.answer, { n, keep })
+			Err(None) => settled.answer
 		}
-		second = { origin: query.origin, first: settled.answer, compilers, keep, user, anchors, source: query.source }
+		second = { origin: query.origin, first: settled.answer, compilers, keep, user: user_log, anchors, source: query.source }
 		Ok({ request: { ..request, index: Answer({ origin: query.origin, answer: shown }), told }, anchors, second: Ok(second) })
 	}
 	_ => Ok({ request, anchors: [], second: Err(None) })

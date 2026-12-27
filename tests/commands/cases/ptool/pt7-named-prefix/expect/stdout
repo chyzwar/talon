@@ -1,0 +1,11 @@
+== add --tool acme/foo --file p1/main.roc
+added tool foo 1.1.0 (acme/foo)
+$PROJECT/p1/talon.toml: tools.foo = { ref = "github:acme/foo@^1.1.0", url = "https://github.com/acme/foo/releases/download/1.1.0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== install --frozen --file p1/main.roc
+the header satisfies talon.toml
+exit 0
+== install --frozen --file p2/main.roc
+exit 14
+== install --frozen --file p3/main.roc
+exit 14

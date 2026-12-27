@@ -12,94 +12,17 @@ RealJobs :: [].{
 
 	## Slice 294 (R-DA6, R-DA13): `ms` of a result is the time from the start of the call to the end of the child. With `watch`, the loop calls `tick!` about every 100 ms (5 polls of 20 ms) with the time and the size of each file of `sizes`. Slice 295: the watch carries a state from tick to tick, and the last tick is at the largest `ms` of the results.
 	run_jobs! : Str, { jobs : List(Job), limit : U64, watch : Try({ sizes : List(Str), start : s, tick! : s, { ms : U64, sizes : List(U64) } => s }, [None]) } => List(JobResult)
-	run_jobs! = |token, batch| {
-		started = now_ms!()
-		total = batch.jobs.len()
-		limit = if (batch.limit == 0) 1 else batch.limit
-		var $next = 0
-		var $running = no_running
-		var $done = no_results
-		var $polls = 0
-		var $state = match batch.watch {
-			Ok(watch) => Ok(watch.start)
-			Err(None) => Err(None)
+	run_jobs! = |token, batch| run_with!(token, batch, [])
+
+	## Slice 357 (R-SO9): one child in the directory of this process, with the variables `env` in addition to the environment of this process.
+	run_env! : Str, { argv : List(Str), env : List((Str, Str)) } => JobResult
+	run_env! = |token, job| {
+		watch : Try({ sizes : List(Str), start : {}, tick! : {}, { ms : U64, sizes : List(U64) } => {} }, [None])
+		watch = Err(None)
+		match run_with!(token, { jobs: [{ argv: job.argv, cwd: Err(Inherit) }], limit: 1, watch }, job.env) {
+			[one] => one
+			_ => not_started("not run", 0)
 		}
-		while $next < total or !$running.is_empty() {
-			while $next < total and $running.len() < limit {
-				match batch.jobs.get($next) {
-					Ok(job) => match start_job!(job) {
-						Ok(child) => {
-							$running = $running.append({ index: $next, child })
-						}
-						Err(text) => {
-							$done = $done.append(($next, not_started(text, now_ms!().minus_saturated(started))))
-						}
-					}
-					Err(_) => {}
-				}
-				$next = $next + 1
-			}
-			var $still = no_running
-			for entry in $running {
-				match entry.child.poll!() {
-					Ok(Finished(out)) => {
-						entry.child.close!() |> ignore
-						$done = $done.append((entry.index, job_result(out, now_ms!().minus_saturated(started))))
-					}
-					Ok(_) => {
-						$still = $still.append(entry)
-					}
-					Err(err) => {
-						entry.child.close!() |> ignore
-						$done = $done.append((entry.index, not_started(Str.inspect(err), now_ms!().minus_saturated(started))))
-					}
-				}
-			}
-			$running = $still
-			if !$running.is_empty() {
-				# 100 polls of 20 ms: the heartbeat of 2 s
-				if $polls % 100 == 0 {
-					RealLocks.heartbeat!(token)
-				}
-				# About 10 ticks a second (R-DA13).
-				if $polls % 5 == 0 {
-					match (batch.watch, $state) {
-						(Ok(watch), Ok(state)) => {
-							tick! = watch.tick!
-							ms = now_ms!().minus_saturated(started)
-							var $sizes = []
-							for path in watch.sizes {
-								$sizes = $sizes.append(file_size!(path))
-							}
-							$state = Ok(tick!(state, { ms, sizes: $sizes }))
-						}
-						_ => {}
-					}
-				}
-				_ = Sleep.millis!(20)
-				$polls = $polls + 1
-			}
-		}
-		finished = $done
-		# Slice 295 (R-DA11, R-DA14): a last tick at the largest `ms` of the results, so the command knows from the time of the wait whether a frame was drawn.
-		match (batch.watch, $state) {
-			(Ok(watch), Ok(state)) => {
-				tick! = watch.tick!
-				last = finished.fold(0, |top, (_, result)| if (result.ms > top) result.ms else top)
-				var $sizes = []
-				for path in watch.sizes {
-					$sizes = $sizes.append(file_size!(path))
-				}
-				_ = tick!(state, { ms: last, sizes: $sizes })
-			}
-			_ => {}
-		}
-		batch.jobs.map_with_index(
-			|_, i| match finished.find_first(|(index, _)| index == i) {
-				Ok((_, result)) => result
-				Err(_) => not_started("not run", 0)
-			},
-		)
 	}
 
 	## Slice 006. One child process for each probe, the stdin closed, the stdout and the stderr kept as text, a timeout
@@ -238,12 +161,104 @@ file_size! = |path| match Path.size_in_bytes!(Path.utf8(path)) {
 	Err(_) => 0
 }
 
+# The loop of `run_jobs!` and `run_env!`: `env` is set for each child in addition to the environment of this process.
+run_with! : Str, { jobs : List(Job), limit : U64, watch : Try({ sizes : List(Str), start : s, tick! : s, { ms : U64, sizes : List(U64) } => s }, [None]) }, List((Str, Str)) => List(JobResult)
+run_with! = |token, batch, env| {
+	started = now_ms!()
+	total = batch.jobs.len()
+	limit = if (batch.limit == 0) 1 else batch.limit
+	var $next = 0
+	var $running = no_running
+	var $done = no_results
+	var $polls = 0
+	var $state = match batch.watch {
+		Ok(watch) => Ok(watch.start)
+		Err(None) => Err(None)
+	}
+	while $next < total or !$running.is_empty() {
+		while $next < total and $running.len() < limit {
+			match batch.jobs.get($next) {
+				Ok(job) => match start_job!(job, env) {
+					Ok(child) => {
+						$running = $running.append({ index: $next, child })
+					}
+					Err(text) => {
+						$done = $done.append(($next, not_started(text, now_ms!().minus_saturated(started))))
+					}
+				}
+				Err(_) => {}
+			}
+			$next = $next + 1
+		}
+		var $still = no_running
+		for entry in $running {
+			match entry.child.poll!() {
+				Ok(Finished(out)) => {
+					entry.child.close!() |> ignore
+					$done = $done.append((entry.index, job_result(out, now_ms!().minus_saturated(started))))
+				}
+				Ok(_) => {
+					$still = $still.append(entry)
+				}
+				Err(err) => {
+					entry.child.close!() |> ignore
+					$done = $done.append((entry.index, not_started(Str.inspect(err), now_ms!().minus_saturated(started))))
+				}
+			}
+		}
+		$running = $still
+		if !$running.is_empty() {
+			# 100 polls of 20 ms: the heartbeat of 2 s
+			if $polls % 100 == 0 {
+				RealLocks.heartbeat!(token)
+			}
+			# About 10 ticks a second (R-DA13).
+			if $polls % 5 == 0 {
+				match (batch.watch, $state) {
+					(Ok(watch), Ok(state)) => {
+						tick! = watch.tick!
+						ms = now_ms!().minus_saturated(started)
+						var $sizes = []
+						for path in watch.sizes {
+							$sizes = $sizes.append(file_size!(path))
+						}
+						$state = Ok(tick!(state, { ms, sizes: $sizes }))
+					}
+					_ => {}
+				}
+			}
+			_ = Sleep.millis!(20)
+			$polls = $polls + 1
+		}
+	}
+	finished = $done
+	# Slice 295 (R-DA11, R-DA14): a last tick at the largest `ms` of the results, so the command knows from the time of the wait whether a frame was drawn.
+	match (batch.watch, $state) {
+		(Ok(watch), Ok(state)) => {
+			tick! = watch.tick!
+			last = finished.fold(0, |top, (_, result)| if (result.ms > top) result.ms else top)
+			var $sizes = []
+			for path in watch.sizes {
+				$sizes = $sizes.append(file_size!(path))
+			}
+			_ = tick!(state, { ms: last, sizes: $sizes })
+		}
+		_ => {}
+	}
+	batch.jobs.map_with_index(
+		|_, i| match finished.find_first(|(index, _)| index == i) {
+			Ok((_, result)) => result
+			Err(_) => not_started("not run", 0)
+		},
+	)
+}
+
 # One child: no stdin, its stdout and stderr are captured.
-start_job! : Job => Try(Cmd.Child, Str)
-start_job! = |job| match job.argv {
+start_job! : Job, List((Str, Str)) => Try(Cmd.Child, Str)
+start_job! = |job, env| match job.argv {
 	[] => Err("empty command")
 	[program, .. as rest] => {
-		base = RealBase.command(program, rest, []).stdin(Null).stdout(Capture).stderr(Capture)
+		base = RealBase.command(program, rest, env).stdin(Null).stdout(Capture).stderr(Capture)
 		cmd = match job.cwd {
 			Ok(dir) => base.cwd(Path.utf8(dir))
 			Err(Inherit) => base

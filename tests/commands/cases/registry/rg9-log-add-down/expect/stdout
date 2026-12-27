@@ -1,0 +1,4 @@
+== add acme/known@1.1.0 --no-check --dry-run --file p1/main.roc --snapshot log:30
+exit 15
+== add known@1.1.0 --no-check --dry-run --file p1/main.roc --snapshot log:30
+exit 15

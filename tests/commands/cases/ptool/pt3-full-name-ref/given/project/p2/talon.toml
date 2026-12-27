@@ -1,0 +1,2 @@
+[tools]
+bar = { ref = "github:acme/bar@^1.1.0", url = "https://github.com/acme/bar/releases/download/1.1.0/cli-ihrX4zNDRchAhFbrVWgzjPwLrkVAjkMFErXcrtU8hC3.tar.zst" }

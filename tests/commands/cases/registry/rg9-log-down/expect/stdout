@@ -1,0 +1,24 @@
+== update --no-check --dry-run --file u1/main.roc --snapshot log:30
+exit 15
+== install --no-check --dry-run --file u1/main.roc --snapshot log:30
+exit 15
+== update --no-check --dry-run --file u2/main.roc
+exit 15
+== update --no-check --dry-run --json --file u1/main.roc --snapshot log:30
+{"schema":1,"command":"update","ok":false,"data":null,"error":{"kind":"network","code":15,"message":"the registry https://registry.roc-talon.org (the built-in default) gave no answer: could not resolve host: registry.roc-talon.org. Use --registry direct, or registry = \"direct\" in config.toml, to read GitHub in place of it."}}
+exit 15
+== upgrade parser --no-check --dry-run --file u1/main.roc --snapshot log:30
+exit 15
+== upgrade --dry-run --file u1/main.roc --snapshot log:30
+note: the compiler list could not be read; roc stays nightly-2026-10-14-38a3029
+exit 15
+== update --no-check --dry-run --file u1/main.roc --snapshot 2026-10-15T00:00:00Z
+note: platform changes: acme/pfx 0.1.0 -> acme/pfx 0.1.1
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ parser: acme/parser 1.0.0 -> 1.2.0
+  ~ pf: acme/pfx 0.1.0 -> 0.1.1
+resolved at 2026-10-15T00:00:00Z, 0 probes
+dry run: nothing was written
+exit 0

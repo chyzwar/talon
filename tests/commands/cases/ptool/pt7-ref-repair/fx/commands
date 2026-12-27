@@ -1,0 +1,15 @@
+install --file p1/main.roc
+install --frozen --file p1/main.roc
+update --tool --file p2/main.roc
+install --frozen --file p2/main.roc
+update --tool --file p3/main.roc
+install --frozen --file p3/main.roc
+upgrade --tool --file p4/main.roc
+install --frozen --file p4/main.roc
+install --file p5/main.roc
+install --frozen --file p5/main.roc
+install --file p5/main.roc
+install --frozen --file p6/main.roc
+install --dry-run --json --file p6/main.roc
+install --file p7/main.roc
+install --frozen --file p7/main.roc

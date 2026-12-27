@@ -37,6 +37,7 @@ import Strip
 ## | `rename!` | Renames a file or a directory (R-FE3) |
 ## | `make_dirs!` | Makes each directory and its missing parents |
 ## | `random!` | A random number (TW2: the random part of a temp name, R-CC1) |
+## | `spawn_env!` | Runs one child process with more environment variables and gives its result (slice 357, R-SO9). Optional |
 ## | `probes!` | Runs probes (`roc check`, `roc build`) as child processes with a timeout and gives each result (slice 006, TESTING.md 2.3) |
 ## | `copy_tree!` | Copies a directory and its content to a new directory (slice 006, R-CC2: the temp copy of an app) |
 ## | `platform!` | The operating system and the CPU of this machine (slice 021, R-CV8: which compiler asset fits) |
@@ -80,6 +81,7 @@ Fx := {
 	sleep! : U64 => {},
 	programs! : List(Str) => List(Bool),
 	spawn_all! : { jobs : List({ argv : List(Str), cwd : Try(Str, [Inherit]) }), limit : U64, watch : Try({ sizes : List(Str), start : { strip : Strip, drawn : Bool }, tick! : { strip : Strip, drawn : Bool }, { ms : U64, sizes : List(U64) } => { strip : Strip, drawn : Bool } }, [None]) } => List({ ended : [Exited(I32), Signaled(I32), NotStarted(Str)], stdout : Str, stderr_last : Str, ms : U64 }),
+	spawn_env! ?: { argv : List(Str), env : List((Str, Str)) } => { ended : [Exited(I32), Signaled(I32), NotStarted(Str)], stdout : Str, stderr_last : Str, ms : U64 },
 	rename! : { from : Str, to : Str } => Try({}, [NotFound, Exists, Denied, Other(Str)]),
 	make_dirs! : List(Str) => Try({}, [Denied, Other(Str)]),
 	random! : () => U64,
@@ -209,6 +211,17 @@ Fx := {
 	## The last tick is at the largest `ms` of the results, so a command that knows the time of the wait knows whether a frame was drawn (R-DA11).
 	spawn_all! : Fx, { jobs : List({ argv : List(Str), cwd : Try(Str, [Inherit]) }), limit : U64, watch : Try({ sizes : List(Str), start : { strip : Strip, drawn : Bool }, tick! : { strip : Strip, drawn : Bool }, { ms : U64, sizes : List(U64) } => { strip : Strip, drawn : Bool } }, [None]) } => List({ ended : [Exited(I32), Signaled(I32), NotStarted(Str)], stdout : Str, stderr_last : Str, ms : U64 })
 	spawn_all! = |Fx.{ spawn_all!: f, .. }, batch| f(batch)
+
+	## Slice 357 (R-SO9, Q770): one child as `spawn_all!` with limit 1, no `watch` and the directory of this process. `env` are variables that are set for the child in addition to the environment of this process (a name that is in both takes the value of `env`), as for `exec!`.
+	## The field is optional: an `Fx` that runs no child (a fake) has no environment to set, and then the job goes to its `spawn_all!`. The real `Fx` always has the field.
+	spawn_env! : Fx, { argv : List(Str), env : List((Str, Str)) } => { ended : [Exited(I32), Signaled(I32), NotStarted(Str)], stdout : Str, stderr_last : Str, ms : U64 }
+	spawn_env! = |fx, job| match fx.?spawn_env! {
+		Ok(f!) => f!(job)
+		Err(MissingField) => match fx.spawn_all!({ jobs: [{ argv: job.argv, cwd: Err(Inherit) }], limit: 1, watch: Err(None) }) {
+			[ran] => ran
+			_ => { ended: NotStarted("spawn_all! gave no result"), stdout: "", stderr_last: "", ms: 0 }
+		}
+	}
 
 	## `rename` of a file or a directory. `Exists`: the target is a directory that is not empty, or it exists and the system will not replace it (R-FE3: the
 	## loser of a race gets this). `NotFound`: the source is missing.

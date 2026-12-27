@@ -121,12 +121,13 @@ Vars :: [].{
 	## before the `?short=` request, so its text goes to no registry. Kind `Usage`: `<from>: '<text>' is the name of a package, and the key is an alias. Write <alias> = "<text>@<range>".` (TW24). `<alias>` is that word, as it is. A text `<host>/owner/repo` gets the text of `Host.refused_text` (R-HO1) after `<from>: `.
 	no_host_keys : List({ key : Str, short : Str, from : Str, range : Str }) -> Try({}, Fail)
 	# A text with a host that is not in the table (`git.example.org/acme/x`) is no short name either: it stops too, so that it does not go to the registry (R-HO3). Its text shows no form with `@`, because no command reads such a name.
-	no_host_keys = |keys| match keys.find_first(|k| Host.names_host(k.short) or (k.short.split_first("/").map_ok(|cut| cut.before.contains(".")) ?? Bool.False)) {
+	# Slice 357 (R-RG4, R-AD34, R-I2, Q770): each other text with a `/` (`acme/x`) is a full name. It stops too, with the text of a name.
+	no_host_keys = |keys| match keys.find_first(|k| Host.names_host(k.short) or k.short.contains("/")) {
 		Err(_) => Ok({})
 		Ok(k) => {
 			text = match Host.refused_text(k.short) {
 				Ok(refused) => refused
-				Err(None) if Host.names_host(k.short) => "'${k.short}' is the name of a package, and the key is an alias. Write <alias> = \"${k.short}@${k.range}\"."
+				Err(None) if Host.names_host(k.short) or !(k.short.split_first("/").map_ok(|cut| cut.before.contains(".")) ?? Bool.False) => "'${k.short}' is the name of a package, and the key is an alias. Write <alias> = \"${k.short}@${k.range}\"."
 				Err(None) => "'${k.short}' is not a package name: tln does not read releases on ${k.short.split_first("/").map_ok(|cut| cut.before) ?? k.short}. Put the release URL in the header."
 			}
 			Err(Fail.new(Usage, "${k.from}: ${text}"))
