@@ -2,7 +2,7 @@ env_all
 http_send POST http://127.0.0.1:9/v1/closure timeout=20
   User-Agent: tln/<tln-version>
   Content-Type: application/json
-  <body> {"groups":[],"hashes":["9oETwoBba7i2t2j7UGbW5ZbcJL2Qcb6fZ38KxdPqcRm","DrVX2Uz1uvFJ7Bo9MMiji1aHK9L8ueqVChacHXa7EMHk","2EHLWuCuiAS3A5AJAMdoLzeF9zWKP2yRtqmVSt63XdgH","GTPH27GVhLxn3wU6m9FQUnH7FCRmhtceUkzV24KWAM4v","C9MGpSSZyYJVF6U6EVPEnv7oiPagAvucGHKE6mRHGrjT"]}
+  <body> {"groups":[],"hashes":["9oETwoBba7i2t2j7UGbW5ZbcJL2Qcb6fZ38KxdPqcRm","2EHLWuCuiAS3A5AJAMdoLzeF9zWKP2yRtqmVSt63XdgH","GTPH27GVhLxn3wU6m9FQUnH7FCRmhtceUkzV24KWAM4v","C9MGpSSZyYJVF6U6EVPEnv7oiPagAvucGHKE6mRHGrjT"]}
 programs curl
 http_all limit=4 tmp=$HOME/.cache/roc/talon/tmp
 http_send POST http://127.0.0.1:9/v1/releases timeout=20
@@ -22,7 +22,7 @@ http_send POST http://127.0.0.1:9/v1/closure timeout=20
   Content-Type: application/json
   Cache-Control: no-cache
   Talon-Bookmark: 0000000b-00000020-00004c70-1f22
-  <body> {"groups":[],"hashes":["9oETwoBba7i2t2j7UGbW5ZbcJL2Qcb6fZ38KxdPqcRm","DrVX2Uz1uvFJ7Bo9MMiji1aHK9L8ueqVChacHXa7EMHk","2EHLWuCuiAS3A5AJAMdoLzeF9zWKP2yRtqmVSt63XdgH","GTPH27GVhLxn3wU6m9FQUnH7FCRmhtceUkzV24KWAM4v","C9MGpSSZyYJVF6U6EVPEnv7oiPagAvucGHKE6mRHGrjT"]}
+  <body> {"groups":[],"hashes":["9oETwoBba7i2t2j7UGbW5ZbcJL2Qcb6fZ38KxdPqcRm","2EHLWuCuiAS3A5AJAMdoLzeF9zWKP2yRtqmVSt63XdgH","GTPH27GVhLxn3wU6m9FQUnH7FCRmhtceUkzV24KWAM4v","C9MGpSSZyYJVF6U6EVPEnv7oiPagAvucGHKE6mRHGrjT"]}
 http_send POST http://127.0.0.1:9/v1/closure timeout=20
   User-Agent: tln/<tln-version>
   Content-Type: application/json

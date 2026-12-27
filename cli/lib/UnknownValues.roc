@@ -3,6 +3,7 @@ import records.Release as WireRelease
 import ClosureRequest
 import Fail
 import Fx
+import Host
 import Roots
 import Ident
 import JsonDoc
@@ -24,6 +25,22 @@ UnknownValues :: [].{
 
 	## The end of a value after `settle!`: `Indexed` (the ingest answered 200 or 201), `Label`, `Archive` (the facts come from the archive, R-DI7).
 	End : [Label({ other : Try(Str, [None]) }), Indexed, Archive]
+
+	## Slice 353k0 (R-HO36, R-AP28): the hashes of the URLs that the query does not carry (`Host.known_url` is `False`), each once, in the order of the URLs. A hash of `listed` is left out. `settle!` gives them case 3 (`Archive`).
+	## A hash that a URL of a known host has too is left out: the query carries it.
+	unasked : List(Str), List(Str) -> List(Str)
+	unasked = |urls, listed| {
+		hash_of = |url| Ident.of_url(url).map_ok(|ident| ident.hash)
+		asked = urls.keep_if(Host.known_url).keep_oks(hash_of)
+		urls
+			.drop_if(Host.known_url)
+			.keep_oks(hash_of)
+			.fold([], |acc, hash| if (acc.contains(hash) or listed.contains(hash) or asked.contains(hash)) acc else acc.append(hash))
+	}
+
+	## Slice 353k0 (R-HO36, R-AP28): the values of the hashes of `unasked`: case 3, with no request. `listed` is `unknown` of the answer (empty when there was no query).
+	unasked_values : List(Str), List(Str) -> List({ hash : Str, url : Str, end : UnknownValues.End })
+	unasked_values = |urls, listed| UnknownValues.unasked(urls, listed).keep_oks(|hash| entry_of(urls, hash).map_ok(|entry| { hash, url: entry.url, end: Archive }))
 
 	## R-AP28, R-AP65 source 1, R-AP59, R-RG4, R-PU40: the case of each hash of `unknown`, in the order of `unknown` (each once). `urls` are the header values that are URLs (the entries). The URL of a hash is the entry whose `Ident.of_url` has this hash. A hash with no such entry gives no value.
 	## `releases` are the release rows of the answer. `snapshot` is true with `--snapshot log:N`.
@@ -173,7 +190,7 @@ UnknownValues :: [].{
 	## | 6 | At least one `Indexed`: one more query, as `ClosureIndex.query!` (same body, the checks, `ClosureIndex.one_state`, no second try) with `again_headers` and the `largest` bookmark of the `Indexed` answers (`Err(None)` when none has one: `no-cache` only, Q423). No `Indexed`: no second query, the result is `first`. |
 	## | 7 | After the second query, an `Indexed` value whose hash is still in `unknown` of that answer ends as `Archive`. No third query (Q423). |
 	##
-	## The result: `answer` is the answer of the second query, or `first`. `values` are the values in the order of `classify` with their end.
+	## The result: `answer` is the answer of the second query, or `first`. `values` are the values in the order of `classify` with their end, then the values of `unasked_values` (slice 353k0).
 	## Slice 328 (R-DT5, Design Q733): `told` are the ingests that the registry accepted (`accepted`), as `owner/repo` and version, in the order of the ingests. A failure after the ingests has them in `Fail.ingested`.
 	settle! : Fx, { origin : Str, version : Str, roots : Roots, facts : ClosureRequest.Facts, first : Wire.Answer, urls : List(Str), snapshot : Bool, source ?: Str } => Try({ answer : Wire.Answer, values : List({ hash : Str, url : Str, end : UnknownValues.End }), told : List({ id : Str, version : Str }) }, Fail)
 	settle! = |fx, facts| {
@@ -184,9 +201,10 @@ UnknownValues :: [].{
 				_ => {}
 			}
 		}
+		rest = UnknownValues.unasked_values(facts.urls, facts.first.unknown)
 		ingests = values.keep_if(|v| v.case == Ingest)
 		if ingests.is_empty() {
-			return Ok({ answer: facts.first, values: values.map(|v| { hash: v.hash, url: v.url, end: end_of_case(v.case) }), told: [] })
+			return Ok({ answer: facts.first, values: values.map(|v| { hash: v.hash, url: v.url, end: end_of_case(v.case) }).concat(rest), told: [] })
 		}
 		present = fx.programs!(["curl"])
 		if present != [Bool.True] {
@@ -241,7 +259,7 @@ UnknownValues :: [].{
 			},
 		)
 		if !ends.any(|e| e.end == Indexed) {
-			return Ok({ answer: facts.first, values: ends, told })
+			return Ok({ answer: facts.first, values: ends.concat(rest), told })
 		}
 		request = match ClosureRequest.request(facts.facts) {
 			Ok(r) => r
@@ -252,7 +270,7 @@ UnknownValues :: [].{
 			Err(fail) => return Err({ ..fail, ingested: told })
 		}
 		final = ends.map(|e| if (e.end == Indexed and answer.unknown.contains(e.hash)) { ..e, end: Archive } else e)
-		Ok({ answer, values: final, told })
+		Ok({ answer, values: final.concat(rest), told })
 	}
 }
 

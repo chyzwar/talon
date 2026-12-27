@@ -1,4 +1,5 @@
 == update -i --no-check --file u1/main.roc
+far: fixed: not in the registry index
 check: skipped
 $PROJECT/u1/main.roc
   ~ text: codeberg:acme/text 1.0.0 -> 1.1.0

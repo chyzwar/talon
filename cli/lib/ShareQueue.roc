@@ -44,7 +44,7 @@ ShareQueue :: [].{
 	Fact : { origin : Origin, probe : Kind, compiler : { id : Str, recorded : Bool }, hash : Str, target : Str, outcome : Db.Outcome, machine_error : Bool }
 
 	## The reason of a skip. Each is the first false test of the table above.
-	Why : [Off(Share.Reason), NotProbed, Kind, Compiler, NotInAnswer, BotRow, Result, Target]
+	Why : [Off(Share.Reason), NotProbed, Kind, Compiler, OtherHost, NotInAnswer, BotRow, Result, Target]
 
 	## The decision for one fact. See the table above.
 	## `headers` (Design Q450, filter 7): the kind and the names that the caller read from the header of `packages/<hash>/main.roc` (R-DI7, Registry R-RE20) for a hash with no `artifacts` row in `answers` (a release row only). `names` are the target names of a platform header (empty for the other kinds). One entry for each hash that has a file; a hash with no entry has no file.

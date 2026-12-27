@@ -1,12 +1,11 @@
 == settle entry=https://github.com/acme/lib/releases/download/1.0.0/9oETwoBba7i2t2j7UGbW5ZbcJL2Qcb6fZ38KxdPqcRm.tar.zst entry=https://example.org/lib/releases/download/1.0.0/DrVX2Uz1uvFJ7Bo9MMiji1aHK9L8ueqVChacHXa7EMHk.tar.zst entry=https://github.com/acme/other/releases/download/2.0.0/2EHLWuCuiAS3A5AJAMdoLzeF9zWKP2yRtqmVSt63XdgH.tar.zst entry=https://github.com/acme/lib/releases/download/1.1.0/GTPH27GVhLxn3wU6m9FQUnH7FCRmhtceUkzV24KWAM4v.tar.zst entry=https://github.com/acme/third/releases/download/3.0.0/C9MGpSSZyYJVF6U6EVPEnv7oiPagAvucGHKE6mRHGrjT.tar.zst
 value 9oETwoBba7i2t2j7UGbW5ZbcJL2Qcb6fZ38KxdPqcRm indexed
-value DrVX2Uz1uvFJ7Bo9MMiji1aHK9L8ueqVChacHXa7EMHk archive
 value 2EHLWuCuiAS3A5AJAMdoLzeF9zWKP2yRtqmVSt63XdgH indexed
 value GTPH27GVhLxn3wU6m9FQUnH7FCRmhtceUkzV24KWAM4v label other=FdRL7kDf9DxjCHZMcGe5CgZxxrrLbRaqZJvP5qciePWY
 value C9MGpSSZyYJVF6U6EVPEnv7oiPagAvucGHKE6mRHGrjT indexed
+value DrVX2Uz1uvFJ7Bo9MMiji1aHK9L8ueqVChacHXa7EMHk archive
 log_size 25
 releases 4
-unknown DrVX2Uz1uvFJ7Bo9MMiji1aHK9L8ueqVChacHXa7EMHk
 unknown GTPH27GVhLxn3wU6m9FQUnH7FCRmhtceUkzV24KWAM4v
 == settle entry=https://github.com/acme/lib/releases/download/4.0.0/G9uqmydQRU4vQJBsHkzSuBVAYwiyQhWQ7ssp4YnfSHCy.tar.zst entry=https://github.com/acme/other/releases/download/5.0.0/2Go5JhKMcQ88gPhThvnVdLS9MKo1nuL1cyDrSoY8pSgy.tar.zst
 value G9uqmydQRU4vQJBsHkzSuBVAYwiyQhWQ7ssp4YnfSHCy label

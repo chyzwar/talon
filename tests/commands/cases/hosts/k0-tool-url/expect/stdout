@@ -1,0 +1,5 @@
+== install --no-check --file p1/main.roc env:TALON_INTERACTIVE=0
+pf: fixed: not in the registry index
+built tool foo 1.1.0 (acme/foo)
+built tool bar 1.0.0 (acme/bar)
+exit 0

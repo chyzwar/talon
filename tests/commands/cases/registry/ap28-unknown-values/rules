@@ -5,3 +5,4 @@ Run 3: H gets 409 id-collision, I gets 422: case 3 for both (R-AP28: another err
 Run 4 (R-AP28 case 3, R-AD36, R-AP65): `--snapshot log:N`: L (github.com) gets no ingest, so no programs call and no http_all. M has the label of the answer with another hash: case 1 still holds (R-AP65: from source 1 only), with the warning. L ends as archive, M as label.
 Every ingest and every query is one request, no second try (R-AP34). Nothing is written (R-IX3).
 The texts of the warnings are proposals (R-OUT2): the text of UnknownValues.label_warning.
+Slice 353k0 (R-HO36, Design Q768-9 A): D (example.org) is on a host that is not in the table, so its hash is not in the body of POST /v1/closure. The answer of the fake registry does not list it in `unknown` now (a registry lists only hashes of the request). D is still case 3 (archive). Its line in the values comes after the ones that the answer lists. The line `unknown D` of the print of the answer is gone.

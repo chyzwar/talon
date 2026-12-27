@@ -349,7 +349,8 @@ ToolsStep :: [].{
 	ensure! : Fx, ToolsStep.Ctx, { key : Str, facts : ToolBuild.Facts, rel : Release, bundle : Try(ToolBuild.Bundle, [Read]), found : List(XCache.Found), bin : Try(ToolBin.Lock, [Unset]) } => Try({ built : Bool, would : Bool, added : List(XCache.Found), binary : ToolsStep.Got }, Fail)
 	ensure! = |fx, ctx, run| {
 		# Slice 353e (R-HO4): the `url` decides, not only the `ref`: the hash of a file of a host of the table that is not github.com never goes to the registry.
-		facts = if (Host.outside_url(run.rel.url)) { ..run.facts, origin: Err(None) } else run.facts
+		# Slice 353k0 (R-HO36): the same for a host that is not in the table.
+		facts = if (Host.outside_url(run.rel.url) or !Host.known_url(run.rel.url)) { ..run.facts, origin: Err(None) } else run.facts
 		bin = ToolBinUse.of_release({ url: run.rel.url, bin: run.bin })
 		none = { built: Bool.False, would: Bool.False, added: [], binary: NoBinary }
 		if ToolBinFlow.hit({ found: run.found, bundle: run.rel.hash, target: facts.target, bin, machine: ctx.machine_bins }).is_ok() {

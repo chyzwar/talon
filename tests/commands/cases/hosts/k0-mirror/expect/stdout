@@ -1,0 +1,26 @@
+== outdated --file u1/main.roc
+other: fixed: not in the registry index
+$PROJECT/u1/main.roc
+  package  current  wanted  latest  compiler range
+  json     2.0.0    2.1.0   2.1.0   -
+  parser   1.0.0    1.2.0   1.2.0   -
+  pf       0.1.0    0.1.1   0.1.1   -
+  fixed: git.example.org has no index without a registry
+exit 0
+== why mirror --file u1/main.roc
+other: fixed: not in the registry index
+$PROJECT/u1/main.roc
+  git.example.org/acme/json/releases/download/2.0.0 2.0.0 (direct)
+    mirror
+exit 0
+== update --no-check --dry-run --file u1/main.roc
+other: fixed: not in the registry index
+note: platform changes: acme/pfx 0.1.0 -> acme/pfx 0.1.1
+check: skipped
+$PROJECT/u1/main.roc
+  ~ json: acme/json 2.0.0 -> 2.1.0
+  ~ parser: acme/parser 1.0.0 -> 1.2.0
+  ~ pf: acme/pfx 0.1.0 -> 0.1.1
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0

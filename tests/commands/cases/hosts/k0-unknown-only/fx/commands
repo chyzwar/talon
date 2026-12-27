@@ -1,0 +1,9 @@
+verify --no-check --file u1/main.roc
+outdated --file u1/main.roc
+outdated --json --file u1/main.roc
+why other --file u1/main.roc
+install --no-check --dry-run --file u1/main.roc
+update --no-check --dry-run --file u1/main.roc
+update --no-check --dry-run --snapshot log:30 --file u1/main.roc
+update --no-check --dry-run --offline --file u1/main.roc
+audit --file u1/main.roc

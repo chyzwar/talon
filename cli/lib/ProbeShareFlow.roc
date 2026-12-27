@@ -6,6 +6,7 @@ import Db
 import Fail
 import Fx
 import Help
+import Host
 import IndexQuery
 import Item
 import Net
@@ -27,10 +28,11 @@ import Toolchain
 ##
 ## | Step | Call | Rule |
 ## | --- | --- | --- |
-## | 1 | `PrivacyGuard.check!` with the source `Url(source)` (no source: no call). A failure ends the command before any read of `compat.db` and before any registry request. | R-PB6, R-RG4, R-RG6 |
+## | 1 | `PrivacyGuard.check!` with the source `Url(source)` (no source, or not `Host.known_url`: no call). A failure ends the command before any read of `compat.db` and before any registry request. | R-PB6, R-RG4, R-RG6 |
 ## | 2 | `db_query!` `FactsOf(hash)`. `Err(TooNew)`: exit 19 (`Db.on_err`), no request. No fact at all: `Ok` with no row and nothing else (no more call). | R-TF3 |
 ## | 3 | `platform!`, then `db_query!` `Pinned(keys)` with one key (tag, `Nightlies.target` of this machine) for each nightly, release `X.Y.Z` or twin of the facts: the tags found are `recorded` (Q492). | R-SH3 filter 3 |
 ## | 4 | One `ClosureIndex.send!` with `ProbeShare.closure_request` (headers `User-Agent`, `Content-Type`, no ingest). A failure ends the command (exit 15, R-E6). | R-PB6 (3), Q491 |
+## | 4b | Slice 353k0 (R-HO36): the source is a URL on a host that is not in the table: steps 1 and 4 to 8 make no call. The facts stay back (`ProbeShare.unknown_host`). | R-HO36, R-PB6 |
 ## | 5 | `ProbeShare.rows` with the answer, `headers: []`. No row: `Ok`, no request. `ProbeShare.batches`. | R-PB6, R-SH3 |
 ## | 6 | `read_files!` of `share.json`. Does not parse: exit 19, no request. Missing: made with a new id. | R-SH5, R-SH13, Q497 |
 ## | 7 | Each batch, in order: `http_send!` `QueueSend.request` (`timeout_s` 20, no `clock` before it), `ProbeShare.answer`. The first failure stops: its rows and the rest are `unsent`, and `stop` is its `Fail`. | R-AP10, R-E6, Q498 |
@@ -61,7 +63,9 @@ ProbeShareFlow :: [].{
 	## See the table above.
 	send! : Fx, ProbeShareFlow.Input => Try({ shared : ProbeShare.Shared, kept_back : List(ProbeShare.KeptBack), unsent : List(Db.Queued), stop : Try(Fail, [None]) }, Fail)
 	send! = |fx, input| {
-		guard!(fx, input)?
+		# An empty source (no header entry) is not a file of another host. `tln probe --share` always has a header entry (R-PB6).
+		known = input.source.is_empty() or Host.known_url(input.source)
+		if (known) guard!(fx, input)?
 		open = { path: Roots.item(input.roots, Item.CompatDb), busy_ms: Db.busy_ms, format: Db.format }
 		stored = match fx.db_query!(open, FactsOf(input.hash)) {
 			Ok(Facts(found)) => found.keep_if(|f| f.hash == input.hash)
@@ -82,8 +86,8 @@ ProbeShareFlow :: [].{
 		request = ProbeShare.closure_request({ hash: input.hash, facts: stored, recorded })
 		# Q503: no fact passes the filters 2, 3 and 6 (no `compilers`): no request, and no hash in an answer.
 		answer = match request.compilers {
-			Err(None) => None
-			Ok(_) => Some(ClosureIndex.send!(fx, { origin: input.origin, version: Help.version, request, headers: Registry.headers({ version: Help.version, body: Json }), source: input.?setting ?? "" })?)
+			Ok(_) if known => Some(ClosureIndex.send!(fx, { origin: input.origin, version: Help.version, request, headers: Registry.headers({ version: Help.version, body: Json }), source: input.?setting ?? "" })?)
+			_ => None
 		}
 		answers = match answer {
 			None => []
@@ -93,7 +97,7 @@ ProbeShareFlow :: [].{
 		domain = stored.map(|f| f.nightly).keep_if(|id| Compiler.is_official(id) or Pin.plain_of(id).is_ok()).map(|id| { id, published_at: 0, asset: Err(NoAsset) })
 		plan = ProbeShare.rows({ hash: input.hash, facts: stored, recorded, answers, headers: [], domain, talon_version: Help.version, queued_at: "" })
 		if plan.rows.is_empty() {
-			return Ok({ ..none, kept_back: plan.kept_back })
+			return Ok({ ..none, kept_back: if (known) plan.kept_back else ProbeShare.unknown_host(plan.kept_back) })
 		}
 		json_path = Roots.item(input.roots, Item.ShareJson)
 		contributor = contributor!(fx, json_path)?
@@ -116,11 +120,7 @@ none = { shared: { requests: 0, sent: 0, counted: 0, first: 0, skipped: 0 }, kep
 
 # Step 1: the guard for a `github.com` source.
 guard! : Fx, ProbeShareFlow.Input => Try({}, Fail)
-guard! = |fx, input| if input.source.is_empty() {
-	Ok({})
-} else {
-	PrivacyGuard.check!(fx, { net: input.net, roots: input.roots, sources: [Url(input.source)], offline: Bool.False, frozen: Bool.False })
-}
+guard! = |fx, input| PrivacyGuard.check!(fx, { net: input.net, roots: input.roots, sources: [Url(input.source)], offline: Bool.False, frozen: Bool.False })
 
 # Step 3: the tags with a `pinned` row for the host target (Q492).
 recorded! : Fx, Db.Open, { stored : List(Db.Fact), host : Nightlies.Host } => Try(List(Str), Fail)

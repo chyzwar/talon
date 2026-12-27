@@ -1,0 +1,12 @@
+== probe parser --share --file p1/main.roc
+unit check of git.example.org/acme/parser/releases/download/1.0.0 1.0.0 on nightly-2026-10-14-38a3029: pass
+nothing to share
+  not shared: nightly-2026-10-14-38a3029 any: the package is on a host that Talon does not know, so nothing about it goes to a registry
+exit 0
+== probe parser --share --json --file p1/main.roc
+{"schema":1,"command":"probe","ok":true,"data":{"kind":"unit","hash":"EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc","label":"git.example.org/acme/parser/releases/download/1.0.0 1.0.0","compiler":"nightly-2026-10-14-38a3029","outcome":"pass","modules":[],"probes":1,"share":{"requests":0,"sent":0,"counted":0,"first":0,"skipped":0,"not_shared":[{"nightly":"nightly-2026-10-14-38a3029","target":"any","reason":"other-host"}]}},"error":null}
+exit 0
+== probe json --share --file p1/main.roc
+unit check of acme/json 2.1.0 on nightly-2026-10-14-38a3029: pass
+shared 1 fact of acme/json 2.1.0: 1 counted, 0 skipped by the registry
+exit 0

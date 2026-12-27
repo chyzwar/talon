@@ -1,0 +1,3 @@
+probe parser --share --file p1/main.roc
+probe parser --share --json --file p1/main.roc
+probe json --share --file p1/main.roc

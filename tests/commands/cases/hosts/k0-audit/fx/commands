@@ -1,0 +1,3 @@
+audit --file p6/main.roc
+audit --json --file p6/main.roc
+audit --registry direct --file p6/main.roc

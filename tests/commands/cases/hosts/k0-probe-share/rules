@@ -1,0 +1,3 @@
+R-HO36 R-PB6 R-RG4 R-SH3 R-E6 (slice 353k0, Q768-9): `tln probe <alias> --share` with a registry. `parser` is on git.example.org, `json` is on github.com.
+Runs 1 and 2 (text and --json): the probe runs and its result is stored in `compat.db`, as before. No request to the registry: no closure query and no POST /v1/compat, and `share.json` does not change. The output says why (proposal, TW24), exit 0. Before the slice the closure query had the hash.
+Run 3 (`json`, the control): the closure query and the POST /v1/compat, as `probe/ps8-share-command`.

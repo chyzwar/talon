@@ -1,5 +1,6 @@
 import records.Closure as Wire
 import records.Index as WireIndex
+import records.Release as WireRelease
 import Add
 import ClosureIndex
 import ClosureRequest
@@ -14,6 +15,7 @@ import Ident
 import Index
 import IndexQuery
 import Lags
+import Locked
 import LogSnapshot
 import Lookup
 import Nightlies
@@ -677,7 +679,7 @@ short_failure = |from, text| match Ref.parse(text, Scope.Install, Bool.False) {
 # The guard checks what the query carries (`IndexQuery.sources`: the groups, then the URLs with a hash), then one query (`ClosureIndex.query!`) with the groups of the free variables (`IndexQuery.groups`), the header entries and the window of the query (`Query.window`: `Held`, `Free` for the free nightly of `upgrade` (slice 206e2), or none: Q437).
 # `--snapshot log:N` hides the answer above N, with the `hashes` of the request as the keep list (Q403). The result is the request with `index` = `Answer`. Any other `registry`: the request as it is (no call).
 # Slice 206d (R-AP28, R-AP65, R-DI7, R-DI11, R-C9, Design Q425, Q460, Q462): `UnknownValues.settle!` after the first query (the header values as `urls`, `snapshot` true for `log:N`), then `hide_above`. The index is the answer of `settle!`.
-# Slice 206e (Design Q469): with no group and no hash (no source) there is no guard and no query: the request as it is.
+# Slice 206e (Design Q469): with no group and no hash (no source) there is no guard and no query: the request as it is. The entries on hosts that are not in the table still have their lines and anchors (slice 353k0).
 # Each value whose `anchor_note` is `Ok` (no release of its group in the answer of `settle!`) prints `<alias>: <note>` on stdout, in the order of `unknown`, and is an anchor (`anchors`: its URL).
 # Slice 206e2: `groups` are given by the caller (`IndexQuery.groups` of the scope, or `IndexQuery.report_groups` for `tln outdated`).
 query! : Fx, ResolveBase.Request, Loaded, List(ClosureRequest.Group), Bool => Try({ request : ResolveBase.Request, anchors : List(Str), second : Try(PickFlow.Second, [None]) }, Fail)
@@ -687,7 +689,9 @@ query! = |fx, request, loaded, groups, is_first| match request.registry {
 		sources = IndexQuery.sources({ groups, entries })
 		# Slice 206e (Design Q469, R-DI1): a run with no group and no hash sends no query (no guard): the run is as `direct`.
 		if sources.is_empty() {
-			return Ok({ request, anchors: [], second: Err(None) })
+			# Slice 353k0 (R-HO36, R-AP28): the entries on hosts that are not in the table have their notes and anchors with no request.
+			rest = UnknownValues.unasked_values(entries, [])
+			return Ok({ request, anchors: anchor_notes!(fx, { rows: rows_of(loaded), values: rest, releases: [] }), second: Err(None) })
 		}
 		PrivacyGuard.check!(fx, { net: request.net, roots: request.roots, sources, offline: request.offline, frozen: request.frozen })?
 		facts = { groups, entries, window: query.window }
@@ -709,28 +713,38 @@ query! = |fx, request, loaded, groups, is_first| match request.registry {
 		}
 		settled = UnknownValues.settle!(fx, { origin: query.origin, version: Help.version, roots: request.roots, facts, first, urls: entries, snapshot: log, source: query.source })?
 		told = (request.?told ?? []).concat(settled.told)
-		rows = loaded.members.join_map(|m| m.locked.rows)
-		var $anchors = []
 		# Slice 353d (R-HO4, R-AP28): the registry says nothing about a release of a Forgejo host that the run reads: no line, no anchor.
 		hosts = ResolveBase.reads_hosts(request)
-		for v in settled.values.keep_if(|value| !(hosts and Index.from_host(value.url))) {
-			match UnknownValues.anchor_note({ end: v.end, url: v.url, releases: settled.answer.releases }) {
-				Ok(note) => {
-					alias = rows.find_first(|r| r.value == v.url).map_ok(|r| r.alias) ?? ""
-					fx.out!("${alias}: ${note}\n")
-					$anchors = $anchors.append(v.url)
-				}
-				Err(None) => {}
-			}
-		}
+		values = settled.values.keep_if(|value| !(hosts and Index.from_host(value.url)))
+		anchors = anchor_notes!(fx, { rows: rows_of(loaded), values, releases: settled.answer.releases })
 		(shown, user) = match query.snapshot {
 			Log(n) => (LogSnapshot.hide_above(settled.answer, { n, keep }), Ok(n))
 			_ => (settled.answer, Err(None))
 		}
-		second = { origin: query.origin, first: settled.answer, compilers, keep, user, anchors: $anchors, source: query.source }
-		Ok({ request: { ..request, index: Answer({ origin: query.origin, answer: shown }), told }, anchors: $anchors, second: Ok(second) })
+		second = { origin: query.origin, first: settled.answer, compilers, keep, user, anchors, source: query.source }
+		Ok({ request: { ..request, index: Answer({ origin: query.origin, answer: shown }), told }, anchors, second: Ok(second) })
 	}
 	_ => Ok({ request, anchors: [], second: Err(None) })
+}
+
+rows_of : Loaded -> List(Locked.Row)
+rows_of = |loaded| loaded.members.join_map(|m| m.locked.rows)
+
+# R-AP28, R-DI11: the line of each value that has an `anchor_note`, in order. The result is the URLs of these values (the anchors).
+anchor_notes! : Fx, { rows : List(Locked.Row), values : List({ hash : Str, url : Str, end : UnknownValues.End }), releases : List(WireRelease.Row) } => List(Str)
+anchor_notes! = |fx, facts| {
+	var $anchors = []
+	for v in facts.values {
+		match UnknownValues.anchor_note({ end: v.end, url: v.url, releases: facts.releases }) {
+			Ok(note) => {
+				alias = facts.rows.find_first(|r| r.value == v.url).map_ok(|r| r.alias) ?? ""
+				fx.out!("${alias}: ${note}\n")
+				$anchors = $anchors.append(v.url)
+			}
+			Err(None) => {}
+		}
+	}
+	$anchors
 }
 
 # Slice 206d (R-AP28, R-DI11): the group of an anchor URL acts as a group with no index: its form is in `missing_forms` of its name, so the pick holds the header value (R-C9).

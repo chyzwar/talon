@@ -1,0 +1,66 @@
+== verify --no-check --file u1/main.roc
+pf: fixed: not in the registry index
+other: fixed: not in the registry index
+loop: fixed: not in the registry index
+check: skipped
+verified: the tuple passes. No project file was written.
+exit 0
+== outdated --file u1/main.roc
+pf: fixed: not in the registry index
+other: fixed: not in the registry index
+loop: fixed: not in the registry index
+$PROJECT/u1/main.roc
+  all packages are up to date
+  fixed: git.example.org has no index without a registry
+  fixed: 127.0.0.1:8000 has no index without a registry
+exit 0
+== outdated --json --file u1/main.roc
+pf: fixed: not in the registry index
+other: fixed: not in the registry index
+loop: fixed: not in the registry index
+{"schema":1,"command":"outdated","ok":true,"data":{"members":[{"file":"$PROJECT/u1/main.roc","packages":[],"fixed":["git.example.org","127.0.0.1:8000"]}]},"error":null}
+exit 0
+== why other --file u1/main.roc
+pf: fixed: not in the registry index
+other: fixed: not in the registry index
+loop: fixed: not in the registry index
+$PROJECT/u1/main.roc
+  git.example.org/acme/other/releases/download/1.0.0 1.0.0 (direct)
+    other
+exit 0
+== install --no-check --dry-run --file u1/main.roc
+pf: fixed: not in the registry index
+other: fixed: not in the registry index
+loop: fixed: not in the registry index
+nothing to change
+dry run: nothing was written
+exit 0
+== update --no-check --dry-run --file u1/main.roc
+pf: fixed: not in the registry index
+other: fixed: not in the registry index
+loop: fixed: not in the registry index
+nothing to change
+dry run: nothing was written
+exit 0
+== update --no-check --dry-run --snapshot log:30 --file u1/main.roc
+pf: fixed: not in the registry index
+other: fixed: not in the registry index
+loop: fixed: not in the registry index
+nothing to change
+dry run: nothing was written
+exit 0
+== update --no-check --dry-run --offline --file u1/main.roc
+other: fixed: not in the registry index
+loop: fixed: not in the registry index
+pf: fixed: not in the registry index
+nothing to change
+dry run: nothing was written
+exit 0
+== audit --file u1/main.roc
+audit: 0 packages checked (registry)
+0 findings, 0 warnings, 0 ignored.
+note: not checked: git.example.org/acme/pfx/releases/download/0.1.0 0.1.0: tln audit does not read the releases of git.example.org
+note: not checked: git.example.org/acme/other/releases/download/1.0.0 1.0.0: tln audit does not read the releases of git.example.org
+note: not checked: 127.0.0.1:8000/acme/loop/releases/download/1.0.0 1.0.0: tln audit does not read the releases of 127.0.0.1:8000
+note: not checked: git.example.org/acme/deep/releases/download/1.0.0 1.0.0: tln audit does not read the releases of git.example.org
+exit 0

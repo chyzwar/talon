@@ -1,0 +1,3 @@
+verify --no-check --file u1/main.roc
+update --no-check --dry-run --file u1/main.roc
+update --no-check --dry-run --file u2/main.roc

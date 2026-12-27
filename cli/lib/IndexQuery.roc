@@ -125,11 +125,11 @@ IndexQuery :: [].{
 		.map(|form| { group: form, series: Err(None), range: Err(None) })
 
 	## R-RG4: what the first closure query carries, as the sources of `PrivacyGuard.check!`: `Group(group)` for each group of the request, in order, then `Url(entry)` for each entry whose hash goes in `hashes` (an entry that `Ident.of_url` reads), in the order of `entries`.
-	## A path entry and a text with no hash give no source. `PrivacyGuard.repos_to_check` makes each repository one check, in lower case, and drops other hosts.
+	## A path entry and a text with no hash give no source. Slice 353k0 (R-HO36): a URL on a host that is not in the table gives none too: `ClosureRequest.request` does not send its hash. `PrivacyGuard.repos_to_check` makes each repository one check, in lower case, and drops other hosts.
 	sources : { groups : List(ClosureRequest.Group), entries : List(Str) } -> List(PrivacyGuard.Source)
 	sources = |facts| {
 		named = facts.groups.map(|g| Group(g.group))
-		urls = facts.entries.keep_if(|entry| Ident.of_url(entry).is_ok()).map(|entry| Url(entry))
+		urls = facts.entries.keep_if(|entry| Host.known_url(entry) and Ident.of_url(entry).is_ok()).map(|entry| Url(entry))
 		named.concat(urls)
 	}
 

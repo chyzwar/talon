@@ -1,0 +1,11 @@
+== probe parser --share --file p1/main.roc
+unit check of git.example.org/acme/parser/releases/download/1.0.0 1.0.0 on nightly-2026-10-14-38a3029: hang
+nothing to share
+  not shared: nightly-2026-10-08-0a1b2c3 any: the compiler has no recorded sha256, or is a source build, a link or a copy
+  not shared: nightly-2026-10-12-2664a27 any: the package is on a host that Talon does not know, so nothing about it goes to a registry
+  not shared: nightly-2026-10-12-2664a27 x64musl: not a unit check
+  not shared: nightly-2026-10-14-38a3029 any: a hang, or a machine error
+exit 0
+== probe parser --share --json --file p1/main.roc
+{"schema":1,"command":"probe","ok":true,"data":{"kind":"unit","hash":"EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc","label":"git.example.org/acme/parser/releases/download/1.0.0 1.0.0","compiler":"nightly-2026-10-14-38a3029","outcome":"hang","modules":[],"probes":1,"share":{"requests":0,"sent":0,"counted":0,"first":0,"skipped":0,"not_shared":[{"nightly":"nightly-2026-10-08-0a1b2c3","target":"any","reason":"compiler"},{"nightly":"nightly-2026-10-12-2664a27","target":"any","reason":"other-host"},{"nightly":"nightly-2026-10-12-2664a27","target":"x64musl","reason":"kind"},{"nightly":"nightly-2026-10-14-38a3029","target":"any","reason":"result"}]}},"error":null}
+exit 0

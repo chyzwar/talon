@@ -1,0 +1,2 @@
+R-HO36 R-AP28 R-AP65 (slice 353k0): `UnknownValues.settle!` when no ingest gives 200 or 201, with an entry on a host that is not in the table.
+The query has the hash of the github.com entry only. The answer lists it in `unknown`; its one ingest gets 422, so there is no second query (R-AP65). Both entries end as `archive`: the github.com value, then the value of git.example.org, which was in no request. If the return with no second query leaves out the values that were not asked, the second `value` line is gone.

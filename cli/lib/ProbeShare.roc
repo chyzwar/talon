@@ -69,6 +69,10 @@ ProbeShare :: [].{
 		}
 	}
 
+	## Slice 353k0 (R-HO36, Design Q768-17): the facts that stay back when the package is on a host that is not in the table. No answer was read, so a fact that passes the filters 2, 3 and 6 has `OtherHost` in place of `NotInAnswer`.
+	unknown_host : List(ProbeShare.KeptBack) -> List(ProbeShare.KeptBack)
+	unknown_host = |list| list.map(|k| if (k.why == NotInAnswer) { ..k, why: OtherHost } else k)
+
 	## Slice 221: the text order of `order` (byte by byte, a prefix before the longer text), for `Publish.facts`.
 	by_text : Str, Str -> [Before, Same, After]
 	by_text = |a, b| text_order(a, b)
@@ -172,7 +176,7 @@ ProbeShare :: [].{
 	}
 
 	## R-PB6, R-OUT2, R-OUT4 (proposal, TW24): the `data` of the share step: `{"share":{"requests":<n>,"sent":<n>,"counted":<n>,"first":<n>,"skipped":<n>,"not_shared":[{"nightly":"<id>","target":"<t>","reason":"<word>"}]}}`.
-	## The words: `kind`, `compiler`, `not-in-answer`, `bot-row`, `result`, `target`, and `not-sent` for each of `unsent`, after the kept back.
+	## The words: `kind`, `compiler`, `other-host`, `not-in-answer`, `bot-row`, `result`, `target`, and `not-sent` for each of `unsent`, after the kept back.
 	data : { shared : ProbeShare.Shared, kept_back : List(ProbeShare.KeptBack), unsent : List(Db.Queued) } -> JsonDoc
 	data = |facts| {
 		back = facts.kept_back.map(|k| Obj([("nightly", Text(k.nightly)), ("target", Text(k.target)), ("reason", Text(why_word(k.why)))]))
@@ -231,6 +235,7 @@ why_text = |why| match why {
 	NotProbed => "not a probe of this command"
 	Kind => "not a unit check"
 	Compiler => "the compiler has no recorded sha256, or is a source build, a link or a copy"
+	OtherHost => "the package is on a host that Talon does not know, so nothing about it goes to a registry"
 	NotInAnswer => "the hash is not in an answer of the registry"
 	BotRow => "the registry has a bot result for it"
 	Result => "a hang, or a machine error"
@@ -243,6 +248,7 @@ why_word = |why| match why {
 	NotProbed => "not-probed"
 	Kind => "kind"
 	Compiler => "compiler"
+	OtherHost => "other-host"
 	NotInAnswer => "not-in-answer"
 	BotRow => "bot-row"
 	Result => "result"

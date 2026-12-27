@@ -1,0 +1,3 @@
+unit check of git.example.org/acme/parser/releases/download/1.0.0 1.0.0 on nightly-2026-10-14-38a3029: pass
+nothing to share
+  not shared: nightly-2026-10-14-38a3029 any: the package is on a host that Talon does not know, so nothing about it goes to a registry

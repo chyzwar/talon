@@ -27,7 +27,7 @@ read_files $HOME/.cache/roc/talon/index/github/acme/pfx/repo.json
 http_send POST http://127.0.0.1:9/v1/closure timeout=20
   User-Agent: tln/<tln-version>
   Content-Type: application/json
-  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL","AJn26sZEXCwpyJNwjCgzYyLBXVC8HdvXhGWVD6bknvkq"]}
+  <body> {"compilers":{"from":"nightly-2026-10-14-38a3029","to":"nightly-2026-10-14-38a3029"},"groups":[],"hashes":["6ELEWECd4np7xs4pF1M2Acyy9ZXcKsJN36LKrNFDuoBL","24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL"]}
 list_dirs $HOME/.cache/roc/talon/index/codeberg.org/acme/text
 read_files $HOME/.cache/roc/talon/index/codeberg.org/.wait
 clock

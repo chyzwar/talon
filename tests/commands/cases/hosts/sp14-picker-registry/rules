@@ -1,1 +1,2 @@
 R-SP14 R-HO4 (slice 353d): the list of `tln update -i` with a registry has the entries of codeberg.org and git.pub.solar with their prefix. The person picks `text`: 1 request to codeberg.org, and the closure query has no group.
+Slice 353k0 (R-HO36, Design Q768-9 A): `far` of git.example.org is on a host that is not in the table, so its hash is not in the body of POST /v1/closure. The output has the line `far: fixed: not in the registry index`: a real registry listed the hash in `unknown` and gave this line before the slice too; the answer of this case did not.

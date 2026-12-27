@@ -1,0 +1,2 @@
+R-HO36 R-RG4 R-RG6 R-AP16 (slice 353k0, Q768-20): a guard. `parser` has the URL `http://github.com/acme/parser/...`: not `https://`, so its hash (EUQ59oYx...) is never in a request (run 1 `verify`, run 2 `update`). Its group `github.com/acme/parser/...` is in the query as before the slice, after the privacy guard asked api.github.com about the repository: no hash, and a public name (decided: no change).
+Run 3: the same with `acme/priv`, which api.github.com does not know (404, a private repository). The guard stops the command, and no request to the registry has the name.

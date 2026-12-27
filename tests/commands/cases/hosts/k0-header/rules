@@ -1,0 +1,5 @@
+R-HO36 R-HO4 R-RG4 R-AP16 R-AP28 R-DI1 R-DI7 R-DI11 R-IX6 (slice 353k0, Q768-9): a header with 3 packages of github.com and `other` of git.example.org, a host that is not in the table, with a registry. The archive of `other` has a dependency `deep` on the same host (a dep of a dep).
+Runs 1 to 7: `verify`, `outdated`, `why`, `install` (u2: `json = "^2.1"`), `update --snapshot log:30`, `upgrade json`, `update` (it writes the header). Each body of POST /v1/closure has the hashes of the 3 entries of github.com, and not the hash of `other` (4fuYsvs8...) or of `deep` (DrVX2Uz1...), and no text `git.example.org`.
+The output is the one of before the slice: the line `other: fixed: not in the registry index` stays and is printed once, `other` keeps its value, and its dependencies come from its archive in packages/.
+Runs 8 to 10: `install --frozen`, `install --offline`, `update --offline`: no request; the output is the one of before the slice (guards).
+The answer of the fake registry does not have `other` in `unknown`: a registry lists only the hashes of the request.

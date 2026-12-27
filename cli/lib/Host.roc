@@ -171,6 +171,10 @@ Host := {
 		}
 	}
 
+	## Slice 353k0 (R-HO36, Q768-9): is it an `https://` URL on a host of the table, with no port? Only the hash of such a URL can go to a registry. Each other host, localhost and an IP address: `False`.
+	known_url : Str -> Bool
+	known_url = |url| Host.host_of_url(url).is_ok()
+
 	## Slice 353h (R-HO4, R-HO24): is it a URL on a host of the table that is not github.com? Its hash goes to no registry.
 	outside_url : Str -> Bool
 	outside_url = |url| match Host.host_of_url(url) {

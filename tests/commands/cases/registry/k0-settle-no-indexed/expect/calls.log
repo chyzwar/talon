@@ -1,0 +1,11 @@
+env_all
+http_send POST http://127.0.0.1:9/v1/closure timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"groups":[],"hashes":["9oETwoBba7i2t2j7UGbW5ZbcJL2Qcb6fZ38KxdPqcRm"]}
+programs curl
+http_all limit=4 tmp=$HOME/.cache/roc/talon/tmp
+http_send POST http://127.0.0.1:9/v1/releases timeout=20
+  User-Agent: tln/<tln-version>
+  Content-Type: application/json
+  <body> {"url":"https://github.com/acme/lib/releases/download/1.0.0/9oETwoBba7i2t2j7UGbW5ZbcJL2Qcb6fZ38KxdPqcRm.tar.zst"}

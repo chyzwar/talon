@@ -84,6 +84,8 @@ AuditReport :: [].{
 		}
 		why_not = |name| match (host_of(name), report.index) {
 			(Ok(host), _) if host.kind != Github => "tln audit does not read the releases of ${host.host}"
+			# Slice 353k0 (R-HO36, Q768-16): the registry was not asked. The name of such an entry is its URL with no scheme.
+			(Err(NoHost), Registry) => "tln audit does not read the releases of ${name.split_on("/").first() ?? name}"
 			(_, Registry) => "the registry has no release of it"
 			(_, Direct) => "no index without a registry"
 		}

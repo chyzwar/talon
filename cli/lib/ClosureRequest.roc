@@ -3,6 +3,7 @@ import semver.Semver
 import semver.VersionReq
 import Age
 import Fail
+import Host
 import Ident
 import Pin
 import Toolchain
@@ -54,7 +55,8 @@ ClosureRequest :: [].{
 			_ => []
 		}
 		compilers = ClosureRequest.window_of(facts.window)?.map_ok(|window| [window].concat(plain))
-		found = facts.entries.keep_oks(|entry| Ident.of_url(entry).map_ok(|ident| ident.hash))
+		# Slice 353k0 (R-HO36): the hash of a file on a host that is not in the table is never sent.
+		found = facts.entries.keep_if(Host.known_url).keep_oks(|entry| Ident.of_url(entry).map_ok(|ident| ident.hash))
 		hashes = found.fold([], |acc, hash| if (acc.contains(hash)) acc else acc.append(hash))
 		Ok({ groups: ClosureRequest.merge_groups(facts.groups), hashes, compilers })
 	}

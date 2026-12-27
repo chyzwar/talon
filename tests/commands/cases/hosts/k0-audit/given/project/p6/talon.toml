@@ -1,0 +1,5 @@
+[tools]
+fmt = { ref = "acme/fmt@^1", url = "https://github.com/acme/fmt/releases/download/1.0.0/9ZhQXvAQ3cvrFKyEzGsNcQw24d2x2rPitgwfEBQqA9ws.tar.zst" }
+foo = { ref = "codeberg:acme/foo@^1", url = "https://codeberg.org/acme/foo/releases/download/1.0.0/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst" }
+bar = { ref = "acme/bar@^1", url = "https://git.example.org/acme/bar/releases/download/1.0.0/HUhnMnhZM81eHg9NRfEG9pEAF7nB6oFTRCvpt5oTUAdS.tar.zst" }
+loc = { ref = "acme/loc@^1", url = "https://localhost:8443/acme/loc/releases/download/1.0.0/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
