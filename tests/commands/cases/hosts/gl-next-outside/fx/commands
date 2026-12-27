@@ -1,0 +1,5 @@
+# hosts.json has a token.
+add gitlab:acme/web --no-check --file u1/main.roc
+add gitlab:acme/evil --no-check --file u1/main.roc
+add gitlab:acme/next --no-check --file u1/main.roc env:TALON_TOKEN_GITLAB=abc
+tool install gitlab:acme/web

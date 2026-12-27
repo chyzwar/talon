@@ -1,0 +1,18 @@
+== add gitlab:acme/tools/text/-/engine --no-check --file u1/main.roc
+exit 2
+== outdated --file u2/main.roc
+exit 2
+== update --no-check --file u2/main.roc
+exit 2
+== cwd:t1 init --platform gitlab:acme/tools/text/-/engine
+exit 2
+== tool install gitlab:acme/tools/text/-/engine
+exit 2
+== x gitlab:acme/tools/text/-/engine
+exit 2
+== add --tool gitlab:acme/tools/text/-/engine --file u1/main.roc
+exit 2
+== cwd:t1 init --platform gitlab:acme/tools/text
+exit 2
+== tool install gitlab:acme/tools/text
+exit 2

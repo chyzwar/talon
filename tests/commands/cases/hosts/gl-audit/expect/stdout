@@ -1,0 +1,20 @@
+== audit --file u1/main.roc
+audit: 2 packages checked (registry)
+0 findings, 0 warnings, 0 ignored.
+note: not checked: gitlab:acme/tools/text 1.0.0: tln audit does not read the releases of gitlab.com
+note: not checked: gitlab.com/api/v4/projects/4711/packages/generic/raw/1.0.0 1.0.0: tln audit does not read the releases of gitlab.com
+exit 0
+== audit --registry direct --file u1/main.roc
+audit: 2 packages checked (direct)
+0 findings, 0 warnings, 0 ignored.
+note: not checked: gitlab:acme/tools/text 1.0.0: tln audit does not read the releases of gitlab.com
+note: not checked: gitlab.com/api/v4/projects/4711/packages/generic/raw/1.0.0 1.0.0: tln audit does not read the releases of gitlab.com
+note: no yank and advisory data without a registry
+exit 0
+== outdated --registry direct --file u1/main.roc
+$PROJECT/u1/main.roc
+  package  current  wanted  latest              compiler range
+  json     2.0.0    2.1.0   2.1.0               -
+  text     1.0.0    1.1.0   2.0.0 (new series)  -
+  fixed: gitlab.com has no index without a registry
+exit 0

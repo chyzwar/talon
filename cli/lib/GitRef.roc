@@ -75,7 +75,7 @@ GitRef :: [].{
 	## | --- | --- |
 	## | It is not `owner/repo` and no name of `Host.source_of` (a short name, a `host/path` with a port) | `--git takes a GitHub repository as owner/repo, not '<name>'` |
 	## | A name of another host with a third part (the name of an app of a release) | `--git takes a repository as <prefix>:owner/repo, not '<name>'` (`sourcehut:~user/repo`, `tangled:user.example/repo`) |
-	## | A `host/path` of gitlab.com or chiselapp.com (`Host.Refused`, Q765-5) | `--git does not take a repository of <host>` |
+	## | A `host/path` of chiselapp.com (`Host.Refused`, Q765-5), and until slice 353j2 each name of the kind `Gitlab` | `--git does not take a repository of <host>` |
 	repo_of : Ref -> Try({ host : Host, owner : Str, repo : Str }, Fail)
 	repo_of = |parsed| {
 		not_repo = Err(Fail.new(Usage, "--git takes a GitHub repository as owner/repo, not '${parsed.name}'"))
@@ -85,6 +85,7 @@ GitRef :: [].{
 				Ok({ before, after }) => Ok({ host, owner: before, repo: after })
 				Err(_) => not_repo
 			}
+			Ok({ host, .. }) if host.kind == Gitlab => Err(Fail.new(Usage, "--git does not take a repository of ${host.host}"))
 			Ok({ host, shown: Ok(_), .. }) => Err(Fail.new(Usage, "--git takes a repository as ${on_host(host, path_form(host))}, not '${parsed.name}'"))
 			_ => match Host.source_of(parsed.name) {
 				Ok(at) => Ok(at)
@@ -99,7 +100,7 @@ GitRef :: [].{
 	no_ref = |facts| {
 		form = match facts.host.kind {
 			Github => facts.github
-			Forgejo | Git => "${on_host(facts.host, Host.path_of(facts))}@ref"
+			Forgejo | Gitlab | Git => "${on_host(facts.host, Host.path_of(facts))}@ref"
 		}
 		Fail.new(Usage, "'${facts.operand}' has no ref: use ${form}")
 	}
@@ -120,7 +121,7 @@ GitRef :: [].{
 	checked : GitRef.Source -> Try(GitRef.Source, Fail)
 	checked = |source| match source.host.kind {
 		Github | Forgejo => Ok(source)
-		Git => if (is_ref_name(source.ref)) Ok(source) else Err(Fail.new(Usage, "'${source.ref}' is not the name of a branch or a tag"))
+		Gitlab | Git => if (is_ref_name(source.ref)) Ok(source) else Err(Fail.new(Usage, "'${source.ref}' is not the name of a branch or a tag"))
 	}
 
 	## The request that fixes a ref to a commit (question Q1: the design says "a branch or tag is fixed to a commit at install time" and does not name the request): `<api>/repos/<owner>/<repo>/commits/<ref>`.
@@ -131,7 +132,7 @@ GitRef :: [].{
 	commit_url = |facts| match facts.source.host.kind {
 		Github => "${repo_api(facts)}/commits/${facts.source.ref}"
 		Forgejo => "${repo_api(facts)}/commits?sha=${Registry.encode(facts.source.ref)}&limit=1&stat=false&verification=false&files=false"
-		Git => GitRef.repo_url(facts.source)
+		Gitlab | Git => GitRef.repo_url(facts.source)
 	}
 
 	## The headers of the commit request to github.com: `Net.headers({ token, etag: Err(None) })` (the request goes to the GitHub API, so it has the token as the release list has it: R-RG3, review Q1; R-DI9 excludes only an archive and `.roc-version`), then
@@ -175,7 +176,7 @@ GitRef :: [].{
 					status => Err(Github.status_failure({ url: facts.url, status }))
 				}
 			}
-			Forgejo | Git => match facts.status {
+			Forgejo | Gitlab | Git => match facts.status {
 				200 => match first_sha(facts.body) {
 					Ok(sha) if is_answer_to(source.ref, sha) => Ok(sha)
 					_ => Err(no_sha(source.host.host))
@@ -194,7 +195,7 @@ GitRef :: [].{
 	build_id : { source : GitRef.Source, sha : Str } -> Str
 	build_id = |facts| match facts.source.host.kind {
 		Github => GitRef.sha_id(facts.sha)
-		Forgejo | Git => "git-${facts.source.host.prefix ?? facts.source.host.host}-${sha8(facts.sha)}"
+		Forgejo | Gitlab | Git => "git-${facts.source.host.prefix ?? facts.source.host.host}-${sha8(facts.sha)}"
 	}
 
 	## R-R3: the source archive: `<api>/repos/<owner>/<repo>/tarball/<sha>` with the full sha. `<api>` redirects to `codeload.github.com`. A Forgejo host (R-HO21): `<api of the host>/repos/<owner>/<repo>/archive/<sha>.tar.gz`. `api` is as in `commit_url`. A host of the kind `Git` has no URL of an archive (`git archive` makes it): the URL of the repository, for the texts.
@@ -204,7 +205,7 @@ GitRef :: [].{
 		match facts.source.host.kind {
 			Github => "${base}/tarball/${facts.sha}"
 			Forgejo => "${base}/archive/${facts.sha}.tar.gz"
-			Git => GitRef.repo_url(facts.source)
+			Gitlab | Git => GitRef.repo_url(facts.source)
 		}
 	}
 
@@ -291,7 +292,7 @@ repo_api : { api : Str, source : GitRef.Source } -> Str
 repo_api = |facts| {
 	api = match facts.source.host.kind {
 		Github => facts.api
-		Forgejo | Git => facts.source.host.api
+		Forgejo | Gitlab | Git => facts.source.host.api
 	}
 	"${api}/repos/${facts.source.owner}/${facts.source.repo}"
 }
@@ -346,6 +347,8 @@ sha_source = |text| {
 	}
 	match (parsed.selector, GitRef.repo_of(parsed)) {
 		(Ok(GitSha(ref)), Ok(at)) => Ok(Ok({ host: at.host, owner: at.owner, repo: at.repo, ref }))
+		# `gitlab:acme/roc@dd03c09e` (slice 353j): the text of `--git`, before any request. The old command would read the compiler list of the registry.
+		(Ok(GitSha(_)), Err(fail)) if is_repo_or_short(text) => Err(fail)
 		_ => Ok(Err(NotGit))
 	}
 }

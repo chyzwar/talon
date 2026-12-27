@@ -1,0 +1,22 @@
+== add gitlab:acme/tools/text --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + text: gitlab:acme/tools/text 2.0.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add acme/json gitlab:acme/mix/-/engine@^1 --no-check --file u2/main.roc
+check: skipped
+$PROJECT/u2/main.roc
+  + json: acme/json 2.1.0
+  + engine: gitlab:acme/mix/-/engine 1.0.0
+$PROJECT/u2/talon.toml: engine = "^1"
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add gitlab:acme/mix --no-check --file u1/main.roc
+exit 2
+== add gitlab:acme/none --no-check --file u1/main.roc
+exit 2
+== add gitlab.com/acme/tools/text --no-check --file u1/main.roc
+exit 2
+== add gitlab:text --no-check --file u1/main.roc
+exit 2

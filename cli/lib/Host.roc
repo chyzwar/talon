@@ -7,22 +7,26 @@
 ## | `codeberg` | `codeberg.org` | `Forgejo` |
 ## | `pubsolar` | `git.pub.solar` | `Forgejo` |
 ## | `codefloe` | `codefloe.com` | `Forgejo` |
+## | `gitlab` | `gitlab.com` | `Gitlab` |
 ## | `sourcehut` | `git.sr.ht` | `Git` |
 ## | `tangled` | `tangled.org` | `Git` |
 ##
 ## Kind `Git` (slice 353h, R-HO24): Talon uses the program `git` for a source of the host. It reads no release list and sends no token there. A host that is not in the table has this kind too, for a git source only (`source_of`).
 ##
-## A host name is compared as a whole, with no letter case. A prefix is lower case only. The prefix `gitlab` comes with the slice of its host: until then it is unknown. The words `roc`, `talon`, `http`, `https`, `file` and the channel words of R-CH3 are never a prefix.
+## Kind `Gitlab` (slice 353j, docs/slices/353j-gitlab.md, R-HO30 to R-HO34): the path of a project can have more than 2 parts. Talon reads its releases from its own API, as those of a Forgejo host. Where a doc of `cli/lib` says "a Forgejo host" for the reading of releases, for a download or for a token, gitlab.com is meant too (`api_host_of_url`).
+##
+## A host name is compared as a whole, with no letter case. A prefix is lower case only. The words `roc`, `talon`, `http`, `https`, `file` and the channel words of R-CH3 are never a prefix.
 Host := {
 	prefix : Try(Str, [None]),
 	host : Str,
-	kind : [Github, Forgejo, Git],
+	kind : [Github, Forgejo, Gitlab, Git],
 	api : Str,
 }.{
 	is_eq : _
 
 	## R-HO1: the host and the repository of a name with no selector: `owner/repo` (GitHub) or `<prefix>:owner/repo` of a host of the table, each with an optional `/<shown>`. `<host>/owner/repo` is not a name, also for a host of the table (`refused_text`).
-	## `repo` is `owner/repo`. `UnknownPrefix(p)`: the text before the first `:` of the name is no prefix of the table (`p` has no `:`). `NoHost`: any other text (a short name, a `host/path`, also with a port).
+	## Slice 353j (R-HO30): for a host of the kind `Gitlab` a name is `<prefix>:<path>[/-/<shown>]`. The path has 2 parts or more, and each part is a part of the project: `gitlab:group/sub/x` is never the package `x` of `group/sub`.
+	## `repo` is `owner/repo` (the whole path). `UnknownPrefix(p)`: the text before the first `:` of the name is no prefix of the table (`p` has no `:`). `NoHost`: any other text (a short name, a `host/path`, also with a port).
 	of_name : Str -> Try({ host : Host, repo : Str, shown : Try(Str, [None]) }, [NoHost, UnknownPrefix(Str)])
 	of_name = |name| match prefix_of(Host.with_default_host(name)) {
 		Ok({ prefix, path }) => match table.find_first(|h| h.prefix == Ok(prefix)) {
@@ -34,35 +38,69 @@ Host := {
 
 	## Slice 353c (R-HO4): the host, the owner and the repository of a name (`of_name`). `NoRepo`: any other text.
 	repo_parts : Str -> Try({ host : Host, owner : Str, repo : Str }, [NoRepo])
-	repo_parts = |name| match Host.of_name(name) {
-		Ok(got) => match got.repo.split_on("/") {
-			[owner, repo] => Ok({ host: got.host, owner, repo })
-			_ => Err(NoRepo)
-		}
-		Err(_) => Err(NoRepo)
+	repo_parts = |name| {
+		got = Host.of_name(name) ? |_| NoRepo
+		cut = Host.cut_path(got.repo)?
+		Ok({ host: got.host, owner: cut.owner, repo: cut.repo })
 	}
+
+	## Slice 353j (R-HO30): the owner and the repository of a repository path, split at its last `/`: `group/sub/x` is the owner `group/sub` and the repository `x`. So an owner can have a `/`. `NoRepo`: one of them is empty. `path_of` is the opposite.
+	cut_path : Str -> Try({ owner : Str, repo : Str }, [NoRepo])
+	cut_path = |path| match path.split_last("/") {
+		Ok({ before, after }) if !before.is_empty() and !after.is_empty() => Ok({ owner: before, repo: after })
+		_ => Err(NoRepo)
+	}
+
+	## Slice 353j (R-HO30): is it the name of a repository (`of_name`) with no shown part? The number of parts does not say it: `gitlab:group/sub/x` is a repository, and `codeberg:acme/x/engine` is a package of one.
+	is_repo_name : Str -> Bool
+	is_repo_name = |name| match Host.of_name(name) {
+		Ok({ shown: Err(None), .. }) => Bool.True
+		_ => Bool.False
+	}
+
+	## Slice 353j (R-HO30): the name of a package of a repository: the name of the repository and the shown part, in the form of the host: `<name>/<shown>`, or `<name>/-/<shown>` for the kind `Gitlab`. A text that is no name gets `/<shown>`.
+	with_shown : Str, Str -> Str
+	with_shown = |name, shown| match Host.of_name(name) {
+		Ok({ host, .. }) if host.kind == Gitlab => "${name}/-/${shown}"
+		_ => "${name}/${shown}"
+	}
+
+	## Slice 353j: only the host of an `https://` URL, when it is a host of the table. The path is not read. `NoHost`: another host, or a URL with no path (`https://codeberg.org/`).
+	host_of_url : Str -> Try(Host, [NoHost])
+	host_of_url = |url| if (url.starts_with("https://") and !path_of_url(url).is_empty()) host_of(url.drop_prefix("https://").split_on("/").first() ?? "") else Err(NoHost)
 
 	## Slice 353h (R-HO24): the host, the owner and the repository of the name of a source that Talon builds. A name of `of_name` with no shown part, or `<host>/<path>` of a host that is not in the table: 1 part or more, the last one is `repo` and the parts before it are `owner` (can be empty). Its host has the kind `Git` and no prefix.
 	## For the kind `Git`: a host is lower case letters, digits, `-` and `.`, with no port. A part of a path has only `A-Z`, `a-z`, `0-9`, `.`, `_`, `~`, `+` and `-`, does not start with `-`, and is not `.` or `..`. So no text of a name is an option of `git` or changes the URL.
-	## `Refused`: gitlab.com (it gets a prefix in its own slice) and chiselapp.com (Fossil). `NoRepo`: any other text.
+	## `Refused`: chiselapp.com (Fossil). `NoRepo`: any other text.
 	source_of : Str -> Try({ host : Host, owner : Str, repo : Str }, [NoRepo, Refused(Str)])
 	source_of = |name| match Host.of_name(name) {
-		Ok({ host, repo, shown: Err(None) }) => match repo.split_first("/") {
-			Ok({ before, after }) => if (host.kind == Git and ![before, after].all(good_part)) Err(NoRepo) else Ok({ host, owner: before, repo: after })
-			Err(_) => Err(NoRepo)
+		Ok({ host, repo, shown: Err(None) }) => {
+			cut = Host.cut_path(repo)?
+			by_git = match host.kind {
+				Git | Gitlab => Bool.True
+				Github | Forgejo => Bool.False
+			}
+			if (by_git and !repo.split_on("/").all(good_part)) Err(NoRepo) else Ok({ host, owner: cut.owner, repo: cut.repo })
 		}
 		Err(NoHost) if !Host.names_host(name) => path_source(name)
 		_ => Err(NoRepo)
 	}
 
-	## The host and the repository (`owner/repo`) of an `https://` URL of a host of the table. `NoHost`: another host.
+	## The host and the repository (`owner/repo`) of an `https://` URL of a host of the table. `NoHost`: another host, or a URL with no repository.
+	## Slice 353j (R-HO30): on a host of the kind `Gitlab` the repository is the whole path up to `/-/`. With no `/-/` it is the whole path (the page of the project). To know only the host, use `host_of_url`.
 	of_url : Str -> Try({ host : Host, repo : Str }, [NoHost])
-	of_url = |url| if !url.starts_with("https://") {
-		Err(NoHost)
-	} else {
-		match url.drop_prefix("https://").split_on("/") {
-			[first, owner, repo, ..] if !owner.is_empty() and !repo.is_empty() => host_of(first).map_ok(|host| { host, repo: "${owner}/${repo}" })
-			_ => Err(NoHost)
+	of_url = |url| {
+		host = Host.host_of_url(url)?
+		path = path_of_url(url)
+		match host.kind {
+			Gitlab => {
+				repo = path.split_on("/-/").first() ?? ""
+				if (project_path(repo)) Ok({ host, repo }) else Err(NoHost)
+			}
+			Github | Forgejo | Git => match path.split_on("/") {
+				[owner, repo, ..] if !owner.is_empty() and !repo.is_empty() => Ok({ host, repo: "${owner}/${repo}" })
+				_ => Err(NoHost)
+			}
 		}
 	}
 
@@ -74,23 +112,41 @@ Host := {
 	hosts : List(Host)
 	hosts = table
 
-	## Slice 353c (R-HO5, R-DI5): the URL of a release file. It is the only place that makes a release URL of a host of the table: `https://<host>/<owner>/<repo>/releases/download/<tag>/<file>` for `Github` and `Forgejo`.
-	## A later host with another path (sourcehut, slice 353l) gets its form here and in `release_of`. No part is checked or changed. `repo` is `owner/repo`.
+	## Slice 353c (R-HO5, R-DI5): the URL of a release file. It is the only place that makes a release URL of a host of the table: `https://<host>/<owner>/<repo>/releases/download/<tag>/<file>` for `Github` and `Forgejo`,
+	## and `https://<host>/<path>/-/releases/<tag>/downloads/<file>` for `Gitlab` (slice 353j, R-HO32: the permanent link of a file). A later host with another path (sourcehut, slice 353l) gets its form here and in `release_of`. No part is checked or changed. `repo` is `owner/repo`.
 	asset_url : { host : Host, repo : Str, tag : Str, file : Str } -> Str
-	asset_url = |facts| "https://${facts.host.host}/${facts.repo}/${download_path(facts.host)}/${facts.tag}/${facts.file}"
+	asset_url = |facts| {
+		tail = match facts.host.kind {
+			Gitlab => "-/releases/${facts.tag}/downloads/${facts.file}"
+			# Slice 353h: Talon makes no release URL of the kind `Git`.
+			Github | Forgejo | Git => "releases/download/${facts.tag}/${facts.file}"
+		}
+		"https://${facts.host.host}/${facts.repo}/${tail}"
+	}
 
 	## Slice 353c: the opposite of `asset_url`: the parts of a release URL of a host of the table. The host text must be the exact text of the table (R-ID2: a group is compared as text). The tag and the file are one segment each.
 	## `file` can be empty (the URL form of a package with no file prefix). `NoRelease`: another host, another path, `http://`, or an empty owner, repository or tag. No part is checked as a path part (`Ident.safe_part`): the caller does it.
 	release_of : Str -> Try({ host : Host, owner : Str, repo : Str, tag : Str, file : Str }, [NoRelease])
-	release_of = |url| if !url.starts_with("https://") {
-		Err(NoRelease)
-	} else {
-		match url.drop_prefix("https://").split_on("/") {
-			[first, owner, repo, a, b, tag, file] if !owner.is_empty() and !repo.is_empty() and !tag.is_empty() => match table.find_first(|h| h.host == first) {
-				Ok(host) if "${a}/${b}" == download_path(host) => Ok({ host, owner, repo, tag, file })
+	release_of = |url| {
+		found = Host.host_of_url(url) ? |_| NoRelease
+		path = path_of_url(url)
+		if url != "https://${found.host}/${path}" {
+			return Err(NoRelease)
+		}
+		match found.kind {
+			Github | Forgejo => match path.split_on("/") {
+				[owner, repo, "releases", "download", tag, file] if !owner.is_empty() and !repo.is_empty() and !tag.is_empty() => Ok({ host: found, owner, repo, tag, file })
 				_ => Err(NoRelease)
 			}
-			_ => Err(NoRelease)
+			Gitlab => match path.split_on("/-/") {
+				[project, tail] if project_path(project) => match (Host.cut_path(project), tail.split_on("/")) {
+					(Ok(cut), ["releases", tag, "downloads", file]) if !tag.is_empty() => Ok({ host: found, owner: cut.owner, repo: cut.repo, tag, file })
+					_ => Err(NoRelease)
+				}
+				_ => Err(NoRelease)
+			}
+			# Slice 353h: no release URL has this form.
+			Git => Err(NoRelease)
 		}
 	}
 
@@ -99,36 +155,40 @@ Host := {
 	is_host = |text| table.any(
 		|h| h.host == text and (
 			match h.kind {
-				Github | Forgejo => Bool.True
+				Github | Forgejo | Gitlab => Bool.True
 				Git => Bool.False
 			}
 		),
 	)
 
-	## Slice 353b (R-HO12, R-HO15): the host of a URL when it is a host of the table that is not GitHub. `NotForgejo`: GitHub, and a host that is not in the table (also a look-alike: the whole host name is compared).
-	forgejo_of_url : Str -> Try(Host, [NotForgejo])
-	forgejo_of_url = |url| match Host.of_url(url) {
-		Ok({ host, .. }) if host.kind == Forgejo => Ok(host)
-		_ => Err(NotForgejo)
+	## Slice 353b (R-HO12, R-HO15): the host of a URL when it is a host of the table with an API that is not GitHub (kinds `Forgejo` and `Gitlab`). `NoApiHost`: GitHub, a host of the kind `Git`, and a host that is not in the table (also a look-alike: the whole host name is compared).
+	api_host_of_url : Str -> Try(Host, [NoApiHost])
+	api_host_of_url = |url| {
+		host = Host.host_of_url(url) ? |_| NoApiHost
+		match host.kind {
+			Forgejo | Gitlab => Ok(host)
+			Github | Git => Err(NoApiHost)
+		}
 	}
 
 	## Slice 353h (R-HO4, R-HO24): is it a URL on a host of the table that is not github.com? Its hash goes to no registry.
 	outside_url : Str -> Bool
-	outside_url = |url| match Host.of_url(url) {
-		Ok({ host, .. }) => host.kind != Github
+	outside_url = |url| match Host.host_of_url(url) {
+		Ok(host) => host.kind != Github
 		Err(_) => Bool.False
 	}
 
-	## R-HO1: the name as Talon holds it and prints it: `owner/repo[/<shown>]` for GitHub, `<prefix>:owner/repo[/<shown>]` for another host of the table.
+	## R-HO1: the name as Talon holds it and prints it: `owner/repo[/<shown>]` for GitHub, `<prefix>:owner/repo[/<shown>]` for another host of the table, `<prefix>:<path>[/-/<shown>]` for the kind `Gitlab` (slice 353j, R-HO30).
 	name_of : { host : Host, repo : Str, shown : Try(Str, [None]) } -> Str
 	name_of = |parts| {
-		path = match parts.shown {
-			Ok(shown) => "${parts.repo}/${shown}"
-			Err(None) => parts.repo
+		path = match (parts.shown, parts.host.kind) {
+			(Ok(shown), Gitlab) => "${parts.repo}/-/${shown}"
+			(Ok(shown), _) => "${parts.repo}/${shown}"
+			(Err(None), _) => parts.repo
 		}
 		match parts.host.kind {
 			Github => path
-			Forgejo | Git => "${prefix_text(parts.host)}${path}"
+			Forgejo | Gitlab | Git => "${prefix_text(parts.host)}${path}"
 		}
 	}
 
@@ -224,16 +284,20 @@ table = [
 	{ prefix: Ok("codeberg"), host: "codeberg.org", kind: Forgejo, api: "https://codeberg.org/api/v1" },
 	{ prefix: Ok("pubsolar"), host: "git.pub.solar", kind: Forgejo, api: "https://git.pub.solar/api/v1" },
 	{ prefix: Ok("codefloe"), host: "codefloe.com", kind: Forgejo, api: "https://codefloe.com/api/v1" },
+	{ prefix: Ok("gitlab"), host: "gitlab.com", kind: Gitlab, api: "https://gitlab.com/api/v4" },
 	{ prefix: Ok("sourcehut"), host: "git.sr.ht", kind: Git, api: "" },
 	{ prefix: Ok("tangled"), host: "tangled.org", kind: Git, api: "" },
 ]
 
-# Slice 353c: the 2 path parts between the repository and the tag of a release URL (`Host.asset_url`, `Host.release_of`).
-download_path : Host -> Str
-download_path = |host| match host.kind {
-	Github | Forgejo => "releases/download"
-	# Slice 353h: no release URL has this form.
-	Git => ""
+# The path of an `https://` URL: the text after the first `/` that follows the host.
+path_of_url : Str -> Str
+path_of_url = |url| url.drop_prefix("https://").split_first("/").map_ok(|cut| cut.after) ?? ""
+
+# Slice 353j (R-HO30): the path of a project of the kind `Gitlab`: 2 parts or more. No part is empty or starts with `-` or `.`, so no part is `-` (the end of the path) or `..`. No other check of the characters: the `*` of an age pattern must pass.
+project_path : Str -> Bool
+project_path = |path| {
+	parts = path.split_on("/")
+	parts.len() >= 2 and !path.contains(":") and parts.all(|part| !part.is_empty() and !part.starts_with("-") and !part.starts_with("."))
 }
 
 # The middle of the text of `refused_text`, between the name and the form to write.
@@ -273,15 +337,13 @@ right_path = |host, typed| {
 	if (parts_of(host, path).is_ok()) Ok(path) else Err(None)
 }
 
-# Slice 353g: the URL of the page of a repository of a host of the table that is not GitHub: `https://<host>/<owner>/<repo>`, with an optional `.git` or `/` at its end.
+# Slice 353g: the URL of the page of a repository of a host of the table that is not GitHub: `https://<host>/<owner>/<repo>` (slice 353j: `https://<host>/<path>` for the kind `Gitlab`), with an optional `.git` or `/` at its end.
 page_of : Str -> Try({ host : Host, path : Str }, [NoPage])
 page_of = |text| {
 	url = text.drop_suffix("/").drop_suffix(".git")
 	match Host.of_url(url) {
-		Ok({ host, .. }) if host.kind != Github => match url.drop_prefix("https://").split_on("/") {
-			[_, owner, repo] => right_path(host, "${owner}/${repo}").map_ok(|path| { host, path }).map_err(|_| NoPage)
-			_ => Err(NoPage)
-		}
+		# The page of the repository only: its path is the whole path of the URL.
+		Ok({ host, repo }) if host.kind != Github and repo == path_of_url(url) => right_path(host, repo).map_ok(|path| { host, path }).map_err(|_| NoPage)
 		_ => Err(NoPage)
 	}
 }
@@ -299,9 +361,9 @@ path_source = |name| match name.split_on("/") {
 	_ => Err(NoRepo)
 }
 
-# Q765-5: gitlab.com gets a prefix in slice 353j. chiselapp.com is Fossil, not git.
+# Q765-5: chiselapp.com is Fossil, not git.
 refused_hosts : List(Str)
-refused_hosts = ["gitlab.com", "chiselapp.com"]
+refused_hosts = ["chiselapp.com"]
 
 # R-HO24: 2 labels or more, each of lower case letters, digits and `-`, and not with a `-` at its start.
 good_host : Str -> Bool
@@ -328,7 +390,7 @@ prefix_of = |name| match name.split_first(":") {
 	_ => Err(None)
 }
 
-# `owner/repo[/<shown>]`. A GitHub owner has no `.`: such a text is a host name. Slice 353h: an owner of sourcehut starts with `~`, and an owner of Tangled is a handle with no `@`.
+# `owner/repo[/<shown>]`, or `<path>[/-/<shown>]` for the kind `Gitlab` (slice 353j, R-HO30). A GitHub owner has no `.`: such a text is a host name. Slice 353h: an owner of sourcehut starts with `~`, and an owner of Tangled is a handle with no `@`.
 parts_of : Host, Str -> Try({ host : Host, repo : Str, shown : Try(Str, [None]) }, [NoHost, UnknownPrefix(Str)])
 parts_of = |host, path| {
 	form = |owner| match host.prefix {
@@ -339,6 +401,11 @@ parts_of = |host, path| {
 	good = |owner| !owner.contains(":") and form(owner)
 	parts = path.split_on("/")
 	match parts {
+		_ if host.kind == Gitlab => match path.split_on("/-/") {
+			[repo] if project_path(repo) => Ok({ host, repo, shown: Err(None) })
+			[repo, shown] if project_path(repo) and !shown.is_empty() and !shown.contains("/") => Ok({ host, repo, shown: Ok(shown) })
+			_ => Err(NoHost)
+		}
 		_ if parts.any(|p| p.is_empty()) => Err(NoHost)
 		[owner, repo] if good(owner) => Ok({ host, repo: "${owner}/${repo}", shown: Err(None) })
 		[owner, repo, shown] if good(owner) => Ok({ host, repo: "${owner}/${repo}", shown: Ok(shown) })

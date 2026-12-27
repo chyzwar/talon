@@ -1,0 +1,29 @@
+== tool install gitlab:acme/tools/foo@1.0.0
+installed foo 1.0.0 (gitlab:acme/tools/foo)
+exit 0
+== tool list
+TOOL  NAME                   SOURCE  COMPILER                    TARGET   INSTALLED
+foo   gitlab:acme/tools/foo  1.0.0   nightly-2026-10-14-38a3029  x64musl  2026-10-15
+exit 0
+== x gitlab:acme/tools/foo --offline -- a b
+exit 0
+== x gitlab:acme/tools --offline
+exit 15
+== tool update
+updated foo 1.0.0 to 1.1.0 (gitlab:acme/tools/foo)
+exit 0
+== tool install gitlab:acme/tools/foo/-/foo
+foo 1.1.0 is installed
+exit 0
+== tool install gitlab:acme/tools
+installed tools 1.0.0 (gitlab:acme/tools)
+exit 0
+== tool list --json
+{"schema":1,"command":"tool list","ok":true,"data":{"tools":[{"tool":"foo","name":"gitlab:acme/tools/foo","source":{"kind":"release","version":"1.1.0","url":"https://gitlab.com/acme/tools/foo/-/releases/1.1.0/downloads/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst"},"nightly":"nightly-2026-10-14-38a3029","target":"x64musl","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z"},{"tool":"tools","name":"gitlab:acme/tools","source":{"kind":"release","version":"1.0.0","url":"https://gitlab.com/acme/tools/-/releases/1.0.0/downloads/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst"},"nightly":"nightly-2026-10-14-38a3029","target":"x64musl","sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z"}]},"error":null}
+exit 0
+== add --tool gitlab:acme/tools/foo --file p1/main.roc
+added tool foo 1.1.0 (gitlab:acme/tools/foo)
+$PROJECT/p1/talon.toml: tools.foo = { ref = "gitlab:acme/tools/foo@^1.1.0", url = "https://gitlab.com/acme/tools/foo/-/releases/1.1.0/downloads/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
+exit 0
+== tool install --git gitlab:acme/tools/foo@main
+exit 2

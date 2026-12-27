@@ -73,7 +73,7 @@ expect wrong([
 	("sourcehut host", roc(["--git", "git.sr.ht/~acme/roc@main"]), "'git.sr.ht/~acme/roc' is not a package name. Write sourcehut:~acme/roc."),
 	("tangled page", roc(["--git", "https://tangled.org/acme.example/roc@main"]), "'https://tangled.org/acme.example/roc' is not a package name. Write tangled:acme.example/roc."),
 	("third part", tool(["--git", "sourcehut:~acme/roc/app@main"]), "--git takes a repository as sourcehut:~user/repo, not 'sourcehut:~acme/roc/app'"),
-	("gitlab", roc(["--git", "gitlab.com/acme/roc@main"]), "--git does not take a repository of gitlab.com"),
+	("gitlab", roc(["--git", "gitlab.com/acme/roc@main"]), "'gitlab.com/acme/roc' is not a package name. Write gitlab:acme/roc."),
 	("fossil", roc(["--git", "chiselapp.com/user/acme/repository/roc@main"]), "--git does not take a repository of chiselapp.com"),
 	("no ref", roc(["--git", "git.example.org/a/roc"]), "'git.example.org/a/roc' has no ref: use git.example.org/a/roc@ref"),
 	("option as a ref", roc(["--git", "git.example.org/a/roc@--upload-pack=x"]), "'--upload-pack=x' is not the name of a branch or a tag"),

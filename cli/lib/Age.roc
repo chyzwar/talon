@@ -8,6 +8,7 @@ Age :: [].{
 
 	## R-C12: `owner/repo` or `owner/*`. Each part is not empty, has only ASCII letters, digits, `-`, `_` and `.`, and is not `.` or `..`. `*` is allowed only as the whole repo part.
 	## Slice 353a (R-HO1): a pattern can have a prefix of the host table (`github:acme/*`, `codeberg:acme/*`). With none it is a pattern of GitHub. A host name (`github.com/acme/x`) is no pattern.
+	## Slice 353j (R-HO30, Q767-4): a pattern of gitlab.com is `gitlab:<path>` or `gitlab:<group path>/*`. `*` is each project directly in that group, not one in a subgroup.
 	check : Str -> Try({}, [BadPattern])
 	check = |pattern| parse(pattern).map_ok(|_| {})
 
@@ -128,7 +129,7 @@ read_pattern = |item| match item {
 # The one parser of a pattern, for `check` and `matches`.
 parse : Str -> Try({ host : Str, owner : Str, repo : Str }, [BadPattern])
 parse = |pattern| match host_parts(pattern) {
-	Ok(got) if pattern.split_on("/").len() == 2 and good_part(got.owner) and (got.repo == "*" or good_part(got.repo)) => Ok(got)
+	Ok(got) if got.owner.split_on("/").all(good_part) and (got.repo == "*" or good_part(got.repo)) => Ok(got)
 	_ => Err(BadPattern)
 }
 
@@ -136,14 +137,14 @@ parse = |pattern| match host_parts(pattern) {
 # `a.b/c`: a text of 2 parts whose first part has a `.` and is no host of the table is a good pattern (R-C12 point 3). It names no host (`host` is empty), so it matches no name of a host of the table.
 host_parts : Str -> Try({ host : Str, owner : Str, repo : Str }, [BadPattern])
 host_parts = |text| match Host.of_name(text) {
-	Ok({ host, repo: full, shown: Err(None) }) => two_parts(host.host, full)
-	Err(NoHost) if !Host.names_host(text) => two_parts("", text)
-	_ => Err(BadPattern)
-}
-
-two_parts : Str, Str -> Try({ host : Str, owner : Str, repo : Str }, [BadPattern])
-two_parts = |host, text| match text.split_on("/") {
-	[owner, repo] => Ok({ host, owner, repo })
+	Ok({ host, repo: path, shown: Err(None) }) => match Host.cut_path(path) {
+		Ok({ owner, repo }) => Ok({ host: host.host, owner, repo })
+		Err(NoRepo) => Err(BadPattern)
+	}
+	Err(NoHost) if !Host.names_host(text) => match text.split_on("/") {
+		[owner, repo] => Ok({ host: "", owner, repo })
+		_ => Err(BadPattern)
+	}
 	_ => Err(BadPattern)
 }
 

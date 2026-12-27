@@ -715,7 +715,7 @@ RocInstall :: [].{
 	source_of = |via, user| match user {
 		Ok(table) => match Channel.repo_of(table.source).host.kind {
 			Github => GithubChannel({ name: table.name, source: table.source })
-			Forgejo | Git => HostFile({ name: table.name, source: table.source })
+			Forgejo | Gitlab | Git => HostFile({ name: table.name, source: table.source })
 		}
 		Err(_) => Nightlies.digest_source(via)
 	}
@@ -997,7 +997,7 @@ hash_file! = |fx, ctx, p, program, file| {
 	name = "${ctx.asset.name}.sha256"
 	host = match ctx.source {
 		HostFile(c) => Channel.repo_of(c.source).host
-		GithubDigest | GithubChannel(_) | Registry => return Err(Fail.new(Internal, "${ctx.id} has a hash file and no Forgejo host"))
+		GithubDigest | GithubChannel(_) | Registry => return Err(Fail.new(Internal, "${ctx.id} has a hash file and no host of a channel"))
 	}
 	dest = Text.join(p.temp, name)
 	HostApi.before_download!(fx, { roots: ctx.roots, host, what: name, url: file.url })?

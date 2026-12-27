@@ -23,7 +23,7 @@ import Roots
 ## | 1 | `Login.read_login`: the operands. No `Fx` call | R-HO11 |
 ## | 2 | `env_all!`. `TALON_GITHUB_API` with github.com, then `--offline` | R-HO7, R-EV19 |
 ## | 3 | One read of `hosts.json` (`HostToken.stored!`): a bad file stops before a person types the token | R-HO8 |
-## | 4 | A Forgejo host: `HostApi.waits!`. A wait of a bot check stops. A wait of a limit does not: the limit was for requests with no token | R-HO14, R-HO16 |
+## | 4 | A host that is not GitHub: `HostApi.waits!`. A wait of a bot check stops. A wait of a limit does not: the limit was for requests with no token | R-HO14, R-HO16 |
 ## | 5 | The token. `--token-stdin`: `tty!` (its answer does not count on Windows), then `read_stdin!`. Else interactive mode: 2 lines on stderr, then `ask_secret!` | R-HO23 |
 ## | 6 | `Login.check_token` | R-HO11 |
 ## | 7 | One `http_get!` of `Login.check_url` with the token. A stop of `HostApi.stop` is written to the wait file. Then `Login.verdict`. No text of the body is printed | R-HO23 |
@@ -107,7 +107,7 @@ store! = |fx, args, host, from_stdin| {
 wait! : Fx, Roots, Host => Try({ now : U64, found : Bool }, Fail)
 wait! = |fx, roots, host| match host.kind {
 	Github | Git => Ok({ now: 0, found: Bool.False })
-	Forgejo => {
+	Forgejo | Gitlab => {
 		waits = HostApi.waits!(fx, { roots, hosts: [host] })
 		match waits.held {
 			[{ stop, .. }, ..] if stop.why == Page => Err(Fail.new(Network, HostApi.stop_text({ host, stop })))
@@ -156,7 +156,7 @@ check! = |fx, { roots, host, now, token }| {
 	}
 	stop = match host.kind {
 		Github | Git => Err(None)
-		Forgejo => HostApi.stop({ status: answer.status, headers: answer.headers, body: answer.body, now })
+		Forgejo | Gitlab => HostApi.stop({ status: answer.status, headers: answer.headers, body: answer.body, now })
 	}
 	match stop {
 		Ok(found) => {
@@ -165,6 +165,7 @@ check! = |fx, { roots, host, now, token }| {
 		}
 		Err(None) => match Login.verdict({ host, status: answer.status, is_json: JsonDoc.parse(answer.body).is_ok() }) {
 			Good => Ok({})
+			NoScope => Err(Login.not_stored(Login.no_scope_reason(host)))
 			Refused => Err(Login.not_stored("${host.host} refused the token"))
 			Unknown => Err(Login.not_stored("${host.host} answered ${answer.status.to_str()} for ${url}"))
 		}

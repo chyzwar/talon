@@ -1,0 +1,8 @@
+check: passed
+build: passed
+$PROJECT/t2/main.roc
+  + roc: nightly-2026-10-12-2a2a2a2
+resolved at 2026-10-15T12:00:00Z, 4 probes
+created main.roc
+created .github/workflows/ci.yml
+tln: error[usage]: 'gitlab.com/acme/tools/wpf' is not a platform name: use owner/repo, owner/repo/<package> or owner/repo@1.2.3

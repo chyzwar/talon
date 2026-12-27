@@ -1,0 +1,4 @@
+tln: error[usage]: --git does not take a repository of gitlab.com
+tln: error[usage]: --git does not take a repository of gitlab.com
+tln: error[usage]: '3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b' in 'gitlab:acme/app@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b' is a git ref: a git ref needs --git (not built yet)
+tln: error[usage]: '3b9f7c1d' in 'gitlab:acme/tools/app@3b9f7c1d' is a git ref: a git ref needs --git (not built yet)

@@ -10,7 +10,7 @@ import SetupIo
 
 ## The token of a request to a code host (slice 353f, docs/slices/353f-login.md section 5; R-HO7, R-HO9, R-HO10, R-HO11).
 ## `find!` is the one place that selects the token and its source, and `check_answer` the one place that makes the failure of a 401. Each API request to a host of the host table uses both.
-## A token goes only to the API base of its host (`Net.Settings.api` for GitHub, `Host.api` for a Forgejo host): the caller gives it to no other URL.
+## A token goes only to the API base of its host (`Net.Settings.api` for GitHub, `Host.api` for another host): the caller gives it to no other URL.
 HostToken :: [].{
 
 	Found : { token : Str, source : Login.Source }
@@ -47,8 +47,7 @@ HostToken :: [].{
 		Look => match (HostsJson.token(doc!()?, facts.host.host), facts.host.kind) {
 			(Ok(token), _) => Ok(Ok({ token, source: Stored }))
 			(Err(None), Github) => Ok(ask_gh!(fx).map_ok(|token| { token, source: Gh }))
-			(Err(None), Forgejo) => Ok(Err(None))
-			(Err(None), Git) => Ok(Err(None))
+			(Err(None), Forgejo) | (Err(None), Gitlab) | (Err(None), Git) => Ok(Err(None))
 		}
 	}
 

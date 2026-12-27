@@ -1,0 +1,3 @@
+R-HO33 R-HO16 R-HO14 R-HO12 R-DA7 R-FE2 (slice 353j1, Q767-16, T10): a web page with status 200 in place of a package of gitlab.com. It fails that download only: exit 15, no wait file. A Forgejo host keeps the wait of 10 minutes (`fetch/ho14-download-stop`).
+Run 1: the list is good, the download is a web page: exit 15 with the text T10, `roc unbundle` does not run, the header does not change. Run 2: another project, right after it: its list and its package are asked for, exit 0.
+Run 3: a header with 2 packages of gitlab.com, one download at a time: the first one is a web page, the second one is still asked for and is unpacked. Exit 15 for the first one.

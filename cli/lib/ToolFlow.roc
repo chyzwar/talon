@@ -398,7 +398,7 @@ release_list! = |fx, args, facts| {
 		Ok(r) => (r.host, r.owner, r.repo)
 		Err(NoRepo) => return Err(Fail.new(Usage, "'${facts.name}' is not an owner/repo name. For a repository on another host, write its prefix, for example codeberg:owner/repo."))
 	}
-	fetched = HostApi.list!(fx, { net: facts.net, host, roots: facts.roots, owner, repo, now: facts.?real ?? facts.now, offline: args.offline })?
+	fetched = HostApi.list!(fx, { net: facts.net, host, roots: facts.roots, owner, repo, now: facts.?real ?? facts.now, offline: args.offline, typed: facts.name })?
 	match fetched.source {
 		Missing => return Err(Github.no_page_failure(facts.name))
 		Cached(time) => fx.err!("${Github.offline_line(time)}\n")

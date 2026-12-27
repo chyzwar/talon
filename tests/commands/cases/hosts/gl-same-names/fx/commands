@@ -1,0 +1,5 @@
+add gitlab:acme/x --no-check --file u1/main.roc
+add gitlab:acme/x/y --no-check --file u1/main.roc
+outdated --offline --file u2/main.roc
+update y --offline --no-check --file u2/main.roc
+add gitlab:acme/x/y/z --offline --no-check --file u1/main.roc

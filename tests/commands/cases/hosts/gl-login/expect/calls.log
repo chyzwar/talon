@@ -1,0 +1,62 @@
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/gitlab.com/.wait
+clock
+tty
+read_stdin
+http_get https://gitlab.com/api/v4/namespaces?per_page=1
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/gitlab.com/.wait
+clock
+tty
+read_stdin
+http_get https://gitlab.com/api/v4/namespaces?per_page=1
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+args
+env_all
+read_files $HOME/.cache/roc/talon/index/gitlab.com/.wait
+clock
+tty
+read_stdin
+http_get https://gitlab.com/api/v4/namespaces?per_page=1
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+lock $HOME/.local/share/talon/hosts.json nowait: held
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+programs gh
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+programs gh
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+lock $HOME/.local/share/talon/hosts.json nowait: held
+read_files $HOME/.local/share/talon/hosts.json
+write_secret $HOME/.local/share/talon/hosts.json
+unlock $HOME/.local/share/talon/hosts.json
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/gitlab.com/.wait
+clock
+tty
+read_stdin
+http_get https://gitlab.com/api/v4/namespaces?per_page=1
+  User-Agent: tln/<tln-version>
+  Authorization: Bearer <token that was typed>
+write_atomic $HOME/.cache/roc/talon/index/gitlab.com/.wait
+args
+env_all
+read_files $HOME/.local/share/talon/hosts.json
+read_files $HOME/.cache/roc/talon/index/gitlab.com/.wait
+clock
+args

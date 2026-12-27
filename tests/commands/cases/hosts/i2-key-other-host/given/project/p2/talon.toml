@@ -1,2 +1,2 @@
 [overrides]
-"gitlab.com/acme/x" = "^2"
+"git.example.org/acme/x" = "^2"

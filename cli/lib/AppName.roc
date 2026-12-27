@@ -12,11 +12,11 @@ import Text
 AppName :: [].{
 
 	## N1: the full name of the app of a repository: `owner/repo` gives `owner/repo/<shown>`. `<shown>` is `Ident.shown` of `DerivedName.prefix(repo)` (the same module as the registry uses). The spelling of `owner` and `repo` stays as typed.
-	## `NoName`: the repository name has no ASCII letter and no digit (`o/--`). `NotRepo`: the text has not 2 parts (`joy`, `o/r/x`).
+	## `NoName`: the repository name has no ASCII letter and no digit (`o/--`). `NotRepo`: the text is no name of a repository (`joy`, `o/r/x`).
 	of_repo : Str -> Try(Str, [NoName, NotRepo])
 	of_repo = |repo| Ident.app_name(repo)
 
-	## N16 (the names a typed `owner/repo` can mean when no list is read, for `tln x --offline`): `[name, of_repo(name)]` for a name of 2 parts with a derived name, else `[name]`.
+	## N16 (the names a typed `owner/repo` can mean when no list is read, for `tln x --offline`): `[name, of_repo(name)]` for the name of a repository with a derived name, else `[name]`.
 	offline_names : Str -> List(Str)
 	offline_names = |name| match AppName.of_repo(name) {
 		Ok(full) => [name, full]
@@ -65,10 +65,15 @@ AppName :: [].{
 	}
 
 	## Slice 317 (HS4): are the full names `a` and `b` the same name? Equal text, or equal with no ASCII letter case in the owner and the repository (parts 1 and 2) and equal text in the rest (`acme/foo/Prefix` is not `acme/foo/prefix`). A text with less than 2 parts: equal text only.
+	## Slice 353j (R-HO30, R-ID2, Q767-13): for 2 names of the host table the host and the shown part are equal, and the whole path of the repository is equal with no letter case. So `gitlab:group/x/engine` is not `gitlab:group/x/-/engine`.
 	same_name : Str, Str -> Bool
-	same_name = |a, b| a == b or match (a.split_on("/"), b.split_on("/")) {
-		([oa, ra, .. as rest_a], [ob, rb, .. as rest_b]) => !oa.is_empty() and !ra.is_empty() and oa.caseless_ascii_equals(ob) and ra.caseless_ascii_equals(rb) and rest_a == rest_b
-		_ => Bool.False
+	same_name = |a, b| a == b or match (Host.of_name(a), Host.of_name(b)) {
+		(Ok(x), Ok(y)) => x.host == y.host and x.repo.caseless_ascii_equals(y.repo) and x.shown == y.shown
+		# `<host>/<path>`, the name of a tool from git: as before slice 353j.
+		_ => match (a.split_on("/"), b.split_on("/")) {
+			([oa, ra, .. as rest_a], [ob, rb, .. as rest_b]) => !oa.is_empty() and !ra.is_empty() and oa.caseless_ascii_equals(ob) and ra.caseless_ascii_equals(rb) and rest_a == rest_b
+			_ => Bool.False
+		}
 	}
 
 	## Design Q727 (2) (R-T24): the name that `tln tool update` reads for an installed tool of a release. `url` is the release URL of `tools.json`. A tool `owner/repo` whose file has no prefix gives the derived name. Any other tool (a full name, a file with a prefix, a repository with no derived name) keeps its name.
@@ -83,19 +88,23 @@ AppName :: [].{
 	## | # | Case | Result |
 	## | --- | --- | --- |
 	## | 1 | `name` is in `names` | `Found(name)` |
-	## | 2 | `name` has 2 parts, and `of_repo(name)` is in `names` | `Found(<that name>)` |
-	## | 3 | `name` has 2 parts, and `names` has exactly one other name `owner/repo/<x>` of the same repository (each name once) | `Found(<that name>)` |
+	## | 2 | `name` is the name of a repository (`Host.is_repo_name`), and `of_repo(name)` is in `names` | `Found(<that name>)` |
+	## | 3 | the same, and `names` has exactly one other name `owner/repo/<x>` of the same repository (each name once) | `Found(<that name>)` |
 	## | 4 | the same, with 2 names or more | `Several(<the names, each once, in byte order>)`. The command fails with `ToolKind.several_failure` (kind `Usage`, exit 2) |
 	## | 5 | any other | `None` (the failure of today: `XCmd.offline_no_build`, exit 15) |
 	##
-	## A typed name of 3 parts is case 1 or case 5. A name of another repository is never read.
+	## A typed name with a shown part is case 1 or case 5. A name of another repository is never read: `gitlab:a/b/c` is not a name of `gitlab:a/b` (slice 353j, R-HO30).
 	local_choice : { name : Str, names : List(Str) } -> [Found(Str), Several(List(Str)), None]
 	local_choice = |facts| match AppName.offline_names(facts.name).find_first(|n| facts.names.contains(n)) {
 		Ok(found) => Found(found)
-		Err(_) => if facts.name.split_on("/").len() != 2 {
+		Err(_) => if !Host.is_repo_name(facts.name) {
 			None
 		} else {
-			match Text.sorted_unique(facts.names.keep_if(|n| n.starts_with("${facts.name}/"))) {
+			of_this = |n| match Host.of_name(n) {
+				Ok({ shown: Ok(shown), .. }) => n == Host.with_shown(facts.name, shown)
+				_ => Bool.False
+			}
+			match Text.sorted_unique(facts.names.keep_if(of_this)) {
 				[] => None
 				[one] => Found(one)
 				names => Several(names)

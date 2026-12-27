@@ -1,0 +1,8 @@
+HOME={w}/home
+TALON_NOW=2026-10-15T12:00:00Z
+TALON_TOKEN_GITLAB=test-token-gl-var
+GITLAB_TOKEN=test-token-never-1
+CI_JOB_TOKEN=test-token-never-2
+CI_SERVER_URL=https://gitlab.com
+GITHUB_TOKEN=test-token-gh-var
+TALON_TOKEN_CODEBERG=test-token-cb-var

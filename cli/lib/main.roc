@@ -64,6 +64,7 @@ package
 		GitProgram,
 		GitRef,
 		Github,
+		GitlabPage,
 		Guard,
 		HeldRoc,
 		Help,

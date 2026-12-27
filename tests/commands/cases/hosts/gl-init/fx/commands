@@ -1,0 +1,3 @@
+cwd:t1 init --platform gitlab:acme/tools/wpf
+cwd:t2 env:HOME={w}/home2 init --registry direct --json --platform gitlab:acme/tools/wpf@0.1.0
+cwd:t3 env:HOME={w}/home3 init --platform gitlab.com/acme/tools/wpf

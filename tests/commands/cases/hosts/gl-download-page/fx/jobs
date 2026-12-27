@@ -1,0 +1,7 @@
+# The first rule whose needle is in the arguments answers. A download of `acme/hidden` gives a web page with status 200 (curl exit 0).
+version	0	Roc compiler version nightly-2026-10-14-38a3029	-	-
+unbundle EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc.tar.zst	0	-	-	dir:{cwd}/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc;copy:{cwd}/EUQ59oYxaBxvFpFSYhbkNUcMgDyiuG8TvXSTXttvA9jc/main.roc={w}/fx/pkgs/lib.roc
+unbundle FvurZfqoaDrU88tV2HLaPJ6LiLcGRxed3fBFg7twMRYR.tar.zst	0	-	-	dir:{cwd}/FvurZfqoaDrU88tV2HLaPJ6LiLcGRxed3fBFg7twMRYR;copy:{cwd}/FvurZfqoaDrU88tV2HLaPJ6LiLcGRxed3fBFg7twMRYR/main.roc={w}/fx/pkgs/lib.roc
+unbundle 4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq.tar.zst	0	-	-	dir:{cwd}/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq;copy:{cwd}/4gAvkRHDdEndqaanHcjMKebZJxta5pqHAohzhnFJiNUq/main.roc={w}/fx/pkgs/lib.roc
+https://gitlab.com/acme/hidden/-/releases/	0	-	-	copy:{out}={w}/fx/page.html
+curl --fail	0	-	-	file:{out}

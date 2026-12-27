@@ -3,6 +3,7 @@ github.com     gh
 codeberg.org   none
 git.pub.solar  none
 codefloe.com   none
+gitlab.com     none
 exit 0
 == login codeberg
 The token of codeberg.org is stored in $HOME/.local/share/talon/hosts.json
@@ -12,6 +13,7 @@ github.com     gh
 codeberg.org   stored
 git.pub.solar  none
 codefloe.com   none
+gitlab.com     none
 exit 0
 == login Codeberg.org
 The token of codeberg.org is stored in $HOME/.local/share/talon/hosts.json
@@ -24,6 +26,7 @@ github.com     stored
 codeberg.org   stored
 git.pub.solar  none
 codefloe.com   none
+gitlab.com     none
 exit 0
 == logout codeberg
 The token of codeberg.org is removed from this computer
@@ -46,6 +49,7 @@ github.com     GH_TOKEN (the stored token is not used)
 codeberg.org   none
 git.pub.solar  none
 codefloe.com   TALON_TOKEN_CODEFLOE (the stored token is not used)
+gitlab.com     none
 exit 0
 == login codefloe env:TALON_TOKEN_CODEFLOE=abc
 The token of codefloe.com is stored in $HOME/.local/share/talon/hosts.json

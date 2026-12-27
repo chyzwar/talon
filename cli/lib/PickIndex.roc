@@ -117,7 +117,7 @@ PickIndex :: [].{
 	## Slice 353d: the release list of one repository from its own host, as candidates (R-DI2 to R-DI5, R-HO4), for the pick and for `init`. `missing` is true for `--offline` with no kept page, `oldest` the time of a kept page (R-DI12). It prints nothing.
 	host_list! : Fx, { net : Net.Settings, roots : Roots, host : Host, owner : Str, repo : Str, name : Str, now : U64, offline : Bool, known : List(Str) } => Try({ list : List(Index.Candidate), warnings : List(Str), missing : Bool, pages : List(Str), oldest : Try(U64, [None]) }, Fail)
 	host_list! = |fx, facts| {
-		fetched = HostApi.list!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline })?
+		fetched = HostApi.list!(fx, { net: facts.net, host: facts.host, roots: facts.roots, owner: facts.owner, repo: facts.repo, now: facts.now, offline: facts.offline, typed: facts.name })?
 		oldest = match fetched.source {
 			Cached(t) => Ok(t)
 			_ => Err(None)
@@ -228,7 +228,7 @@ PickIndex :: [].{
 				list = found.find_first(|c| c.name == name).map_ok(|c| c.list) ?? []
 				stop = match w.?group {
 					Ok(group) => match Index.newest_admitted({ list: list.keep_if(|c| Ident.same_form(c.ident.group.form, group.form)), range: w.range }) {
-						Ok(newest) if !newest.ident.prefix.is_empty() and name.split_on("/").len() == 2 => Ok(Index.want_stop({ from: w.from, key: w.key, name }, Index.prefixed_stop({ name, list, newest })))
+						Ok(newest) if !newest.ident.prefix.is_empty() and Host.is_repo_name(name) => Ok(Index.want_stop({ from: w.from, key: w.key, name }, Index.prefixed_stop({ name, list, newest })))
 						_ => Err(None)
 					}
 					Err(_) => Index.want_prefixed({ from: w.from, key: w.key, name, list, range: w.range })
@@ -306,7 +306,7 @@ choose! = |fx, request, f, cands| {
 		# Slice 263 (R-DI7, R-AD25): the header of the newest candidate that the selector admits, never a release outside the range.
 		Err(None) => return Err(Add.no_release({ name: f.name, selector: f.selector, text: f.text, versions: cands.map(|c| c.ident.version) }))
 		# Slice 279b (R-DI6, Q279-4, P8): `owner/repo` with no bare package stops.
-		Ok(newest) if !newest.ident.prefix.is_empty() and f.name.split_on("/").len() == 2 => return Err(Fail.new(Usage, Index.prefixed_stop({ name: f.name, list: cands, newest })))
+		Ok(newest) if !newest.ident.prefix.is_empty() and Host.is_repo_name(f.name) => return Err(Fail.new(Usage, Index.prefixed_stop({ name: f.name, list: cands, newest })))
 		Ok(_) => {}
 	}
 	got = read_admitted!(fx, request, { list: entry.list, range: f.range }, Err(None))?

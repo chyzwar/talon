@@ -1,0 +1,10 @@
+tool install gitlab:acme/tools/foo@1.0.0
+tool list
+x gitlab:acme/tools/foo --offline -- a b
+x gitlab:acme/tools --offline
+tool update
+tool install gitlab:acme/tools/foo/-/foo
+tool install gitlab:acme/tools
+tool list --json
+add --tool gitlab:acme/tools/foo --file p1/main.roc
+tool install --git gitlab:acme/tools/foo@main

@@ -1,0 +1,10 @@
+header content-type: application/json
+header cache-control: max-age=0, private, must-revalidate
+header ratelimit-limit: 500
+header ratelimit-name: throttle_unauthenticated_api
+header ratelimit-observed: 1
+header ratelimit-remaining: 499
+header ratelimit-reset: 1792065660
+require authorization: Bearer test-token-gl-var
+require-none private-token
+require-none job-token

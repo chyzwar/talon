@@ -347,9 +347,9 @@ Toolchain :: [].{
 	hash_of = |facts| match facts.asset.sha256 {
 		Ok(digits) => Ok(Known(digits))
 		Err(File(file)) => if (file.size > ShaFile.max_size) Err(ShaFile.too_large({ id: facts.id, url: file.url, size: file.size })) else Ok(File(file))
-		Err(None) => match Host.forgejo_of_url(facts.asset.url) {
+		Err(None) => match Host.api_host_of_url(facts.asset.url) {
 			Ok(_) => Err(Fail.new(Integrity, "the release ${facts.id} has no file ${facts.asset.name}.sha256, so Talon cannot check the compiler. Talon does not install it."))
-			Err(NotForgejo) => Toolchain.require_digest(facts).map_ok(|digits| Known(digits))
+			Err(NoApiHost) => Toolchain.require_digest(facts).map_ok(|digits| Known(digits))
 		}
 	}
 

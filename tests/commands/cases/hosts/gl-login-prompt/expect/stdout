@@ -1,0 +1,3 @@
+== login gitlab
+The token of gitlab.com is stored in $HOME/.local/share/talon/hosts.json
+exit 0

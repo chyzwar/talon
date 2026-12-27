@@ -1,0 +1,4 @@
+status 429
+header Content-Type: text/plain
+header Retry-After: 1800
+header RateLimit-Remaining: 0

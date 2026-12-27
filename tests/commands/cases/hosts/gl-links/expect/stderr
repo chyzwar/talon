@@ -1,0 +1,6 @@
+warning: gitlab:acme/nolink 1.0.0: the link 24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst has no permanent link in this release. It is not a package asset. The author can set direct_asset_path to /24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst.
+tln: error[usage]: no release of gitlab:acme/nolink matches 'latest'.
+warning: gitlab:acme/away 1.0.0: the asset 24rkETgKNBjGJpcTGb8WEQVf7ULptHeJM7c85KqCdLxL.tar.zst is a link to another place. It is not a package asset.
+tln: error[usage]: no release of gitlab:acme/away matches 'latest'.
+warning: gitlab:acme/tools/mixed 1.2.0: the asset 3zDZDG7iHnTKLRPPd5KSrCj4pJq6CPjeT1HyqHAFp6Wm.tar.zst is a link to another place. It is not a package asset.
+warning: gitlab:acme/tools/mixed 1.1.0: the link BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst has no permanent link in this release. It is not a package asset. The author can set direct_asset_path to /BS1t7F2NzCnftJYorVoADdyAoJcBpffWnLwdPWbWDZiy.tar.zst.

@@ -56,14 +56,14 @@ Channel :: [].{
 	shape_of : Str -> Str
 	shape_of = |source| match Channel.repo_of(source).host.kind {
 		Github => "github-release"
-		Forgejo | Git => "forgejo-release"
+		Forgejo | Gitlab | Git => "forgejo-release"
 	}
 
 	## Slice 353i (R-CH18, TW24): the source in a text: `github.com/<owner>/<repo>`, or the name `<prefix>:<owner>/<repo>` of another host.
 	place : Str -> Str
 	place = |source| match Channel.repo_of(source).host.kind {
 		Github => "github.com/${source}"
-		Forgejo | Git => source
+		Forgejo | Gitlab | Git => source
 	}
 
 	## Slice 353i (R-CH18): the host, the owner and the repository of a source as Talon holds it. A source with no prefix is one of github.com, also when the owner has a `.` (then it is no name of `Host.of_name`).
@@ -80,7 +80,7 @@ Channel :: [].{
 	on_github : Str -> Bool
 	on_github = |source| match Channel.repo_of(source).host.kind {
 		Github => Bool.True
-		Forgejo | Git => Bool.False
+		Forgejo | Gitlab | Git => Bool.False
 	}
 
 	## R-CH4, Design Q614 item 2: the form of `tag-prefix`: 1 to 40 characters of `a-z 0-9 . _ -`, and the last one is `-`.
@@ -406,9 +406,9 @@ Channel :: [].{
 		source = if url.starts_with(github) {
 			repo_of_path(url.drop_prefix(github).split_on("/"))?
 		} else {
-			match Host.forgejo_of_url(url) {
+			match Host.api_host_of_url(url) {
 				Ok(host) => Host.name_of({ host, repo: repo_of_path(url.drop_prefix("https://").split_on("/").drop_first(1))?, shown: Err(None) })
-				Err(NotForgejo) => url
+				Err(NoApiHost) => url
 			}
 		}
 		held_source(source).map_err(|BadSource| BadUrl)
@@ -1018,7 +1018,7 @@ Channel :: [].{
 has_channels : Host -> Bool
 has_channels = |host| match host.kind {
 	Github | Forgejo => Bool.True
-	Git => Bool.False
+	Gitlab | Git => Bool.False
 }
 
 # Slice 353i (T3): the form of a source for each host of the table that can have a channel.

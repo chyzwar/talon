@@ -1,0 +1,4 @@
+R-HO30 R-HO31 R-HO34 R-HO9 R-HO14 R-HO16 R-EC2 (slice 353j1, T3, T4, T5, Q767-5, Q767-14): the answers of gitlab.com that stop a command. No run writes a header.
+Run 1: 404 of a name of 4 parts: exit 2, with the `/-/` form for the case that the last part is a package. Run 2: 404 of a name of 2 parts: exit 2, today's text. Run 3: 301: exit 15, the project has moved; the `Location` is not followed. Run 4: 403 in JSON with no token: exit 15, the status. Run 5: the next page is on another host: exit 15, no request to it.
+Run 6: 403 in JSON with the token of hosts.json: exit 15, the text names the scope and the login. Run 7: the same with a variable: the text names the variable.
+Runs 8 and 9: 429 with `Retry-After: 1800`: exit 15, the wait file has the time (12:30), the text names the login; the next command sends no request. Runs 10 and 11: a web page (403): exit 15, a wait of 10 minutes; the next command sends no request.

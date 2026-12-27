@@ -1,0 +1,11 @@
+tln: error[usage]: no repository gitlab:acme/tools/text/engine (or it is private). For the package engine of gitlab:acme/tools/text, write gitlab:acme/tools/text/-/engine
+tln: error[usage]: no repository gitlab:acme/gone (or it is private)
+tln: error[network]: gitlab.com says that the repository gitlab:acme/moved has moved. Use its new name
+tln: error[network]: gitlab.com answered 403 for https://gitlab.com/api/v4/projects/acme%2Fscope/releases?per_page=100
+tln: error[network]: gitlab.com gave a next page outside https://gitlab.com/api/v4 (host gitlab.com.evil.example) for https://gitlab.com/api/v4/projects/acme%2Faway/releases?per_page=100
+tln: error[network]: gitlab.com refused the token from hosts.json: it does not have the scope read_api. Run: tln login gitlab
+tln: error[network]: gitlab.com refused the token from TALON_TOKEN_GITLAB: it does not have the scope read_api. Set another token, or unset TALON_TOKEN_GITLAB
+tln: error[network]: gitlab.com limits requests. tln sends it no request until 2026-10-15T12:30:00Z. Or run: tln login gitlab
+tln: error[network]: gitlab.com limits requests. tln sends it no request until 2026-10-15T12:30:00Z. Or run: tln login gitlab
+tln: error[network]: gitlab.com sent a web page in place of data (a bot check or a login page). tln does not solve it, and sends it no request until 2026-10-15T12:10:00Z
+tln: error[network]: gitlab.com sent a web page in place of data (a bot check or a login page). tln does not solve it, and sends it no request until 2026-10-15T12:10:00Z

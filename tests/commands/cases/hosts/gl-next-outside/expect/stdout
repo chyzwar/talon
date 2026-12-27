@@ -1,0 +1,8 @@
+== add gitlab:acme/web --no-check --file u1/main.roc
+exit 15
+== add gitlab:acme/evil --no-check --file u1/main.roc
+exit 15
+== add gitlab:acme/next --no-check --file u1/main.roc env:TALON_TOKEN_GITLAB=abc
+exit 15
+== tool install gitlab:acme/web
+exit 15

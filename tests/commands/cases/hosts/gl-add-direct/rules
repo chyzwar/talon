@@ -1,0 +1,4 @@
+R-HO30 R-HO31 R-HO32 R-HO33 R-HO1 R-HO12 R-HO15 R-DI2 R-DI3 R-DI5 R-AD2 R-SC8 (slice 353j1): `tln add` of packages of gitlab.com with `direct`.
+Run 1: page 1 has only a release with no bundle and an `upcoming_release` (no candidate). The `Link` header has the form of gitlab.com (the path, not the number of the project), and page 2 has the bundle: 2 requests. 2.0.0 is downloaded from its permanent link: 1 curl, the user agent of tln, no `--retry`, no token.
+Run 2: a name with a shown part (`/-/engine`) and a name of github.com: the header, the key and talon.toml have the right names. Run 3: the name of a project that has prefixed packages only: exit 2, the text has the `/-/` form. Run 4: no release: exit 2.
+Run 5: `gitlab.com/<path>`: exit 2 with the right form, no request. Run 6: 1 part: exit 2, no request.

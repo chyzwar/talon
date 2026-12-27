@@ -1,0 +1,22 @@
+== env:HOME={w}/home2 add gitlab:acme/tools/text/engine --no-check --file u1/main.roc
+exit 2
+== env:HOME={w}/home2 add gitlab:acme/gone --no-check --file u1/main.roc
+exit 2
+== env:HOME={w}/home2 add gitlab:acme/moved --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home2 add gitlab:acme/scope --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home2 add gitlab:acme/away --no-check --file u1/main.roc
+exit 15
+== add gitlab:acme/scope --no-check --file u1/main.roc
+exit 15
+== add gitlab:acme/scope --no-check --file u1/main.roc env:TALON_TOKEN_GITLAB=abc
+exit 15
+== env:HOME={w}/home2 add gitlab:acme/busy --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home2 add gitlab:acme/x --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home3 add gitlab:acme/robot --no-check --file u1/main.roc
+exit 15
+== env:HOME={w}/home3 add gitlab:acme/x --no-check --file u1/main.roc
+exit 15

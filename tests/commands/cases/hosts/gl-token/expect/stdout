@@ -1,0 +1,24 @@
+== add gitlab:acme/tools/text@^1 --no-check --file p1/main.roc
+note: gitlab.com is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + text: gitlab:acme/tools/text 1.1.0
+$PROJECT/p1/talon.toml: text = "^1"
+resolved at log:50, 0 probes
+exit 0
+== add gitlab:acme/x --no-check --dry-run --file p2/main.roc env:TALON_TOKEN_GITLAB=
+note: gitlab.com is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p2/main.roc
+  + x: gitlab:acme/x 2.0.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0
+== env:HOME={w}/home2 add gitlab:acme/open --no-check --dry-run --file p2/main.roc env:TALON_TOKEN_GITLAB=
+note: gitlab.com is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p2/main.roc
+  + open: gitlab:acme/open 2.0.0
+resolved at log:50, 0 probes
+dry run: nothing was written
+exit 0

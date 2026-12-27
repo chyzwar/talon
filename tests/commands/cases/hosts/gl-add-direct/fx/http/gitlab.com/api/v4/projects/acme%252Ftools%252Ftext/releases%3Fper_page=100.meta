@@ -1,0 +1,8 @@
+header content-type: application/json
+header cache-control: max-age=0, private, must-revalidate
+header ratelimit-limit: 500
+header ratelimit-name: throttle_unauthenticated_api
+header ratelimit-observed: 1
+header ratelimit-remaining: 499
+header ratelimit-reset: 1792065660
+header Link: <https://gitlab.com/api/v4/projects/acme%2Ftools%2Ftext/releases?id=acme%2Ftools%2Ftext&order_by=released_at&page=2&per_page=100&sort=desc>; rel="next", <https://gitlab.com/api/v4/projects/acme%2Ftools%2Ftext/releases?id=acme%2Ftools%2Ftext&order_by=released_at&page=1&per_page=100&sort=desc>; rel="first", <https://gitlab.com/api/v4/projects/acme%2Ftools%2Ftext/releases?id=acme%2Ftools%2Ftext&order_by=released_at&page=2&per_page=100&sort=desc>; rel="last"

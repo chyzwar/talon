@@ -68,16 +68,16 @@ Github :: [].{
 	## The directory of the cache pages of a repository: `<index>/github/<owner>/<repo>` (R-DI2, CLI 6.1), with `<index>` the path of `Item.Index`. It is the only way to make this dir.
 	## `owner` and `repo` come from a URL in a header or from a typed name, so a part that is not a safe path part (`Ident.safe_part`) gives no path: `Err(BadPart)` (slice 076, R-ID3).
 	index_dir : { roots : Roots, owner : Str, repo : Str } -> Try(Str, [BadPart])
-	index_dir = |facts| Github.repo_dir({ roots: facts.roots, host: "github", owner: facts.owner, repo: facts.repo })
+	index_dir = |facts| if (Ident.safe_part(facts.owner)) Github.repo_dir({ roots: facts.roots, host: "github", owner: facts.owner, repo: facts.repo }) else Err(BadPart)
 
 	## Slice 076, R-EC2 (bad ref), R-RG6: the failure of `releases!` for an `owner` or a `repo` that `index_dir` refuses (an owner `..`, a repo with `/`, an empty part). No call is made before it. Kind `Usage` (exit 2), the text is a proposal (TW24):
 	## `'<owner>/<repo>' is not a GitHub repository name`.
 	bad_repo : { owner : Str, repo : Str } -> Fail
 	bad_repo = |facts| Fail.new(Usage, "'${facts.owner}/${facts.repo}' is not a GitHub repository name")
 
-	## Slice 353b: `index_dir` for the dir `host` of the index: `<index>/<host>/<owner>/<repo>`. `github.com` has the dir `github`, another host has its name (`HostApi.index_dir`).
+	## Slice 353b: `index_dir` for the dir `host` of the index: `<index>/<host>/<owner>/<repo>`. `github.com` has the dir `github`, another host has its name (`HostApi.index_dir`). An owner can have more than one part (slice 353j, `Ident.safe_path`).
 	repo_dir : { roots : Roots, host : Str, owner : Str, repo : Str } -> Try(Str, [BadPart])
-	repo_dir = |facts| if Ident.safe_part(facts.owner) and Ident.safe_part(facts.repo) {
+	repo_dir = |facts| if Ident.safe_path(facts.owner) and Ident.safe_part(facts.repo) {
 		Ok(Text.join(Roots.item(facts.roots, Item.Index), "${facts.host}/${facts.owner}/${facts.repo}"))
 	} else {
 		Err(BadPart)

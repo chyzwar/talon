@@ -1,0 +1,3 @@
+audit --file u1/main.roc
+audit --registry direct --file u1/main.roc
+outdated --registry direct --file u1/main.roc

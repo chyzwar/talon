@@ -1,0 +1,2 @@
+R-HO9 R-HO34 R-HO31 (slice 353j1, T4): a next page on gitlab.com, but not below `https://gitlab.com/api/v4`, with a token set. The host is right, the path is not: exit 15, no request to that URL, nothing in the cache, no header changes. Each URL has a good answer in `fx`, so a tln that follows it does not stop.
+Run 1: `https://gitlab.com/x`. Run 2: `https://gitlab.com/api/v4evil/...` (the start of the text is that of the API). Run 3: `https://gitlab.com/api/v41/...`, with the token of the variable. Run 4: run 1 for a tool.

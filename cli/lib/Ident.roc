@@ -73,18 +73,19 @@ Ident := {
 	## Slice 353a (R-HO1): the same form of another host of the host table has its prefix (`codeberg:owner/repo`). The host text must be the exact text of the table, because a group is compared as text (`same_form`).
 	form_name : Str -> Try(Str, [NoName])
 	form_name = |form| match Host.release_of("https://${form}") {
-		Ok({ host, owner, repo, file, .. }) if Ident.safe_part(owner) and Ident.safe_part(repo) => Ok(Host.name_of({ host, repo: "${owner}/${repo}", shown: if (file.is_empty()) Err(None) else Ok(Ident.shown(file)) }))
+		Ok({ host, owner, repo, file, .. }) if Ident.safe_path(owner) and Ident.safe_part(repo) => Ok(Host.name_of({ host, repo: "${owner}/${repo}", shown: if (file.is_empty()) Err(None) else Ok(Ident.shown(file)) }))
 		_ => Err(NoName)
 	}
 
-	## Slice 314c2a (N1, Design Q724): the full name of the app of a repository whose release file has no prefix: `owner/repo` gives `owner/repo/<shown>` (`DerivedName.prefix`, the module of the registry). `NoName`: the repository name has no ASCII letter and no digit. `NotRepo`: not a text of 2 parts.
+	## Slice 314c2a (N1, Design Q724): the full name of the app of a repository whose release file has no prefix: `owner/repo` gives `owner/repo/<shown>` (`DerivedName.prefix`, the module of the registry). `NoName`: the repository name has no ASCII letter and no digit. `NotRepo`: not the name of a repository (`Host.is_repo_name`) and not a text of 2 parts.
+	## Slice 353j (R-HO30): `gitlab:group/sub/x` gives `gitlab:group/sub/x/-/x` (`Host.with_shown`).
 	app_name : Str -> Try(Str, [NoName, NotRepo])
-	app_name = |name| match name.split_on("/") {
-		[owner, repo] if !owner.is_empty() and !repo.is_empty() => match DerivedName.prefix(repo) {
-			Ok(prefix) => Ok("${name}/${Ident.shown(prefix)}")
-			Err(NoName) => Err(NoName)
+	app_name = |name| {
+		cut = Host.cut_path(name) ? |_| NotRepo
+		if !Host.is_repo_name(name) and cut.owner.contains("/") {
+			return Err(NotRepo)
 		}
-		_ => Err(NotRepo)
+		Ok(Host.with_shown(name, Ident.shown(DerivedName.prefix(cut.repo)?)))
 	}
 
 	## Slice 314c2a (N12, N16): the identity of a URL as the identity of an app. A file with no prefix gets the derived prefix of its repository: in `name`, `label`, `prefix` and `group.form`. The other fields, also `url`, are those of `of_url`. A file with a prefix has its own identity.
@@ -132,18 +133,16 @@ Ident := {
 
 	## Slice 317 (docs/slices/317-header-spelling.md, rules HS1 and HS6; a PROPOSAL, for the review of the human; Design Q726, Q-C and Q-D of slice 316): are the group forms `a` and `b` the same group? The same `Worker` rule as `Ingest.same_group` (slice 316, G2).
 	## Equal without ASCII letter case in the owner and the repository, and equal as text in all the rest: the host, the part `releases/download`, the tag text around `{v}` (`v{v}`, `{v}`), the file prefix. For a form that is no `<host>/<owner>/<repo>/...` form of a host of the host table (slice 353d, Q761: each host of the table, before only `github.com`): equal text.
+	## Slice 353j (R-ID2, Q767-13): on a host of the kind `Gitlab` the text with no letter case is the whole path of the project, up to `/-/`. A form with no `/-/` is no form of it: equal text.
 	## Never true for another repository (`json`, `jsonx`), another owner, another host, another tag form, another file prefix, or a letter that is not ASCII (`Ä` and `ä` are two letters).
 	same_form : Str, Str -> Bool
 	same_form = |a, b| {
 		if a == b {
 			Bool.True
 		} else {
-			pa = a.split_on("/")
-			pb = b.split_on("/")
-			# Only the owner and the repository (parts 1 and 2) of a form of a host of the host table are compared with no ASCII letter case. The rest is exact text, also the host.
-			match (pa, pb) {
-				([ha, oa, ra, .. as rest_a], [hb, ob, rb, .. as rest_b]) =>
-					ha == hb and Host.is_host(ha) and !oa.is_empty() and !ra.is_empty() and oa.caseless_ascii_equals(ob) and ra.caseless_ascii_equals(rb) and rest_a == rest_b
+			# Only the path of the repository of a form of a host of the host table is compared with no ASCII letter case. The rest is exact text, also the host.
+			match (cut_form(a), cut_form(b)) {
+				(Ok(x), Ok(y)) => x.host == y.host and x.repo.caseless_ascii_equals(y.repo) and x.rest == y.rest
 				_ => Bool.False
 			}
 		}
@@ -241,12 +240,36 @@ Ident := {
 	safe_part : Str -> Bool
 	safe_part = |part| !part.is_empty() and part != "." and part != ".." and !part.contains("/") and !part.contains("\\") and !part.contains("\u(0)")
 
+	## Slice 353j (R-HO30): is each part of an owner a `safe_part`? The owner of a project of gitlab.com can have more than one part (`group/sub`). Each other owner has one part.
+	safe_path : Str -> Bool
+	safe_path = |owner| owner.split_on("/").all(Ident.safe_part)
+
 	## The series of a version text (R-ID1): `4.2.0` gives `4`, `0.25.1` gives `0.25`.
 	## A text that is not `X.Y.Z` is `Err(BadVersion)`. A pre-release part is not tested (question Q10).
 	series_of : Str -> Try(Str, [BadVersion])
 	series_of = |version| match Semver.parse(version) {
 		Ok(v) => Ok(if (v.major() >= 1) v.major().to_str() else "0.${v.minor().to_str()}")
 		Err(_) => Err(BadVersion)
+	}
+}
+
+# Slice 353j: a group form of a host of the host table (`Host.is_host`), cut for `same_form`: the host, the path of the repository, and the text after it. `NoRepo`: another form.
+cut_form : Str -> Try({ host : Str, repo : Str, rest : List(Str) }, [NoRepo])
+cut_form = |form| {
+	cut = form.split_first("/") ? |_| NoRepo
+	host = Host.host_of_url("https://${form}") ? |_| NoRepo
+	if host.host != cut.before or !Host.is_host(cut.before) {
+		return Err(NoRepo)
+	}
+	match host.kind {
+		Gitlab => match cut.after.split_first("/-/") {
+			Ok({ before, after }) if !before.is_empty() => Ok({ host: host.host, repo: before, rest: [after] })
+			_ => Err(NoRepo)
+		}
+		Github | Forgejo | Git => match cut.after.split_on("/") {
+			[owner, repo, .. as rest] if !owner.is_empty() and !repo.is_empty() => Ok({ host: host.host, repo: "${owner}/${repo}", rest })
+			_ => Err(NoRepo)
+		}
 	}
 }
 

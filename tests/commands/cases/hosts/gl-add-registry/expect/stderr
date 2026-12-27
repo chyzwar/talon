@@ -1,0 +1,6 @@
+note: gitlab.com is not in the registry: tln reads it directly
+check: skipped
+$PROJECT/p1/main.roc
+  + text: gitlab:acme/tools/text 2.0.0
+resolved at log:50, 0 probes
+dry run: nothing was written

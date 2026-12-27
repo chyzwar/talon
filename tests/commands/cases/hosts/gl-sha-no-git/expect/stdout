@@ -1,0 +1,8 @@
+== roc install gitlab:acme/roc@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b
+exit 2
+== roc install gitlab:acme/tools/roc@3b9f7c1d
+exit 2
+== tool install gitlab:acme/app@3b9f7c1d5e8a2f4b6c0d9e1a7f3b5c8d2e4f6a1b
+exit 2
+== tool install gitlab:acme/tools/app@3b9f7c1d
+exit 2

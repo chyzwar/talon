@@ -141,6 +141,14 @@ tln remove parser                           # remove by its alias in the header
 
 These commands edit the app header of the project file (usually `main.roc`). They also edit the package's key in `talon.toml`, if present; `tln add X@<version or range>` creates `talon.toml` if it is not there. Add `--dry-run` to see the changes without writing anything.
 
+A package or a tool on another host has a prefix in its name. Talon reads its releases from that host, and sends no name or URL of it to the registry.
+
+| Host | Name |
+| --- | --- |
+| GitHub | `owner/repo` or `github:owner/repo` |
+| codeberg.org, git.pub.solar, codefloe.com | `codeberg:owner/repo`, `pubsolar:owner/repo`, `codefloe:owner/repo` |
+| gitlab.com | `gitlab:group/project`, with all subgroups: `gitlab:group/sub/project`. One package of a project with more than one: `gitlab:group/project/-/name` |
+
 **Install a tool.**
 
 ```sh
@@ -230,7 +238,7 @@ Project tools (locked in `[tools]` of `talon.toml`) use `--tool` on `install`, `
 | `tln cache dir` | Print the cache directory. |
 | `tln setup` | Install the `roc` launcher and add the bin directory to `PATH`. The install script runs it. |
 | `tln share [on\|off\|login\|logout\|forget]` | Show or change the sharing of compatibility results (see below). |
-| `tln login [<host>]` | Store an API token of a code host (`github`, `codeberg`, `pubsolar`, `codefloe`), or list where the tokens come from. A token raises the request limits. |
+| `tln login [<host>]` | Store an API token of a code host (`github`, `codeberg`, `pubsolar`, `codefloe`, `gitlab`), or list where the tokens come from. A token raises the request limits. |
 | `tln logout <host>` | Remove the stored token from this computer. |
 | `tln help [<command>]` | Show the usage. |
 
@@ -241,6 +249,23 @@ Project tools (locked in `[tools]` of `talon.toml`) use `--tool` on `install`, `
 | `tln publish` | Register a release with the registry. Runs in a release workflow (GitHub OIDC, no secrets). |
 | `tln yank <tag>` | Yank a release (`--reason <text>`, `--undo`). Runs in a `workflow_dispatch` job. |
 | `tln move <old-name>` | Set the successor of a renamed package (`--to <new-name>`, `--undo`). Runs in a `workflow_dispatch` job. |
+
+### For package authors on gitlab.com
+
+There is no `tln publish` on gitlab.com: Talon reads the releases of the project. A release installs when its bundle is in the package registry of the project:
+
+1. Keep the package registry of the project public.
+2. In a job for the tag, upload the bundle (`FILE` is the name that `roc bundle` gives, `<hash>.tar.zst`):
+
+   ```sh
+   curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$FILE" \
+     "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/bundle/$CI_COMMIT_TAG/$FILE"
+   ```
+
+3. Make the release with a link to the file: `name` is `$FILE`, `url` is the upload URL, and `direct_asset_path` is `/$FILE`, with no other `/`.
+4. The tag has the version: `1.2.0` or `v1.2.0`.
+
+Do not link a job artifact: GitLab deletes artifacts after some time. Never change the file of a version. Talon does not use a link whose `url` is on another host.
 
 ### Selectors (`name@<selector>`)
 
@@ -313,7 +338,7 @@ A `[workspace]` table with `members = ["apps/*/main.roc"]` makes one resolution 
 | Data (`tln` binary, tools) | `~/.local/share/talon` | `%LOCALAPPDATA%\talon` |
 | Commands (`tln`, `roc`, tools) | `~/.local/bin` | `%USERPROFILE%\.local\bin` |
 
-Useful environment variables: `TALON_REGISTRY` (a URL or `direct`), `GITHUB_TOKEN` / `GH_TOKEN` (GitHub API token; Talon also uses `tln login github` and `gh auth token`), `TALON_TOKEN_CODEBERG` / `TALON_TOKEN_PUBSOLAR` / `TALON_TOKEN_CODEFLOE` (API tokens of the other hosts), `TALON_AUTO_INSTALL=yes` (install a missing compiler without asking, for CI), `ROC_TOOLCHAIN` (force a compiler id), `NO_COLOR`, `DO_NOT_TRACK`.
+Useful environment variables: `TALON_REGISTRY` (a URL or `direct`), `GITHUB_TOKEN` / `GH_TOKEN` (GitHub API token; Talon also uses `tln login github` and `gh auth token`), `TALON_TOKEN_CODEBERG` / `TALON_TOKEN_PUBSOLAR` / `TALON_TOKEN_CODEFLOE` / `TALON_TOKEN_GITLAB` (API tokens of the other hosts), `TALON_AUTO_INSTALL=yes` (install a missing compiler without asking, for CI), `ROC_TOOLCHAIN` (force a compiler id), `NO_COLOR`, `DO_NOT_TRACK`.
 
 ## How the registry works
 

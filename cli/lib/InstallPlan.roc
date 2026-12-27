@@ -76,7 +76,7 @@ InstallPlan :: [].{
 	## `names` are the new names (the wants, then the names of `add`), `entries` the header values of all loaded members before the command. One line for each host, in the order of `names`.
 	host_notes : { registry : Bool, names : List(Str), entries : List(Str) } -> List(Str)
 	host_notes = |facts| {
-		held = facts.entries.keep_oks(Host.forgejo_of_url).map(|host| host.host)
+		held = facts.entries.keep_oks(Host.api_host_of_url).map(|host| host.host)
 		new = facts.names.keep_if(Host.other_host).keep_oks(Host.of_name).map(|got| got.host.host).fold(ResolveBase.no_names, |found, host| if (found.contains(host)) found else found.append(host))
 		if (facts.registry) new.keep_if(|host| !held.contains(host)).map(|host| "${host} is not in the registry: tln reads it directly") else []
 	}

@@ -1,0 +1,4 @@
+R-HO30 R-HO31 R-HO32 R-HO4 R-HO6 R-AD35 R-RG4 R-UP1 R-OU1 R-J3 R-OUT2 (slice 353j1): packages of gitlab.com with a registry. The project `acme/tools/text` is in a subgroup.
+Run 1 (--json --dry-run): the name is `gitlab:acme/tools/text` and the note of a new host is in `data.notes`. Run 2: the header gets the permanent link `https://gitlab.com/acme/tools/text/-/releases/1.1.0/downloads/<file>`, talon.toml gets `^1`. Run 3: a second project, with tags `v2.0.0`: no note.
+Run 4 (p3: a key of talon.toml that no header has): the note and the version. Run 5 (p2): `outdated` shows 1.1.0 and 2.0.0. Run 6: `update` goes from 1.0.0 to 1.1.0. Run 7: `upgrade` shows 2.0.0.
+Each release list has 1 request for `/projects/<path with %2F>/releases?per_page=100`, and its files are in `talon/index/gitlab.com/<path>/-/`. The page is kept as it came. No request to the registry has the text `gitlab` or a path of it (as for a Forgejo host, only the hashes of a header go).

@@ -41,12 +41,12 @@ Download :: [].{
 	## | --- | --- |
 	## | `Curl` | `curl --fail --location --silent --show-error --proto =https,http --proto-redir =https --retry 2 --connect-timeout 30 --output <dest> <url>` |
 	## | `Wget` | `wget --quiet --tries=3 --timeout=30 --output-document=<dest> <url>` |
-	## | `Curl`, a Forgejo host | The same with `--user-agent tln/<version>` in place of `--retry 2` |
-	## | `Wget`, a Forgejo host | `wget --quiet --tries=1 --timeout=30 --user-agent=tln/<version> --output-document=<dest> <url>` |
+	## | `Curl`, a host of `Host.api_host_of_url` (Forgejo, GitLab) | The same with `--user-agent tln/<version>` in place of `--retry 2` |
+	## | `Wget`, a host of `Host.api_host_of_url` | `wget --quiet --tries=1 --timeout=30 --user-agent=tln/<version> --output-document=<dest> <url>` |
 	command : { program : Program, url : Str, dest : Str } -> List(Str)
 	command = |facts| {
 		agent = "tln/${Help.version}"
-		polite = Host.forgejo_of_url(facts.url).is_ok()
+		polite = Host.api_host_of_url(facts.url).is_ok()
 		match facts.program {
 			Curl => ["curl", "--fail", "--location", "--silent", "--show-error", "--proto", "=https,http", "--proto-redir", "=https"]
 				.concat(if (polite) ["--user-agent", agent] else ["--retry", "2"])
@@ -67,8 +67,8 @@ Download :: [].{
 	rounds_of = |items, url_of| {
 		placed = items.fold(
 			{ seen: [], out: [] },
-			|acc, item| match Host.forgejo_of_url(url_of(item)) {
-				Err(NotForgejo) => { seen: acc.seen, out: acc.out.append((0, item)) }
+			|acc, item| match Host.api_host_of_url(url_of(item)) {
+				Err(NoApiHost) => { seen: acc.seen, out: acc.out.append((0, item)) }
 				Ok(host) => { seen: acc.seen.append(host.host), out: acc.out.append((acc.seen.count_if(|name| name == host.host), item)) }
 			},
 		).out

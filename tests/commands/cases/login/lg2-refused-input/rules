@@ -1,3 +1,4 @@
 R-HO7 R-HO11 R-NR1 R-FL12 R-OUT1 (slice 353f): no person, and token texts that tln refuses. Each stop is before the first request (no http_get in calls.log until run 15).
 Runs 1 and 2: no terminal, then --json: exit 2, no ask_secret, no read_stdin. Runs 3 to 7: --token-stdin with no text, a space, a second line that would be a header, a TAB, a letter that is not ASCII: exit 2. Runs 8 to 10: a token as a word of the command: exit 2, and no text of tln has the word (the line `== ` is of the test runner).
+Slice 353j1 (R-HO34): the list of the hosts has gitlab, in the text of run 8 and in the lists with --json.
 Run 11: --token-stdin with no host. Run 12: --offline: exit 15, stdin is not read. Run 13: TALON_GITHUB_API turns the token of GitHub off: exit 2. Run 14: logout with no host. Run 15: a token with CR LF at its end is good: stored, --json. Run 16: the list with --json and --offline. Runs 17 and 18: logout --json: `removed` true, then false.

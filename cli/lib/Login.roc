@@ -16,7 +16,7 @@ Login :: [].{
 	hosts : List(Host)
 	hosts = Host.hosts.keep_if(
 		|host| match host.kind {
-			Github | Forgejo => Bool.True
+			Github | Forgejo | Gitlab => Bool.True
 			Git => Bool.False
 		},
 	)
@@ -26,7 +26,7 @@ Login :: [].{
 	## | Host | Variables, in order |
 	## | --- | --- |
 	## | `github.com` | `GITHUB_TOKEN` (left out when `GITHUB_SERVER_URL` is set and is not exactly `https://github.com`), `GH_TOKEN`. With `TALON_GITHUB_API`: `Off` |
-	## | A Forgejo host | `TALON_TOKEN_<PREFIX>` of that host only |
+	## | A Forgejo host, a GitLab host | `TALON_TOKEN_<PREFIX>` of that host only. Never `GITLAB_TOKEN` or `CI_JOB_TOKEN`: the first can have write rights, the second is there in each job, also of another instance (slice 353j, R-HO34) |
 	## | A host of the kind `Git` | None: `Off` |
 	plan : { host : Host, env : List((Str, Str)) } -> Plan
 	plan = |facts| {
@@ -37,7 +37,7 @@ Login :: [].{
 		}
 		off = match facts.host.kind {
 			Github => value("TALON_GITHUB_API").is_ok()
-			Forgejo => Bool.False
+			Forgejo | Gitlab => Bool.False
 			Git => Bool.True
 		}
 		names = match facts.host.kind {
@@ -45,7 +45,7 @@ Login :: [].{
 				Ok(server) if server != "https://github.com" => ["GH_TOKEN"]
 				_ => ["GITHUB_TOKEN", "GH_TOKEN"]
 			}
-			Forgejo => match facts.host.prefix {
+			Forgejo | Gitlab => match facts.host.prefix {
 				Ok(short) => ["TALON_TOKEN_${short.with_ascii_uppercased()}"]
 				Err(None) => []
 			}
@@ -140,6 +140,8 @@ Login :: [].{
 	page = |host| match host.kind {
 		Github => "https://github.com/settings/tokens"
 		Forgejo => "https://${host.host}/user/settings/applications"
+		# Slice 353j (R-HO34): the address fills the form of the page.
+		Gitlab => "https://${host.host}/-/user_settings/personal_access_tokens?name=tln&scopes=read_api"
 		Git => "https://${host.host}"
 	}
 
@@ -149,27 +151,46 @@ Login :: [].{
 		scope = match host.kind {
 			Github => "It needs no scope."
 			Forgejo => "It needs the scope read:repository only, and access to public repositories only."
+			Gitlab => "It needs the scope read_api only."
 			Git => "tln sends no token to this host."
 		}
 		"Make a token at ${Login.page(host)}\n${scope}\n"
 	}
 
-	## R-HO23: the request that checks a token (section 6 of the slice file).
+	## R-HO23: the request that checks a token (section 6 of the slice file). R-HO34 (Q767-9): for a GitLab host a request that needs the scope `read_api`, so a token with less is found at the login.
 	check_url : Host -> Str
 	check_url = |host| match host.kind {
 		Github => "${host.api}/rate_limit"
 		Forgejo => "${host.api}/user"
+		Gitlab => "${host.api}/namespaces?per_page=1"
 		Git => "https://${host.host}"
 	}
 
 	## R-HO23: what the answer to the request of `check_url` says about the token. A stop of `HostApi.stop` comes before it. `is_json`: the body is JSON. A Forgejo token with no scope for `/user` is good: 403 in JSON.
-	verdict : { host : Host, status : U16, is_json : Bool } -> [Good, Refused, Unknown]
+	## Slice 353j (R-HO34): for a GitLab host it is `NoScope`: such a token makes also the list of a public project fail.
+	verdict : { host : Host, status : U16, is_json : Bool } -> [Good, Refused, NoScope, Unknown]
 	verdict = |facts| match (facts.host.kind, facts.status) {
 		(_, 200) => Good
 		(_, 401) => Refused
 		(Forgejo, 403) if facts.is_json => Good
+		(Gitlab, 403) if facts.is_json => NoScope
 		_ => Unknown
 	}
+
+	## Slice 353j (R-HO34, Q767-14): the failure of a request whose token has too few rights (`verdict` is `NoScope`): kind `Network` (exit 15). The source is as in `refused`. There is no second try with no token.
+	no_scope : { host : Host, source : Login.Source } -> Fail
+	no_scope = |facts| {
+		(source, next) = match facts.source {
+			Var(name) => (name, "Set another token, or unset ${name}")
+			Stored => ("hosts.json", "Run: tln login ${Login.word(facts.host)}")
+			Gh => ("gh auth token", "Run: gh auth login")
+		}
+		Fail.new(Network, "${facts.host.host} refused the token from ${source}: ${scope_text}. ${next}")
+	}
+
+	## The reason of `not_stored` for the same answer to the check of `tln login`.
+	no_scope_reason : Host -> Str
+	no_scope_reason = |host| "${host.host} refused the token: ${scope_text}"
 
 	## The failure of a login that stored nothing: `why` is the reason, with no `.` at its end.
 	not_stored : Str -> Fail
@@ -269,3 +290,7 @@ Login :: [].{
 		),
 	])
 }
+
+# The end of the reason of a token with too few rights. Only a GitLab host has it.
+scope_text : Str
+scope_text = "it does not have the scope read_api"

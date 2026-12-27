@@ -51,10 +51,12 @@ github.com     stored
 codeberg.org   TALON_TOKEN_CODEBERG (the stored token is not used)
 git.pub.solar  none
 codefloe.com   none
+gitlab.com     none
 exit 0
 == login env:TALON_TOKEN_CODEBERG= env:GITHUB_TOKEN= env:GH_TOKEN= env:XDG_DATA_HOME={w}/home/d2
 github.com     gh
 codeberg.org   none
 git.pub.solar  none
 codefloe.com   stored
+gitlab.com     none
 exit 0

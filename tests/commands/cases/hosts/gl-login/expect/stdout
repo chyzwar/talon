@@ -1,0 +1,27 @@
+== login gitlab --token-stdin
+exit 15
+== login gitlab --token-stdin
+exit 15
+== login gitlab.com --token-stdin
+The token of gitlab.com is stored in $HOME/.local/share/talon/hosts.json
+exit 0
+== login
+github.com     none
+codeberg.org   none
+git.pub.solar  none
+codefloe.com   none
+gitlab.com     stored
+exit 0
+== login --json env:TALON_TOKEN_GITLAB=abc
+{"schema":1,"command":"login","ok":true,"data":{"hosts":[{"host":"github.com","prefix":"github","source":"none","stored":false},{"host":"codeberg.org","prefix":"codeberg","source":"none","stored":false},{"host":"git.pub.solar","prefix":"pubsolar","source":"none","stored":false},{"host":"codefloe.com","prefix":"codefloe","source":"none","stored":false},{"host":"gitlab.com","prefix":"gitlab","source":"TALON_TOKEN_GITLAB","stored":true}]},"error":null}
+exit 0
+== logout gitlab
+The token of gitlab.com is removed from this computer
+It stays valid at gitlab.com until you delete it there: https://gitlab.com/-/user_settings/personal_access_tokens?name=tln&scopes=read_api
+exit 0
+== login gitlab --token-stdin
+exit 15
+== login gitlab --token-stdin
+exit 15
+== login nohost
+exit 2

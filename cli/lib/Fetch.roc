@@ -298,15 +298,15 @@ run! = |fx, facts, states, look| {
 
 Look : [Off, Line({ ascii : Bool, color : Bool, width : U64, strips : Bool })]
 
-# One pending URL: its place in the list, and its host when it is a Forgejo host of the table (slice 353b).
-Work : { at : U64, plan : Fetch.Plan, host : Try(Host, [NotForgejo]) }
+# One pending URL: its place in the list, and its host when it is a host of the table with polite transport (`Host.api_host_of_url`, slice 353b).
+Work : { at : U64, plan : Fetch.Plan, host : Try(Host, [NoApiHost]) }
 
 Held : List({ host : Host, stop : HostApi.Stop })
 
 # Step 5 and 5b: one `spawn_all!` for each round, with a job for each URL of the round. With no Forgejo host there is one round.
 download! : List(State), Fx, { program : Download.Program, roots : Roots, look : Look }, List(Fetch.Plan) => List(State)
 download! = |states, fx, facts, plans| {
-	works = plans.map_with_index(|plan, at| { at, plan, host: Host.forgejo_of_url(plan.url) })
+	works = plans.map_with_index(|plan, at| { at, plan, host: Host.api_host_of_url(plan.url) })
 	var $news = []
 	for round in Download.rounds_of(works, |w| w.plan.url) {
 		$news = $news.concat(round!(fx, facts, round))
@@ -332,7 +332,7 @@ round! = |fx, facts, works| {
 stop_of : Held, Work -> Try({ host : Host, stop : HostApi.Stop }, [None])
 stop_of = |held, work| match work.host {
 	Ok(host) => held.find_first(|h| h.host.host == host.host).map_err(|_| None)
-	Err(NotForgejo) => Err(None)
+	Err(NoApiHost) => Err(None)
 }
 
 # The `spawn_all!` of a round and the results.
@@ -344,10 +344,10 @@ spawn! = |fx, facts, works| {
 	items = works.map(|w| { name: w.plan.what, total: Err(Unknown), path: w.plan.archive })
 	results = WaitFlow.downloads!(fx, facts.look, { jobs, limit: 8, items })
 	ended = works.map2(results, |work, result| { work, result, outcome: Download.outcome({ program, ended: result.ended, last_line: result.stderr_last }) })
-	stops = stops!(fx, facts.roots, ended.map(|e| { work: e.work, outcome: e.outcome }))
+	{ stops, pages } = stops!(fx, facts.roots, ended.map(|e| { work: e.work, outcome: e.outcome }))
 	ms = results.fold(0, |top, r| if (r.ms > top) r.ms else top)
 	if facts.look != Off {
-		if stops.is_empty() and ended.all(|e| e.outcome == Done) {
+		if stops.is_empty() and pages.is_empty() and ended.all(|e| e.outcome == Done) {
 			name = match works {
 				[one] => one.plan.what
 				_ => "${works.len().to_str()} packages"
@@ -361,7 +361,9 @@ spawn! = |fx, facts, works| {
 		|e| {
 			plan = e.work.plan
 			failed = |outcome| Failed(Fetch.download_failed({ plan, program, ended: e.result.ended, outcome, last_line: e.result.stderr_last }))
+			page = pages.find_first(|p| p.at == e.work.at)
 			state = match (stop_of(stops, e.work), e.outcome) {
+				_ if page.is_ok() => page.map_ok(|p| Failed(p.fail)) ?? failed(Failed)
 				(Ok(stopped), _) => Failed(Fetch.download_stopped({ plan, host: stopped.host, stop: stopped.stop }))
 				(Err(None), Done) => Pending(plan)
 				(Err(None), Http(status)) => failed(Http(status))
@@ -372,12 +374,13 @@ spawn! = |fx, facts, works| {
 	)
 }
 
-# Slice 353b (R-HO14, R-HO16): the Forgejo hosts that a round stopped, and their wait files. A round has one URL of each such host. No such URL: no call.
-stops! : Fx, Roots, List({ work : Work, outcome : [Done, Http(Try(U16, [Unknown])), Failed] }) => Held
+# Slice 353b (R-HO14, R-HO16): the hosts that a round stopped, and their wait files. A round has one URL of each host with polite transport. No such URL: no call.
+# Slice 353j (R-HO33, Q767-16): `pages`: the downloads that gave a web page from a GitLab host. Only they fail: no wait file, and the next round asks the host.
+stops! : Fx, Roots, List({ work : Work, outcome : [Done, Http(Try(U16, [Unknown])), Failed] }) => { stops : Held, pages : List({ at : U64, fail : Fail }) }
 stops! = |fx, roots, ended| {
-	asked = ended.keep_oks(|e| e.work.host.map_ok(|host| { host, archive: e.work.plan.archive, outcome: e.outcome }))
+	asked = ended.keep_oks(|e| e.work.host.map_ok(|host| { host, at: e.work.at, plan: e.work.plan, archive: e.work.plan.archive, outcome: e.outcome }))
 	if asked.is_empty() {
-		[]
+		{ stops: [], pages: [] }
 	} else {
 		now = fx.clock!()
 		arrived = asked.keep_if(|a| a.outcome == Done).map(|a| a.archive)
@@ -386,11 +389,18 @@ stops! = |fx, roots, ended| {
 			Ok(found) => found.text
 			Err(NotFound) => Err(NotText)
 		}
-		stops = asked.keep_oks(|a| HostApi.download_stop({ outcome: a.outcome, text: text_of(a.archive), now }).map_ok(|stop| { host: a.host, stop }))
+		answers = asked.map(|a| { asked: a, answer: HostApi.download_answer({ kind: a.host.kind, outcome: a.outcome, text: text_of(a.archive), now }) })
+		stops = answers.keep_oks(
+			|a| match a.answer {
+				Stopped(stop) => Ok({ host: a.asked.host, stop })
+				WebPage | Other => Err(NoStop)
+			},
+		)
+		pages = answers.keep_if(|a| a.answer == WebPage).map(|a| { at: a.asked.at, fail: HostApi.web_page({ what: a.asked.plan.what, url: a.asked.plan.url, host: a.asked.host }) })
 		if !stops.is_empty() {
 			HostApi.keep_stops!(fx, { roots, stops })
 		}
-		stops
+		{ stops, pages }
 	}
 }
 

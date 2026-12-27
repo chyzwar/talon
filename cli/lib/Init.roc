@@ -114,7 +114,7 @@ Init :: [].{
 
 	## Slice 345 (R-IN1, R-DI6, Q746-5): the stop of `init --platform owner/repo` with no version, decided on the candidates that `start` uses (those that `min-release-age` allows), as `tln add` does (`Index.only_prefixed`): not on the release with the highest version. `Err(None)` for `owner/repo/<shown>`.
 	start_stop : { name : Str, list : List(Index.Candidate), now : U64, min_age : U64, exclude : List(Str) } -> Try(Str, [None])
-	start_stop = |facts| if (facts.name.split_on("/").len() == 2) Index.only_prefixed({ name: facts.name, list: visible(facts), range: "*" }) else Err(None)
+	start_stop = |facts| if (Host.is_repo_name(facts.name)) Index.only_prefixed({ name: facts.name, list: visible(facts), range: "*" }) else Err(None)
 
 	## R-C16: the note of the start release `chosen` when it is young and only a pattern of `exclude` keeps it visible (`Age.note`, the text with no prefix). The flow adds it to its notes only when the resolve keeps the start release.
 	start_note : { name : Str, chosen : Index.Candidate, now : U64, min_age : U64, exclude : List(Str) } -> Try(Str, [None])
@@ -141,7 +141,7 @@ Init :: [].{
 
 	## Slice 330 (R-IN1, R-DI6, Design Q734): the stop of `tln add owner/repo` (`Index.only_prefixed`) for the release that `--platform owner/repo@<version>` names (`chosen`, of `named`; with no version: `start_stop`, slice 345): `Ok(message)` when that release has no bare package and only prefixed packages. `list` is the candidates that `chosen` came from. `Err(None)` when the release has a bare package, and for `owner/repo/<shown>` (its list has only its own candidates, Q279-5).
 	only_prefixed : { name : Str, list : List(Index.Candidate), chosen : Index.Candidate } -> Try(Str, [None])
-	only_prefixed = |facts| if facts.name.split_on("/").len() == 2 {
+	only_prefixed = |facts| if Host.is_repo_name(facts.name) {
 		Index.only_prefixed({ name: facts.name, list: facts.list.keep_if(|c| c.tag == facts.chosen.tag), range: "*" })
 	} else {
 		Err(None)
@@ -302,10 +302,7 @@ is_bare_app = |first| first.choice.candidate.ident.prefix.is_empty() and (
 # The release list of the platform from its own host: GitHub with `direct`, a Forgejo host with each setting (slice 353d). A Forgejo host with `--offline` and no kept page is the failure of `add` (exit 15). The line `index: cached at <time>` (R-DI12) is not printed here: the flow of step 6 reads the same list and prints it once.
 host_list! : Fx, { net : Net.Settings, roots : Roots, now : U64, real ?: U64, offline : Bool, name : Str, version : Try(Str, [Unset]), flag : Try(Str, [Unset]) }, { host : Host, repo : Str, shown : Try(Str, [None]) } => Try({ list : List(Index.Candidate), warnings : List(Str) }, Fail)
 host_list! = |fx, facts, named| {
-	(owner, repo) = match named.repo.split_on("/") {
-		[first, second] => (first, second)
-		_ => return Err(not_a_name(facts.name))
-	}
+	{ owner, repo } = Host.cut_path(named.repo) ? |_| not_a_name(facts.name)
 	got = PickIndex.host_list!(fx, { net: facts.net, roots: facts.roots, host: named.host, owner, repo, name: facts.name, now: facts.?real ?? facts.now, offline: facts.offline, known: [] })?
 	if (got.missing and named.host.kind != Github) return Err(Github.no_page_failure(facts.name))
 	Ok({ list: Index.of_name(got.list, facts.name), warnings: got.warnings })

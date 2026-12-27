@@ -1,0 +1,3 @@
+add gitlab:acme/nolink --no-check --file u1/main.roc
+add gitlab:acme/away --no-check --file u1/main.roc
+add gitlab:acme/tools/mixed --no-check --file u1/main.roc

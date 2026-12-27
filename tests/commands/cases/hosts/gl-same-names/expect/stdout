@@ -1,0 +1,26 @@
+== add gitlab:acme/x --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + x: gitlab:acme/x 2.0.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add gitlab:acme/x/y --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + y: gitlab:acme/x/y 2.0.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== outdated --offline --file u2/main.roc
+$PROJECT/u2/main.roc
+  package  current  wanted  latest              compiler range
+  x        1.0.0    1.1.0   2.0.0 (new series)  -
+  y        1.0.0    1.1.0   2.0.0 (new series)  -
+exit 0
+== update y --offline --no-check --file u2/main.roc
+check: skipped
+$PROJECT/u2/main.roc
+  ~ y: gitlab:acme/x/y 1.0.0 -> 1.1.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== add gitlab:acme/x/y/z --offline --no-check --file u1/main.roc
+exit 15

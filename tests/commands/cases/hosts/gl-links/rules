@@ -1,0 +1,3 @@
+R-HO32 R-HO5 R-DI4 R-OUT2 (slice 353j1, Q767-1, Q767-2): which links of a release are package files.
+Run 1: the link has no permanent link (its `direct_asset_url` is the address of the file): the warning T1 with the way to correct it, exit 2. Run 2: the target is on another host: the warning T2, exit 2. gitlab.com gives a web page for such a link, so tln never asks for it.
+Run 3: 1.2.0 has a target on a look-alike host (T2) and a file name of 3 segments (no warning: it is no bundle). The permanent link of 1.1.0 is that of the tag 1.0.0 (T1). 1.0.0 is good: the name of its link is free text, and the file name comes from the permanent link. No download: the bundle is in the cache.

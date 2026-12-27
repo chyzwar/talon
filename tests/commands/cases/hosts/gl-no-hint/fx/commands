@@ -1,0 +1,11 @@
+# The name has a shown part: no form with /-/ in the text.
+add gitlab:acme/tools/text/-/engine --no-check --file u1/main.roc
+outdated --file u2/main.roc
+update --no-check --file u2/main.roc
+cwd:t1 init --platform gitlab:acme/tools/text/-/engine
+tool install gitlab:acme/tools/text/-/engine
+x gitlab:acme/tools/text/-/engine
+add --tool gitlab:acme/tools/text/-/engine --file u1/main.roc
+# The same callers with no shown part: the text has the form with /-/.
+cwd:t1 init --platform gitlab:acme/tools/text
+tool install gitlab:acme/tools/text

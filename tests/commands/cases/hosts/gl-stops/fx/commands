@@ -1,0 +1,15 @@
+# home2 has no token.
+env:HOME={w}/home2 add gitlab:acme/tools/text/engine --no-check --file u1/main.roc
+env:HOME={w}/home2 add gitlab:acme/gone --no-check --file u1/main.roc
+env:HOME={w}/home2 add gitlab:acme/moved --no-check --file u1/main.roc
+env:HOME={w}/home2 add gitlab:acme/scope --no-check --file u1/main.roc
+env:HOME={w}/home2 add gitlab:acme/away --no-check --file u1/main.roc
+# home has a token in hosts.json.
+add gitlab:acme/scope --no-check --file u1/main.roc
+add gitlab:acme/scope --no-check --file u1/main.roc env:TALON_TOKEN_GITLAB=abc
+# A limit, then no request to the host.
+env:HOME={w}/home2 add gitlab:acme/busy --no-check --file u1/main.roc
+env:HOME={w}/home2 add gitlab:acme/x --no-check --file u1/main.roc
+# A web page, then no request to the host.
+env:HOME={w}/home3 add gitlab:acme/robot --no-check --file u1/main.roc
+env:HOME={w}/home3 add gitlab:acme/x --no-check --file u1/main.roc

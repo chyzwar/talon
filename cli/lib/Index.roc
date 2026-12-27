@@ -16,8 +16,12 @@ Index :: [].{
 	Candidate : { url : Str, ident : Ident, tag : Str, published_at : U64, size : U64 }
 
 	## Slice 279c (R-SC8, Q279-5): the candidates of a name. `owner/repo/<shown>` keeps the candidates of its own name (a prefixed package); any other name keeps the list as it is.
+	## Slice 353j (R-HO30): the shown part is that of `Host.of_name`, not the third part: `gitlab:group/sub/x` is a repository and keeps all.
 	of_name : List(Candidate), Str -> List(Candidate)
-	of_name = |list, name| if (name.split_on("/").len() == 3) list.keep_if(|c| c.ident.name == Ok(name)) else list
+	of_name = |list, name| match Host.of_name(name) {
+		Ok({ shown: Ok(_), .. }) => list.keep_if(|c| c.ident.name == Ok(name))
+		_ => list
+	}
 
 	## The candidates of the pages of the release list (R-DI3 to R-DI5, R-DI10, R-DI15). `pages` are the texts of the pages, in
 	## order. `owner` and `repo` name the repository in the warnings. `known` are the URLs that Talon already knows (the header entries
@@ -55,6 +59,8 @@ Index :: [].{
 	## Slice 353c (R-HO4, R-HO5, R-DI5, R-DI10): `host` is the host of the repository; absent: `Host.github`. The URL of a candidate is `Host.asset_url`. The name in a warning is that of `Host.name_of`. A time is read with `Clock.parse_offset`.
 	## On a Forgejo host a package asset is a link, and no candidate, when its `type` is there and is not `attachment`, or when its `browser_download_url` is not on that host and in that repository (no letter case of the owner and the repository). One warning for each, before the others of its release:
 	## `<name> <tag>: the asset <file> is a link to another place. It is not a package asset.`
+	## Slice 353j (R-HO32): a page of a host of the kind `Gitlab` has the form of `GitlabPage.to_page`, and the same rule. A link with no permanent link of the release (`type` is `unlinked`) has this warning, with `<file>` the free name of the link:
+	## `<name> <tag>: the link <file> has no permanent link in this release. It is not a package asset. The author can set direct_asset_path to /<file>.`
 	candidates : { owner : Str, repo : Str, pages : List(Str), known : List(Str), host ?: Host } -> Try({ list : List(Candidate), warnings : List(Str) }, [BadPage(U64)])
 	candidates = |facts| read_pages({ host: facts.?host ?? Host.github, owner: facts.owner, repo: facts.repo, known: facts.known, derived: Err(None) }, facts.pages)
 
@@ -168,7 +174,7 @@ Index :: [].{
 	## The text starts with the key and its line (`from` is `<path>:<line>`): `want_stop`. `owner/repo/<shown>` never stops here. `Err(None)`: no stop.
 	want_prefixed : { from : Str, key : Str, name : Str, list : List(Candidate), range : Str } -> Try(Str, [None])
 	want_prefixed = |facts|
-		if (facts.name.split_on("/").len() != 2) Err(None)
+		if (!Host.is_repo_name(facts.name)) Err(None)
 		else Index.only_prefixed({ name: facts.name, list: facts.list, range: facts.range }).map_ok(|text| Index.want_stop({ from: facts.from, key: facts.key, name: facts.name }, text))
 
 	## Slice 347 (R-DI6, Design Q748-3, TW24 text): the stop of a key that names `owner/repo` with only prefixed packages: `<from>: the key "<key>" names <name>. <text of prefixed_stop>`.
@@ -225,10 +231,12 @@ Index :: [].{
 	from_host = |url| Index.host_kind(url) != Indexed and Index.direct_kind(url) == Indexed
 
 	## Slice 353c (R-HO4, R-DI11): `host_kind` in a run with `direct`: a Forgejo host of the host table has an index too (its own API), so it is `Indexed`. Slice 353h: a host of the kind `Git` has none. The host text must be the exact text of the table. A host that is not in the table stays `Fixed`.
+	## Slice 353j (R-HO32): on a host of the kind `Gitlab` only a permanent link has an index. Another URL there (the package registry, `/api/v4/projects/...`) names no project, so it is `Fixed`.
 	direct_kind : Str -> [Indexed, Fixed(Str)]
 	direct_kind = |url| match (Index.host_kind(url), Host.of_url(url)) {
 		(Fixed(text), Ok({ host, .. })) if host.host == text => match host.kind {
 			Github | Forgejo => Indexed
+			Gitlab => if (Host.release_of(url).is_ok()) Indexed else Fixed(text)
 			Git => Fixed(text)
 		}
 		(kind, _) => kind
@@ -314,7 +322,7 @@ read_assets = |ctx, found, all_pairs, tag| {
 	url_of = |file| Host.asset_url({ host: ctx.host, repo, tag, file })
 	# Slice 353c (R-HO5): the links go out first, so a link does not count as a second asset of a prefix.
 	(pairs, links) = without_links(ctx, all_pairs)
-	linked = links.map(|file| "${name}: the asset ${file} is a link to another place. It is not a package asset.")
+	linked = links.map(|link| if (link.unlinked) "${name}: the link ${link.file} has no permanent link in this release. It is not a package asset. The author can set direct_asset_path to /${link.file}." else "${name}: the asset ${link.file} is a link to another place. It is not a package asset.")
 	# Slice 329b (Design Q735 V3, V6, R-DI4): the prefix of an asset is its stable prefix (`Ident.of_url`, `VersionPrefix.strip` with the version of the release). An asset whose URL is no release URL keeps its raw prefix (it gives no candidate).
 	assets = package_assets(pairs).map(|a| { ..a, prefix: Ident.of_url(url_of(a.name)).map_ok(|i| i.prefix) ?? a.prefix })
 	# Q279-9 (P7): a name that a URL must percent-encode.
@@ -363,15 +371,32 @@ read_asset = |rel, pairs, acc, one| {
 	}
 }
 
-# Slice 353c (R-HO5): the pairs of a release with no link in `assets`, and the names of the links that have the name of a package asset, in order. GitHub has no links.
-without_links : Ctx, List((Str, JsonDoc)) -> (List((Str, JsonDoc)), List(Str))
-without_links = |ctx, pairs| match (ctx.host.kind, field(pairs, "assets")) {
-	(Forgejo, Ok(Arr(items))) => {
-		links = items.keep_if(|item| is_link(ctx, item))
-		kept = pairs.map(|(key, value)| if (key == "assets") (key, Arr(items.drop_if(|item| is_link(ctx, item)))) else (key, value))
-		(kept, package_assets([("assets", Arr(links))]).map(|a| a.name))
+# Slice 353c (R-HO5): the pairs of a release with no link in `assets`, and the links that have the name of a package asset, in order. GitHub has no links.
+# Slice 353j (R-HO32): `unlinked`: a link of a GitLab release with no permanent link of that release (`GitlabPage.to_page`).
+without_links : Ctx, List((Str, JsonDoc)) -> (List((Str, JsonDoc)), List({ file : Str, unlinked : Bool }))
+without_links = |ctx, pairs| {
+	has_links = match ctx.host.kind {
+		Forgejo | Gitlab => Bool.True
+		Github | Git => Bool.False
 	}
-	_ => (pairs, [])
+	match field(pairs, "assets") {
+		Ok(Arr(items)) if has_links => {
+			files = |some| package_assets([("assets", Arr(some))]).map(|a| a.name)
+			links = items.keep_if(|item| is_link(ctx, item)).fold([], |acc, item| acc.concat(files([item]).map(|file| { file, unlinked: is_unlinked(item) })))
+			kept = pairs.map(|(key, value)| if (key == "assets") (key, Arr(items.drop_if(|item| is_link(ctx, item)))) else (key, value))
+			(kept, links)
+		}
+		_ => (pairs, [])
+	}
+}
+
+is_unlinked : JsonDoc -> Bool
+is_unlinked = |item| match item {
+	Obj(asset) => match field(asset, "type") {
+		Ok(Text(kind)) => kind == "unlinked"
+		_ => Bool.False
+	}
+	_ => Bool.False
 }
 
 # Slice 353c (R-HO5): a `type` that is not `attachment`, or a `browser_download_url` that is not on the host and in the repository of the list. An absent field says nothing.

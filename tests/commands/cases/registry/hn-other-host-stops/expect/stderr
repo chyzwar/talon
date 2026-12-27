@@ -2,7 +2,7 @@ tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codebe
 tln: error[usage]: no repository codeberg:acme/other (or it is private)
 tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
 tln: error[usage]: no repository codeberg:acme/other (or it is private)
-tln: error[usage]: 'foo:acme/other' has the unknown prefix 'foo:'. The prefixes are github:, codeberg:, pubsolar:, codefloe:, sourcehut: and tangled:.
+tln: error[usage]: 'foo:acme/other' has the unknown prefix 'foo:'. The prefixes are github:, codeberg:, pubsolar:, codefloe:, gitlab:, sourcehut: and tangled:.
 tln: error[usage]: 'codeberg:lib' is not a package name: use a short name, owner/repo or host/path
 tln: error[usage]: no repository codeberg:acme/other (or it is private)
 tln: error[usage]: 'codeberg.org/acme/other' is not a package name. Write codeberg:acme/other.
@@ -16,7 +16,7 @@ A newer tln may know this value. Update tln: tln tool update talon
 tln: error[usage]: no repository codeberg:acme/app (or it is private)
 note: codeberg.org is not in the registry: tln reads it directly
 tln: error[usage]: no repository codeberg:acme/app (or it is private)
-tln: error[input]: $PROJECT/p6/talon.toml:2: tools.app.ref: 'foo:acme/app' has the unknown prefix 'foo:'. The prefixes are github:, codeberg:, pubsolar:, codefloe:, sourcehut: and tangled:.
+tln: error[input]: $PROJECT/p6/talon.toml:2: tools.app.ref: 'foo:acme/app' has the unknown prefix 'foo:'. The prefixes are github:, codeberg:, pubsolar:, codefloe:, gitlab:, sourcehut: and tangled:.
 A newer tln may know this value. Update tln: tln tool update talon
-tln: error[input]: $PROJECT/p7/talon.toml:2: resolution.min-release-age-exclude: 'gitlab:acme/*' must be owner/repo or owner/*
+tln: error[input]: $PROJECT/p7/talon.toml:2: resolution.min-release-age-exclude: 'rad:acme/*' must be owner/repo or owner/*
 A newer tln may know this value. Update tln: tln tool update talon

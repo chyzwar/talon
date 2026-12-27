@@ -31,7 +31,7 @@ exit 2
 {"schema":1,"command":"login","ok":true,"data":{"host":"codeberg.org","stored":true,"source":"stored"},"error":null}
 exit 0
 == login --json --offline
-{"schema":1,"command":"login","ok":true,"data":{"hosts":[{"host":"github.com","prefix":"github","source":"none","stored":false},{"host":"codeberg.org","prefix":"codeberg","source":"stored","stored":true},{"host":"git.pub.solar","prefix":"pubsolar","source":"none","stored":false},{"host":"codefloe.com","prefix":"codefloe","source":"none","stored":false}]},"error":null}
+{"schema":1,"command":"login","ok":true,"data":{"hosts":[{"host":"github.com","prefix":"github","source":"none","stored":false},{"host":"codeberg.org","prefix":"codeberg","source":"stored","stored":true},{"host":"git.pub.solar","prefix":"pubsolar","source":"none","stored":false},{"host":"codefloe.com","prefix":"codefloe","source":"none","stored":false},{"host":"gitlab.com","prefix":"gitlab","source":"none","stored":false}]},"error":null}
 exit 0
 == logout codeberg --json
 {"schema":1,"command":"logout","ok":true,"data":{"host":"codeberg.org","removed":true},"error":null}

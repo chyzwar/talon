@@ -171,3 +171,74 @@ expect {
 	dbg bad
 	bad == []
 }
+
+# Slice 353j1 (docs/slices/353j-gitlab.md, section 6): gitlab.com. R-HO34 is a proposal of that slice file. The texts are proposals (TW24).
+gitlab : Host
+gitlab = { prefix: Ok("gitlab"), host: "gitlab.com", kind: Gitlab, api: "https://gitlab.com/api/v4" }
+
+# R-HO34 R-HO7: `TALON_TOKEN_GITLAB` is the only variable. `GITLAB_TOKEN` can have write rights, and `CI_JOB_TOKEN` is there in each job, also of another instance: they are never read. A token of another host is never sent to gitlab.com.
+expect {
+	of = |env| plan_view(Login.plan({ host: gitlab, env }))
+	never = [("GITLAB_TOKEN", "g1"), ("CI_JOB_TOKEN", "j1"), ("GITHUB_TOKEN", "t1"), ("GH_TOKEN", "t2"), ("TALON_TOKEN_CODEBERG", "cb"), ("CI_SERVER_URL", "https://gitlab.com")]
+	rows = [
+		("nothing set", of([]), "look"),
+		("the variables of others", of(never), "look"),
+		("its own variable", of(never.append(("TALON_TOKEN_GITLAB", "gl"))), "TALON_TOKEN_GITLAB=gl"),
+		("an empty value", of([("TALON_TOKEN_GITLAB", "")]), "look"),
+		("the API hook is for GitHub only", of([("TALON_GITHUB_API", "http://127.0.0.1:1"), ("TALON_TOKEN_GITLAB", "gl")]), "TALON_TOKEN_GITLAB=gl"),
+		("no token of gitlab.com goes to codeberg.org", on_host("codeberg:acme/x", |host| plan_view(Login.plan({ host, env: [("TALON_TOKEN_GITLAB", "gl")] }))), "look"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	bad == []
+}
+
+# R-HO34 R-HO23: the request that checks a token, and what its answer says. A 403 in JSON is a token with too few rights: on gitlab.com it makes the list of a public project fail, so it is not good. On a Forgejo host it is good.
+expect {
+	of = |host, status, is_json| Str.inspect(Login.verdict({ host, status, is_json }))
+	forgejo = |status, is_json| on_host("codeberg:acme/x", |host| of(host, status, is_json))
+	rows = [
+		("the request", Login.check_url(gitlab), "https://gitlab.com/api/v4/namespaces?per_page=1"),
+		("200", of(gitlab, 200, Bool.True), "Good"),
+		("401", of(gitlab, 401, Bool.True), "Refused"),
+		("403 in JSON", of(gitlab, 403, Bool.True), "NoScope"),
+		("403, not JSON", of(gitlab, 403, Bool.False), "Unknown"),
+		("404", of(gitlab, 404, Bool.True), "Unknown"),
+		("GUARD 403 in JSON, Forgejo", forgejo(403, Bool.True), "Good"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	bad == []
+}
+
+# R-HO34 (TW24, T5 and T7): the texts. The lines before the prompt, and the failure of a request with a token that has too few rights.
+expect {
+	fail = |source| {
+		got = Login.no_scope({ host: gitlab, source })
+		"${got.kind.code().to_str()} ${got.message}"
+	}
+	rows = [
+		("lead", Login.lead(gitlab), "Make a token at https://gitlab.com/-/user_settings/personal_access_tokens?name=tln&scopes=read_api\nIt needs the scope read_api only.\n"),
+		("a variable", fail(Var("TALON_TOKEN_GITLAB")), "15 gitlab.com refused the token from TALON_TOKEN_GITLAB: it does not have the scope read_api. Set another token, or unset TALON_TOKEN_GITLAB"),
+		("hosts.json", fail(Stored), "15 gitlab.com refused the token from hosts.json: it does not have the scope read_api. Run: tln login gitlab"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	bad == []
+}
+
+# R-HO34 R-HO11: gitlab.com is a host of `tln login`, after codefloe.com.
+expect {
+	view = |word| match Login.host_of(word) {
+		Ok(host) => host.host
+		Err(fail) => fail.message
+	}
+	rows = [
+		("gitlab", view("gitlab"), "gitlab.com"),
+		("GitLab.com", view("GitLab.com"), "gitlab.com"),
+		("the list", view("nohost"), "the host is not one that tln knows. The hosts are github, codeberg, pubsolar, codefloe, gitlab"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	bad == []
+}

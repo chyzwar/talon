@@ -616,7 +616,7 @@ expect {
 		(choose_view("nope", tools_x), "-"),
 		(choose_view("acme/nope", tools_x), "-"),
 		(choose_view("other/fmt", tools_x), "-"),
-		(choose_view("gitlab.com/acme/fmt", tools_x), "-"),
+		(choose_view("git.example.org/acme/fmt", tools_x), "-"),
 		(choose_view("fmt", []), "-"),
 		(choose_view("acme/fmt", []), "-"),
 		(choose_view("acme/fmt", tools_two), "Many:fmt,fmt2"),

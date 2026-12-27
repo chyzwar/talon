@@ -84,6 +84,7 @@ R-C12: A pattern is a text of one of these forms:
 | `owner/repo` | That repository | `acme/platform` |
 | `owner/*` | Each repository of that owner | `acme/*` |
 | `<prefix>:owner/repo`, `<prefix>:owner/*` | The same, on the host of that prefix (Design 4.1, R-HO1) | `codeberg:acme/*` |
+| `gitlab:<path>`, `gitlab:<group path>/*` | A project of gitlab.com, or each project directly in that group. A project of a subgroup needs its own pattern (CLI R-HO30, Design Q767) | `gitlab:acme/tools/*` |
 
 A pattern with no prefix and a pattern with `github:` match `github.com` only. A pattern with another prefix matches that host only. The pattern `codeberg:owner/repo` includes the app `codeberg:owner/repo/<shown>`, where `<shown>` is the derived name of the repository, as for `github.com` (Design Q762).
 

@@ -1,0 +1,10 @@
+== add gitlab:acme/hidden --no-check --file u1/main.roc
+exit 15
+== add gitlab:acme/x --no-check --file u1/main.roc
+check: skipped
+$PROJECT/u1/main.roc
+  + x: gitlab:acme/x 2.0.0
+resolved at 2026-10-15T12:00:00Z, 0 probes
+exit 0
+== install --frozen --file u2/main.roc
+exit 15

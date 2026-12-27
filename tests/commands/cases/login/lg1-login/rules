@@ -1,4 +1,5 @@
 R-HO7 R-HO8 R-HO11 R-CC6 R-NR1 R-SH11 R-OUT1 (slice 353f, docs/slices/353f-login.md): `tln login` and `tln logout` with a person. No share question comes first (Q763-7), although config.toml is missing. All token values are invented.
 Run 1: the list; gh has a token. Runs 2 and 3: the prompt has no echo (`ask_secret`), 1 request with the typed token, then lock, write, unlock; the list says `stored`. Run 4: the host name in another letter case: the token is replaced, the file is read again in the lock. Runs 5 and 6: github.com: `stored` now comes before gh, so gh is not asked.
 Runs 7 and 8: logout says that the token stays valid at the host; the second one finds nothing, writes nothing and takes no lock. Run 9: Ctrl-C at the prompt: exit 13. Run 10: an empty answer: exit 2, no request. Run 11: codefloe.com. Run 12: --token-stdin while stdin is a terminal: exit 2, nothing is read (Q763-10).
+Slice 353j1 (R-HO34): the list has gitlab.com after codefloe.com.
 Runs 13 to 15: a variable hides the stored token: the list, login and logout say it.

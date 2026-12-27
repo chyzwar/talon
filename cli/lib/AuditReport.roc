@@ -79,7 +79,8 @@ AuditReport :: [].{
 		# Slice 353h: the name of an entry on a Git host is its URL with no `https://` (`git.sr.ht/~acme/x/...`), which is no name of `of_name`.
 		host_of = |name| match Host.of_name(name) {
 			Ok({ host, .. }) => Ok(host)
-			Err(_) => Host.of_url("https://${name}").map_ok(|found| found.host)
+			# Slice 353j: also the name of a URL of gitlab.com that is no permanent link (`gitlab.com/api/v4/projects/...`).
+			Err(_) => Host.host_of_url("https://${name}")
 		}
 		why_not = |name| match (host_of(name), report.index) {
 			(Ok(host), _) if host.kind != Github => "tln audit does not read the releases of ${host.host}"

@@ -5,7 +5,7 @@ tln: error[usage]: the token has a space, a line end or another character that n
 tln: error[usage]: the token has a space, a line end or another character that no token has
 tln: error[usage]: the token has a space, a line end or another character that no token has
 tln: error[usage]: the token has a space, a line end or another character that no token has
-tln: error[usage]: the host is not one that tln knows. The hosts are github, codeberg, pubsolar, codefloe
+tln: error[usage]: the host is not one that tln knows. The hosts are github, codeberg, pubsolar, codefloe, gitlab
 tln: error[usage]: tln login takes one host at most. A token is never a word of the command: use the prompt or --token-stdin
 tln: error[usage]: flag '--token' takes no value
 tln: error[usage]: --token-stdin needs a host: tln login <host> --token-stdin

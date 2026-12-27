@@ -1,0 +1,9 @@
+login gitlab --token-stdin
+login gitlab --token-stdin
+login gitlab.com --token-stdin
+login
+login --json env:TALON_TOKEN_GITLAB=abc
+logout gitlab
+login gitlab --token-stdin
+login gitlab --token-stdin
+login nohost

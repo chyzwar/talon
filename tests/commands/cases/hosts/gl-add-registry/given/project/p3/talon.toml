@@ -1,0 +1,2 @@
+[dependencies]
+text = "gitlab:acme/tools/text@^1"

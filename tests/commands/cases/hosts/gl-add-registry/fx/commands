@@ -1,0 +1,7 @@
+add gitlab:acme/tools/text --no-check --dry-run --json --file p1/main.roc
+add gitlab:acme/tools/text@^1 --no-check --file p1/main.roc
+add gitlab:acme/x --no-check --file p1/main.roc
+install --no-check --dry-run --file p3/main.roc
+outdated --file p2/main.roc
+update --no-check --file p2/main.roc
+upgrade text --no-check --dry-run --file p2/main.roc

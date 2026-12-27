@@ -3,6 +3,7 @@ github.com     stored
 codeberg.org   stored
 git.pub.solar  stored
 codefloe.com   stored
+gitlab.com     none
 exit 0
 == tln login codeberg
 exit 2

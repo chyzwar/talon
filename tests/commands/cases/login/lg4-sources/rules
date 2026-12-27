@@ -1,3 +1,4 @@
 R-HO7 R-HO9 R-HO10 R-EV3 R-EV15 R-RG3 R-DI9 (slice 353f): which token goes to which host. `outdated` with `direct` asks github.com, codeberg.org and git.pub.solar. Each source has its own text, and calls.log shows the source (tests/commands/FakeFx.roc). The home has the tokens of github.com and codeberg.org in hosts.json, and none for git.pub.solar.
 Run 1: the variables come first, and hosts.json is read for git.pub.solar only, which gets no token. Run 2: GITHUB_SERVER_URL is https://github.com: no change. Run 3: Forgejo Actions: GITHUB_TOKEN is not sent, GH_TOKEN is. Run 4: with no GH_TOKEN: hosts.json. Run 5: no variable: hosts.json for both hosts, and gh is not asked.
+Slice 353j1 (R-HO34): the lists of runs 7 and 8 have gitlab.com after codefloe.com.
 Run 6: a hosts.json with a token of codefloe.com only: github.com gets the token of gh, the other hosts get none. Runs 7 and 8: the list of `tln login` for the environments of runs 4 and 6.

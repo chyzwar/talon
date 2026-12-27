@@ -1,0 +1,4 @@
+tln: error[usage]: gitlab:acme/mix 1.0.0 has only prefixed packages: gitlab:acme/mix/-/engine, gitlab:acme/mix/-/draw. Name one of them.
+tln: error[usage]: no release of gitlab:acme/none matches 'latest'.
+tln: error[usage]: 'gitlab.com/acme/tools/text' is not a package name. Write gitlab:acme/tools/text.
+tln: error[usage]: 'gitlab:text' is not a package name: use a short name, owner/repo or host/path

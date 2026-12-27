@@ -1,0 +1,2 @@
+R-AU1 R-HO4 R-HO31 R-RG4 R-DI11 (slice 353j1): `tln audit` reads no release list of gitlab.com, with a registry and with `direct`, and says so for each package. Exit 0. The entry `raw` is a URL of the package registry of gitlab.com, not a permanent link: it is still an anchor with no name (`fixed`), and the entry `text` has its list (run 3).
+No request to the registry has the text `gitlab`.

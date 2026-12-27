@@ -756,7 +756,7 @@ read_release = |host, channel, found, doc| match doc {
 			}
 			(read_time, asset) = match from.host.kind {
 				Github => (Clock.parse_utc(time), asset_of(host, channel.tag_prefix, twin, pairs))
-				Forgejo | Git => (Clock.parse_offset(time), host_asset(host, channel.tag_prefix, from, pairs))
+				Forgejo | Gitlab | Git => (Clock.parse_offset(time), host_asset(host, channel.tag_prefix, from, pairs))
 			}
 			published_at = read_time.map_err(|BadTime| Bad)?
 			Ok(found.append({ id: id ?? tag, published_at, asset }))

@@ -120,7 +120,7 @@ Vars :: [].{
 	## Slice 353d (R-HO3, R-RG4, Design R-I2, Q761): a short key (`Vars.short_keys`) whose text names a code host (`Host.names_host`: `codeberg:acme/x`, `codeberg.org/acme/x`) is no short name: the first one stops the command
 	## before the `?short=` request, so its text goes to no registry. Kind `Usage`: `<from>: '<text>' is the name of a package, and the key is an alias. Write <alias> = "<text>@<range>".` (TW24). `<alias>` is that word, as it is. A text `<host>/owner/repo` gets the text of `Host.refused_text` (R-HO1) after `<from>: `.
 	no_host_keys : List({ key : Str, short : Str, from : Str, range : Str }) -> Try({}, Fail)
-	# A text with a host that is not in the table (`gitlab.com/acme/x`) is no short name either: it stops too, so that it does not go to the registry (R-HO3). Its text shows no form with `@`, because no command reads such a name.
+	# A text with a host that is not in the table (`git.example.org/acme/x`) is no short name either: it stops too, so that it does not go to the registry (R-HO3). Its text shows no form with `@`, because no command reads such a name.
 	no_host_keys = |keys| match keys.find_first(|k| Host.names_host(k.short) or (k.short.split_first("/").map_ok(|cut| cut.before.contains(".")) ?? Bool.False)) {
 		Err(_) => Ok({})
 		Ok(k) => {

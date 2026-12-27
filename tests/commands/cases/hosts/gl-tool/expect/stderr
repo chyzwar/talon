@@ -1,0 +1,13 @@
+note: gitlab.com is not in the registry: tln reads it directly
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building gitlab:acme/tools/foo 1.0.0 with nightly-2026-10-14-38a3029
+note: foo 1.0.0 is installed. tln did not check it online for yanks and advisories.
+tln: error[network]: no installed or cached build of gitlab:acme/tools matches, and --offline is set. Run the command without --offline.
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building gitlab:acme/tools/foo 1.1.0 with nightly-2026-10-14-38a3029
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building gitlab:acme/tools 1.0.0 with nightly-2026-10-14-38a3029
+note: gitlab.com is not in the registry: tln reads it directly
+platform https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst (hash CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA)
+building gitlab:acme/tools/foo 1.1.0 with nightly-2026-10-14-38a3029
+tln: error[usage]: --git does not take a repository of gitlab.com

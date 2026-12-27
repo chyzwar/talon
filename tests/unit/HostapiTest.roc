@@ -216,3 +216,84 @@ expect {
 	dbg bad
 	bad == []
 }
+
+# Slice 353j1 (docs/slices/353j-gitlab.md): gitlab.com. R-HO31 and R-HO33 are proposals of that slice file. The record is written here, so these rows do not depend on the host table.
+gitlab : Host
+gitlab = { prefix: Ok("gitlab"), host: "gitlab.com", kind: Gitlab, api: "https://gitlab.com/api/v4" }
+
+# R-HO31 R-DI8 R-SE18: the requests and the cache files of a project. The path is one percent-encoded part of the URL. The files are in the dir `-`, so they never mix with the dir of a project `group/x/y`.
+expect {
+	dir = |owner, repo| HostApi.index_dir({ roots, host: gitlab, owner, repo }) ?? "bad part"
+	base = "/c/roc/talon/index/gitlab.com"
+	rows = [
+		("the list", HostApi.list_url({ host: gitlab, owner: "acme", repo: "x" }), "https://gitlab.com/api/v4/projects/acme%2Fx/releases?per_page=100"),
+		("the list, nested", HostApi.list_url({ host: gitlab, owner: "acme/tools", repo: "x.y" }), "https://gitlab.com/api/v4/projects/acme%2Ftools%2Fx.y/releases?per_page=100"),
+		("the hint", HostApi.hint_url({ host: gitlab, owner: "acme/tools", repo: "x", tag: "v1.2.0+a" }), "https://gitlab.com/api/v4/projects/acme%2Ftools%2Fx/repository/files/%2Eroc-version/raw?ref=v1.2.0%2Ba"),
+		("the wait file", HostApi.wait_file({ roots, host: gitlab }), "${base}/.wait"),
+		("the dir", dir("acme", "x"), "${base}/acme/x/-"),
+		("the dir, nested", dir("acme/x", "y"), "${base}/acme/x/y/-"),
+		("a step up", dir("acme/..", "x"), "bad part"),
+		("an empty part", dir("acme//b", "x"), "bad part"),
+		("the name of the wait file", dir(".wait", "x"), "bad part"),
+		("the dir of another project", dir("acme/x", "-"), "bad part"),
+		("a backslash", dir("acme", "a\\b"), "bad part"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	bad == []
+}
+
+# R-HO14 (slice 353j1, a correction for each host): an owner `.wait` of a Forgejo host makes no dir at the place of the wait file. A repository can start with a `.` (`acme/.profile`).
+expect {
+	dir = |owner, repo| on_codeberg(|host| HostApi.index_dir({ roots, host, owner, repo }) ?? "bad part")
+	got = (dir(".wait", "x"), dir("acme", ".profile"))
+	dbg got
+	got == ("bad part", "/c/roc/talon/index/codeberg.org/acme/.profile")
+}
+
+# R-DI8 R-HO31: the project and the tag of a release URL, for the hint.
+expect {
+	view = |url| match HostApi.hint_ref(url) {
+		Ok(got) => "${got.host.host}: ${got.owner} | ${got.repo} | ${got.tag}"
+		Err(_) => "none"
+	}
+	rows = [
+		("2 parts", "https://gitlab.com/acme/x/-/releases/1.2.0/downloads/a.tar.zst", "gitlab.com: acme | x | 1.2.0"),
+		("nested", "https://gitlab.com/acme/tools/x/-/releases/v1.2.0/downloads/a.tar.zst", "gitlab.com: acme/tools | x | v1.2.0"),
+		("a step up", "https://gitlab.com/acme/../x/-/releases/1.2.0/downloads/a.tar.zst", "none"),
+		("a tag ..", "https://gitlab.com/acme/x/-/releases/../downloads/a.tar.zst", "none"),
+		("no file", "https://gitlab.com/acme/x/-/releases/1.2.0/downloads/", "none"),
+	]
+	bad = rows.keep_if(|(_, url, want)| view(url) != want).map(|(label, url, want)| (label, want, view(url)))
+	dbg bad
+	bad == []
+}
+
+# GUARD R-HO14 R-HO16: the answers of gitlab.com. A 429 waits the time of `Retry-After` (half an hour here). The counters `ratelimit-*` have other names than those of R-HO14, and are not read. A 403 in JSON is no stop.
+expect {
+	live = [("ratelimit-limit", "500"), ("ratelimit-name", "throttle_unauthenticated_api"), ("ratelimit-remaining", "0"), ("ratelimit-reset", (now + 60).to_str())]
+	view = |status, headers, body| stop_view(HostApi.stop({ status, headers, body, now }))
+	rows = [
+		("429", view(429, live.append(("Retry-After", "1800")), "Retry later\n"), "limit +1800"),
+		("429 with no header", view(429, [], json), "limit +60"),
+		("the last request of a minute", view(200, live, "[]"), "none"),
+		("403 in JSON", view(403, live, json), "none"),
+		("a web page", view(403, [], html), "page +600"),
+	]
+	bad = rows.keep_if(|(_, got, want)| got != want)
+	dbg bad
+	bad == []
+}
+
+# R-HO12 R-HO15 R-HO33 R-DA3: a download from a permanent link is as one from a Forgejo host: the name and version of tln, no second try, each redirect with https only, no token. One at a time.
+expect {
+	url = |n| "https://gitlab.com/acme/tools/x/-/releases/${n}.0.0/downloads/a.tar.zst"
+	agent = "tln/${Help.version}"
+	curl = Download.command({ program: Curl, url: url("1"), dest: "/t/a" })
+	wget = Download.command({ program: Wget, url: url("1"), dest: "/t/a" })
+	rounds = Download.rounds([url("1"), url("2"), release("github.com/acme/x", "1")])
+	dbg (curl, wget, rounds)
+	curl == ["curl", "--fail", "--location", "--silent", "--show-error", "--proto", "=https,http", "--proto-redir", "=https", "--user-agent", agent, "--connect-timeout", "30", "--output", "/t/a", url("1")]
+		and wget == ["wget", "--quiet", "--tries=1", "--timeout=30", "--user-agent=${agent}", "--output-document=/t/a", url("1")]
+		and rounds == [[url("1"), release("github.com/acme/x", "1")], [url("2")]]
+}

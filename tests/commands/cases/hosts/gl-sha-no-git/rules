@@ -1,0 +1,2 @@
+R-HO30 R-R11 R-T23 R-SL10 (slice 353j1; until 353j2): `roc install` and `tool install` of a commit of gitlab.com with no `--git`: exit 2 before any request: none to gitlab.com, and none to the registry (`roc install` must not read the compiler list). No process starts and nothing is written.
+Runs 1 and 3: a whole sha. Runs 2 and 4: 8 digits, a nested project.

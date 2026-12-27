@@ -1,0 +1,97 @@
+--- home/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
++++ home/.cache/roc/packages/AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-14-38a3029",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
++++ home/.cache/roc/packages/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA/main.roc
+@@ -0,0 +1,13 @@
++platform ""
++	requires {
++		main! : List(Str) => Try({}, [Exit(I32), ..])
++	}
++	exposes []
++	packages {}
++	provides { "roc_main": main_for_host! }
++	targets: {
++		x64mac: { inputs: ["libhost.a", app] },
++		arm64mac: { inputs: ["libhost.a", app] },
++		x64musl: { inputs: ["libhost.a", app] },
++		arm64musl: { inputs: ["libhost.a", app] },
++	}
+--- home/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg/main.roc
++++ home/.cache/roc/packages/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-14-38a3029",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/packages/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW/main.roc
++++ home/.cache/roc/packages/GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW/main.roc
+@@ -0,0 +1,6 @@
++app [main!] {
++	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.25.0/CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA.tar.zst",
++	roc: "nightly-2026-10-14-38a3029",
++}
++
++main! = |_args| Ok({})
+--- home/.cache/roc/talon/index/gitlab.com/acme/tools/-/1.json
++++ home/.cache/roc/talon/index/gitlab.com/acme/tools/-/1.json
+@@ -0,0 +1 @@
++[{"name":"1.0.0","tag_name":"1.0.0","description":"","created_at":"2026-08-01T14:00:00.000Z","released_at":"2026-08-01T14:00:00.000Z","upcoming_release":false,"author":{"id":7,"username":"acme","public_email":null,"name":"Acme","state":"active","locked":false,"web_url":"https://gitlab.com/acme"},"commit":{"id":"e8bd9673fbbb899b3d57382dde7dabf68e5d9d53","short_id":"e8bd9673","created_at":"2026-08-01T06:37:37.000+00:00","title":"Release","web_url":"https://gitlab.com/acme/tools/-/commit/e8bd9673fbbb899b3d57382dde7dabf68e5d9d53"},"commit_path":"/acme/tools/-/commit/e8bd9673fbbb899b3d57382dde7dabf68e5d9d53","tag_path":"/acme/tools/-/tags/1.0.0","assets":{"count":5,"sources":[{"format":"zip","url":"https://gitlab.com/acme/tools/-/archive/1.0.0/tools-1.0.0.zip"},{"format":"tar.gz","url":"https://gitlab.com/acme/tools/-/archive/1.0.0/tools-1.0.0.tar.gz"}],"links":[{"id":15000050,"name":"G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst","url":"https://gitlab.com/api/v4/projects/acme%2Ftools/packages/generic/bundle/1%2E0%2E0/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg%2Etar%2Ezst","direct_asset_url":"https://gitlab.com/acme/tools/-/releases/1.0.0/downloads/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst","link_type":"other"}]},"evidences":[{"sha":"c0d0c80a5814","filepath":"https://gitlab.com/acme/tools/-/releases/1.0.0/evidences/1.json","collected_at":"2026-08-01T11:20:36.209Z"}],"_links":{"self":"https://gitlab.com/acme/tools/-/releases/1.0.0"}}]
+--- home/.cache/roc/talon/index/gitlab.com/acme/tools/foo/-/1.json
++++ home/.cache/roc/talon/index/gitlab.com/acme/tools/foo/-/1.json
+@@ -0,0 +1 @@
++[{"name":"1.1.0","tag_name":"1.1.0","description":"","created_at":"2026-09-20T00:23:19.903Z","released_at":"2026-09-20T00:23:19.903Z","upcoming_release":false,"author":{"id":7,"username":"acme","public_email":null,"name":"Acme","state":"active","locked":false,"web_url":"https://gitlab.com/acme"},"commit":{"id":"e8bd9673fbbb899b3d57382dde7dabf68e5d9d53","short_id":"e8bd9673","created_at":"2026-08-01T06:37:37.000+00:00","title":"Release","web_url":"https://gitlab.com/acme/tools/foo/-/commit/e8bd9673fbbb899b3d57382dde7dabf68e5d9d53"},"commit_path":"/acme/tools/foo/-/commit/e8bd9673fbbb899b3d57382dde7dabf68e5d9d53","tag_path":"/acme/tools/foo/-/tags/1.1.0","assets":{"count":5,"sources":[{"format":"zip","url":"https://gitlab.com/acme/tools/foo/-/archive/1.1.0/foo-1.1.0.zip"},{"format":"tar.gz","url":"https://gitlab.com/acme/tools/foo/-/archive/1.1.0/foo-1.1.0.tar.gz"}],"links":[{"id":15000048,"name":"foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst","url":"https://gitlab.com/api/v4/projects/acme%2Ftools%2Ffoo/packages/generic/bundle/1%2E1%2E0/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY%2Etar%2Ezst","direct_asset_url":"https://gitlab.com/acme/tools/foo/-/releases/1.1.0/downloads/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst","link_type":"other"}]},"evidences":[{"sha":"c0d0c80a5814","filepath":"https://gitlab.com/acme/tools/foo/-/releases/1.1.0/evidences/1.json","collected_at":"2026-08-01T11:20:36.209Z"}],"_links":{"self":"https://gitlab.com/acme/tools/foo/-/releases/1.1.0"}},{"name":"1.0.0","tag_name":"1.0.0","description":"","created_at":"2026-08-01T14:00:00.000Z","released_at":"2026-08-01T14:00:00.000Z","upcoming_release":false,"author":{"id":7,"username":"acme","public_email":null,"name":"Acme","state":"active","locked":false,"web_url":"https://gitlab.com/acme"},"commit":{"id":"e8bd9673fbbb899b3d57382dde7dabf68e5d9d53","short_id":"e8bd9673","created_at":"2026-08-01T06:37:37.000+00:00","title":"Release","web_url":"https://gitlab.com/acme/tools/foo/-/commit/e8bd9673fbbb899b3d57382dde7dabf68e5d9d53"},"commit_path":"/acme/tools/foo/-/commit/e8bd9673fbbb899b3d57382dde7dabf68e5d9d53","tag_path":"/acme/tools/foo/-/tags/1.0.0","assets":{"count":5,"sources":[{"format":"zip","url":"https://gitlab.com/acme/tools/foo/-/archive/1.0.0/foo-1.0.0.zip"},{"format":"tar.gz","url":"https://gitlab.com/acme/tools/foo/-/archive/1.0.0/foo-1.0.0.tar.gz"}],"links":[{"id":15000049,"name":"foo-GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst","url":"https://gitlab.com/api/v4/projects/acme%2Ftools%2Ffoo/packages/generic/bundle/1%2E0%2E0/foo-GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW%2Etar%2Ezst","direct_asset_url":"https://gitlab.com/acme/tools/foo/-/releases/1.0.0/downloads/foo-GTD8yh6ExWViorE8u3JMyK9mC5b6FRuCgpd5xNhd7xtW.tar.zst","link_type":"other"}]},"evidences":[{"sha":"c0d0c80a5814","filepath":"https://gitlab.com/acme/tools/foo/-/releases/1.0.0/evidences/1.json","collected_at":"2026-08-01T11:20:36.209Z"}],"_links":{"self":"https://gitlab.com/acme/tools/foo/-/releases/1.0.0"}}]
+--- home/.cache/roc/talon/projects.json
++++ home/.cache/roc/talon/projects.json
+@@ -0,0 +1 @@
++{"format":1,"projects":[{"path":"$PROJECT/p1/main.roc","last_use":1792065600}]}
+--- home/.cache/roc/talon/x/2afad7b78deaa1b4e07db94b3426df785506eae575cb35ab118911d94ee08329/foo
++++ home/.cache/roc/talon/x/2afad7b78deaa1b4e07db94b3426df785506eae575cb35ab118911d94ee08329/foo
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.cache/roc/talon/x/2afad7b78deaa1b4e07db94b3426df785506eae575cb35ab118911d94ee08329/manifest.json
++++ home/.cache/roc/talon/x/2afad7b78deaa1b4e07db94b3426df785506eae575cb35ab118911d94ee08329/manifest.json
+@@ -0,0 +1 @@
++{"format":1,"name":"gitlab:acme/tools/foo","source":{"kind":"release","version":"1.1.0","url":"https://gitlab.com/acme/tools/foo/-/releases/1.1.0/downloads/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"bundle":"AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY","last_run":"2026-10-15T12:00:00Z"}
+--- home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
++++ home/.cache/roc/toolchains/nightly-2026-10-14-38a3029/.last-use
+@@ -0,0 +1 @@
++2026-10-15T12:00:00Z
+--- home/.local/bin/foo
++++ home/.local/bin/foo
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/bin/tools
++++ home/.local/bin/tools
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/foo
++++ home/.local/share/talon/bin/foo
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/bin/tools
++++ home/.local/share/talon/bin/tools
+@@ -0,0 +1 @@
++fake
+\ No newline at end of file
+--- home/.local/share/talon/tools.json
++++ home/.local/share/talon/tools.json
+@@ -0,0 +1 @@
++{"format":1,"tools":{"foo":{"name":"gitlab:acme/tools/foo","source":{"kind":"release","version":"1.1.0","url":"https://gitlab.com/acme/tools/foo/-/releases/1.1.0/downloads/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"foo":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}},"tools":{"name":"gitlab:acme/tools","source":{"kind":"release","version":"1.0.0","url":"https://gitlab.com/acme/tools/-/releases/1.0.0/downloads/G9krQxhCwJuo97N83pQ6bfXrULLK52efFfCzqEJ7DiNg.tar.zst"},"build":{"hashes":["CZsY7tYZwR3rj9kYbpaCfxki2yVAaRL8bBwMLvB2xkbA"],"nightly":"nightly-2026-10-14-38a3029","target":"x64musl"},"sha256":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78","libs":[],"installed_at":"2026-10-15T12:00:00Z","bin":{"tools":"b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"}}}}
+--- project/p1/talon.toml
++++ project/p1/talon.toml
+@@ -0,0 +1,2 @@
++[tools]
++foo = { ref = "gitlab:acme/tools/foo@^1.1.0", url = "https://gitlab.com/acme/tools/foo/-/releases/1.1.0/downloads/foo-AL3LZTP3UWR21xDHSrJudR7Cb5ofsXBNqdwip4kv6fVY.tar.zst" }
