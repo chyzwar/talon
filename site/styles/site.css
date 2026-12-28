@@ -66,10 +66,17 @@
   --color-pass: light-dark(#17753a, #6ee79a);
   --color-fail: light-dark(#b3261e, #ff8f85);
 
-  /* The field behind the search: violet by day, ink by night */
-  --color-field: light-dark(#7c38f5, #2a1458);
-  --color-bird-wing: light-dark(#7037d2, #7c38f5);
-  --color-bird-beak: light-dark(#2a1458, #7037d2);
+  /* The field behind the search: the sky, its facets and their sheen. The facets and the sheen are only a few steps from the sky. */
+  --color-field: light-dark(#521bbe, #27124f);
+  --color-field-low: light-dark(#511abb, #26114d);
+  --color-field-high: light-dark(#531cc0, #281351);
+  --color-sheen: light-dark(#5e26cd, #321c5e);
+
+  /* The peaks: lit and in shade */
+  --color-rock: light-dark(#cbc0e8, #4d4169);
+  --color-rock-shade: light-dark(#aa9bd3, #2b243b);
+  --color-snow: light-dark(#ffffff, #ece6fa);
+  --color-snow-shade: light-dark(#dcd3f3, #978abd);
 
   /* Tools: the darkest facets by day, the palest by night */
   --color-tool: light-dark(#2a1458, #f4f2fc);
@@ -83,6 +90,11 @@
 }
 @utility vt-search {
   view-transition-name: site-search;
+}
+/* The header changes its height between the home page and the others. While its two pictures fade, it is one box with the colour of the sky. */
+::view-transition-group(site-field) {
+  overflow: hidden;
+  background: var(--color-field);
 }
 
 /* Small elements. Larger blocks keep their utilities in the markup. */
@@ -112,6 +124,86 @@
 }
 @utility skeleton {
   @apply bg-hollow;
+}
+
+/* The light of the header. The numbers here are the light at rest: `site.js` reads them, then writes its own on the same elements.
+   The place is from the top left corner of the sky: x in widths of the sky, y in px. */
+@layer components {
+  [data-banner="sky"] {
+    --light-x: 0.58;
+    --light-y: 90;
+    --light-size: 1;
+    --light-power: 0.5;
+  }
+  /* 0 is in shade, 1 is lit. */
+  [data-slope="left"] {
+    --lit: 0.85;
+  }
+  [data-slope="right"] {
+    --lit: 0.2;
+  }
+  /* The thin line closes the gap between two slopes. */
+  [data-face="rock"] {
+    --shade: color-mix(in srgb, var(--color-rock) calc(var(--lit) * 100%), var(--color-rock-shade));
+    fill: var(--shade);
+    stroke: var(--shade);
+    stroke-width: 0.6;
+  }
+  [data-face="snow"] {
+    fill: color-mix(in srgb, var(--color-snow) calc(var(--lit) * 100%), var(--color-snow-shade));
+  }
+}
+/* A facet of the sky. Its sheen is at the light, moved by --dx and --dy: each facet has its own slope. */
+@utility facet {
+  @apply absolute inset-0;
+  &::before {
+    @apply absolute -top-85 -left-85 size-170 will-change-transform;
+    content: "";
+    opacity: var(--light-power);
+    transform: translate(calc(var(--light-x) * 100cqw + var(--dx)), calc(var(--light-y) * 1px + var(--dy))) scale(var(--light-size));
+    background: radial-gradient(
+      closest-side,
+      var(--color-sheen),
+      color-mix(in srgb, var(--color-sheen) 72%, transparent) 25%,
+      color-mix(in srgb, var(--color-sheen) 32%, transparent) 52%,
+      color-mix(in srgb, var(--color-sheen) 9%, transparent) 78%,
+      transparent
+    );
+  }
+}
+@utility facet-1 {
+  --dx: -70px;
+  --dy: 0px;
+  clip-path: polygon(0 0, 32% 0, 20% 100%, 0 100%);
+}
+@utility facet-2 {
+  @apply bg-field-low;
+  --dx: -10px;
+  --dy: 50px;
+  clip-path: polygon(32% 0, 63% 44%, 20% 100%);
+}
+@utility facet-3 {
+  @apply bg-field-high;
+  --dx: 0px;
+  --dy: -60px;
+  clip-path: polygon(32% 0, 82% 0, 63% 44%);
+}
+@utility facet-4 {
+  --dx: 60px;
+  --dy: -25px;
+  clip-path: polygon(82% 0, 100% 0, 100% 62%, 63% 44%);
+}
+@utility facet-5 {
+  @apply bg-field-low;
+  --dx: 40px;
+  --dy: 45px;
+  clip-path: polygon(100% 62%, 100% 100%, 70% 100%, 63% 44%);
+}
+@utility facet-6 {
+  @apply bg-field-high;
+  --dx: -50px;
+  --dy: 50px;
+  clip-path: polygon(63% 44%, 70% 100%, 20% 100%);
 }
 
 /* Shown only when www/site.js runs: it puts the class `live` on <html>. */

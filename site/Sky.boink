@@ -1,0 +1,6 @@
+<script lang="roc" component>
+# The sky of the header, on each page: six facets of a crystal, each with a sheen. `shell/site.js` moves the sheen to the mouse.
+Props : {}
+</script>
+
+<div data-banner="sky" aria-hidden="true" class="@container pointer-events-none absolute inset-0"><i class="facet facet-1"></i><i class="facet facet-2"></i><i class="facet facet-3"></i><i class="facet facet-4"></i><i class="facet facet-5"></i><i class="facet facet-6"></i></div>

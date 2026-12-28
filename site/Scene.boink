@@ -1,0 +1,29 @@
+<script lang="roc" component>
+# The graphics of the header of the home page, from back to front: the peaks, the foothills.
+# Each colour and place is in research/banner/README.md, "The approved design". The shapes are the output of research/banner/combined.mjs.
+# The widths are in rem (45rem is 720 px): Tailwind puts a width in px before `sm:` and `lg:`, so it would lose.
+# `will-change-transform` gives the foothills their own layer: a new shade of a slope or a hover of a link does not paint them again.
+Props : {}
+
+Peak : { shows : Str, rock : (Str, Str), snow : (Str, Str) }
+
+## Each pair is the left and the right slope. A rock slope is: the top, the outer foot, the foot of the ridge. `site.js` gets the direction of the slope from it.
+peaks : List(Peak)
+peaks = [
+	{ shows: "hidden min-[156.25rem]:inline", rock: ("260,72 130,150 276,150", "260,72 390,150 276,150"), snow: ("260,72 216.7,98 241.8,90.7 266.1,101.9", "260,72 266.1,101.9 281.7,89.7 301.2,96.7") },
+	{ shows: "hidden min-[118.75rem]:inline", rock: ("560,90 430,150 546,150", "560,90 690,150 546,150"), snow: ("560,90 516.7,110 541.8,104.4 554.6,113", "560,90 554.6,113 581.7,103.6 601.2,109") },
+	{ shows: "hidden sm:inline", rock: ("860,100 740,150 876,150", "860,100 1000,150 876,150"), snow: ("860,100 816.8,118 841.9,113 866.6,120.7", "860,100 866.6,120.7 885.2,112.2 907.9,117.1") },
+	{ shows: "", rock: ("1110,84 930,150 1090,150", "1110,84 1300,150 1090,150"), snow: ("1110,84 1039.1,110 1080.2,102.7 1100.9,113.9", "1110,84 1100.9,113.9 1147.4,101.7 1181.1,108.7") },
+	{ shows: "hidden sm:inline lg:hidden min-[77.5rem]:inline", rock: ("1680,70 1530,150 1662,150", "1680,70 1830,150 1662,150"), snow: ("1680,70 1627.5,98 1658,90.2 1672.8,102.2", "1680,70 1672.8,102.2 1706.2,89 1729.9,96.6") },
+	{ shows: "", rock: ("1450,28 1220,150 1480,150", "1450,28 1690,150 1480,150"), snow: ("1450,28 1355.7,78 1410.4,64 1464.1,85.5", "1450,28 1464.1,85.5 1499.2,62 1543.4,75.5") },
+	{ shows: "hidden min-[118.75rem]:inline", rock: ("2000,86 1870,150 2016,150", "2000,86 2130,150 2016,150"), snow: ("2000,86 1955.3,108 1981.2,101.8 2006.3,111.3", "2000,86 2006.3,111.3 2022.3,101 2042.5,106.9") },
+	{ shows: "hidden min-[156.25rem]:inline", rock: ("2300,64 2170,150 2284,150", "2300,64 2430,150 2284,150"), snow: ("2300,64 2257.7,92 2282.2,84.2 2294,96.2", "2300,64 2294,96.2 2321.2,83 2340.2,90.6") },
+]
+</script>
+
+<div aria-hidden="true" class="pointer-events-none absolute inset-0">
+	<svg data-banner="peaks" class="absolute bottom-0 left-1/2 -ml-113 w-230.5 sm:-ml-138 sm:w-288 lg:-ml-223 lg:w-512 min-[77.5rem]:-ml-320 min-[77.5rem]:w-640" viewBox="0 0 2560 150">
+		{#each peaks as p (p.rock.0)}<g data-peak class={p.shows}><polygon data-slope="left" data-face="rock" points={p.rock.0} /><polygon data-slope="right" data-face="rock" points={p.rock.1} /><polygon data-slope="left" data-face="snow" points={p.snow.0} /><polygon data-slope="right" data-face="snow" points={p.snow.1} /></g>{/each}
+	</svg>
+	<svg data-banner="foothills" class="absolute will-change-transform -bottom-px left-0 h-4.25 w-full fill-page sm:h-5.5 lg:h-7" viewBox="0 0 100 28" preserveAspectRatio="none"><polygon points="0,28 7,23 16,15 29,9 43,13 57,5 71,9 84,15 93,23 100,28" /></svg>
+</div>

@@ -1,9 +1,10 @@
 // The browser and HTTP checks of the site: node e2e.mjs <base url> [filter,filter]
 // One run has a limit of 280 s. The sections that wait for README jobs run alone, each in its own run: `readme`, `readme_later` (slice 342)
-// and `readme_marker`. See the comment of each section.
+// and `readme_marker`. See the comment of each section. `banner`, `banner_pages` and `banner_nav` (slice 362) take much of the limit: run each alone too.
 // The server: `wrangler dev --local` with the data of the registry (read only). The tests read what is there, so they do not name versions.
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { banner, bannerPages } from './banner.mjs';
 import { launch, sleep } from './browser.mjs';
 import { CODE } from './fake-readme.mjs';
 
@@ -48,6 +49,8 @@ const loaded = `!${inReadme}.includes('${LOADING}')`;
 const SHORT = 'public, max-age=60, stale-while-revalidate=600';
 // Boink loads its router after the mount, so `open` can return first, and a click is then a full load. The router sets this when it listens.
 const routed = (p) => p.until("history.scrollRestoration === 'manual'");
+
+const forBanner = { chrome, ok, clean, base, open: (p, u, o) => (o.js === false ? p.send('Page.navigate', { url: base + u }).then(() => p.until("document.readyState === 'complete'")) : p.open(u)) };
 
 const tests = {
   async http() {
@@ -120,7 +123,8 @@ const tests = {
     const before = await p.ev(box);
     await p.type('ascii'); await p.key('Enter');
     ok('Enter opens the results', await p.until(`${at} === '/search?q=ascii' && ${cards} > 0`), await p.ev('document.title'));
-    ok('the bar moved to the top', (await p.ev(box)) < 100 && before > 200, `${before} -> ${await p.ev(box)}`);
+    // Slice 362 (S-133): the header of the home page is low, so the field starts near 170 px.
+    ok('the bar moved to the top', (await p.ev(box)) < 100 && before > 140, `${before} -> ${await p.ev(box)}`);
     ok('the same field, still with focus and caret', await p.ev(`${q} === field && document.activeElement === field && field.selectionStart === 5 && field.value === 'ascii'`));
     ok('no page load, one view transition', (await p.ev('mark')) === 1 && p.requests('Document').length === 1 && (await p.ev('moves')) === 1, `transitions ${await p.ev('moves')}`);
     ok('one request for data', p.requests().filter((u) => u.startsWith('/api/')).length === 1);
@@ -460,13 +464,18 @@ const tests = {
       await n.close();
     }
   },
+  // Slice 362 (S-133 to S-151, docs/slices/362-home-header.md): the header of the home page, and of the other pages. The checks are in banner.mjs.
+  async banner() { await banner(forBanner); },
+  async banner_pages() { await bannerPages(forBanner); },
+  async banner_nav() { await bannerPages({ ...forBanner, part: 'nav' }); },
   async register() {
     const p = await chrome.page({ width: 1280 });
     await p.open('/');
     await sleep(250);
     const link = "[...document.querySelectorAll('header a')].find((a) => a.textContent === 'Make your package discoverable')";
     ok('home: the link with the exact text, href #register', await p.ev(`!!(${link}) && ${link}.getAttribute('href') === '#register'`));
-    ok('home: the link is below the counts, on its own line', await p.ev(`(() => { const l = ${link}.getBoundingClientRect(); const c = document.querySelector('a[href="/search?kind=tools"]').getBoundingClientRect(); return l.top >= c.bottom - 1 && l.height >= 44; })()`));
+    // Slice 362 (S-136): from 640 px the link is in the row of the counts, after "tools". Below 640 px it has its own line (the section `banner`).
+    ok('home: the link is in the row of the counts, after them', await p.ev(`(() => { const l = ${link}.getBoundingClientRect(); const c = document.querySelector('a[href="/search?kind=tools"]').getBoundingClientRect(); return Math.round(l.top) === Math.round(c.top) && l.left >= c.right && l.height >= 44; })()`));
     ok('home: the section has the heading, the text and the link to /publish (S-132)', await p.ev("(() => { const s = document.querySelector('section#register'); return !!s && s.querySelector('h2').textContent === 'Make your package discoverable' && !s.querySelector('ol') && s.textContent.includes('tln add you/your-package') && s.querySelector('a[href=\"https://github.com/roc-lang/release-package\"]') && [...s.querySelectorAll('a')].some((a) => a.textContent === 'How publishing works' && a.getAttribute('href') === '/publish'); })()"));
     await p.ev(`${link}.click()`);
     ok('a click shows the section, the URL has the hash', await p.until("location.hash === '#register' && document.querySelector('#register').getBoundingClientRect().top < innerHeight && document.querySelector('#register').getBoundingClientRect().top >= -2"), await p.ev("[location.hash, scrollY, innerHeight, document.documentElement.scrollHeight, document.querySelector('#register').getBoundingClientRect().top].join()"));

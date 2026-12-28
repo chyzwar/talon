@@ -8,6 +8,7 @@ A search page for the packages, platforms and tools in the Talon registry. One R
 | Pure logic | `lib/` (catalogue, search, paths, words), `Make.roc`, `Head.roc`, `Look.roc` |
 | Browser | `app.roc`, `Load.roc`, `shell/site.js` |
 | Worker | `server.roc`, `Registry.roc`, `Shell.roc` |
+| Header | `Sky.boink` (each page), `Scene.boink` (the home page), in `routes/Layout.boink`. The light: the end of `shell/site.js`, and its place at rest in `styles/site.css`. Rules: S-133 to S-151 in `docs/slices/362-home-header.md` |
 | README of a package | `Readme.roc`, `ReadmeHtml.roc` (Worker only, pure), `ReadmeDoc.roc` (the data), `ReadmeView.roc` (the view) |
 | Styles | `styles/site.css` (Tailwind) |
 | Tests | `tests/unit/`, `checks.roc`, `tests/e2e/` |

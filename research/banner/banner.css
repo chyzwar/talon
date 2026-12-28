@@ -1,0 +1,144 @@
+@font-face { font-family: "Familjen Grotesk"; src: FONT(familjen-grotesk.414d5dfe.woff2); font-weight: 400 700; ascent-override: 94%; descent-override: 32%; }
+@font-face { font-family: "Hanken Grotesk"; src: FONT(hanken-grotesk.e9201edd.woff2); font-weight: 100 900; }
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f2fc, #15121c); --sheet: light-dark(#fff, #211c2c); --rule: light-dark(#d5cdeb, #3d354f);
+  --text: light-dark(#2a1458, #f1edfb); --muted: light-dark(#62577c, #b0a6c6); --link: light-dark(#6427d8, #bb9bff);
+  --field: light-dark(#7c38f5, #2a1458); --ink: #2a1458; --amber: #ffc21a;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+html { scroll-padding-top: 64px; }
+body { background: var(--page); color: var(--text); font: 16px/1.5 "Hanken Grotesk", system-ui, sans-serif; }
+a { color: inherit; }
+svg { display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The page around the proposals */
+.tools { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 8px 16px; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.tools a, .tools button { min-width: 36px; min-height: 36px; padding: 0 10px; font: inherit; font-weight: 600; color: var(--link); background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.tools button[aria-pressed="true"] { background: var(--link); color: var(--sheet); }
+.jump, .set { display: flex; }
+.stage { container-type: inline-size; overflow: hidden; }
+[data-width="390"] .stage { width: 390px; max-width: 100%; margin: 0 auto; outline: 1px solid var(--rule); }
+.cap { max-width: 1280px; margin: 0 auto; padding: 20px 32px 88px; }
+.cap h2 { font: 700 26px/1.2 "Familjen Grotesk"; margin-bottom: 6px; }
+.cap p { max-width: 70ch; }
+.cap .size { color: var(--muted); }
+.below { max-height: 250px; overflow: hidden; }
+.below .in { padding-top: 40px; }
+.bh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+.bh h2 { font: 700 30px/1.2 "Familjen Grotesk"; }
+.bh a { color: var(--link); font-weight: 500; }
+.cards { display: grid; gap: 16px; }
+article { background: var(--sheet); padding: 24px; min-height: 220px; }
+article h3 { font: 700 24px/28px "Familjen Grotesk"; }
+.mu { color: var(--muted); }
+.ver { margin-top: 20px; }
+
+/* The header: what all options share. First mobile, then @container = sm: and lg: on the site. */
+.in { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+.hd { position: relative; overflow: hidden; background: var(--field); color: #fff; }
+.hd .in { position: relative; z-index: 1; padding-bottom: 6px; }
+.bar { display: flex; align-items: center; gap: 4px; padding: 8px 0; }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 700 24px/1 "Familjen Grotesk"; text-decoration: none; }
+.mark { height: 36px; width: auto; }
+nav { display: flex; margin-right: -12px; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 500; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h1 { font: 700 32px/1 "Familjen Grotesk"; letter-spacing: -.025em; padding: 6px 0 16px; }
+.h-a h1, .h-b h1, .h-f h1 { font-size: 30px; }
+.hold { position: relative; }
+.search { display: flex; height: 52px; background: #fff; }
+.search input { flex: 1; min-width: 0; padding: 0 16px; border: 0; background: #fff; color: var(--ink); font: 400 19px "Hanken Grotesk"; appearance: none; border-radius: 0; }
+.search input::placeholder { color: #6b5f87; opacity: 1; }
+.search input:focus-visible { outline: 4px solid var(--ink); outline-offset: -4px; }
+.search button { width: 92px; border: 0; background: var(--amber); color: var(--ink); font: 700 18px "Familjen Grotesk"; cursor: pointer; }
+.search button:hover { background: #ffdb73; }
+.links { display: flex; flex-wrap: wrap; column-gap: 16px; font-size: 14px; margin-top: 2px; }
+.links a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 500; text-decoration: none; }
+.links span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.links a:hover span { text-decoration-thickness: 3px; }
+.links .make { flex-basis: 100%; }
+.ico { width: 16px; height: 16px; fill: #fff; }
+.ico.amber { fill: var(--amber); }
+.hd a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+@container (min-width: 640px) {
+  .in { padding: 0 32px; }
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .hd .in { padding-bottom: 24px; }
+  .bar { padding: 16px 0; gap: 24px; }
+  br.m { display: none; }
+  .hd h1 { font-size: 48px; padding: 8px 0 24px; }
+  .search { height: 64px; max-width: 704px; }
+  .search input { padding: 0 24px; font-size: 22px; }
+  .search button { width: 144px; font-size: 22px; }
+  .links { font-size: 16px; column-gap: 32px; margin-top: 12px; }
+  .links .make { flex-basis: auto; }
+}
+@container (min-width: 1024px) { .hd h1 { font-size: 60px; } }
+
+/* The marks on the banner */
+.t-wing, .t-beak, .t-fold { fill: #fff; stroke: #fff; } .t-feather { fill: #d3bfff; stroke: #d3bfff; }
+.r-light { fill: var(--r1); stroke: var(--r1); } .r-dark { fill: var(--r2); stroke: var(--r2); }
+.hd { --r1: light-dark(#6a2bdc, #46278c); --r2: light-dark(#5a20c4, #381d74); }
+.art { position: absolute; inset: 0; max-width: 1280px; margin: 0 auto; pointer-events: none; }
+.pair { position: absolute; overflow: visible; }
+
+/* A */
+.h-a .pair { width: 114px; right: 18px; top: 50px; }
+@container (min-width: 640px) { .h-a .pair { width: 190px; right: 32px; top: 28px; } }
+@container (min-width: 1024px) { .h-a .search, .h-b .search { max-width: 600px; } .h-a .pair { width: 320px; right: 32px; top: 50px; } }
+@container (min-width: 1240px) { .h-a .search, .h-b .search { max-width: 704px; } .h-a .pair { width: 376px; right: 40px; top: 26px; } }
+
+/* B */
+.h-b .pair { width: 236px; right: 14px; top: -56px; }
+@container (min-width: 640px) { .h-b .pair { width: 400px; right: 10px; top: -150px; } }
+@container (min-width: 1024px) { .h-b .pair { width: 520px; right: 6px; top: -112px; } }
+@container (min-width: 1240px) { .h-b .pair { width: 750px; right: 2px; top: -314px; } }
+
+/* C */
+.h-c .lockup { position: absolute; left: 16px; top: 8px; display: flex; align-items: center; height: 44px; padding-left: 72px; font: 700 24px/1 "Familjen Grotesk"; text-decoration: none; }
+.h-c .pair { width: 114px; left: -49px; top: -49px; }
+.hd.h-c h1 { padding-top: 12px; }
+.h-c .lockup span { position: relative; }
+.h-c .bar { justify-content: flex-end; }
+@container (max-width: 639px) { .h-c nav { margin-right: -9px; } .h-c nav a { padding: 0 9px; } }
+@container (min-width: 640px) {
+  .h-c .search { max-width: none; } .h-c .lockup { top: 16px; left: 24px; }
+}
+@container (min-width: 1024px) {
+  .h-c .in { padding-left: 336px; }
+  .h-c .lockup { left: 32px; top: 0; width: 240px; height: 100%; padding: 0; }
+  .h-c .lockup span { position: absolute; left: 0; bottom: 34px; font-size: 60px; letter-spacing: -.025em; }
+  .h-c .pair { width: 380px; left: -158px; top: -94px; }
+  .hd.h-c h1 { font-size: 46px; padding: 32px 0; } .h-c .in { padding-bottom: 44px; } .h-c h1 br { display: none; }
+}
+@container (min-width: 1240px) { .hd.h-c h1 { font-size: 56px; padding: 24px 0 30px; } }
+
+/* D */
+.h-d { background: var(--c1); --c1: light-dark(#6124d6, #27124f); --c2: light-dark(#5e22d0, #251149); --c3: light-dark(#6427da, #2a1455); --spot: light-dark(#8a4cfa, #6a45c4); --far: var(--spot); }
+.crystal { position: absolute; inset: 0; --mx: 84cqw; --my: 130px; }
+.crystal i { position: absolute; inset: 0; overflow: hidden; }
+.f1, .f4 { background: var(--c1); } .f2, .f5 { background: var(--c2); } .f3, .f6 { background: var(--c3); }
+.crystal b { position: absolute; left: -340px; top: -340px; width: 680px; height: 680px; will-change: transform; opacity: .5; transition: opacity .4s; transform: translate(calc(var(--mx) + var(--x)), calc(var(--my) + var(--y)));
+  background: radial-gradient(closest-side, var(--spot), color-mix(in srgb, var(--spot) 72%, transparent) 25%, color-mix(in srgb, var(--spot) 32%, transparent) 52%, color-mix(in srgb, var(--spot) 9%, transparent) 78%, transparent); }
+.crystal.lit b { opacity: 1; }
+.crystal .far { --spot: var(--far); }
+/* Only here is there no small text on the two facets at the right, so their reflection can be brighter. */
+@container (min-width: 1024px) { .crystal { --far: light-dark(#a06fff, #7d55e0); } .hd.h-d h1 { font-size: 72px; padding: 20px 0 32px; } .h-d h1 br, .h-e h1 br { display: none; } .h-d .search, .h-e .search { max-width: 896px; } .h-d .in { padding-bottom: 36px; } }
+
+/* E */
+.h-e { --rock: light-dark(#cfc4ea, #3a3050); --rock2: light-dark(#b9abdd, #2a2339); --sn: light-dark(#fff, #d9d0ee); --sn2: light-dark(#dfd7f3, #8f82b3); }
+.rock { fill: var(--rock); stroke: var(--rock); } .rock-shade { fill: var(--rock2); stroke: var(--rock2); } .snow { fill: var(--sn); } .snow-shade { fill: var(--sn2); } .foot { fill: var(--page); }
+.range { position: absolute; bottom: -1px; left: -550px; width: 1280px; }
+.hd.h-e .in { padding-bottom: 32px; }
+@container (min-width: 640px) { .range { width: 2560px; left: max(-750px, calc(50cqw - 1390px)); } .hd.h-e .in { padding-bottom: 80px; } }
+@container (min-width: 1024px) { .hd.h-e h1 { font-size: 64px; padding: 4px 0 22px; } }
+
+/* F */
+.claw { position: absolute; bottom: 100%; right: 8px; width: 122px; pointer-events: none; }
+@container (min-width: 640px) { .claw { width: 285px; right: 0; } }
+@container (min-width: 1024px) { .h-f .search { max-width: 960px; } .claw { width: 360px; right: auto; left: 590px; } }

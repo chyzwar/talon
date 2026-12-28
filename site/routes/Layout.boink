@@ -6,6 +6,8 @@ import lib.Catalog
 import Api
 import Load
 import Look
+import Scene
+import Sky
 
 ## `typed`: what the user typed and the URL does not have yet. Else the field shows the `q` of the URL.
 ## `pause`: the text that stood still for 200 ms. The search page writes `sent` first and goes to that URL after it: else `from_url!` can clear `typed`.
@@ -57,6 +59,9 @@ from_url! = |url, typed, sent| if (sent.read!(|s| s) == url) Ok({}) else Load.pu
 
 nav_link : Str
 nav_link = "focus-ring-field min-h-11 items-center px-3 font-medium text-white underline-offset-6 hover:underline"
+
+browse_link : Str
+browse_link = "focus-ring-field inline-flex min-h-11 items-center gap-2 font-medium text-white underline decoration-1 underline-offset-6 hover:decoration-3"
 
 foot_link : Str
 foot_link = "focus-ring inline-flex min-h-11 items-center px-3 hover:text-text hover:underline"
@@ -114,9 +119,11 @@ init = |seed| {
 	{#if pause.is_ok() and (!is_search(route) or sent == target(pause ?? "", nav.url))}<boink:effect key={""} at={pause} run={|_io, w| Load.put!(Err(Waiting), w)} />{/if}
 	<boink:effect key={if new_version(route, nav.url, home, found, pkgs, readmes) "reload" else ""} do={|ctx| if new_version(route, nav.url, home, found, pkgs, readmes) { if is_search(route) and typed.is_ok() { ctx.cancel!("typing"); Router.replace!(ctx, target(field(typed, nav.url), nav.url)) }; ctx.port_send!("reload", "") }} />
 	<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4 focus:text-ink">Skip to content</a>
-	<header class={if (is_home(route)) "vt-field relative overflow-hidden bg-field" else "vt-field bg-field"}>
-		<div class={if (is_home(route)) "contents" else "mx-auto w-full max-w-7xl px-4 sm:px-8 flex flex-wrap items-center gap-x-6 gap-y-3 py-4"}>
-			<div class={if (is_home(route)) "mx-auto w-full max-w-7xl px-4 sm:px-8 relative z-10 flex items-center gap-1 sm:gap-6 py-4" else "contents"}>
+	<header class="vt-field relative overflow-hidden bg-field">
+		<Sky />
+		{#if is_home(route)}<Scene />{/if}
+		<div class={if (is_home(route)) "relative mx-auto w-full max-w-7xl px-4 sm:px-8 pb-8 sm:pb-15 lg:pb-21" else "relative mx-auto w-full max-w-7xl px-4 sm:px-8 flex flex-wrap items-center gap-x-6 gap-y-3 py-4"}>
+			<div class={if (is_home(route)) "flex items-center gap-1 py-2 sm:gap-6 sm:py-4" else "contents"}>
 				<a href="/" class="focus-ring-field flex min-h-11 shrink-0 items-center gap-3 font-title text-2xl font-bold text-white">
 					<svg class="h-9 w-auto" viewBox="39 156 804 620" aria-hidden="true"><polygon class="fill-white" points="235.3,702.1 295.9,774.9 340.4,653.4" /><polygon class="fill-[#d3bfff]" points="235.3,702.1 366.4,518.2 483.2,587.2" /><polygon class="fill-white" points="267.4,157.4 40.4,325.6 483.2,587.2" /><polygon class="fill-[#d3bfff]" points="414.7,450.6 789.8,502.8 483.2,587.2" /><polygon class="fill-white" points="414.7,450.6 841.4,309.4 586.5,474.5" /><polygon class="fill-[#d3bfff]" points="414.7,450.6 697.5,195.2 589.5,392.7" /></svg>
 					<span>Talon</span>
@@ -129,38 +136,24 @@ init = |seed| {
 					</nav>
 				{/if}
 			</div>
-			<div class={if (is_home(route)) "mx-auto w-full max-w-7xl px-4 sm:px-8 pt-28 pb-10 sm:pt-44 sm:pb-14" else "contents"}>
-				<div class={if (is_home(route)) "relative max-w-4xl" else "contents"}>
-					{#if is_home(route)}
-						<div class="relative">
-							<svg class="pointer-events-none absolute bottom-2 left-[47%] w-[22rem] max-w-none sm:bottom-3 sm:left-[46%] sm:w-[42rem] lg:left-[36%] lg:w-[64rem]" viewBox="39 156 804 620" aria-hidden="true" stroke-width="0.5" stroke-linejoin="round">
-								<polygon class="fill-bird-beak stroke-bird-beak" points="235.3,702.1 295.9,774.9 340.4,653.4" />
-								<polygon class="fill-feather stroke-feather" points="235.3,702.1 366.4,518.2 483.2,587.2" />
-								<polygon class="fill-bird-wing stroke-bird-wing" points="267.4,157.4 40.4,325.6 483.2,587.2" />
-								<polygon class="fill-feather stroke-feather" points="414.7,450.6 789.8,502.8 483.2,587.2" />
-								<polygon class="fill-fold stroke-fold" points="414.7,450.6 841.4,309.4 586.5,474.5" />
-								<polygon class="fill-feather stroke-feather" points="414.7,450.6 697.5,195.2 589.5,392.7" />
-							</svg>
-							<h1 class="relative pb-7 font-title text-[2.75rem] leading-none font-bold tracking-tight text-white sm:pb-10 sm:text-7xl lg:text-[5.5rem]">Find a Roc<br />package or<br />platform</h1>
-						</div>
-					{/if}
-					<form id="search" action="/search" method="get" role="search" class={if (is_home(route)) "vt-search relative flex h-16 w-full bg-white sm:h-20" else "vt-search order-last flex h-12 w-full bg-white md:order-none md:w-auto md:max-w-2xl md:grow"} onsubmit={|_, ctx| ctx.cancel!("typing"); pause = Err(Waiting); sent = target(field(typed, nav.url), nav.url); Router.push!(ctx, target(field(typed, nav.url), nav.url))}>
-						<label for="q" class="sr-only">Search packages, platforms and tools</label>
-						<input id="q" name="q" type="search" maxlength="100" autofocus={is_home(route) or (is_search(route) and sent == nav.url)} autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search packages" class={if (is_home(route)) "input grow px-5 text-xl sm:px-7 sm:text-2xl" else "input grow px-4 text-lg"} value={field(typed, nav.url)} oninput={|text, ctx| typed = Ok(text); ctx.at(pause).debounce!("typing", 200, |_| Ok(text))} />
-						{#if RoutesLayout.query_of(nav.url).kind != All}<input type="hidden" name="kind" value={Look.kind_param(RoutesLayout.query_of(nav.url).kind)} />{/if}
-						{#if RoutesLayout.query_of(nav.url).sort != Popular}<input type="hidden" name="sort" value={Look.sort_param(RoutesLayout.query_of(nav.url).sort)} />{/if}
-						<button class={if (is_home(route)) "btn btn-accent w-24 font-title text-lg font-bold sm:w-40 sm:text-2xl" else "btn btn-accent w-24 font-title text-lg font-bold"}>Search</button>
-					</form>
+			{#if is_home(route)}
+				<h1 class="pt-0.5 pb-3 font-title text-[2.125rem] leading-none font-bold tracking-tight text-white sm:pt-2 sm:pb-6 sm:text-5xl lg:text-[3.25rem] min-[77.5rem]:text-[4rem]">Find a Roc package <br class="lg:hidden" />or platform</h1>
+			{/if}
+			<form id="search" action="/search" method="get" role="search" class={if (is_home(route)) "vt-search flex h-13 w-full bg-white sm:h-16 sm:max-w-176 lg:max-w-165 min-[77.5rem]:max-w-210" else "vt-search order-last flex h-12 w-full bg-white md:order-none md:w-auto md:max-w-2xl md:grow"} onsubmit={|_, ctx| ctx.cancel!("typing"); pause = Err(Waiting); sent = target(field(typed, nav.url), nav.url); Router.push!(ctx, target(field(typed, nav.url), nav.url))}>
+				<label for="q" class="sr-only">Search packages, platforms and tools</label>
+				<input id="q" name="q" type="search" maxlength="100" autofocus={is_home(route) or (is_search(route) and sent == nav.url)} autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search packages" class={if (is_home(route)) "input grow px-4 text-[1.1875rem] sm:px-6 sm:text-[1.375rem]" else "input grow px-4 text-lg"} value={field(typed, nav.url)} oninput={|text, ctx| typed = Ok(text); ctx.at(pause).debounce!("typing", 200, |_| Ok(text))} />
+				{#if RoutesLayout.query_of(nav.url).kind != All}<input type="hidden" name="kind" value={Look.kind_param(RoutesLayout.query_of(nav.url).kind)} />{/if}
+				{#if RoutesLayout.query_of(nav.url).sort != Popular}<input type="hidden" name="sort" value={Look.sort_param(RoutesLayout.query_of(nav.url).sort)} />{/if}
+				<button class={if (is_home(route)) "btn btn-accent w-23 font-title text-lg font-bold sm:w-36 sm:text-[1.375rem]" else "btn btn-accent w-24 font-title text-lg font-bold"}>Search</button>
+			</form>
+			{#if is_home(route)}
+				<div class="mt-0.5 flex flex-wrap gap-x-4 text-sm sm:mt-3 sm:text-[0.9375rem] min-[45rem]:gap-x-8 min-[45rem]:text-base">
+					<a href="/search?kind=packages" class={browse_link}><svg class="size-4 shrink-0 fill-white" viewBox="0 0 16 16" aria-hidden="true"><polygon points="16,16 0,14 9,11" /><polygon points="16,16 2,4 11,7" /><polygon points="16,16 11,0 16,5" /></svg>{RoutesLayout.browse(home, Packages)}</a>
+					<a href="/search?kind=platforms" class={browse_link}><svg class="size-4 shrink-0 fill-amber" viewBox="0 0 16 16" aria-hidden="true"><polygon points="0,16 4,7 16,0 16,16" /></svg>{RoutesLayout.browse(home, Platforms)}</a>
+					<a href="/search?kind=tools" class={browse_link}><svg class="size-4 shrink-0 fill-white" viewBox="0 0 16 16" aria-hidden="true"><polygon points="16,16 16,5 8,0 0,14 10,9" /></svg>{RoutesLayout.browse(home, Tools)}</a>
+					<div class="max-sm:w-full"><a href="#register" class={browse_link}>Make your package discoverable</a></div>
 				</div>
-				{#if is_home(route)}
-					<div class="mt-5 flex flex-wrap gap-x-4 max-sm:text-sm sm:gap-x-8">
-						<a href="/search?kind=packages" class="focus-ring-field inline-flex min-h-11 items-center gap-2 font-medium text-white underline decoration-1 underline-offset-6 hover:decoration-3"><svg class="size-4 shrink-0 fill-white" viewBox="0 0 16 16" aria-hidden="true"><polygon points="16,16 0,14 9,11" /><polygon points="16,16 2,4 11,7" /><polygon points="16,16 11,0 16,5" /></svg>{RoutesLayout.browse(home, Packages)}</a>
-						<a href="/search?kind=platforms" class="focus-ring-field inline-flex min-h-11 items-center gap-2 font-medium text-white underline decoration-1 underline-offset-6 hover:decoration-3"><svg class="size-4 shrink-0 fill-amber" viewBox="0 0 16 16" aria-hidden="true"><polygon points="0,16 4,7 16,0 16,16" /></svg>{RoutesLayout.browse(home, Platforms)}</a>
-						<a href="/search?kind=tools" class="focus-ring-field inline-flex min-h-11 items-center gap-2 font-medium text-white underline decoration-1 underline-offset-6 hover:decoration-3"><svg class="size-4 shrink-0 fill-white" viewBox="0 0 16 16" aria-hidden="true"><polygon points="16,16 16,5 8,0 0,14 10,9" /></svg>{RoutesLayout.browse(home, Tools)}</a>
-					</div>
-					<a href="#register" class="focus-ring-field inline-flex min-h-11 items-center font-medium text-white underline decoration-1 underline-offset-6 hover:decoration-3 max-sm:text-sm">Make your package discoverable</a>
-				{/if}
-			</div>
+			{/if}
 			{#if !is_home(route)}
 				<nav aria-label="Site" class="-mr-3 ml-auto flex">
 					<a href="/search?kind=packages" class={"hidden lg:inline-flex ${nav_link}"}>Packages</a>
