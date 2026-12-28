@@ -13,7 +13,7 @@ permissions:
 jobs:
   nightly:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -73,8 +73,8 @@ jobs:
       - name: Test
         env:
           TEST_TIMEOUT: 300
-          # 2 LLVM builds at once, with no test step at the same time (user, 2026-12-27): 1 at a time passes the job limit of 90 min.
-          SPEED_BUILD_JOBS: 2
+          # 1 LLVM build at a time, with no test step at the same time, and a job limit of 120 min (user, 2026-12-28): 2 at once lost the runner (run 52161124662).
+          SPEED_BUILD_JOBS: 1
           OPT: speed
           SLOW: 1
           NET: 1
