@@ -249,13 +249,13 @@ if grep -qF 'User-Agent: tln/<tln-version>' "$R/upd/bot/ua-token/expect/calls.lo
     grep -qF '"version":"<tln-version>"' "$R/upd/setup/tools-token/expect/tree.diff" && ! grep -qF "\"version\":\"$v\"" "$R/upd/setup/tools-token/expect/tree.diff" &&
     echo "$out" | grep -q '^bot/ua-token: WARN: .*calls.log: 5 lines with the version' && echo "$(l2 "$R/upd")" | grep -q 'commands: 2 passed, 0 failed'; then ok
 else bad "version-token: UPDATE=1 must write the token <tln-version>"; echo "$out"; cat "$R/upd/bot/ua-token/expect/calls.log"; fi
-# 3. Another version: an L2 app built from a copy whose Help.version is $fake, and TLN_VERSION=$fake. The same cases pass. The real app with TLN_VERSION=$fake fails.
+# 3. Another version: an L2 app built from a copy whose Help.version is $fake, and TLN_VERSION=$fake. The same cases pass. The real app with TLN_VERSION=$fake fails. The copy is always a dev build: this row checks the version text, not the optimized code, and an LLVM build takes 30 min on CI.
 src=$R/src
 mkdir -p "$src/cli" "$src/bot" "$src/tests/commands"
 cp -a "$ROOT/cli/lib" "$src/cli/lib" && cp -a "$ROOT/bot/lib" "$src/bot/lib" && cp -a "$ROOT/packages" "$src/packages" && cp -a "$SELF"/commands/*.roc "$src/tests/commands/"
 sed -i -e "s/^\([[:space:]]*version[[:space:]]*=[[:space:]]*\"\)[^\"]*\"/\1$fake\"/" "$src/cli/lib/Help.roc"
 if ! grep -q "version = \"$fake\"" "$src/cli/lib/Help.roc"; then bad "version-token: the copy of Help.roc has no version $fake"
-elif ! "$ROC" build "$src/tests/commands/main.roc" --opt="$SELFTEST_OPT" --output="$R/l2-fake" > "$R/build.log" 2>&1; then bad "version-token: build of the L2 app with version $fake"; cat "$R/build.log"
+elif ! "$ROC" build "$src/tests/commands/main.roc" --no-cache --opt=dev --output="$R/l2-fake" > "$R/build.log" 2>&1; then bad "version-token: build of the L2 app with version $fake"; cat "$R/build.log"
 else
     out=$(CASES=$VTP L2BIN=$R/l2-fake TMPDIR=$T TLN_VERSION=$fake "$SELF/commands/run.sh" 2>&1)
     if echo "$out" | grep -q 'commands: 2 passed, 0 failed'; then ok; else bad "version-token: the cases must pass with the version $fake"; echo "$out"; fi
