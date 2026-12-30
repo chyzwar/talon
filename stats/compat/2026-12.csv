@@ -3676,3 +3676,13 @@ run,time,nightly,hash,repo,target,result,wall_ms,cpu_ms,rss_kb
 52526990668,2026-12-29T13:36:27Z,nightly-2026-12-28-23ebd0a,J75zfZxPJQwSG7sQJFnZHVAbJj55L3myvst2WcDWcEaZ,lukewilliamboswell/roc-ansi,any,fail,120,80,84316
 52526990668,2026-12-29T13:36:27Z,nightly-2026-12-28-23ebd0a,JA7jQ7etuP66H6FYkfwVGnormsSscVFze9iGhdyRvTm5,pixelsprout/rocco-engine,any,pass,390,130,64344
 52526990668,2026-12-29T13:36:27Z,nightly-2026-12-28-23ebd0a,JAu7BjP134pU5oHivjg6HEc46wFFS5arKE5fKeGAi9xJ,lukewilliamboswell/roc-signals,any,fail,3560,4590,331272
+52748422995,2026-12-30T12:51:12Z,0.1.0,2HyFNLXHb81yPgqLCdtHhraKX8aPMxEovfC88RDiS9ki,karakatiza666/roc-reify-squealbee,any,crash,1710,2340,207336
+52748422995,2026-12-30T12:51:12Z,0.1.0,9PyVXmvX5oqgrybgJDFMQ9e69Cc2NVfKKr6SbdnzdnHM,karakatiza666/roc-reify-squealbee,any,fail,5900,5900,321924
+52748422995,2026-12-30T12:51:12Z,0.1.0,B8Zvg7nea16LMbNC4GBL7redXBFLtC8Q4R9oKZuMqJa1,karakatiza666/roc-reify-squealbee,any,fail,890,510,115748
+52748422995,2026-12-30T12:51:12Z,0.1.0,E6yMhatM66Dj56HTe7vbwK8dFng3hW2DaT8PmB3Z11Mk,karakatiza666/roc-msgpack,any,pass,140,70,80964
+52748422995,2026-12-30T12:51:12Z,0.1.0,EqzbQZ62MjshxyMniUHCmGssrALBSwVtgXNSWFAJgWiF,karakatiza666/roc-reify-squealbee,any,crash,5330,6570,392876
+52748422995,2026-12-30T12:51:12Z,nightly-2026-12-28-23ebd0a,2HyFNLXHb81yPgqLCdtHhraKX8aPMxEovfC88RDiS9ki,karakatiza666/roc-reify-squealbee,any,fail,1560,2210,170288
+52748422995,2026-12-30T12:51:12Z,nightly-2026-12-28-23ebd0a,9PyVXmvX5oqgrybgJDFMQ9e69Cc2NVfKKr6SbdnzdnHM,karakatiza666/roc-reify-squealbee,any,fail,820,820,129880
+52748422995,2026-12-30T12:51:12Z,nightly-2026-12-28-23ebd0a,B8Zvg7nea16LMbNC4GBL7redXBFLtC8Q4R9oKZuMqJa1,karakatiza666/roc-reify-squealbee,any,fail,600,400,111004
+52748422995,2026-12-30T12:51:12Z,nightly-2026-12-28-23ebd0a,E6yMhatM66Dj56HTe7vbwK8dFng3hW2DaT8PmB3Z11Mk,karakatiza666/roc-msgpack,any,pass,250,80,87068
+52748422995,2026-12-30T12:51:12Z,nightly-2026-12-28-23ebd0a,EqzbQZ62MjshxyMniUHCmGssrALBSwVtgXNSWFAJgWiF,karakatiza666/roc-reify-squealbee,any,fail,1470,2740,194788
